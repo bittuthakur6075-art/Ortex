@@ -12,7 +12,7 @@ const SECTIONS = [
   {
     title: "Who we are",
     body: [
-      `ortexindustries.in is run by Ortex Industries Private Limited, ${ADDRESS_LINE}, India. Questions about this policy go to ${CONTACT.email}.`,
+      `ortexindustries.in is run by Ortex Industries Private Limited, ${ADDRESS_LINE}. Questions about this policy go to ${CONTACT.email}.`,
     ],
   },
   {

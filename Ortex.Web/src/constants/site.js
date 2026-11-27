@@ -22,15 +22,14 @@ export const CONTACT = {
 // Local search ranks on one consistent name-address-phone, so change all of
 // them together (index.html cannot import this file).
 export const ADDRESS = {
-  street: "RZ-4 Mahindra Park",
-  locality: "Uttam Nagar",
-  city: "New Delhi",
+  street: "Janakpuri",
+  locality: "Janakpuri",
+  city: "Delhi",
   region: "Delhi",
-  postalCode: "110059",
   country: "India",
 }
 
-export const ADDRESS_LINE = `${ADDRESS.street}, ${ADDRESS.locality}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.postalCode}`
+export const ADDRESS_LINE = "Janakpuri, Delhi, India"
 
 // Where Anu's call summary sends a visitor who wants a written quote. Anu's
 // files are identical in Ortex.Web.Main, which has no /quote page; this is

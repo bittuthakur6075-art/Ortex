@@ -35,7 +35,7 @@ export default function About() {
                 partner who could deliver quality, flexibility and volume together was hard.
               </p>
               <p>
-                So we built that partner. Our facility in Uttam Nagar, New Delhi houses the cutting, printing, engraving
+                So we built that partner. Our facility in Janakpuri, Delhi houses the cutting, printing, engraving
                 and finishing equipment, and the skilled team, to take an order from artwork to dispatch without handing
                 it to anyone else.
               </p>

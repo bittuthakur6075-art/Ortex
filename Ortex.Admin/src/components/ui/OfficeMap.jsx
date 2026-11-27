@@ -15,7 +15,7 @@ import { cn } from "../../lib/cn"
 // is a styled divIcon rather than Leaflet's default image marker, whose image
 // paths break under a bundler.
 
-const DELHI = { lat: 28.6219, lng: 77.055 } // Uttam Nagar, the factory's area
+const DELHI = { lat: 28.6219, lng: 77.055 } // Janakpuri, the factory's area
 
 const TILES = {
   map: {

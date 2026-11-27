@@ -230,7 +230,7 @@ Owner's decision (2026-09-19): every input the module needs is a **setting that 
 
 | Group | Setting | Ships with |
 |---|---|---|
-| Sites | Office locations: name, map pin, radius | None until set. The Uttam Nagar factory is suggested first, at 150 m |
+| Sites | Office locations: name, map pin, radius | None until set. The Janakpuri factory is suggested first, at 150 m |
 | Sites | Must be inside the fence to clock in | On |
 | Shift | Start and end time | 09:30 to 18:30 |
 | Shift | Weekly off | Sunday |

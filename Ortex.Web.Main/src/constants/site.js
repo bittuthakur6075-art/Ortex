@@ -30,15 +30,14 @@ export const HOURS = [
 
 // Must match the LocalBusiness address in index.html.
 export const ADDRESS = {
-  street: "RZ-4 Mahindra Park",
-  locality: "Uttam Nagar",
-  city: "New Delhi",
+  street: "Janakpuri",
+  locality: "Janakpuri",
+  city: "Delhi",
   region: "Delhi",
-  postalCode: "110059",
   country: "India",
 }
 
-export const ADDRESS_LINE = `${ADDRESS.street}, ${ADDRESS.locality}, ${ADDRESS.city}, ${ADDRESS.region} ${ADDRESS.postalCode}`
+export const ADDRESS_LINE = "Janakpuri, Delhi, India"
 
 export const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Ortex Industries, ${ADDRESS_LINE}`)}`
 

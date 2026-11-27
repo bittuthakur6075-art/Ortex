@@ -15,7 +15,7 @@ const admin = await loadModule(resolve(here, "../../Ortex.Admin/src/lib/payslipT
 const phone = await loadTs("documents/payslipTemplate.ts")
 
 const input = {
-  company: { name: "Ortex Industries", address: ["RZ-4 Mahindra Park, Uttam Nagar", "New Delhi, Delhi 110059"], logo: "/logo.svg" },
+  company: { name: "Ortex Industries", address: ["Janakpuri", "Delhi, India"], logo: "/logo.svg" },
   month: "September 2026",
   title: null,
   withheld: false,

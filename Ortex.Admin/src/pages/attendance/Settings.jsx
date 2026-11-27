@@ -270,7 +270,7 @@ function SiteEditor({ site, onClose, onSaved }) {
     >
       <div className="space-y-4">
         <Field label="Name" required>
-          <Input id="site-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="For example: Uttam Nagar factory" />
+          <Input id="site-name" value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="For example: Janakpuri factory" />
         </Field>
         <Field label="Address">
           <div className="flex gap-2">
@@ -287,7 +287,7 @@ function SiteEditor({ site, onClose, onSaved }) {
                 id="site-search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search an address or area, e.g. Uttam Nagar, Delhi"
+                placeholder="Search an address or area, e.g. Janakpuri, Delhi"
               />
               <Button type="submit" size="sm" variant="outline" disabled={searching}>
                 <Search className="h-4 w-4" /> {searching ? "Searching…" : "Search"}

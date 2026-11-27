@@ -232,7 +232,7 @@ function BasicSection({ e, onSave }) {
           <Input id="emp-dept" value={d.department} onChange={(x) => set("department", x.target.value)} />
         </Field>
         <Field label="Work location">
-          <Input id="emp-loc" value={d.work_location} onChange={(x) => set("work_location", x.target.value)} placeholder="Uttam Nagar factory" />
+          <Input id="emp-loc" value={d.work_location} onChange={(x) => set("work_location", x.target.value)} placeholder="Janakpuri factory" />
         </Field>
         <Field label="Notes" className="md:col-span-2">
           <Textarea id="emp-notes" rows={2} value={d.notes} onChange={(x) => set("notes", x.target.value)} />
