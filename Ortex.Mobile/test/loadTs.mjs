@@ -1,6 +1,7 @@
 import { transformSync } from "@babel/core"
 import { existsSync, readFileSync } from "node:fs"
 import { dirname, isAbsolute, resolve } from "node:path"
+import { createRequire } from "node:module"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 // Load a source module in plain Node, for tests.
@@ -37,6 +38,7 @@ function withExtension(base) {
   return base
 }
 
+const requireFromHere = createRequire(import.meta.url)
 const cache = new Map()
 const compiled = new Map()
 
@@ -46,7 +48,14 @@ const SPECIFIER = /(from\s*|import\s*\(\s*)(["'])([^"']+)\2/g
 function resolveSpecifier(file, spec) {
   if (spec.startsWith("@/")) return withExtension(resolve(SRC, spec.slice(2)))
   if (spec.startsWith(".")) return withExtension(resolve(dirname(file), spec))
-  return null // a real package — let Node resolve it normally
+  // A real package. A data: module has no base to resolve it from, so point it at
+  // the file this project's node_modules holds (a Node builtin stays as written).
+  if (spec.startsWith("node:")) return null
+  try {
+    return fileURLToPath(pathToFileURL(requireFromHere.resolve(spec)))
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -79,6 +88,8 @@ function compileToDataUrl(file, inProgress = new Set()) {
   const rewritten = code.replace(SPECIFIER, (match, prefix, quote, spec) => {
     const target = resolveSpecifier(file, spec)
     if (!target) return match
+    // A package file is loaded by Node itself, not recompiled.
+    if (target.includes("node_modules")) return `${prefix}${quote}${pathToFileURL(target).href}${quote}`
     return `${prefix}${quote}${compileToDataUrl(target, inProgress)}${quote}`
   })
 

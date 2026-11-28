@@ -46,6 +46,7 @@ Never run destructive SQL, a test write or a bulk import against it casually.
 | `Ortex.Admin/src/lib/enquiryImport.js` (Excel import of enquiries) | `Ortex.Mobile/src/domain/enquiryImport.ts` (parity test `test/enquiryImport.test.mjs`) |
 | `Ortex.Admin/src/lib/sessions.js` (Login sessions device names) | `Ortex.Mobile/src/domain/sessions.ts` (parity test `test/sessions.test.mjs`) |
 | `Ortex.Admin/src/lib/validateDocument.js` (quotation and invoice field rules, GSTIN check digit) | `Ortex.Mobile/src/domain/validateDocument.ts` (parity test `test/validateDocument.test.mjs`) |
+| `Ortex.Admin/src/lib/upiQr.js` (the UPI scan-to-pay QR on quotations, built from `company.upi`) | `Ortex.Mobile/src/domain/upiQr.ts` (same link and same path; parity test `test/upiQr.test.mjs`), and the `UpiQr.jsx` block in `DocumentSheet.jsx` against `upiBlock()` in `Ortex.Mobile/src/documents/quotationHtml.ts` |
 | `Ortex.Admin/src/lib/address.js` (company registered / dispatch address on documents) | `Ortex.Mobile/src/domain/address.ts` (parity test `test/address.test.mjs`) |
 | `Ortex.Web/src/pages/Privacy.jsx`, `Terms.jsx` | `Ortex.Mobile/src/features/profile/legal.ts` (verbatim mirror) |
 | Contact details, address and `INSTAGRAM_URL` in `Ortex.Web/src/constants/site.js`, the owner's note in `constants/founder.js` (`STATS` is in `business.js`, copied by the Anu row below) | `Ortex.Web.Main/src/constants/site.js`, `FOUNDER` in `constants/content.js`, and both `index.html` LocalBusiness blocks (`sameAs`) |

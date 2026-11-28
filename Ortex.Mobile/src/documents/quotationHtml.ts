@@ -2,6 +2,7 @@ import { amountInWords, daysUntil, formatCurrency, formatDate } from "@/domain/f
 import { taxRows } from "@/domain/pricing"
 import { dispatchBlock, registeredLines } from "@/domain/address"
 import { stateLabel } from "@/domain/gstStates"
+import { upiLink, upiQrPath } from "@/domain/upiQr"
 import type { Customer, Quotation } from "@/domain/schema"
 import type { Settings } from "@/domain/settings"
 import { DOCUMENT_FONT_WOFF2_BASE64 } from "@/documents/documentFont"
@@ -54,6 +55,14 @@ const totalRow = (label: string, value: string, grand = false) =>
   `<div class="doc-total-row${grand ? " grand" : ""}"><span>${esc(label)}</span><span>${esc(
     value,
   )}</span></div>`
+
+/** The scan-to-pay QR beside the totals (the console's UpiQr.jsx): vector, no image to load. */
+function upiBlock(c: Settings["company"], number: string): string {
+  const qr = upiQrPath(upiLink({ upi: c.upi, name: c.name, note: number }))
+  if (!qr) return ""
+  const box = qr.size + 4
+  return `<div class="doc-upi"><svg class="doc-upi-qr" viewBox="-2 -2 ${box} ${box}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${box}" height="${box}" fill="#fff"/><path d="${qr.d}" fill="#000"/></svg><div class="doc-upi-text"><strong>Scan to pay</strong><span>Any UPI app</span><span class="id">${esc(c.upi)}</span></div></div>`
+}
 
 /**
  * The "To Pay" box beside the terms, the console's DocumentSheet box, so a
@@ -254,8 +263,13 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-table tbody td:first-child { text-align: left; padding-right: 12pt; white-space: normal; }
 
   /* Totals: right half (266pt), each row carries a hairline above it. */
-  .doc-after { display: flex; justify-content: flex-end; margin-top: 16.5pt; }
-  .doc-totals { width: 266pt; flex: none; }
+  .doc-after { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16.5pt; }
+  .doc-totals { width: 266pt; flex: none; margin-left: auto; }
+  .doc-upi { display: flex; flex-direction: column; align-items: flex-start; gap: 4pt; }
+  .doc-upi-qr { flex: none; width: 84pt; height: 84pt; border: 0.75pt solid var(--rule); }
+  .doc-upi-text { display: flex; flex-direction: column; min-width: 0; font-size: 7.5pt; line-height: 1.4; }
+  .doc-upi-text strong { font-weight: 600; font-size: 8.5pt; }
+  .doc-upi-text .id { font-weight: 600; overflow-wrap: anywhere; }
   .doc-total-row { display: flex; justify-content: space-between; gap: 12pt; padding: 1.8pt 0 3.7pt; font-size: 9pt; line-height: 1.5; border-top: 0.75pt solid var(--rule); }
   .doc-total-row span:first-child { width: 150pt; flex: none; }
   .doc-total-row span:last-child { flex: 1; text-align: right; }
@@ -343,6 +357,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
     </table>
 
     <div class="doc-after">
+      ${upiBlock(c, doc.number || "")}
       <div class="doc-totals">${totals}</div>
     </div>
 

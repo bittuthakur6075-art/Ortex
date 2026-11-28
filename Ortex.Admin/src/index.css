@@ -681,10 +681,10 @@ input[type="search"]::-webkit-search-decoration {
 .doc-item-detail { color: var(--ink); }
 
 /* Totals: right half (266pt), each row carries a hairline above it. */
-.doc-after { display: flex; justify-content: flex-end; margin-top: 16.5pt; }
+.doc-after { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16.5pt; }
 .doc-words { flex: 1; min-width: 0; font-size: 9pt; color: var(--ink); }
 .doc-words b { display: block; font-weight: 600; }
-.doc-totals { width: 266pt; flex: none; }
+.doc-totals { width: 266pt; flex: none; margin-left: auto; }
 .doc-total-row { display: flex; justify-content: space-between; gap: 12pt; padding: 1.8pt 0 3.7pt; font-size: 9pt; line-height: 1.5; color: var(--ink); border-top: 0.75pt solid var(--rule); }
 .doc-total-row span:first-child { width: 150pt; flex: none; }
 .doc-total-row span:last-child { flex: 1; text-align: right; }
@@ -705,6 +705,11 @@ input[type="search"]::-webkit-search-decoration {
 .doc-bank h4 { margin-top: 0; margin-bottom: 5pt; font-size: 9pt; font-weight: 600; }
 .doc-bank dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 8pt; row-gap: 1.5pt; }
 .doc-bank dt { font-weight: 400; font-size: 7.5pt; line-height: 13.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
+.doc-upi { display: flex; flex-direction: column; align-items: flex-start; gap: 4pt; }
+.doc-upi-qr { flex: none; width: 84pt; height: 84pt; border: 0.75pt solid var(--rule); }
+.doc-upi-text { display: flex; flex-direction: column; min-width: 0; font-size: 7.5pt; line-height: 1.4; }
+.doc-upi-text strong { font-weight: 600; font-size: 8.5pt; }
+.doc-upi-text .id { font-weight: 600; overflow-wrap: anywhere; }
 .doc-bank dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* Footer: hairline, 7.5pt, pinned to the bottom of the sheet. */
