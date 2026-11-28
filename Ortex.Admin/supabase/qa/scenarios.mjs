@@ -1702,6 +1702,39 @@ await scenario("Lead, quotation and invoice links (0089)", async () => {
   await qset(q3, { status: "accepted" })
   eq("but an accepted one wins it", await estatus(e3), "won")
 
+  // linking a quotation that is already sent or accepted still moves its lead
+  const e4 = await enq("contacted")
+  const q6 = await quo(null, "sent")
+  await qset(q6, { enquiryId: e4 })
+  eq("linking an already-sent quotation quotes the lead", await estatus(e4), "quoted")
+  const e5 = await enq("quoted")
+  const q7 = await quo(null, "accepted")
+  await qset(q7, { enquiryId: e5 })
+  eq("linking an accepted quotation wins the lead", await estatus(e5), "won")
+  await qset(q7, { notes: "unrelated edit" })
+  eq("an unrelated edit changes nothing", await estatus(e5), "won")
+
+  // the migration's one-time repair, run for real against crafted rows
+  const { readFileSync } = await import("node:fs")
+  const repairText = readFileSync(new URL("../migrations/0089_lead_quote_invoice_links.sql", import.meta.url), "utf8").split("-- ---- 4a.")[1]
+  const repairSql = repairText.slice(repairText.indexOf(String.fromCharCode(10)) + 1)
+  await run(null, "alter table quotations disable trigger quotations_sync_enquiry")
+  const eBehind = await enq("quoted")
+  const qDangling = await quo(eBehind, "invoiced")
+  await qset(qDangling, { invoiceId: randomUUID() })
+  const qUnlinked = await quo(null, "invoiced")
+  const qLive = await quo(null, "invoiced")
+  const iLive = await inv(qLive)
+  await qset(qLive, { invoiceId: iLive })
+  await run(null, "alter table quotations enable trigger quotations_sync_enquiry")
+  const repairStatements = repairSql.split(String.fromCharCode(10)).filter((l) => !l.trim().startsWith("--")).join(String.fromCharCode(10)).split(";").map((t) => t.trim()).filter(Boolean)
+  for (const statement of repairStatements) await run(null, statement)
+  eq("repair: a dangling invoiced quotation is reopened", await val(null, "select doc->>'status' from quotations where id = $1", [qDangling]), "accepted")
+  eq("and its dead link cleared", await val(null, "select doc ? 'invoiceId' from quotations where id = $1", [qDangling]), false)
+  eq("repair: one with no link at all is left alone", await val(null, "select doc->>'status' from quotations where id = $1", [qUnlinked]), "invoiced")
+  eq("repair: one with a live invoice is left alone", await val(null, "select doc->>'status' from quotations where id = $1", [qLive]), "invoiced")
+  eq("catch-up: the lead behind its quotation is won", await estatus(eBehind), "won")
+
   eq("a quotation with no lead is fine", await err(null, "insert into quotations (doc, company_id) values ('{\"status\":\"sent\"}', 'ortex')"), null)
   eq("and one pointing at a missing lead", await err(null, "insert into quotations (doc, company_id) values ($1, 'ortex')", [J({ status: "sent", enquiryId: randomUUID() })]), null)
 

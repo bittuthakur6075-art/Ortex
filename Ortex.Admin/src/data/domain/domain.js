@@ -156,7 +156,8 @@ export async function convertQuotationToInvoice(quotationId) {
   const live = (inv) => inv && inv.status !== "cancelled"
   let existing = q.invoiceId ? await repo.get("invoices", q.invoiceId) : null
   if (!live(existing)) {
-    const all = await repo.list("invoices").catch(() => [])
+    // Not swallowed: if the list cannot be read, converting could duplicate.
+    const all = await repo.list("invoices")
     existing = all.find((inv) => inv.quotationId === q.id && live(inv)) || null
   }
   if (existing) {
@@ -167,12 +168,16 @@ export async function convertQuotationToInvoice(quotationId) {
   // Only an accepted quotation becomes an invoice: a draft, a rejected or a
   // lapsed one is a mistake to stop here (the list only offers Convert on
   // accepted, but a stale tab, a shortcut or Anu can still ask).
-  if (q.status !== "accepted") throw new Error("Mark the quotation accepted before turning it into an invoice.")
+  // (A quotation left at "invoiced" with no live invoice behind it, because that
+  // invoice was deleted, may be invoiced again.)
+  if (q.status !== "accepted" && q.status !== "invoiced") throw new Error("Mark the quotation accepted before turning it into an invoice.")
   // And the same field rules as the invoice editor, BEFORE a number is used, so a
   // quotation with no place of supply cannot silently print CGST + SGST.
+  // Only what changes the tax or the total is blocking here: an old accepted
+  // quotation with a thin contact record must still become an invoice.
   const { errors } = validateDocument({ ...q, issueDate: new Date().toISOString() }, { kind: "invoice" })
-  const firstError = Object.values(errors)[0]
-  if (firstError) throw new Error(`Fix the quotation first: ${firstError}.`)
+  const blocking = Object.entries(errors).find(([k]) => /stateCode$|^total$|^lines/.test(k))
+  if (blocking) throw new Error(`Fix the quotation first: ${blocking[1]}.`)
 
   const number = await generateNumber("invoice", companyId)
   const issueDate = new Date().toISOString()
@@ -287,7 +292,8 @@ export async function updateInvoice(id, patch) {
 
 export async function markEnquiryQuoted(enquiryId) {
   const e = await repo.get("enquiries", enquiryId)
-  if (e && e.status !== "won") await repo.update("enquiries", enquiryId, { status: "quoted" })
+  // Forward only: a won or lost lead is not reopened by a quotation being saved.
+  if (e && ["new", "contacted", "qualified", ""].includes(e.status || "")) await repo.update("enquiries", enquiryId, { status: "quoted" })
 }
 
 // ---- customers master ------------------------------------------------------

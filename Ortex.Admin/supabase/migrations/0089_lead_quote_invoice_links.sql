@@ -20,7 +20,8 @@
 --      lead only when no other quotation for it is still alive;
 --   3. cancelling or deleting an invoice reopens its quotation (invoiced ->
 --      accepted, link cleared), so it can be invoiced again;
---   4. a one-time catch-up of the leads that are already behind.
+--   4. a one-time repair of quotations whose invoice was deleted, and a catch-up of
+--      the leads that are already behind.
 -- Nothing here deletes data or touches a payment.
 
 -- ---- 1. one live invoice per quotation -------------------------------------------------
@@ -51,7 +52,11 @@ declare
   cur text;
   stamp text := to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"');
 begin
-  if tg_op = 'UPDATE' and qstatus is not distinct from (old.doc ->> 'status') then
+  -- Fires when the status moves, or when the quotation is newly linked to a lead
+  -- (a sent or accepted quotation linked later must still move that lead).
+  if tg_op = 'UPDATE'
+     and qstatus is not distinct from (old.doc ->> 'status')
+     and (new.doc ->> 'enquiryId') is not distinct from (old.doc ->> 'enquiryId') then
     return null;
   end if;
   if coalesce(new.doc ->> 'enquiryId', '') = '' then
@@ -145,7 +150,19 @@ create trigger invoices_release_quotation
   after update or delete on public.invoices
   for each row execute function public.invoice_release_quotation();
 
--- ---- 4. catch up the leads already behind ------------------------------------------------
+-- ---- 4a. quotations stuck at "invoiced" whose invoice is gone ---------------------------
+-- Only where the quotation names an invoice that no longer exists (deleted before
+-- this migration) and no live invoice points back at it. A quotation "invoiced"
+-- with no link at all may have been invoiced outside the console, so it is left.
+
+update public.quotations q
+   set doc = (q.doc - 'invoiceId') || jsonb_build_object('status', 'accepted')
+ where coalesce(q.doc ->> 'status', '') = 'invoiced'
+   and coalesce(q.doc ->> 'invoiceId', '') <> ''
+   and not exists (select 1 from public.invoices i where i.id::text = q.doc ->> 'invoiceId' and coalesce(i.doc ->> 'status', '') <> 'cancelled')
+   and not exists (select 1 from public.invoices i where i.doc ->> 'quotationId' = q.id::text and coalesce(i.doc ->> 'status', '') <> 'cancelled');
+
+-- ---- 4b. catch up the leads already behind ------------------------------------------------
 
 update public.enquiries e
    set doc = e.doc || jsonb_build_object(

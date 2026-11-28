@@ -358,11 +358,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   const suggestedLead = useMemo(() => {
     if (form.enquiryId || !form.customer) return null
     const open = ["new", "contacted", "qualified", "quoted"]
-    return (
-      enquiries.find(
-        (e) => open.includes(e.status || "new") && (!form.companyId || !e.companyId || e.companyId === form.companyId) && sameCustomer(form.customer, e.customer),
-      ) || null
+    const matches = enquiries.filter(
+      (e) => open.includes(e.status || "new") && (!form.companyId || !e.companyId || e.companyId === form.companyId) && sameCustomer(form.customer, e.customer),
     )
+    // The newest open lead is the one this quotation most likely answers.
+    return matches.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))[0] || null
   }, [enquiries, form.customer, form.enquiryId, form.companyId])
   const party = useMemo(() => {
     const c = form.customer || {}

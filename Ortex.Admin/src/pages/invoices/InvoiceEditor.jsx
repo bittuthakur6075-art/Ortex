@@ -107,12 +107,14 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
     // has been paid against, so that one asks first. Record a refund, or cancel
     // and reissue, instead.
     if (isEdit && hasPayments) {
-      if (grand + SETTLE_TOLERANCE < paid) {
+      // Only a CUT below what was received is refused; an invoice already over-paid
+      // can still have its notes or terms edited.
+      if (grand + SETTLE_TOLERANCE < paid && grand < Number(saved.totals?.grandTotal ?? Infinity)) {
         return toast.error(`The total (${formatCurrency(grand)}) cannot be less than the ${formatCurrency(paid)} already received. Adjust the payment first, or cancel this invoice and issue a new one.`)
       }
       const was = saved.shipTo?.stateCode || saved.customer?.stateCode || ""
       const now = form.shipTo?.stateCode || form.customer?.stateCode || ""
-      const partyChanged = (saved.customer?.gstin || "") !== (form.customer?.gstin || "") || (saved.customer?.name || "") !== (form.customer?.name || "")
+      const partyChanged = String(saved.customer?.gstin || "").trim() !== String(form.customer?.gstin || "").trim() || String(saved.customer?.name || "").trim() !== String(form.customer?.name || "").trim()
       if ((was !== now || partyChanged) && !window.confirm("Payments are already recorded against this invoice. Changing the customer, GSTIN or place of supply can change its tax. Save anyway?")) return
     }
     // The editor's line items are the source of truth. Drop any aggregate
