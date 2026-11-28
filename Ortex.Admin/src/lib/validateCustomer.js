@@ -1,8 +1,10 @@
 // What a customer has to satisfy before it is allowed into `customers`.
 //
-// PORT OF Ortex.Mobile/src/features/contacts/validateContact.ts, same rules and
-// same wording, so a contact refused on the phone is refused here too. Pure, and
-// covered by validateCustomer.test.js.
+// PORT OF Ortex.Mobile/src/features/contacts/validateContact.ts. The phone, name
+// and email rules here are now STRICTER than the phone app's (a real 10-digit
+// mobile or a landline with its STD code, a well-formed email, a name that is not
+// a keyboard mash, a company that is not just a number); the phone app has not
+// been brought up to them yet. Pure, and covered by validateCustomer.test.js.
 //
 // Each rule exists because of how the rest of the system reads this row:
 //
@@ -18,7 +20,8 @@
 //   record that produces a wrong tax invoice.
 
 import { GST_STATES } from "./gstStates"
-import { GSTIN_PATTERN as GSTIN, gstinCheckDigitValid } from "./validateDocument"
+import { GSTIN_PATTERN as GSTIN, gstinCheckDigitValid, indianPhoneProblem, emailFormatProblem } from "./validateDocument"
+import { personNameProblem, companyNameProblem } from "./fieldRules"
 
 // Deliberately loose: a validator that rejects a real address is worse than one
 // that lets a typo through.
@@ -50,7 +53,7 @@ export function nationalDigits(value) {
 export function emailProblem(email) {
   const value = str(email)
   if (!value) return null
-  return EMAIL.test(value) ? null : "That does not look like an email address"
+  return emailFormatProblem(value) || (EMAIL.test(value) ? null : "That does not look like an email address")
 }
 
 // 10 digits for a mobile, up to 12 with a country code, down to 8 for a landline
@@ -60,7 +63,8 @@ export function phoneProblem(phone) {
   if (!d) return null
   if (d.length < 8) return "That is too short to be a phone number"
   if (d.length > 12) return "That is too long to be a phone number"
-  return null
+  // A real Indian number, not 1234567890, 5555555555 or a stray 8 to 9 digits.
+  return indianPhoneProblem(phone)
 }
 
 // The GSTIN rule and its state agreement. `field` says which input is at fault:
@@ -107,6 +111,14 @@ export function validateCustomer(draft, existing = [], selfId) {
   const errors = {}
 
   if (!str(draft?.name) && !str(draft?.company)) errors.name = "Enter a name, or a company"
+  else {
+    const nameError = personNameProblem(draft?.name)
+    if (nameError) errors.name = nameError
+    const companyError = companyNameProblem(draft?.company)
+    if (companyError) errors.company = companyError
+  }
+  const state = str(draft?.stateCode)
+  if (state && !GST_STATES[state]) errors.stateCode = "Choose a state from the list"
 
   const phone = nationalDigits(draft?.phone)
   const email = str(draft?.email)

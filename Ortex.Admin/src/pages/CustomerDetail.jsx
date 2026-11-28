@@ -29,7 +29,8 @@ import { formatCurrency, formatDate, formatNumber, relativeTime } from "../lib/f
 import { stateLabel } from "../lib/gstStates"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
 import { EditorHeader, Tiles, Tile, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea } from "../components/ui/Ui"
+import { Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
+import { GST_STATES } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
 
@@ -203,7 +204,7 @@ export default function CustomerDetail() {
               </Banner>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Field label="Company">
+              <Field label="Company" error={errors.company}>
                 <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} onBlur={saveField} />
               </Field>
               <Field label="Contact Name" error={errors.name}>
@@ -219,7 +220,26 @@ export default function CustomerDetail() {
                 <Input value={form.gstin} maxLength={15} onChange={(e) => set("gstin", e.target.value)} onBlur={saveField} placeholder="Enter GSTIN" />
               </Field>
               <Field label="State Code" error={errors.stateCode} hint={stateLabel(form.stateCode) || "Sets IGST vs CGST + SGST"}>
-                <Input value={form.stateCode} maxLength={2} onChange={(e) => set("stateCode", e.target.value)} onBlur={saveField} placeholder="Enter state code" />
+                <Select
+                  searchable
+                  searchPlaceholder="Search states"
+                  value={form.stateCode || ""}
+                  onChange={(e) => {
+                    // A choice is complete in itself, so it saves at once.
+                    const next = normaliseCustomer({ ...form, stateCode: e.target.value })
+                    setDraft(next)
+                    if (!blocking.length) repo.update("customers", record.id, next)
+                  }}
+                  placeholder="Choose a state"
+                >
+                  <option value="">Not set</option>
+                  {Object.entries(GST_STATES).map(([c, name]) => (
+                    <option key={c} value={c} data-search={c}>
+                      {c} · {name}
+                    </option>
+                  ))}
+                  {form.stateCode && !GST_STATES[form.stateCode] && <option value={form.stateCode}>{form.stateCode}</option>}
+                </Select>
               </Field>
               <Field label="Address" className="sm:col-span-2">
                 <Input value={form.address} maxLength={500} onChange={(e) => set("address", e.target.value)} onBlur={saveField} />

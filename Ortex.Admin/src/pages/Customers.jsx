@@ -352,7 +352,7 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
       )}
       <CompanyField value={companyId} onChange={setCompanyId} className="mb-4" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Company">
+        <Field label="Company" error={errors.company}>
           <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} placeholder="Enter company name" />
         </Field>
         <Field label="Contact Name" error={errors.name}>

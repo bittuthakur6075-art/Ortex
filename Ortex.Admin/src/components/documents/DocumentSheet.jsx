@@ -4,7 +4,6 @@ import { formatCurrency, formatDate, amountInWords, daysUntil } from "../../lib/
 import { stateLabel } from "../../lib/gstStates"
 import { dispatchBlock, registeredLines } from "../../lib/address"
 import CompanyMark from "./CompanyMark"
-import UpiQr from "./UpiQr"
 
 // The A4 sheet for a quotation or tax invoice, the printable document
 // itself, without any overlay chrome. A one-to-one port of Keystone's
@@ -215,9 +214,6 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
 
       {/* Totals: right half, hairline above each row, settled figure bold. */}
       <div className="doc-after">
-        {/* A QR built from the company's UPI ID: scan, type the amount, pay. It sits
-            in the empty space beside the totals, so it adds no height to the sheet. */}
-        {!isInvoice && <UpiQr upi={c.upi} name={c.name} note={doc.number} />}
         <div className="doc-totals">
           <Row label="Subtotal" value={formatCurrency(t.subTotal)} />
           {t.totalDiscount > 0 && <Row label="Discount" value={`-${formatCurrency(t.totalDiscount)}`} />}
