@@ -1,8 +1,9 @@
+import RollButton from "../../components/ui/RollButton"
 import { ShieldTick, DocumentUpload } from "iconsax-react"
-import { ArrowRight, ChevronLeft, AlertTriangle, X } from "../../components/ui/Icons"
+import { ChevronLeft, AlertTriangle, X } from "../../components/ui/Icons"
 import { ARTWORK_ACCEPT, ARTWORK_HINT } from "../../lib/uploads"
 import { whatsappLink } from "../../constants/site"
-import { todayISO } from "./helpers"
+import { todayISO, maxNeededByISO } from "./helpers"
 
 // Reusable form styling pulled from the Contact page.
 const fieldClass = "mt-2 w-full px-4 py-3 bg-[#F9FBFC] border border-[#EBEDF3] rounded-[20px] [corner-shape:squircle] text-foreground placeholder:text-[#4B5675] focus:border-primary/70 focus:bg-white outline-none transition-colors duration-200"
@@ -82,13 +83,14 @@ export default function BuyerDetailsStep({
             <label htmlFor="calc-city" className={labelClass}>Delivery city or PIN code{optionalTag}</label>
             <input id="calc-city" type="text" name="city" autoComplete="address-level2" maxLength={80}
               value={contactData.city} onChange={set("city")}
-              placeholder="e.g. Pune or 411001"
-              className={fieldClass} />
+              placeholder="e.g. Pune or 411001" {...errProps("city")}
+              className={`${fieldClass} ${errors.city ? errBorder : ""}`} />
+            <FieldError id="calc-city-error">{errors.city}</FieldError>
             <p className="text-[13px] text-[#636c85] mt-1.5">Sets the GST type on your quotation and the delivery estimate.</p>
           </div>
           <div>
             <label htmlFor="calc-neededBy" className={labelClass}>Needed by{optionalTag}</label>
-            <input id="calc-neededBy" type="date" name="neededBy" min={todayISO()}
+            <input id="calc-neededBy" type="date" name="neededBy" min={todayISO()} max={maxNeededByISO()}
               value={contactData.neededBy} onChange={set("neededBy")} {...errProps("neededBy")}
               className={`${fieldClass} ${errors.neededBy ? errBorder : ""}`} />
             <FieldError id="calc-neededBy-error">{errors.neededBy}</FieldError>
@@ -129,19 +131,17 @@ export default function BuyerDetailsStep({
 
         <div className="pt-6 border-t border-border">
           <div className="flex flex-wrap-reverse gap-3 justify-between items-center">
-            <button type="button" onClick={onBack}
-              className="px-5 py-3 border border-border hover:border-foreground/40 text-foreground font-semibold rounded-full flex items-center gap-2 transition-colors cursor-pointer">
-              <ChevronLeft className="h-4 w-4" /> Back to catalogue
-            </button>
-            <button type="submit" disabled={isSubmitting} aria-busy={isSubmitting}
-              className="px-7 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-none">
-              {isSubmitting ? (
-                <>
-                  <span className="w-4 h-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />
-                  {submitState}
-                </>
-              ) : <>Get my quote <ArrowRight className="h-4 w-4" /></>}
-            </button>
+            <RollButton onClick={onBack}
+              iconLeft={<ChevronLeft className="h-4 w-4" />}
+              className="px-5 py-3 border border-border hover:border-foreground/40 text-foreground font-semibold rounded-full transition-colors cursor-pointer">
+              Back to catalogue
+            </RollButton>
+            <RollButton type="submit" disabled={isSubmitting} aria-busy={isSubmitting}
+              arrow={!isSubmitting}
+              iconLeft={isSubmitting ? <span className="w-4 h-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" /> : null}
+              className="px-7 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full transition-colors cursor-pointer disabled:opacity-60 disabled:pointer-events-none">
+              {isSubmitting ? submitState : "Get My Quote"}
+            </RollButton>
           </div>
           <p className="mt-4 text-[13px] text-muted-foreground flex items-center gap-1.5">
             <ShieldTick size={16} variant="Bulk" color="currentColor" className="text-primary shrink-0" aria-hidden="true" />

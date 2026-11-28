@@ -1,3 +1,4 @@
+import RollButton from "../ui/RollButton"
 import { useState, useEffect, useRef } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Menu, X, Phone, Cart } from "../ui/Icons"
@@ -14,10 +15,18 @@ export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [hidden, setHidden] = useState(false)
+  // Whether the page content under the header is dark (so the header uses
+  // light ink). Starts as the home hero's tone so server and client agree.
+  const [overDark, setOverDark] = useState(location.pathname === "/")
+  const headerRef = useRef(null)
 
   useEffect(() => {
     document.documentElement.classList.remove("dark")
-    localStorage.setItem("theme", "light")
+    try {
+      localStorage.setItem("theme", "light")
+    } catch {
+      // Storage blocked (private mode, strict settings): the header still works.
+    }
   }, [])
 
   // Smart-sticky header (ported from Lumex): solidify to a frosted bar once scrolled,
@@ -28,9 +37,43 @@ export default function Navbar() {
     const REVEAL_AT = 120
     const DELTA = 6
 
+    // What is under the header's midline: the first ancestor with a real
+    // background decides (or an explicit data-header-tone), so the ink flips
+    // over every dark band, not only the hero.
+    const probe = () => {
+      const header = headerRef.current
+      if (!header) return
+      const hits = document.elementsFromPoint(window.innerWidth / 2, header.offsetHeight / 2)
+      for (const el of hits) {
+        if (header.contains(el) || el.closest("#mobileNav")) continue
+        for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+          const tone = n.dataset?.headerTone
+          if (tone) return setOverDark(tone === "dark")
+          const m = getComputedStyle(n).backgroundColor.match(/rgba?\(([^)]+)\)/)
+          if (!m) continue
+          const [r, g, b, a = 1] = m[1].split(/[\s,/]+/).filter(Boolean).map(Number)
+          if (a > 0.5) return setOverDark((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.45)
+        }
+      }
+      setOverDark(false)
+    }
+    let probeFrame = 0
+    const scheduleProbe = () => {
+      if (probeFrame) return
+      probeFrame = requestAnimationFrame(() => {
+        probeFrame = 0
+        probe()
+      })
+    }
+    probe()
+    window.addEventListener("resize", scheduleProbe)
+    // A new page mounts after its exit animation: look again once it is there.
+    const settle = window.setTimeout(probe, 900)
+
     const handleScroll = () => {
       const y = window.scrollY
       setScrolled(y > SOLID_AT)
+      scheduleProbe()
 
       if (Math.abs(y - lastY) > DELTA) {
         if (y > lastY && y > REVEAL_AT) {
@@ -43,8 +86,13 @@ export default function Navbar() {
     }
 
     window.addEventListener("scroll", handleScroll, { passive: true })
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+    return () => {
+      window.removeEventListener("scroll", handleScroll)
+      window.removeEventListener("resize", scheduleProbe)
+      window.clearTimeout(settle)
+      if (probeFrame) cancelAnimationFrame(probeFrame)
+    }
+  }, [location.pathname])
 
   const menuRef = useRef(null)
   const menuCloseRef = useRef(null)
@@ -118,20 +166,26 @@ export default function Navbar() {
 
   // Transparent over the dark home hero until the user scrolls; frosted otherwise.
   // (Lumex's transparent → frosted-white-blur pattern, adapted to Ortex's theme tokens.)
-  const overHero = isHome && !scrolled
+  const overHero = overDark
   const inkClass = overHero ? "text-white" : "text-foreground"
 
   return (
     <>
+      {/* Same glass as the capnix.ai header: never a fill, only a backdrop
+          blur (28px, saturate 1.8) that appears once scrolled, a touch
+          darker over dark bands (0.92) and brighter over light ones (1.06).
+          The bar slides away on scroll-down and returns on scroll-up. */}
       <header
+        ref={headerRef}
         id="siteHeader"
         inert={mobileMenuOpen || undefined}
-        className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 will-change-transform ${
+        onFocusCapture={() => setHidden(false)}
+        className={`fixed top-0 left-0 w-full z-50 bg-transparent will-change-transform [transition:transform_400ms_cubic-bezier(0.4,0,0.2,1),backdrop-filter_250ms_cubic-bezier(0.22,1,0.36,1)] ${
           hidden && !mobileMenuOpen ? "-translate-y-full" : "translate-y-0"
         } ${
-          overHero
-            ? "bg-transparent"
-            : "bg-white border-b border-border/50"
+          scrolled
+            ? `backdrop-blur-[28px] backdrop-saturate-[1.8] ${overDark ? "backdrop-brightness-[0.92]" : "backdrop-brightness-[1.06]"}`
+            : ""
         }`}
       >
         <div className="lp-wrap">
@@ -142,7 +196,7 @@ export default function Navbar() {
               <img
                 src="/img/logo.svg"
                 alt="Ortex Industries"
-                className={`h-[30px] w-auto max-w-[220px] object-contain object-left transition-[filter] duration-300 ${
+                className={`site-logo h-[30px] w-auto max-w-[220px] object-contain object-left transition-[filter] duration-300 ${
                   overHero ? "brightness-0 invert" : ""
                 }`}
               />
@@ -172,31 +226,28 @@ export default function Navbar() {
             {/* Desktop Actions */}
             <div className="hidden lg:flex items-center gap-3">
               {/* WhatsApp Button */}
-              <a
+              <RollButton
                 href={whatsappLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Chat with us on WhatsApp"
                 title="Chat with us on WhatsApp"
-                className="px-5 py-2.5 font-medium text-[15px] text-[#071437] bg-whatsapp hover:brightness-95 rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer flex items-center gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                iconLeft={<WhatsAppIcon className="w-[18px] h-[18px] fill-current" />}
+                className="px-5 py-2.5 font-medium text-[15px] text-[#071437] bg-whatsapp hover:brightness-95 rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <WhatsAppIcon className="w-[18px] h-[18px] fill-current" />
                 WhatsApp
-              </a>
+              </RollButton>
 
-              <Link to="/quote"
+              <RollButton
+                to="/quote"
+                arrow={quoteCount === 0}
                 aria-label={quoteCount > 0 ? `Get quote, ${quoteCount} product${quoteCount > 1 ? "s" : ""} added` : undefined}
-                className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2f50e4] hover:bg-[#193ee4] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer flex items-center gap-1.5 group whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                Get quote
-                {quoteCount > 0 ? (
+                iconRight={quoteCount > 0 ? (
                   <span className="ml-0.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-white text-[#2f50e4] text-[12px] font-semibold grid place-items-center" aria-hidden="true">{quoteCount}</span>
-                ) : (
-                  <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M14.4301 5.92993L20.5001 11.9999L14.4301 18.0699"/>
-                    <path d="M3.5 12H20.33"/>
-                  </svg>
-                )}
-              </Link>
+                ) : null}
+                className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2f50e4] hover:bg-[#193ee4] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer !gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                Get Quote
+              </RollButton>
             </div>
 
             {/* Mobile Actions & Menu Toggle */}
@@ -301,14 +352,10 @@ export default function Navbar() {
         </nav>
 
         {/* CTA */}
-        <Link to="/quote" onClick={() => setMobileMenuOpen(false)}
-          className="mt-6 w-full bg-[#2f50e4] hover:bg-[#193ee4] text-white py-3.5 font-medium rounded-full transition-all duration-200 flex items-center justify-center gap-2 group">
-          {quoteCount > 0 ? `Your quote (${quoteCount})` : "Get quote"}
-          <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M14.4301 5.92993L20.5001 11.9999L14.4301 18.0699"/>
-            <path d="M3.5 12H20.33"/>
-          </svg>
-        </Link>
+        <RollButton arrow to="/quote" onClick={() => setMobileMenuOpen(false)}
+          className="mt-6 w-full bg-[#2f50e4] hover:bg-[#193ee4] text-white py-3.5 font-medium rounded-full transition-all duration-200">
+          {quoteCount > 0 ? `Your Quote (${quoteCount})` : "Get Quote"}
+        </RollButton>
       </div>
     </>
   )

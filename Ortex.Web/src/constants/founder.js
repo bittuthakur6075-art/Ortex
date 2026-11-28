@@ -14,8 +14,8 @@
  * in `name` / `title`. Optionally add `signatureImage` and `portrait`.
  */
 export const founderNote = {
-  name: "Louis Sharma",
-  title: "Owner, Ortex Industries",
+  name: "Ortex Industries",
+  title: "",
   body: "Every order that leaves our floor carries someone else's name, and we never forget that.\n\nWhen a school trusts us with its exam boards, or a hospital with the badges its staff wear every day, we are holding a small piece of their reputation. That is why everything is made in-house, why you see and approve a proof before a single piece is cut, and why every quotation is clear and every order comes with a GST invoice. No surprises in between.\n\nWe are a manufacturer that picks up the phone. If something is not right, tell us and we will make it right. Thank you for considering Ortex Industries. We would love to make something you are proud to hand out.",
   portrait: "",
 }

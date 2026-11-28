@@ -294,8 +294,8 @@ export default function Industries() {
       {/* Call to Action Section */}
       <PageCTA
         title="One supplier. Your whole sector, covered."
-        primary={{ to: "/contact", label: "Get in touch" }}
-        secondary={{ to: "/products", label: "Browse products" }}
+        primary={{ to: "/contact", label: "Get in Touch" }}
+        secondary={{ to: "/products", label: "Browse Products" }}
       >
         Tell us your industry and volumes. We will spec the right products, materials, and branding for your
         organisation.

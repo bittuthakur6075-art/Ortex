@@ -1,7 +1,8 @@
+import RollButton from "../components/ui/RollButton"
 import { useMemo, useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { useParams, Link, Navigate, useNavigate } from "react-router-dom"
-import { Add, Minus, Clock, Box, ArrowRight, Truck, ShieldTick, Gallery, DiscountShape, ReceiptText, Building3 } from "iconsax-react"
+import { Add, Minus, Clock, Box, Truck, ShieldTick, Gallery, DiscountShape, ReceiptText, Building3 } from "iconsax-react"
 import useDocumentMetadata from "../hooks/useDocumentMetadata"
 import useJsonLd from "../hooks/useJsonLd"
 import { categoryFaqs, buildProductSchema, productSeo, photosForCategory } from "../constants/categories"
@@ -204,21 +205,21 @@ export default function ProductDetail() {
               </dl>
 
               <div className="flex flex-wrap gap-3">
-                <Link
+                <RollButton
+                  arrow
                   to={`/quote?add=${product.id}`}
-                  className="px-7 py-3.5 bg-primary text-primary-foreground hover:brightness-110 font-semibold text-[15px] rounded-full inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98]"
+                  className="px-7 py-3.5 bg-primary text-primary-foreground hover:brightness-110 font-semibold text-[15px] rounded-full transition-all duration-200 active:scale-[0.98]"
                 >
                   Add to quote
-                  <ArrowRight size={18} color="currentColor" variant="Linear" aria-hidden="true" />
-                </Link>
-                <a
+                </RollButton>
+                <RollButton
                   href={whatsappLink(`Hi Ortex, I'd like a quote for ${product.name}.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-7 py-3.5 border border-border text-foreground hover:border-primary hover:text-primary font-semibold text-[15px] rounded-full inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98]"
+                  className="px-7 py-3.5 border border-border text-foreground hover:border-primary hover:text-primary font-semibold text-[15px] rounded-full transition-all duration-200 active:scale-[0.98]"
                 >
                   Chat on WhatsApp
-                </a>
+                </RollButton>
               </div>
               <QuickEnquiry product={product} category={entry.name} />
             </div>
@@ -309,8 +310,8 @@ export default function ProductDetail() {
 
       <PageCTA
         title={`${product.name}, quoted for your run`}
-        primary={{ to: `/quote?add=${product.id}`, label: "Get a quote" }}
-        secondary={{ to: `/contact?product=${encodeURIComponent(product.name)}`, label: "Ask a question" }}
+        primary={{ to: `/quote?add=${product.id}`, label: "Get a Quote" }}
+        secondary={{ to: `/contact?product=${encodeURIComponent(product.name)}`, label: "Ask a Question" }}
       >
         Tell us the quantity and your artwork, and our sales desk sends a formal GST quotation with a free digital mockup.
       </PageCTA>

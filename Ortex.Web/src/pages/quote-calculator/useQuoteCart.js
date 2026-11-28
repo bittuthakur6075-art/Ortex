@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom"
 import { loadQuoteCart, saveQuoteCart, qtyStep } from "../../lib/quoteCart"
 import { MAX_QUOTE_LINES } from "./helpers"
 
+const MAX_LINE_QTY = 10000000
+
 // Cart state for the RFQ builder. Cart is { [productId]: quantity }; lines are
 // derived against the current catalogue so stale ids drop out automatically.
 export default function useQuoteCart(productsList, isFresh) {
@@ -92,7 +94,9 @@ export default function useQuoteCart(productsList, isFresh) {
     return true
   }
   // Typed quantities accept "1,000" or "1 000": everything but digits is dropped.
-  const setQty = (id, qty) => setCart((c) => ({ ...c, [id]: Number(String(qty).replace(/\D/g, "")) || 0 }))
+  // Capped at ten million so a slipped key (or a pasted number) cannot put an
+  // absurd quantity on the quotation.
+  const setQty = (id, qty) => setCart((c) => ({ ...c, [id]: Math.min(MAX_LINE_QTY, Number(String(qty).replace(/\D/g, "")) || 0) }))
   const removeLine = (id) => setCart((c) => {
     const n = { ...c }
     delete n[id]

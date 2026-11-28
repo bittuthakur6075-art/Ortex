@@ -1,5 +1,6 @@
+import RollButton from "../components/ui/RollButton"
 import { Link } from "react-router-dom"
-import { ArrowRight, Home } from "../components/ui/Icons"
+import { Home } from "../components/ui/Icons"
 import useDocumentMetadata from "../hooks/useDocumentMetadata"
 
 export default function NotFound() {
@@ -13,7 +14,7 @@ export default function NotFound() {
     { to: "/products", label: "Products & services" },
     { to: "/work", label: "Our work" },
     { to: "/industries", label: "Industries we serve" },
-    { to: "/contact", label: "Contact us" },
+    { to: "/contact", label: "Contact Us" },
   ]
 
   return (
@@ -28,20 +29,20 @@ export default function NotFound() {
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-          <Link
+          <RollButton
             to="/"
-            className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-lg inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98]"
+            iconLeft={<Home className="h-4 w-4" aria-hidden="true" />}
+            className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-lg transition-all duration-200 active:scale-[0.98]"
           >
-            <Home className="h-4 w-4" aria-hidden="true" />
             Back to home
-          </Link>
-          <Link
+          </RollButton>
+          <RollButton
+            arrow
             to="/quote"
-            className="px-6 py-3 border-2 border-border hover:bg-muted text-foreground font-semibold rounded-lg inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98]"
+            className="px-6 py-3 border-2 border-border hover:bg-muted text-foreground font-semibold rounded-lg transition-all duration-200 active:scale-[0.98]"
           >
             Get a quote
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
+          </RollButton>
         </div>
 
         <nav aria-label="Helpful links" className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">

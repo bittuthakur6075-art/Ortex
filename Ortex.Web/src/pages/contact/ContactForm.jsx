@@ -1,6 +1,6 @@
+import RollButton from "../../components/ui/RollButton"
 import { motion } from "framer-motion"
 import { Link } from "react-router-dom"
-import { ArrowRight } from "../../components/ui/Icons"
 import { Clock, ShieldTick, TickCircle } from "iconsax-react"
 import { fadeUp, RevealWords } from "../../components/ui/Section"
 import SelectField from "./SelectField"
@@ -135,14 +135,14 @@ export default function ContactForm({ formData, errors, isSubmitting, handleChan
         </div>
 
         <div className="flex flex-col gap-4 items-start">
-          <button
+          <RollButton
             type="submit"
             disabled={isSubmitting}
-            className="group flex-shrink-0 w-full sm:w-auto px-8 py-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full inline-flex items-center justify-center gap-2 whitespace-nowrap transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
+            arrow={!isSubmitting}
+            className="flex-shrink-0 w-full sm:w-auto px-8 py-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-full whitespace-nowrap transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
           >
             {isSubmitting ? "Sending..." : "Send my enquiry"}
-            {!isSubmitting && <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />}
-          </button>
+          </RollButton>
           <p className="text-[14px] font-normal leading-relaxed text-[#4B5675]">
             By sending this enquiry, you agree to our{" "}
             <Link to="/terms" className="text-primary font-medium hover:underline">Terms</Link>{" "}

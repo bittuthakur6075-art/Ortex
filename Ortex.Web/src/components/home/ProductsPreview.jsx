@@ -1,3 +1,4 @@
+import RollButton from "../ui/RollButton"
 import { useRef, useState } from "react"
 import { motion, useMotionValue, useSpring } from "framer-motion"
 import { Link } from "react-router-dom"
@@ -20,14 +21,14 @@ const heroCards = [
   {
     eyebrow: "Premium products",
     title: "Custom made, start to finish.",
-    cta: "Browse products",
+    cta: "Browse Products",
     image: "/img/products-hero.avif",
     to: "/products",
   },
   {
     eyebrow: "OEM & white-label",
     title: "Your brand, built by us.",
-    cta: "Our services",
+    cta: "Our Services",
     image: "/img/hero-oem.avif",
     to: "/oem",
   },
@@ -94,6 +95,12 @@ export default function ProductsPreview() {
       image: entry.image || photo?.url || FALLBACK_IMAGE,
     }
   })
+
+  // Show only complete rows of four (all of them when there are fewer than
+  // four); a leftover row is replaced by the "See full products catalogue" button.
+  const fullCount = categories.length < 4 ? categories.length : categories.length - (categories.length % 4)
+  const shown = categories.slice(0, fullCount)
+  const hasMore = categories.length > fullCount
 
   // One shared cursor arrow for the whole cards area, so it glides continuously
   // from card to card (spring-trailed) instead of a per-card reset.
@@ -178,7 +185,7 @@ export default function ProductsPreview() {
 
           {/* Full category grid — same overlay style */}
           <div className="mt-[10px] grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-[10px]">
-            {categories.map((cat, idx) => (
+            {shown.map((cat, idx) => (
               <motion.div
                 key={cat.slug}
                 {...fadeUp}
@@ -189,11 +196,24 @@ export default function ProductsPreview() {
                   to={`/products/${cat.slug}`}
                   image={cat.image}
                   title={cat.name}
-                  cta="View products"
+                  cta="View Products"
                 />
               </motion.div>
             ))}
           </div>
+
+          {/* Only full rows of four are shown; the rest live on the catalogue page. */}
+          {hasMore && (
+            <div className="mt-10 flex justify-center">
+              <RollButton
+                arrow
+                to="/products"
+                className="btn btn-primary !gap-3 !rounded-full !px-7 !py-4 !text-[16px]"
+              >
+                View All Products
+              </RollButton>
+            </div>
+          )}
 
           {/* Shared cursor-following arrow (spring-trailed) */}
           <motion.span

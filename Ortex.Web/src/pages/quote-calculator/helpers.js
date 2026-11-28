@@ -1,6 +1,7 @@
 import { Box, Diamonds, Personalcard, Medal, ClipboardText, Gift } from "iconsax-react"
 import { PRODUCTS } from "../../constants/products"
 import { PRODUCT_CATEGORIES, photosForCategory } from "../../constants/categories"
+import { nameError, emailError, phoneError, cityError } from "../../lib/validators"
 
 const FALLBACK_IMAGE = "/img/welcome-workshop.avif"
 
@@ -44,6 +45,13 @@ export const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
+// The latest "needed by" date the form accepts (two years out), as YYYY-MM-DD.
+export const maxNeededByISO = () => {
+  const d = new Date()
+  d.setFullYear(d.getFullYear() + 2)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
+}
+
 // Field order on the form, so a failed submit can focus the first problem.
 export const FIELD_ORDER = ["name", "email", "phone", "company", "city", "neededBy"]
 
@@ -51,17 +59,17 @@ export const FIELD_ORDER = ["name", "email", "phone", "company", "city", "needed
 // keyed by field name; empty when the form is valid.
 export const validateContactData = (contactData) => {
   const e = {}
-  if (!contactData.name.trim()) e.name = "Name is required"
-  if (!contactData.email.trim()) e.email = "Email is required"
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactData.email.trim())) e.email = "Please enter a valid email address"
-  // Any of +, spaces, dashes and brackets around 10 to 15 digits:
-  // "+91 98765 43210", "098765-43210", "(022) 2345 6789".
-  const digits = contactData.phone.replace(/\D/g, "")
-  if (!contactData.phone.trim()) e.phone = "Phone number is required"
-  else if (!/^\+?[\d\s\-()]+$/.test(contactData.phone.trim()) || digits.length < 10 || digits.length > 15) {
-    e.phone = "Please enter a valid phone number"
-  }
+  const name = nameError(contactData.name)
+  if (name) e.name = name
+  const email = contactData.email.trim() ? emailError(contactData.email) : "Email is required"
+  if (email) e.email = email
+  const phone = phoneError(contactData.phone)
+  if (phone) e.phone = phone
+  // Optional, but when given it has to be a place.
+  const city = cityError(contactData.city)
+  if (city) e.city = city
   if (contactData.neededBy && contactData.neededBy < todayISO()) e.neededBy = "Pick today or a later date"
+  else if (contactData.neededBy && contactData.neededBy > maxNeededByISO()) e.neededBy = "Pick a date within the next two years"
   return e
 }
 

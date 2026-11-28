@@ -43,7 +43,7 @@ export default function Privacy() {
       <div className="hero-in space-y-8">
         <div>
           <h1 className="text-4xl font-bold tracking-tight text-foreground">Privacy Policy</h1>
-          <p className="mt-2 text-muted-foreground">Last updated: 24 October 2026</p>
+          <p className="mt-2 text-muted-foreground">Last updated: 28 November 2026</p>
         </div>
 
         <p className="text-foreground leading-relaxed text-base">
@@ -72,7 +72,7 @@ export default function Privacy() {
           <div className="bg-secondary p-4 rounded-lg border border-border text-sm">
             <p className="font-semibold text-foreground">Ortex Industries Compliance Office</p>
             <p className="text-muted-foreground mt-1">Email: <a href="mailto:sales@ortexindustries.in" className="text-primary hover:underline font-medium">sales@ortexindustries.in</a></p>
-            <p className="text-muted-foreground">Address: Custom Manufacturing Division, New Delhi, India</p>
+            <p className="text-muted-foreground">Address: Janakpuri, Delhi, India</p>
           </div>
         </div>
       </div>

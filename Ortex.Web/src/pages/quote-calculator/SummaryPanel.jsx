@@ -1,5 +1,6 @@
 import { Box, ShoppingCart, Trash, Clock } from "iconsax-react"
-import { ArrowRight, AlertTriangle } from "../../components/ui/Icons"
+import { AlertTriangle } from "../../components/ui/Icons"
+import RollButton from "../../components/ui/RollButton"
 import { useRef } from "react"
 import QtyStepper from "./QtyStepper"
 import { keepFocusIn } from "./helpers"
@@ -15,8 +16,8 @@ export default function SummaryPanel({
   const remove = (id) => { removeLine(id); keepFocusIn(panelRef.current) }
   const bump = (id, dir) => { bumpQty(id, dir); keepFocusIn(panelRef.current) }
   return (
-    <div ref={panelRef} className={bare ? "" : "bg-card border border-[#EBEDF3] rounded-2xl p-6"}>
-      <div className="flex items-center gap-2 mb-5">
+    <div ref={panelRef} className={bare ? "" : "bg-card border border-[#EBEDF3] rounded-2xl p-6 flex flex-col max-h-[calc(100dvh-7rem)]"}>
+      <div className="flex items-center gap-2 mb-5 shrink-0">
         <ShoppingCart size={22} variant="Bulk" color="currentColor" className="text-primary" aria-hidden="true" />
         <h2 className="text-[18px] font-semibold text-foreground">Your quote</h2>
         {lines.length > 0 && (
@@ -38,6 +39,9 @@ export default function SummaryPanel({
         </div>
       ) : (
         <>
+          {/* The sticky panel is never taller than the screen: the list scrolls
+              inside it and the dispatch note and button below stay in view. */}
+          <div className={bare ? "" : "min-h-0 flex-1 overflow-y-auto overscroll-contain -mr-2 pr-2"} data-lenis-prevent>
           <ul className="space-y-4">
             {lines.map((l) => (
               <li key={l.product.id} className="border-b border-[#EBEDF3] pb-4 last:border-0 last:pb-0">
@@ -67,7 +71,9 @@ export default function SummaryPanel({
               </li>
             ))}
           </ul>
+          </div>
 
+          <div className="shrink-0">
           {maxLeadTime > 0 && (
             <div className="mt-5 flex items-start gap-2.5 rounded-xl bg-[#F4F6F8] px-3.5 py-3">
               <Clock size={18} variant="Bulk" color="currentColor" className="text-primary shrink-0 mt-0.5" aria-hidden="true" />
@@ -79,14 +85,15 @@ export default function SummaryPanel({
           )}
 
           {!compact && step === 1 && (
-            <button
-              type="button"
+            <RollButton
+              arrow
               onClick={onContinue}
-              className="mt-5 w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3.5 font-semibold rounded-full flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              className="mt-5 w-full bg-primary hover:bg-primary/90 text-primary-foreground py-3.5 font-semibold rounded-full transition-colors cursor-pointer"
             >
-              Continue to details <ArrowRight className="h-4 w-4" />
-            </button>
+              Continue to details
+            </RollButton>
           )}
+          </div>
         </>
       )}
     </div>

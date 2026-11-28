@@ -1,9 +1,9 @@
+import RollButton from "../components/ui/RollButton"
 import { useState } from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import { Link } from "react-router-dom"
 import {
   Add, Minus, ClipboardText, Colorfilter, Category, Truck,
-  Building3, ReceiptText, ShieldTick, ArrowRight,
+  Building3, ReceiptText, ShieldTick,
 } from "iconsax-react"
 import useDocumentMetadata from "../hooks/useDocumentMetadata"
 import useJsonLd from "../hooks/useJsonLd"
@@ -358,22 +358,22 @@ export default function FAQ() {
                   Send your requirement and a real person replies within one working day, with a formal GST quotation.
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <Link
+                  <RollButton
+                    arrow
                     to="/contact"
-                    className="px-7 py-3.5 bg-white text-foreground hover:bg-white/90 font-semibold text-[15px] rounded-full inline-flex items-center gap-2 transition-all duration-200 active:scale-[0.98]"
+                    className="px-7 py-3.5 bg-white text-foreground hover:bg-white/90 font-semibold text-[15px] rounded-full transition-all duration-200 active:scale-[0.98]"
                   >
                     Contact us
-                    <ArrowRight size={18} color="currentColor" variant="Linear" aria-hidden="true" />
-                  </Link>
-                  <a
+                  </RollButton>
+                  <RollButton
                     href={whatsappLink("Hi Ortex Industries, I have a question about a custom order.")}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-7 py-3.5 bg-whatsapp text-[#071437] hover:brightness-95 font-semibold text-[15px] rounded-full inline-flex items-center gap-2.5 transition-all duration-200 active:scale-[0.98]"
+                    iconLeft={<WhatsAppIcon className="w-4 h-4 fill-current" />}
+                    className="px-7 py-3.5 bg-whatsapp text-[#071437] hover:brightness-95 font-semibold text-[15px] rounded-full !gap-2.5 transition-all duration-200 active:scale-[0.98]"
                   >
-                    <WhatsAppIcon className="w-4 h-4 fill-current" />
                     Chat on WhatsApp
-                  </a>
+                  </RollButton>
                 </div>
               </motion.div>
             </div>

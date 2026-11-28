@@ -1,3 +1,4 @@
+import RollButton from "../components/ui/RollButton"
 import { useState, useMemo, useRef, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
@@ -6,7 +7,6 @@ import { validateArtwork, uploadArtwork, artworkPath } from "../lib/uploads"
 import { whatsappLink } from "../constants/site"
 import { getLenis } from "../hooks/useSmoothScroll"
 import useDocumentMetadata from "../hooks/useDocumentMetadata"
-import { ArrowRight } from "../components/ui/Icons"
 import { validateContactData, FIELD_ORDER, MAX_QUOTE_LINES } from "./quote-calculator/helpers"
 import useQuoteCatalogue from "./quote-calculator/useQuoteCatalogue"
 import useQuoteCart from "./quote-calculator/useQuoteCart"
@@ -388,10 +388,10 @@ export default function QuoteCalculator() {
               </span>
               <span className="block text-[12px] opacity-70 underline underline-offset-2">Review quote</span>
             </button>
-            <button type="button" onClick={continueToDetails}
-              className="flex-none px-5 py-3 rounded-full bg-primary text-primary-foreground font-semibold text-[14px] inline-flex items-center gap-2 whitespace-nowrap cursor-pointer">
-              Continue <ArrowRight className="h-4 w-4" />
-            </button>
+            <RollButton arrow onClick={continueToDetails}
+              className="flex-none px-5 py-3 rounded-full bg-primary text-primary-foreground font-semibold text-[14px] whitespace-nowrap cursor-pointer">
+              Continue
+            </RollButton>
           </div>
         </div>
       )}

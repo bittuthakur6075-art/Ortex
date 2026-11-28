@@ -102,13 +102,15 @@ export default function CallPanel({ call }) {
           {view === "error" && (
             <motion.div key="error" {...fadeUp()} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="flex flex-col items-center px-6 pb-6 text-center">
               <AnuAvatar mood="error" size={132} />
-              <h3 className="mt-2 text-[19px] font-semibold tracking-tight">{errorTitle}</h3>
-              <p className="mt-1.5 max-w-[300px] text-[14px] leading-relaxed text-white/60">{errorMsg || "Something went wrong. Please try again."}</p>
-              <div className="mt-6 grid w-full grid-cols-2 gap-2.5">
-                <motion.button data-anu-primary whileTap={{ scale: 0.97 }} onClick={start} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-zinc-900 transition hover:bg-white/90">
+              <h3 className="mt-4 text-[20px] font-semibold tracking-tight">{errorTitle}</h3>
+              <p className="mt-2 max-w-[320px] text-[14px] leading-relaxed text-white/60">{errorMsg || "Something went wrong. Please try again."}</p>
+              {/* Stacked, not side by side: at this width two labelled pills
+                  left "Chat on WhatsApp" with no room to breathe. */}
+              <div className="mt-7 flex w-full flex-col gap-3">
+                <motion.button data-anu-primary whileTap={{ scale: 0.98 }} onClick={start} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white text-[15px] font-semibold text-zinc-900 transition hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d16]">
                   <Refresh2 size={18} variant="Linear" color="currentColor" /> Try again
                 </motion.button>
-                <a href={whatsappLink(`Hello Ortex team, I tried to speak with ${ASSISTANT_NAME} on your website and would like a quotation.`)} target="_blank" rel="noreferrer" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white/10 text-[15px] font-semibold text-white transition hover:bg-white/15">
+                <a href={whatsappLink(`Hello Ortex team, I tried to speak with ${ASSISTANT_NAME} on your website and would like a quotation.`)} target="_blank" rel="noreferrer" className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-white/10 text-[15px] font-semibold text-white transition hover:bg-white/[0.16] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0c0d16]">
                   <Whatsapp size={18} variant="Bold" color="#4ADE80" /> Chat on WhatsApp
                 </a>
               </div>
@@ -145,7 +147,7 @@ function Header({ view, status, seconds, onMinimize, onClose }) {
       </div>
       <div className="min-w-0 flex-1 leading-tight">
         <p className="text-[16px] font-semibold">{ASSISTANT_NAME}</p>
-        <p className="truncate text-[13px] text-white/50">Product consultant, Ortex · Hindi & English</p>
+        <p className="line-clamp-2 text-[12.5px] leading-snug text-white/50">Product consultant, Ortex · Hindi &amp; English</p>
       </div>
 
       <AnimatePresence>
@@ -265,7 +267,7 @@ function SoundPrompt({ onUnlock }) {
           transition={{ duration: 1.6, repeat: Infinity, ease: "easeOut" }}
         />
         <VolumeHigh size={20} variant="Bold" color="currentColor" />
-        Turn on sound
+        Tap to hear Alisha
       </motion.button>
     </div>
   )

@@ -1,3 +1,4 @@
+import RollButton from "../components/ui/RollButton"
 import { useState, useMemo, useCallback } from "react"
 import { AnimatePresence } from "framer-motion"
 import { X } from "../components/ui/Icons"
@@ -202,13 +203,12 @@ export default function Work() {
 
           {visibleCount < filtered.length && (
             <div className="text-center mt-12">
-              <button
-                type="button"
+              <RollButton
                 onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
                 className="px-6 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer"
               >
                 Load more
-              </button>
+              </RollButton>
               <p className="text-sm text-[#4B5675] mt-4">
                 Showing {visible.length} of {filtered.length}
               </p>

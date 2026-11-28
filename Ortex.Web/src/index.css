@@ -349,6 +349,200 @@ a:hover > .roll-text .roll-char {
   }
 }
 
+/* First-visit logo intro (components/layout/IntroLoader.jsx), after
+ * onething.design. Timeline, in seconds:
+ *   0.15-0.8  logo pieces rise one by one, big, in the middle of white
+ *   1.10-1.85 logo glides up and shrinks onto the header logo's spot
+ *   1.15-1.85 white curtain lifts away
+ *   1.85      header logo shows; 1.9 the overlay is gone
+ * Pure CSS with fill-mode "both", so it needs no script to finish. */
+.intro-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  animation: intro-gone 0.01s linear 1.9s forwards;
+}
+.intro-skip .intro-loader {
+  display: none;
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
+  }
+}
+.intro-loader__bg {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  animation: intro-curtain 0.7s cubic-bezier(0.39, 0.575, 0.565, 1) 1.15s both;
+}
+@keyframes intro-curtain {
+  to {
+    transform: translateY(-100%);
+  }
+}
+.intro-loader__logo {
+  transform-origin: left center;
+  animation: intro-logo-move 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both;
+}
+.intro-loader__logo.is-on-dark {
+  animation:
+    intro-logo-move 0.75s cubic-bezier(0.22, 1, 0.36, 1) 1.1s both,
+    intro-logo-tone 0.5s ease 1.25s both;
+}
+@keyframes intro-logo-move {
+  from {
+    transform: translateY(calc(50vh - 35px)) scale(2.2);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (min-width: 768px) {
+  @keyframes intro-logo-move {
+    from {
+      transform: translateY(calc(50vh - 35px)) scale(2.8);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+@keyframes intro-logo-tone {
+  to {
+    filter: brightness(0) invert(1);
+  }
+}
+.intro-loader__logo path {
+  transform: translateY(115%);
+  animation: intro-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(0.15s + var(--i) * 0.07s) forwards;
+}
+@keyframes intro-rise {
+  to {
+    transform: none;
+  }
+}
+/* The header logo waits for the hand-over. */
+html:not(.intro-skip) .site-logo {
+  animation: intro-logo-show 0.01s linear 1.85s both;
+}
+@keyframes intro-logo-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-loader {
+    display: none;
+  }
+  html:not(.intro-skip) .site-logo {
+    animation: none;
+  }
+}
+
+/* RollButton (components/ui/RollButton.jsx): the label rolls up through a
+ * one-line window and the arrow passes through to the right. Timings measured
+ * from onething.design: about 0.25s in, 0.13s out. */
+.roll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.roll-btn__label {
+  display: inline-block;
+  height: 1.4em;
+  line-height: 1.4;
+  overflow: clip;
+  vertical-align: middle;
+}
+.roll-btn__text {
+  display: block;
+  transition: transform 0.13s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.roll-btn__text::after {
+  content: attr(data-label);
+  display: block;
+}
+.roll-btn__arrow {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  overflow: clip;
+  flex: none;
+}
+.roll-btn__track {
+  display: flex;
+  width: 36px;
+  height: 18px;
+  /* Rest: the second arrow is in view; the first waits on the left. */
+  transform: translateX(-18px);
+  transition: transform 0.13s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.roll-btn:not(:disabled):hover .roll-btn__text,
+.roll-btn:not(:disabled):focus-visible .roll-btn__text {
+  transform: translateY(-50%);
+  transition-duration: 0.25s;
+}
+.roll-btn:not(:disabled):hover .roll-btn__track,
+.roll-btn:not(:disabled):focus-visible .roll-btn__track {
+  /* Track moves right: the resting arrow exits, the copy enters from the left. */
+  transform: translateX(0);
+  transition-duration: 0.3s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .roll-btn__text,
+  .roll-btn__track {
+    transition: none;
+  }
+  .roll-btn:hover .roll-btn__text,
+  .roll-btn:focus-visible .roll-btn__text {
+    transform: none;
+  }
+  .roll-btn:hover .roll-btn__track,
+  .roll-btn:focus-visible .roll-btn__track {
+    transform: translateX(-18px);
+  }
+}
+
+/* Scroll progress bar under the header. Pure CSS scroll-driven animation, so
+ * it costs no JS and simply does not show where unsupported. */
+.scroll-progress {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 55;
+    pointer-events: none;
+    background: hsl(var(--primary));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+    animation: scroll-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+@keyframes scroll-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    animation: none;
+  }
+}
+
 /* Infinite Marquee Animation */
 @keyframes marquee {
   0% {

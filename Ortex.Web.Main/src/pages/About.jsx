@@ -74,7 +74,7 @@ export default function About() {
       <Section>
         <motion.figure {...fadeUp} className="lp-wrap max-w-3xl text-center">
           <span className="block text-[14px] font-semibold text-primary tracking-[0.22em] uppercase mb-6">
-            A note from our owner
+            A note from us
           </span>
           <blockquote className="flex flex-col gap-5">
             {FOUNDER.paragraphs.map((para, idx) => (
@@ -90,7 +90,9 @@ export default function About() {
           </blockquote>
           <figcaption className="mt-10">
             <span className="block text-[17px] font-semibold text-foreground">{FOUNDER.name}</span>
-            <span className="block text-[14px] text-[#78829D] mt-0.5">{FOUNDER.title}</span>
+            {FOUNDER.title && (
+              <span className="block text-[14px] text-[#78829D] mt-0.5">{FOUNDER.title}</span>
+            )}
           </figcaption>
         </motion.figure>
       </Section>
@@ -140,8 +142,8 @@ export default function About() {
 
       <PageCTA
         title="Let's make something together"
-        primary={{ to: "/contact", label: "Talk to our team" }}
-        secondary={{ to: "/portfolio", label: "See our work" }}
+        primary={{ to: "/contact", label: "Talk to Our Team" }}
+        secondary={{ to: "/portfolio", label: "See Our Work" }}
       >
         Share your idea, quantity and deadline, and we will tell you exactly how we would make it.
       </PageCTA>

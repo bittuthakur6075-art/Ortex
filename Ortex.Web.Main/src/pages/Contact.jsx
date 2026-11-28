@@ -55,8 +55,8 @@ export default function Contact() {
 
       <PageCTA
         title="See it before you order"
-        primary={{ to: "/portfolio", label: "View our portfolio" }}
-        secondary={{ to: "/products", label: "Browse products" }}
+        primary={{ to: "/portfolio", label: "View Our Portfolio" }}
+        secondary={{ to: "/products", label: "Browse Products" }}
       >
         Real products from our floor, made for clients across India.
       </PageCTA>

@@ -69,8 +69,8 @@ export default function Contact() {
       {/* Closing CTA */}
       <PageCTA
         title="See it before you say it"
-        primary={{ to: "/products", label: "Browse products" }}
-        secondary={{ to: "/work", label: "View our work" }}
+        primary={{ to: "/products", label: "Browse Products" }}
+        secondary={{ to: "/work", label: "View Our Work" }}
       >
         The full catalogue and real production shots, straight off the Ortex factory floor.
       </PageCTA>

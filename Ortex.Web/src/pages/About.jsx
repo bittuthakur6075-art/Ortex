@@ -415,8 +415,8 @@ export default function About() {
       {/* Call to Action Section */}
       <PageCTA
         title="Skip the middleman. Come to the maker."
-        primary={{ to: "/quote", label: "Get a quote" }}
-        secondary={{ to: "/contact", label: "Contact us" }}
+        primary={{ to: "/quote", label: "Get a Quote" }}
+        secondary={{ to: "/contact", label: "Contact Us" }}
       >
         Design, production, and branding under one roof. On-spec, on time, from first proof to final dispatch.
       </PageCTA>

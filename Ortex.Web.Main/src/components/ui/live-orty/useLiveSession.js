@@ -90,13 +90,17 @@ const OUTPUT_GAIN = 0.9
 // would trap a customer who simply wants to go.
 const MAX_END_REFUSALS = 1
 // Marks that this browser session has already been offered a call.
-const AUTO_OPEN_KEY = "ortex_anu_autocall"
+// Set when the visitor closes her window: from then on, this browser session only
+// gets the button. Without it she opens by herself on every fresh page load.
+const AUTO_OPEN_KEY = "ortex_anu_dismissed"
+// How long after the page loads Alisha opens on her own (once per browser session).
+const AUTO_OPEN_MS = 8000
 // The Live model never speaks on its own: if the customer goes quiet it waits
 // for ever, and the line sits open in dead air until the server's time limit.
 // After this long with nobody talking the page nudges her (a hidden turn) to
 // ask once more; after a second silence, to close politely; after a third,
 // the page hangs up itself.
-const IDLE_NUDGE_MS = 12000
+const IDLE_NUDGE_MS = 18000
 const IDLE_NUDGES = [
   "(The customer has said nothing for a while. Do not repeat your last question word for word: ask once more, in shorter and simpler words, in the language of the call, whether they can hear you and what they need.)",
   "(Still no reply from the customer. In one or two warm sentences: if you have their WhatsApp number, say the team will follow up there; otherwise say they can call again from the website any time. Then say goodbye and call end_call with reason customer_busy.)",
@@ -164,9 +168,18 @@ function nextStep(check, confirmed) {
   return `Confirmed and saved. Tell the customer the team will send the free mockup and quotation on WhatsApp, usually within ${TERMS.quoteTurnaround}. Then ASK whether they need anything else and WAIT for their answer. If they raise anything, handle it and ask again. Only when they have nothing further, say a short warm goodbye and call end_call with reason completed.`
 }
 
-// Why end_call should be refused, or null when the call may end.
-function endBlocker(reason, details) {
-  if (reason !== "completed") return null
+// Why end_call should be refused, or null when the call may end. Leaving early
+// ("busy", "declined", "not relevant") cannot be checked, but a hang-up before the
+// customer has said anything real is almost always the model giving up too soon:
+// it is sent back once to ask.
+const MIN_HEARD_WORDS = 6
+function endBlocker(reason, details, heardWords = MIN_HEARD_WORDS) {
+  if (reason !== "completed") {
+    if (!details && heardWords < MIN_HEARD_WORDS && reason !== "support_request") {
+      return "Do not end yet: the customer has barely said anything. Ask once, warmly and in simpler words, what they are looking for, and end the call only if they say again that they are busy or not interested."
+    }
+    return null
+  }
   if (!details) {
     return "Do not end yet: the customer's name and WhatsApp number are not saved. Ask for them, explaining that the team sends the free mockup and quotation on WhatsApp. If the customer does not want to share, call end_call with reason customer_declined."
   }
@@ -255,6 +268,12 @@ export function useLiveSession() {
   const secondsRef = useRef(0)
   const endWantedRef = useRef(false)
   const endRefusalsRef = useRef(0)
+  // Her greeting, held back while the browser keeps the sound off (a call opened
+  // by the timer has no click behind it). Sent the moment sound comes on, so the
+  // visitor hears her start from the first word, not the middle or nothing.
+  const openerWaitRef = useRef(null)
+  // Words the customer has actually said this call, for the early-exit check.
+  const heardWordsRef = useRef(0)
   // The server sent goAway: the socket closing after it is the call ending.
   const goAwayRef = useRef(false)
   const callLeadRef = useRef(null)
@@ -317,6 +336,7 @@ export function useLiveSession() {
   const stop = useCallback(() => {
     clearInterval(timerRef.current)
     dropGestureRef.current?.()
+    openerWaitRef.current = null
     dropGestureRef.current = null
     unwatchCatalogueRef.current?.()
     unwatchCatalogueRef.current = null
@@ -634,7 +654,8 @@ export function useLiveSession() {
         if (fc.name === "find_past_work") response = findPastWork(catalogueRef.current, String(fc.args?.query || ""))
         if (fc.name === "capture_lead") response = captureLead(fc.args || {})
         if (fc.name === "end_call") {
-          const blocker = endBlocker(String(fc.args?.reason || "completed"), callLeadRef.current)
+          // After the silence watch has already asked twice, her goodbye is what it asked for: let it end.
+          const blocker = idleNudgesRef.current >= 2 ? null : endBlocker(String(fc.args?.reason || "completed"), callLeadRef.current, heardWordsRef.current)
           if (blocker && endRefusalsRef.current < MAX_END_REFUSALS) {
             endRefusalsRef.current += 1
             response = { ok: false, ended: false, next: blocker }
@@ -672,6 +693,7 @@ export function useLiveSession() {
     const said = sc.outputTranscription?.text
     if (heard) {
       inBufRef.current += heard
+      heardWordsRef.current += heard.trim().split(/\s+/).filter(Boolean).length
       pushCaption("you", heard)
       heardAtRef.current = performance.now()
       toolSinceHeardRef.current = false
@@ -743,7 +765,9 @@ export function useLiveSession() {
     blockedSecsRef.current = 0
     turnDoneRef.current = true
     endRefusalsRef.current = 0
+    heardWordsRef.current = 0
     goAwayRef.current = false
+    openerWaitRef.current = null
     idleNudgesRef.current = 0
     callIdRef.current = newCallId()
     recPathRef.current = null
@@ -770,7 +794,7 @@ export function useLiveSession() {
     try {
       // Autoplay policy: the audio contexts are created BEFORE the first await,
       // so when a click started the call, that click is still the gesture
-      // Chrome requires and Anu is audible. A call auto-opened on the 5s timer
+      // Chrome requires and Anu is audible. A call auto-opened on the 8s timer
       // has no gesture: its output starts suspended, `audioBlocked` goes true
       // and the panel asks for one tap. Any click or key on the page also
       // unlocks it.
@@ -784,6 +808,12 @@ export function useLiveSession() {
       const syncBlocked = () => setAudioBlocked(out.state === "suspended")
       out.onstatechange = () => {
         syncBlocked()
+        // Sound is on: now she can greet them.
+        if (out.state === "running" && openerWaitRef.current) {
+          const greet = openerWaitRef.current
+          openerWaitRef.current = null
+          greet()
+        }
         if (import.meta.env.DEV) console.info("[Anu] audio output:", out.state)
       }
       // Dev-only: type `__anu` in the console to see whether Anu's audio is
@@ -985,12 +1015,18 @@ export function useLiveSession() {
       // Orty greets first, before the visitor says anything. If the customer has
       // spoken to Anu before (within the memory window), resume with what we know
       // instead of a cold open, so reopening the panel does not forget the quote.
-      try {
-        session.sendClientContent({
-          turns: [{ role: "user", parts: [{ text: buildOpener(memory) }] }],
-          turnComplete: true,
-        })
-      } catch { /* ignore */ }
+      const greet = () => {
+        try {
+          session.sendClientContent({
+            turns: [{ role: "user", parts: [{ text: buildOpener(memory) }] }],
+            turnComplete: true,
+          })
+        } catch { /* ignore */ }
+      }
+      // With the sound held by the browser she would greet into silence and be
+      // finished before the visitor taps "Turn on sound": wait for the tap.
+      if (outCtxRef.current?.state === "suspended") openerWaitRef.current = greet
+      else greet()
 
       const inAnalyser = inCtxRef.current.createAnalyser()
       inAnalyser.fftSize = 256
@@ -1068,6 +1104,7 @@ export function useLiveSession() {
   const endCall = useCallback(() => finish(), [finish])
   // Close the panel entirely (from the summary or an error) back to the launcher.
   const dismiss = useCallback(() => {
+    try { sessionStorage.setItem(AUTO_OPEN_KEY, String(Date.now())) } catch { /* storage blocked */ }
     stop()
     setOpen(false); setMinimized(false); setEnded(null); setErrorMsg("")
     setShowLauncher(true)
@@ -1093,11 +1130,10 @@ export function useLiveSession() {
       }
       try {
         if (sessionStorage.getItem(AUTO_OPEN_KEY)) { setShowLauncher(true); return }
-        sessionStorage.setItem(AUTO_OPEN_KEY, String(Date.now()))
       } catch { /* private mode or blocked storage: fall through and open */ }
       setOpen(true)
       start()
-    }, 5000)
+    }, AUTO_OPEN_MS)
     return () => window.clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

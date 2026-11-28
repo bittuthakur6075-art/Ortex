@@ -1,3 +1,4 @@
+import RollButton from "../../components/ui/RollButton"
 import { useRef } from "react"
 import { Box, Category, Timer1 } from "iconsax-react"
 import { Plus, Search, X } from "../../components/ui/Icons"
@@ -93,10 +94,10 @@ export default function ProductPicker({
           <p className="text-[16px] font-semibold text-foreground">No products match{query.trim() ? <> “{query.trim()}”</> : ""}.</p>
           <p className="mt-1 text-[14px] text-[#4B5675]">Try another word, or tell us what you need in the notes on the next step. We make custom items too.</p>
           {hasFilter && (
-            <button type="button" onClick={clearFilters}
+            <RollButton onClick={clearFilters}
               className="mt-5 px-5 py-2.5 rounded-full border border-border hover:border-foreground/40 text-foreground font-semibold cursor-pointer">
               Clear filters
-            </button>
+            </RollButton>
           )}
         </div>
       ) : (

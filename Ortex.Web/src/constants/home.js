@@ -1,10 +1,11 @@
 import {
   Setting2, Slider,
   Box,
-  Building, Teacher, Bank, Calendar, Building3,
+  Teacher, Bank, Building3,
   Award, Document, Flash,
-  Activity, VolumeHigh, Heart, Bag,
+  VolumeHigh, Heart,
   Truck,
+  Gift, Hospital, Ticket, Shop, Coffee, Building4,
 } from "iconsax-react"
 import { photosData } from "./photos"
 
@@ -49,18 +50,18 @@ export const capabilities = [
 ]
 
 export const featuredIndustries = [
-  { icon: Building, title: "Corporate Gifting" },
-  { icon: Teacher, title: "Schools & Colleges" },
-  { icon: Bank, title: "Government & PSUs" },
-  { icon: Activity, title: "Hospitals & Pharma" },
-  { icon: Calendar, title: "Events & Exhibitions" },
-  { icon: VolumeHigh, title: "Promo & Ad Agencies" },
-  { icon: Heart, title: "NGOs & Trusts" },
-  { icon: Bag, title: "Retail & Brands" },
-  { icon: Building, title: "Startups & SMEs" },
-  { icon: Building, title: "Hotels & Hospitality" },
-  { icon: Bag, title: "Resellers & OEM" },
-  { icon: Calendar, title: "Real Estate" },
+  { icon: Gift, title: "Corporate Gifting", description: "Branded gifts and kits for staff, clients and festive seasons, made to your quantity." },
+  { icon: Teacher, title: "Schools & Colleges", description: "Medals, trophies, lanyards and ID accessories for institutions and annual days." },
+  { icon: Bank, title: "Government & PSUs", description: "Tender-ready branded items with clear specifications and documented delivery." },
+  { icon: Hospital, title: "Hospitals & Pharma", description: "Branded stationery, kits and giveaways for clinics, camps and medical events." },
+  { icon: Ticket, title: "Events & Exhibitions", description: "Event badges, signage, lanyards and giveaways, delivered ahead of the date." },
+  { icon: VolumeHigh, title: "Promo & Ad Agencies", description: "A dependable production partner for your client campaigns, at agency volumes." },
+  { icon: Heart, title: "NGOs & Trusts", description: "Branded merchandise for drives and donor recognition, within a set budget." },
+  { icon: Shop, title: "Retail & Brands", description: "Branded packaging, display pieces and merchandise that carry your identity." },
+  { icon: Flash, title: "Startups & SMEs", description: "Small first orders, with room to grow into larger runs as you scale." },
+  { icon: Coffee, title: "Hotels & Hospitality", description: "Room and guest items, key tags and signage in your property’s style." },
+  { icon: Box, title: "Resellers & OEM", description: "White-label and OEM production to your artwork, specifications and packaging." },
+  { icon: Building4, title: "Real Estate", description: "Site signage, branded handover gifts and launch-event items for projects." },
 ]
 
 export const steps = [

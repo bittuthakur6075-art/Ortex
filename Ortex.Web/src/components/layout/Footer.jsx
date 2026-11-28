@@ -10,6 +10,15 @@ import "./Footer.css"
 // oxlint-disable-next-line no-undef
 const BUILD_YEAR = __BUILD_YEAR__
 
+// Footer-only short form of a category name, so each link fits on one line.
+// The real name (from the console) is still used on pages and in the sitemap.
+const shortName = (name) =>
+  name
+    .replace(/^Custom\s+/i, "")
+    .replace(/\s+and\s+/gi, " & ")
+    .replace(/\s+(Products|Services)$/i, "")
+    .replace(/\s+for Schools$/i, "")
+
 export default function Footer() {
   // The build year on the server and in the first client render, so hydration
   // matches; the visitor's own year after mount (a December build is read in
@@ -57,7 +66,15 @@ export default function Footer() {
                 <span aria-hidden="true">·</span>
                 <a href={`tel:${CONTACT.phoneSecondary.replace(/[^\d+]/g, "")}`}>{CONTACT.phoneSecondary}</a>
               </span>
-              <address className="lp-footer-address not-italic">{ADDRESS_LINE}</address>
+              <address className="lp-footer-address not-italic">
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Ortex Industries, ${ADDRESS_LINE}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {ADDRESS_LINE}
+                </a>
+              </address>
             </div>
 
             <div className="lp-footer-cgroup lp-footer-cgroup--row">
@@ -69,7 +86,7 @@ export default function Footer() {
                 rel="noopener noreferrer"
               >
                 <WhatsAppIcon className="lp-footer-whatsapp-icon" />
-                <span>Message us on WhatsApp</span>
+                <span>Message Us on WhatsApp</span>
               </a>
             </div>
             <div className="lp-footer-cgroup lp-footer-cgroup--row">
@@ -87,7 +104,7 @@ export default function Footer() {
               <p className="lp-footer-colhead">Products</p>
               <ul>
                 {categories.map((c) => (
-                  <li key={c.slug}><Link to={`/products/${c.slug}`}><RollText text={c.name} /></Link></li>
+                  <li key={c.slug}><Link to={`/products/${c.slug}`}><RollText text={shortName(c.name)} /></Link></li>
                 ))}
               </ul>
             </div>
@@ -100,6 +117,8 @@ export default function Footer() {
                 <li><Link to="/industries"><RollText text="Industries we serve" /></Link></li>
                 <li><Link to="/oem"><RollText text="OEM & white label" /></Link></li>
                 <li><Link to="/work"><RollText text="Our work" /></Link></li>
+                <li><Link to="/quote"><RollText text="Get a custom quote" /></Link></li>
+                <li><Link to="/contact"><RollText text="Talk to our team" /></Link></li>
               </ul>
             </div>
 

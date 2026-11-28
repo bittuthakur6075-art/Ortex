@@ -727,8 +727,8 @@ export default function Products() {
       {/* Call to Action Section */}
       <PageCTA
         title="Spotted the one? Let's price it."
-        primary={{ to: "/quote", label: "Get a quote" }}
-        secondary={{ to: "/contact", label: "Talk to us" }}
+        primary={{ to: "/quote", label: "Get a Quote" }}
+        secondary={{ to: "/contact", label: "Talk to Us" }}
       >
         Share your requirements and we'll come back with materials, MOQ, and pricing tailored to your run.
       </PageCTA>

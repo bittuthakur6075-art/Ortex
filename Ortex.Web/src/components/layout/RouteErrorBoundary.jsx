@@ -1,3 +1,4 @@
+import RollButton from "../ui/RollButton"
 import { Component } from "react"
 import { isChunkError, reloadForNewBuild } from "../../lib/lazyWithRetry"
 
@@ -38,19 +39,18 @@ export default class RouteErrorBoundary extends Component {
             Reloading usually fixes it.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
+            <RollButton
               onClick={() => window.location.reload()}
               className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
             >
               Reload page
-            </button>
-            <a
+            </RollButton>
+            <RollButton
               href="/"
               className="px-5 py-2.5 border border-border text-foreground rounded-lg font-semibold hover:bg-muted transition-colors"
             >
               Go to home
-            </a>
+            </RollButton>
           </div>
         </div>
       </section>

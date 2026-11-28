@@ -118,7 +118,9 @@ export default function AnuAvatar({ mood = "idle", size = 200, readLevel, classN
       ctx.lineWidth = w
       ctx.stroke()
 
-      if (!reduce) {
+      // Not on the idle launcher: a spinning arc there reads as a loader. During
+      // a call it stays, as the sign that the line is open.
+      if (!reduce && m !== "idle") {
         const a0 = t * 1.1
         ctx.beginPath()
         ctx.arc(cx, cy, rr, a0, a0 + Math.PI * (0.35 + level * 0.5))

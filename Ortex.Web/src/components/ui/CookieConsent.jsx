@@ -1,3 +1,4 @@
+import RollButton from "./RollButton"
 import { useState, useEffect } from "react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Link } from "react-router-dom"
@@ -59,19 +60,19 @@ export default function CookieConsent() {
               <Link to="/privacy" className="text-primary hover:underline font-medium">Privacy Policy</Link>.
             </p>
             <div className="mt-3 sm:mt-5 grid grid-cols-2 sm:flex gap-3">
-              <button
+              <RollButton
+                short="Accept"
                 onClick={() => choose(CONSENT_GRANTED)}
                 className="px-5 py-2.5 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
               >
-                <span className="sm:hidden">Accept</span>
-                <span className="hidden sm:inline">Accept analytics</span>
-              </button>
-              <button
+                Accept Analytics
+              </RollButton>
+              <RollButton
                 onClick={() => choose(CONSENT_DENIED)}
                 className="px-5 py-2.5 border border-border text-foreground rounded-lg font-semibold hover:bg-muted transition-colors cursor-pointer"
               >
                 Decline
-              </button>
+              </RollButton>
             </div>
           </div>
         </motion.div>

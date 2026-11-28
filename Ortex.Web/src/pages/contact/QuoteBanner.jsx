@@ -1,6 +1,5 @@
+import RollButton from "../../components/ui/RollButton"
 import { motion } from "framer-motion"
-import { Link } from "react-router-dom"
-import { ArrowRight } from "../../components/ui/Icons"
 import { fadeUp } from "../../components/ui/Section"
 
 const steps = [
@@ -34,13 +33,13 @@ export default function QuoteBanner() {
               <p className="mt-5 max-w-3xl text-[16px] md:text-[18px] font-normal leading-relaxed text-white/80">
                 Skip the back and forth. Pick a product, set your size and quantity, and our team sends a fast, factory-direct quotation straight to you.
               </p>
-              <Link
+              <RollButton
+                arrow
                 to="/quote"
-                className="group mt-8 inline-flex items-center gap-2 px-7 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-full transition-all duration-200 active:scale-[0.98]"
+                className="mt-8 px-7 py-3 bg-primary text-primary-foreground hover:bg-primary/90 font-semibold rounded-full transition-all duration-200 active:scale-[0.98]"
               >
                 Open the quote builder
-                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
-              </Link>
+              </RollButton>
             </motion.div>
           </div>
         </div>

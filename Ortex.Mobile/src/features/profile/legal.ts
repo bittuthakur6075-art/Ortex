@@ -29,7 +29,7 @@ export type LegalDoc = {
 
 export const PRIVACY: LegalDoc = {
   title: "Privacy Policy",
-  updated: "Last updated: 24 October 2026",
+  updated: "Last updated: 28 November 2026",
   intro:
     "At Ortex Industries, we prioritize the protection and confidentiality of our clients' data. This Privacy Policy outlines how we collect, store, share, and protect your personal information and custom product assets when you interact with our website, use our quote tools, or procure custom manufacturing services from us.",
   sections: [
@@ -74,13 +74,13 @@ export const PRIVACY: LegalDoc = {
     note: "For questions about this policy, data removal requests, or privacy concerns, please contact our data team at:",
     org: "Ortex Industries Compliance Office",
     email: "sales@ortexindustries.in",
-    address: "Custom Manufacturing Division, New Delhi, India",
+    address: "Janakpuri, Delhi, India",
   },
 }
 
 export const TERMS: LegalDoc = {
   title: "Terms of Service",
-  updated: "Last updated: July 4, 2026",
+  updated: "Last updated: 4 July 2026",
   intro:
     "These Terms of Service govern your use of the Ortex Industries website and custom manufacturing services. Please review them carefully. Placements of corporate orders or artwork approvals imply full acceptance of these terms.",
   sections: [

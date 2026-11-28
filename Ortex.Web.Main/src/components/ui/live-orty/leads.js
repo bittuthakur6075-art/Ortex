@@ -40,6 +40,37 @@ const CUSTOM_NOTE = "Custom item (not in catalogue)"
 // Latin or Devanagari letters, so a filler or a digit run is not taken as a word.
 const letterCount = (s) => (String(s).match(/[a-zA-Zऀ-ॿ]/g) || []).length
 
+// Words that are an answer, not a place or a date: what a caller says to get past
+// the question ("ok", "hmm", "no"). Hindi and English.
+const FILLER_ANSWERS = new Set([
+  "ok", "okay", "hmm", "hm", "hmmm", "yes", "no", "yeah", "haan", "han", "nahi", "nahin", "na", "ji", "theek",
+  "thik", "fine", "nothing", "none", "any", "anything", "here", "there", "idk", "test", "testing", "abc", "xyz",
+  "india", "city", "town", "unknown", "pata", "nahi pata",
+])
+
+// Words that make an answer a date or a timeframe. A number ("15 October", "2
+// weeks") or a month, day, season or festival name does; "ok" or "hmm" does not.
+const TIME_WORDS = new Set([
+  "today", "tomorrow", "tonight", "asap", "urgent", "urgently", "immediately", "immediate", "soon", "week",
+  "weeks", "month", "months", "day", "days", "year", "quarter", "fortnight", "weekend", "diwali", "holi", "eid",
+  "christmas", "navratri", "dussehra", "rakhi", "onam", "pongal", "festival", "season", "wedding", "event",
+  "deadline", "before", "after", "by", "within", "next", "this", "end", "flexible", "january", "february",
+  "march", "april", "may", "june", "july", "august", "september", "october", "november", "december", "jan",
+  "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec", "monday", "tuesday",
+  "wednesday", "thursday", "friday", "saturday", "sunday", "jaldi", "jald", "kal", "aaj", "parso", "abhi",
+  "hafte", "hafta", "mahine", "mahina", "din", "tak", "agle", "agla", "saal", "baad", "pehle",
+])
+
+// A timeline has to sound like one. Devanagari answers are accepted as long as
+// they are more than a stray word, since the word list above is Latin script.
+function looksLikeTimeline(raw) {
+  const text = String(raw).toLowerCase()
+  if (/[0-9]/.test(text)) return true
+  if (letterCount(text) >= 3 && /[ऀ-ॿ]/.test(text)) return true
+  const words = text.match(/[a-z]+/g) || []
+  return words.some((w) => TIME_WORDS.has(w))
+}
+
 // Normalise the phone to a bare 10-digit Indian mobile.
 export function normalizePhone(raw = "") {
   let digits = String(raw).replace(/\D+/g, "")
@@ -196,8 +227,9 @@ export function validateLead(args = {}) {
   const timeline = String(args.timeline || "").trim()
   const items = normalizeItems(args)
 
-  if (letterCount(name) < 2 || PLACEHOLDER_NAMES.has(name.toLowerCase())) {
-    errors.push("the name is missing, unclear, or a placeholder such as 'sir' or 'customer'")
+  // A name is words: digits mean a mis-heard number or a placeholder like "user1".
+  if (letterCount(name) < 2 || /[0-9]/.test(name) || PLACEHOLDER_NAMES.has(name.toLowerCase())) {
+    errors.push("the name is missing, unclear, has digits in it, or is a placeholder such as 'sir' or 'customer'")
     errorFields.add("name")
   }
   // Indian mobile: exactly 10 digits, first digit 6-9.
@@ -224,9 +256,13 @@ export function validateLead(args = {}) {
   }
 
   if (!timeline) missing.add("timeline")
+  else if (!looksLikeTimeline(timeline)) {
+    missing.add("timeline")
+    problems.push(`"${timeline}" does not sound like a date or a timeframe, so ask when they need it by`)
+  }
 
   if (!city) missing.add("city")
-  else if (letterCount(city) < 2) {
+  else if (letterCount(city) < 3 || /[0-9]/.test(city) || FILLER_ANSWERS.has(city.toLowerCase())) {
     missing.add("city")
     problems.push(`"${city}" does not sound like a city name`)
   }

@@ -123,8 +123,8 @@ export default function Products() {
 
       <PageCTA
         title="Not sure which product fits?"
-        primary={{ to: "/contact", label: "Ask our team" }}
-        secondary={{ to: "/portfolio", label: "See past orders" }}
+        primary={{ to: "/contact", label: "Ask Our Team" }}
+        secondary={{ to: "/portfolio", label: "See Past Orders" }}
       >
         Tell us the occasion, the audience and the budget, and we will suggest what works best.
       </PageCTA>

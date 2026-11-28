@@ -21,7 +21,9 @@
 /* Four columns (Products, What we make, Company, Legal) once there is room. */
 @media (min-width: 1200px) {
   .lp-footer-cols {
-    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    grid-template-columns: repeat(4, max-content);
+    justify-content: space-between;
+    column-gap: clamp(32px, 4vw, 64px);
   }
 }
 
@@ -30,11 +32,11 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
+  gap: 12px;
 }
 
 .lp-footer-cgroup + .lp-footer-cgroup {
-  margin-top: 40px;
+  margin-top: 32px;
 }
 
 .lp-footer-clabel {
@@ -66,9 +68,9 @@
 }
 
 .lp-footer-cgroup--row {
-  flex-direction: row;
-  align-items: center;
-  gap: 16px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
 }
 
 .lp-footer-cgroup a.lp-footer-whatsapp {
@@ -88,19 +90,26 @@
 }
 
 .lp-footer-cgroup a.lp-footer-email {
-  font-size: 24px;
+  font-size: 22px;
   font-weight: 500;
+  color: #fff;
 }
 
 .lp-footer-phones {
-  display: inline-flex;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 4px 12px;
 }
 
-.lp-footer-phones a {
-  font-size: 20px;
-  font-weight: 700;
+.lp-footer-cgroup .lp-footer-phones a {
+  font-size: 17px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.lp-footer-cgroup .lp-footer-phones a:hover {
+  color: #fff;
 }
 
 .lp-footer-phones > span {
@@ -108,10 +117,17 @@
 }
 
 .lp-footer-address {
+  margin: 0;
   font-size: 15px;
   line-height: 1.5;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.62);
   max-width: 32ch;
+}
+
+.lp-footer-cgroup .lp-footer-address a {
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: nowrap;
 }
 
 /* Column labels are <p>, not headings, so the footer never breaks a page outline. */
@@ -130,7 +146,13 @@
   padding: 0;
   margin: 0;
   display: grid;
-  gap: clamp(10px, 2vw, 16px);
+  gap: 14px;
+}
+
+.lp-footer-col a {
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.4;
 }
 
 .lp-footer a {

@@ -101,8 +101,8 @@ export default function Industries() {
 
       <PageCTA
         title="Don't see your industry?"
-        primary={{ to: "/contact", label: "Tell us about it" }}
-        secondary={{ to: "/products", label: "Browse products" }}
+        primary={{ to: "/contact", label: "Tell Us About It" }}
+        secondary={{ to: "/products", label: "Browse Products" }}
       >
         If it can be printed, engraved or cut, we can probably make it. Ask us.
       </PageCTA>

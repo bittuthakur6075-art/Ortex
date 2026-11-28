@@ -1,14 +1,19 @@
-import { Link } from 'react-router-dom'
+import RollButton from "./RollButton"
 import { Globe } from "./Icons"
 import { STATS, TERMS } from "../../constants/business"
 import './Hero.css'
 
 const BACKGROUND = '/img/hero-background.avif'
+const BACKGROUND_MOBILE = '/img/hero-background-mobile.avif'
 
 export default function Hero() {
   return (
-    <section className="lp-hero has-video">
-      <img className="lp-hero-video" src={BACKGROUND} alt="" aria-hidden="true" fetchPriority="high" />
+    <section className="lp-hero has-video" data-header-tone="dark">
+      {/* A portrait picture on phones, the wide one from tablets up. */}
+      <picture>
+        <source media="(max-width: 767px)" srcSet={BACKGROUND_MOBILE} type="image/avif" />
+        <img className="lp-hero-video" src={BACKGROUND} alt="" aria-hidden="true" fetchPriority="high" />
+      </picture>
       {/* Darkening overlay so the white logo/nav/headline stay legible over the
           vivid laser-engraving photo. */}
       <div className="lp-hero-scrim" aria-hidden="true" />
@@ -43,8 +48,8 @@ export default function Hero() {
           </p>
           <div className="lp-hero-ctas">
             {/* The quote is the action the page exists for, so it leads. */}
-            <Link className="lp-pill-btn primary" to="/quote">Get a free quote</Link>
-            <Link className="lp-pill-btn outline" to="/products">Explore products</Link>
+            <RollButton arrow className="lp-pill-btn primary" to="/quote">Get a Free Quote</RollButton>
+            <RollButton arrow className="lp-pill-btn outline" to="/products">Explore Products</RollButton>
           </div>
           <p className="lp-hero-note">
             Free digital mockup · GST invoice · Quote within {TERMS.quoteTurnaround}

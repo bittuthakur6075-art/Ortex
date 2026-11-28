@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { submitEnquiry } from "../../lib/leads"
 import { whatsappLink } from "../../constants/site"
 import { ENQUIRY_CATEGORIES } from "../../constants/content"
+import { nameError, emailError, phoneError } from "../../lib/validators"
 
 const EMPTY = { name: "", email: "", phone: "", company: "", productInterest: "", message: "" }
 
@@ -13,12 +14,15 @@ const LIMITS = { name: 200, email: 254, phone: 40, company: 200, message: 8000 }
 
 export function getFormErrors(form) {
   const errors = {}
-  if (!form.name.trim()) errors.name = "Please enter your name"
+  const name = nameError(form.name)
+  if (name) errors.name = name
   if (!form.email.trim()) errors.email = "Please enter your email"
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errors.email = "Please enter a valid email address"
-  const digits = form.phone.replace(/\D/g, "")
-  if (!digits) errors.phone = "Please enter your phone number"
-  else if (digits.length < 10 || digits.length > 15) errors.phone = "Please enter a valid phone number"
+  else {
+    const email = emailError(form.email)
+    if (email) errors.email = email
+  }
+  const phone = phoneError(form.phone)
+  if (phone) errors.phone = phone
   if (!form.productInterest) errors.productInterest = "Please choose a product category"
   if (!form.message.trim()) errors.message = "Please tell us about your requirement"
   else if (form.message.trim().length < 10) errors.message = "Please add a little more detail (at least 10 characters)"

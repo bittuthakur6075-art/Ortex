@@ -23,7 +23,7 @@ export default function FounderNote() {
           className="max-w-3xl mx-auto text-center"
         >
           <span className="block text-[14px] font-medium text-primary tracking-[0.1em] uppercase mb-6">
-            A note from our founder
+            A note from us
           </span>
 
           {founderNote.portrait && (

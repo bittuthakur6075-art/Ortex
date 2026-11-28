@@ -1,5 +1,5 @@
+import RollButton from "../../components/ui/RollButton"
 import { motion } from "framer-motion"
-import { Link } from "react-router-dom"
 import { Clock } from "iconsax-react"
 import { Check, AlertTriangle } from "../../components/ui/Icons"
 import { whatsappLink } from "../../constants/site"
@@ -29,14 +29,14 @@ export default function SuccessScreen({ isQueued, reference, lines, maxLeadTime,
           </p>
 
           {isQueued && (
-            <a
+            <RollButton
               href={whatsappLink(`Hi Ortex, I submitted quote request ${reference} but it may not have reached you. Please send me a formal quotation.`)}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-5 inline-flex items-center gap-2 px-5 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-colors"
+              className="mt-5 px-5 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-colors"
             >
               Send this request on WhatsApp
-            </a>
+            </RollButton>
           )}
 
           <div className="my-8 rounded-xl border border-border bg-secondary p-5 text-left">
@@ -58,12 +58,12 @@ export default function SuccessScreen({ isQueued, reference, lines, maxLeadTime,
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">
-            <button onClick={resetAll} className="px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-colors cursor-pointer">
+            <RollButton onClick={resetAll} className="px-6 py-3 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-colors cursor-pointer">
               Build another quote
-            </button>
-            <Link to="/" className="px-6 py-3 border border-border text-foreground hover:border-foreground/40 rounded-full font-semibold transition-colors">
+            </RollButton>
+            <RollButton to="/" className="px-6 py-3 border border-border text-foreground hover:border-foreground/40 rounded-full font-semibold transition-colors">
               Return home
-            </Link>
+            </RollButton>
           </div>
         </motion.div>
       </div>

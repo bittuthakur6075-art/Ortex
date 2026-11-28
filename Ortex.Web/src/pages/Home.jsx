@@ -8,7 +8,6 @@ import ProductsPreview from "../components/home/ProductsPreview"
 import Capabilities from "../components/home/Capabilities"
 import IndustriesPreview from "../components/home/IndustriesPreview"
 import Process from "../components/home/Process"
-import FounderNote from "../components/home/FounderNote"
 import Testimonials from "../components/home/Testimonials"
 import FinalCTA from "../components/home/FinalCTA"
 
@@ -35,7 +34,6 @@ export default function Home() {
       <Capabilities />
       <IndustriesPreview />
       <Process />
-      <FounderNote />
       <Testimonials />
       <FinalCTA />
     </>

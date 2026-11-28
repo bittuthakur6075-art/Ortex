@@ -1,3 +1,5 @@
+import { nameError, emailError, phoneError } from "../../lib/validators"
+
 export const telHref = (num) => `tel:${num.replace(/[^+\d]/g, "")}`
 
 export const productCategories = [
@@ -33,24 +35,16 @@ export const LIMITS = { name: 200, email: 254, phone: 40, company: 200, message:
 /** Returns a field -> message map; an empty object means the form is valid. */
 export const getFormErrors = (formData) => {
   const tempErrors = {}
-  if (!formData.name.trim()) {
-    tempErrors.name = "Name is required"
-  }
+  const name = nameError(formData.name)
+  if (name) tempErrors.name = name
   // Email and project details are optional: many buyers only leave a number,
   // and a shorter form brings in more of them. An email that is given must be valid.
-  if (formData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-    tempErrors.email = "Please enter a valid email address"
+  if (formData.email.trim()) {
+    const email = emailError(formData.email)
+    if (email) tempErrors.email = email
   }
-  if (!formData.phone.trim()) {
-    tempErrors.phone = "Phone number is required"
-  } else {
-    // Any of +, spaces, dashes and brackets around 10 to 15 digits, as in the
-    // quote builder: "+91 98765 43210", "098765-43210", "(022) 2345 6789".
-    const digits = formData.phone.replace(/\D/g, "")
-    if (!/^\+?[\d\s\-()]+$/.test(formData.phone.trim()) || digits.length < 10 || digits.length > 15) {
-      tempErrors.phone = "Please enter a valid phone number"
-    }
-  }
+  const phone = phoneError(formData.phone)
+  if (phone) tempErrors.phone = phone
   for (const [field, max] of Object.entries(LIMITS)) {
     if ((formData[field] || "").length > max && !tempErrors[field]) {
       tempErrors[field] = `Please keep this under ${max.toLocaleString("en-IN")} characters`

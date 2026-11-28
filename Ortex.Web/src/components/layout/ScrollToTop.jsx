@@ -32,8 +32,11 @@ const SETTLE_MS = 700
  * The loop gives up the moment the visitor scrolls for themselves, so it can
  * never fight someone who has started reading.
  */
-export default function ScrollToTop() {
-  const { pathname } = useLocation()
+export default function ScrollToTop({ path }) {
+  // `path` is the page currently on screen. During a page transition the URL
+  // changes first, but the reset must wait until the old page has faded out.
+  const location = useLocation()
+  const pathname = path ?? location.pathname
 
   useBeforePaint(() => {
     let frame = null

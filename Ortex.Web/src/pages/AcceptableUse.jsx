@@ -31,7 +31,7 @@ export default function AcceptableUse() {
       <div className="hero-in space-y-8">
         <div>
           <h1 className="text-4xl font-bold tracking-tight text-foreground">Acceptable Use Policy</h1>
-          <p className="mt-2 text-muted-foreground">Last updated: July 4, 2026</p>
+          <p className="mt-2 text-muted-foreground">Last updated: 4 July 2026</p>
         </div>
 
         <p className="text-foreground leading-relaxed text-base">

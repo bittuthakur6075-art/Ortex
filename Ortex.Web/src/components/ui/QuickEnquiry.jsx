@@ -1,6 +1,6 @@
+import RollButton from "./RollButton"
 import { useState } from "react"
 import { TickCircle } from "iconsax-react"
-import { ArrowRight } from "./Icons"
 import { submitEnquiry } from "../../lib/leads"
 import { whatsappLink } from "../../constants/site"
 
@@ -77,14 +77,14 @@ export default function QuickEnquiry({ product, category }) {
                 ? "Please send it on WhatsApp instead and our sales desk will reply there."
                 : `Reference ${done.reference}. Our sales desk will call you within one working day${done.queued ? " (it will send automatically once you are back online)" : ""}. Want it faster? Message us on WhatsApp.`}
             </p>
-            <a
+            <RollButton
               href={followUp}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-whatsapp text-[#071437] font-semibold text-[14px] hover:brightness-95 transition"
+              className="mt-4 px-5 py-2.5 rounded-full bg-whatsapp text-[#071437] font-semibold text-[14px] hover:brightness-95 transition"
             >
               Continue on WhatsApp
-            </a>
+            </RollButton>
           </div>
         </div>
       </div>
@@ -129,14 +129,14 @@ export default function QuickEnquiry({ product, category }) {
           {errors.email && <p id="qe-email-error" className="text-[13px] text-destructive mt-1">{errors.email}</p>}
         </div>
       </div>
-      <button
+      <RollButton
         type="submit"
         disabled={sending}
-        className="group mt-4 w-full px-7 py-3.5 bg-foreground text-background hover:bg-foreground/90 font-semibold text-[15px] rounded-full inline-flex items-center justify-center gap-2 transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
+        arrow={!sending}
+        className="mt-4 w-full px-7 py-3.5 bg-foreground text-background hover:bg-foreground/90 font-semibold text-[15px] rounded-full transition-all duration-200 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none cursor-pointer"
       >
         {sending ? "Sending..." : "Request a callback with the price"}
-        {!sending && <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />}
-      </button>
+      </RollButton>
     </form>
   )
 }

@@ -182,8 +182,8 @@ export default function Portfolio() {
 
       <PageCTA
         title="Want something like this?"
-        primary={{ to: "/contact", label: "Get a quote" }}
-        secondary={{ to: "/products", label: "Browse products" }}
+        primary={{ to: "/contact", label: "Get a Quote" }}
+        secondary={{ to: "/products", label: "Browse Products" }}
       >
         Every piece here was made to a client's brief. Yours could be next.
       </PageCTA>

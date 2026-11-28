@@ -190,8 +190,8 @@ export default function Home() {
 
       <PageCTA
         title="Ready to bring your idea to life?"
-        primary={{ to: "/contact", label: "Get a quote" }}
-        secondary={{ to: "/products", label: "Browse products" }}
+        primary={{ to: "/contact", label: "Get a Quote" }}
+        secondary={{ to: "/products", label: "Browse Products" }}
       >
         Tell us what you need and our team will reply with a customised quote within one working day.
       </PageCTA>

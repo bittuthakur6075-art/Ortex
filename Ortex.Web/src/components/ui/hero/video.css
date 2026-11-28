@@ -10,6 +10,13 @@
   pointer-events: none;
 }
 
+/* The portrait picture keeps its products in the lower half: anchor to the bottom. */
+@media (max-width: 767px) {
+  .lp-hero-video {
+    object-position: center bottom;
+  }
+}
+
 .lp-hero-scrim {
   position: absolute;
   inset: 0;
@@ -18,8 +25,8 @@
   /* Overall darkening + a soft dark pool behind the centred copy so the white
      headline and CTAs stay legible. */
   background:
-    linear-gradient(180deg, rgba(4, 8, 22, 0.50) 0%, rgba(4, 8, 22, 0.45) 45%, rgba(4, 8, 22, 0.62) 100%),
-    radial-gradient(75% 65% at 50% 52%, rgba(4, 8, 22, 0.45) 0%, rgba(4, 8, 22, 0) 72%);
+    linear-gradient(180deg, rgba(4, 8, 22, 0.55) 0%, rgba(4, 8, 22, 0.55) 45%, rgba(4, 8, 22, 0.68) 100%),
+    radial-gradient(75% 65% at 50% 52%, rgba(4, 8, 22, 0.55) 0%, rgba(4, 8, 22, 0) 72%);
 }
 
 .lp-hero-overlay {

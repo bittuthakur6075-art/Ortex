@@ -1,9 +1,11 @@
 import { Suspense, useEffect, useRef, useState } from "react"
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from "react-router-dom"
 import { Toaster } from "sonner"
+import { AnimatePresence, MotionConfig, motion } from "framer-motion"
 import Navbar from "./components/layout/Navbar"
 import Footer from "./components/layout/Footer"
 import ScrollToTop from "./components/layout/ScrollToTop"
+import IntroLoader from "./components/layout/IntroLoader"
 import { trackPageView } from "./lib/tracker"
 import { CONSENT_EVENT, CONSENT_GRANTED } from "./lib/consent"
 import { flushOutbox } from "./lib/leads"
@@ -33,6 +35,43 @@ const AcceptableUse = lazyWithRetry(() => import("./pages/AcceptableUse"))
 const QuoteCalculator = lazyWithRetry(() => import("./pages/QuoteCalculator"))
 const FAQ = lazyWithRetry(() => import("./pages/FAQ"))
 const NotFound = lazyWithRetry(() => import("./pages/NotFound"))
+
+/**
+ * Page-switch loader: a thin brand bar above the header. It starts the moment
+ * the address changes, creeps forward while the old page fades out and the next
+ * page's code loads, then snaps to full and fades when the new page is on
+ * screen. Decorative only (aria-hidden); the page itself announces nothing.
+ */
+function RouteLoader({ active }) {
+  return (
+    <AnimatePresence>
+      {active && (
+        <motion.div
+          key="route-loader"
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 top-0 z-[70] h-[3px] origin-left bg-primary shadow-[0_0_10px_hsl(var(--primary)/0.6)]"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: 0.85, transition: { duration: 1.4, ease: [0.1, 0.7, 0.2, 1] } }}
+          exit={{ scaleX: 1, opacity: 0, transition: { scaleX: { duration: 0.25 }, opacity: { duration: 0.3, delay: 0.2 } } }}
+        />
+      )}
+    </AnimatePresence>
+  )
+}
+
+// Suspense fallback for a page chunk that is still downloading: it keeps the
+// loader running until the page really arrives.
+function PagePending({ onChange }) {
+  useEffect(() => {
+    onChange(true)
+    return () => onChange(false)
+  }, [onChange])
+  return (
+    <div className="flex items-center justify-center min-h-[50vh]">
+      <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
+    </div>
+  )
+}
 
 export function AppLayout() {
   const location = useLocation()
@@ -65,6 +104,14 @@ export function AppLayout() {
   // Lenis momentum scrolling for the whole app.
   useSmoothScroll()
 
+  // Page transition: the old page fades out, then the new one rises in.
+  // `shownPath` is the page on screen; it catches up to the URL when the exit
+  // finishes, and ScrollToTop resets the scroll only then. The first render
+  // (prerendered markup) never animates, so hydration and LCP are unchanged.
+  const [shownPath, setShownPath] = useState(location.pathname)
+  const [chunkPending, setChunkPending] = useState(false)
+  const navigating = location.pathname !== shownPath || chunkPending
+
   // Deliver any enquiry that couldn't reach the backend when it was submitted.
   useEffect(() => {
     flushOutbox()
@@ -92,8 +139,11 @@ export function AppLayout() {
   }, [])
 
   return (
-    <>
-      <ScrollToTop />
+    <MotionConfig reducedMotion="user">
+      <ScrollToTop path={shownPath} />
+      <IntroLoader />
+      <div className="scroll-progress" aria-hidden="true" />
+      <RouteLoader active={navigating} />
       <div className="flex flex-col min-h-screen bg-background text-foreground">
 
         {/* Skip to content for keyboard users */}
@@ -109,13 +159,16 @@ export function AppLayout() {
 
         {/* Page Content */}
         <main id="main" className="flex-grow">
-          <RouteErrorBoundary key={pathname}>
-            <Suspense fallback={
-              <div className="flex items-center justify-center min-h-[50vh]">
-                <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-primary"></div>
-              </div>
-            }>
-              <Routes>
+          <AnimatePresence mode="wait" initial={false} onExitComplete={() => setShownPath(window.location.pathname)}>
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } }}
+            exit={{ opacity: 0, y: -12, transition: { duration: 0.26, ease: [0.4, 0, 1, 1] } }}
+          >
+          <RouteErrorBoundary>
+            <Suspense fallback={<PagePending onChange={setChunkPending} />}>
+              <Routes location={location}>
                 <Route path="/" element={<Home />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/products" element={<Products />} />
@@ -143,6 +196,8 @@ export function AppLayout() {
               </Routes>
             </Suspense>
           </RouteErrorBoundary>
+          </motion.div>
+          </AnimatePresence>
         </main>
 
         {/* Footer */}
@@ -164,7 +219,7 @@ export function AppLayout() {
         <Toaster position="top-right" richColors />
 
       </div>
-    </>
+    </MotionConfig>
   )
 }
 

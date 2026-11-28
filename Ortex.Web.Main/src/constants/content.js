@@ -299,8 +299,8 @@ export const FAQ = [
 
 /** The owner's note on About. Mirrors founderNote in Ortex.Web/src/constants/founder.js. */
 export const FOUNDER = {
-  name: "Louis Sharma",
-  title: "Owner, Ortex Industries",
+  name: "Ortex Industries",
+  title: "",
   paragraphs: [
     "Every order that leaves our floor carries someone else's name, and we never forget that.",
     "When a school trusts us with its exam boards, or a hospital with the badges its staff wear every day, we are holding a small piece of their reputation. That is why everything is made in-house, why you see and approve a proof before a single piece is cut, and why every quotation is clear and every order comes with a GST invoice. No surprises in between.",

@@ -379,8 +379,8 @@ export default function OEM() {
       {/* CTA */}
       <PageCTA
         title="Your label. Our line. Zero compromise."
-        primary={{ to: "/quote", label: "Request pricing" }}
-        secondary={{ to: "/contact", label: "Contact us" }}
+        primary={{ to: "/quote", label: "Request Pricing" }}
+        secondary={{ to: "/contact", label: "Contact Us" }}
       >
         Send your spec, get back costing, a technical proof, and a production window. Every unit made under your
         brand.

@@ -1,3 +1,4 @@
+import RollButton from "../components/ui/RollButton"
 import { useEffect, useState } from "react"
 import useDocumentMetadata from "../hooks/useDocumentMetadata"
 import { getConsent, setConsent, CONSENT_EVENT, CONSENT_GRANTED, CONSENT_DENIED } from "../lib/consent"
@@ -27,22 +28,20 @@ function ConsentControl() {
       <p className="font-semibold text-foreground">Change analytics choice</p>
       <p className="text-muted-foreground mt-1">{label}</p>
       <div className="mt-3 flex flex-wrap gap-3">
-        <button
-          type="button"
+        <RollButton
           onClick={() => setConsent(CONSENT_GRANTED)}
           disabled={choice === CONSENT_GRANTED}
           className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
         >
           Accept analytics
-        </button>
-        <button
-          type="button"
+        </RollButton>
+        <RollButton
           onClick={() => setConsent(CONSENT_DENIED)}
           disabled={choice === CONSENT_DENIED}
           className="px-4 py-2 border border-border text-foreground rounded-lg font-semibold hover:bg-muted transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-default"
         >
           Decline analytics
-        </button>
+        </RollButton>
       </div>
     </div>
   )
