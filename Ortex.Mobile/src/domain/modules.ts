@@ -47,7 +47,7 @@ export type Profile = {
    */
   /** Admin migration 0088: an Admin set this password, so the person picks their own first. */
   must_change_password?: boolean
-  quotation_defaults?: { paymentTerms?: string | null; terms?: string | null; notes?: string | null } | null
+  quotation_defaults?: { paymentTerms?: string | null; terms?: string | null; notes?: string | null; sellerName?: string | null } | null
 }
 
 export type ModuleControl = { enabled: boolean; adminAccess: boolean }

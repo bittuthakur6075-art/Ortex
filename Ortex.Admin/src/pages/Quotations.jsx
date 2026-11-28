@@ -220,7 +220,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   const isAdmin = isAdminRole(profile)
   // A new quotation starts with the signed-in user's name as the seller; it is
   // an ordinary field after that, editable on create and edit alike.
-  const [start] = useState(() => (isEdit || draft.sellerName ? draft : { ...draft, sellerName: profile?.name?.trim() || "" }))
+  const [start] = useState(() => (isEdit || draft.sellerName ? draft : { ...draft, sellerName: profile?.quotation_defaults?.sellerName?.trim() || profile?.name?.trim() || "" }))
   const [form, setForm] = useState(start)
   // What the form was opened with, moved forward whenever the screen persists
   // it (send, a status change), so "unsaved changes" means exactly that.

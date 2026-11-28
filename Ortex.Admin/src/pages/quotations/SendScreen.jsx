@@ -11,6 +11,7 @@ import { prettyPhone } from "../voice-leads/helpers"
 import { Initials } from "../../components/sales/ListParts"
 import { Button } from "../../components/ui/Ui"
 import { downloadPdf, sendQuotation, startWhatsAppShare } from "./actions"
+import { useProfile } from "../../hooks/useProfile"
 
 const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
 const firstName = (n = "") => n.trim().split(/\s+/)[0] || ""
@@ -50,10 +51,12 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
   const [busy, setBusy] = useState(false)
   // A failed blocking check turns Send into "Send anyway", one more click.
   const [anyway, setAnyway] = useState(false)
+  const profile = useProfile()
+  const fullSignOff = !!profile?.quotation_defaults?.sellerName?.trim()
 
   useEffect(() => {
-    if (q) setMessage(template(kind, q, settings))
-  }, [q, kind, settings])
+    if (q) setMessage(template(kind, q, settings, fullSignOff))
+  }, [q, kind, settings, fullSignOff])
 
   useEffect(() => {
     if (!q) return

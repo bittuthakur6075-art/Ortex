@@ -51,8 +51,9 @@ function isMissingColumn(error: { code?: string; message?: string } | null): boo
   return error.code === "42703" || error.code === "PGRST204" || /quotation_defaults/i.test(error.message || "")
 }
 
-async function writeServer(userId: string, value: QuotationDefaults) {
-  return supabase.from("profiles").update({ quotation_defaults: value }).eq("id", userId)
+async function writeServer(userId: string, value: QuotationDefaults, keep?: object | null) {
+  // Keep any key this screen does not edit (a person's printed `sellerName`).
+  return supabase.from("profiles").update({ quotation_defaults: { ...(keep || {}), ...value } }).eq("id", userId)
 }
 
 export type SaveResult = "account" | "phone"
@@ -89,7 +90,7 @@ export function useQuotationDefaults(): {
     if (moved.current || !userId || !columnLive || !local || local.userId !== userId) return
     if (hasDefaults(server) || !hasDefaults(local.value)) return
     moved.current = true
-    void writeServer(userId, local.value).then(({ error }) => {
+    void writeServer(userId, local.value, profile?.quotation_defaults).then(({ error }) => {
       if (!error) void refreshProfile()
     })
   }, [userId, columnLive, local, server, refreshProfile])
@@ -105,7 +106,7 @@ export function useQuotationDefaults(): {
   const save = React.useCallback(
     async (value: QuotationDefaults): Promise<SaveResult> => {
       if (!userId) return "phone"
-      const { error } = await writeServer(userId, value)
+      const { error } = await writeServer(userId, value, profile?.quotation_defaults)
       if (error && !isMissingColumn(error)) throw error
       await writeLocal(userId, value)
       setLocal({ userId, value })

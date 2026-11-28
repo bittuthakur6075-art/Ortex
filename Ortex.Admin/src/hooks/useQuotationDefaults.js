@@ -73,7 +73,8 @@ export default function useQuotationDefaults(profile) {
     async (value) => {
       const clean = parseDefaults(value)
       if (hasSupabase && userId && userId !== "local") {
-        const res = await updateMyProfile(userId, { quotation_defaults: clean })
+        // Keep any key this screen does not edit (a person's printed `sellerName`).
+        const res = await updateMyProfile(userId, { quotation_defaults: { ...(profile?.quotation_defaults || {}), ...clean } })
         if (res.error && !isMissingColumnError(res.error)) throw new Error(res.error)
         writeLocal(userId, clean)
         setLocal({ userId, value: clean })
@@ -85,7 +86,8 @@ export default function useQuotationDefaults(profile) {
       setLocal({ userId, value: clean })
       return "browser"
     },
-    [userId],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, profile?.quotation_defaults],
   )
 
   return { defaults, loaded, syncedToAccount: live, save }

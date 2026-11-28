@@ -188,7 +188,7 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
       // editable like any other field (the console does the same).
       const base = {
         ...withDefaults(emptyDraft(settings), quoteDefaults),
-        sellerName: profile?.name?.trim() || "",
+        sellerName: profile?.quotation_defaults?.sellerName?.trim() || profile?.name?.trim() || "",
         companyId: draft.companyId,
       }
       if (prefill) {
