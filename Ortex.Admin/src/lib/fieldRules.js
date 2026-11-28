@@ -8,6 +8,8 @@
 // a real one: a validator that rejects a genuine name is worse than one that lets
 // a typo through, so the name rules only catch what no real name looks like.
 
+import { emailFormatProblem, gstinFormatProblem, indianPhoneProblem } from "./validateDocument"
+
 const str = (v) => String(v ?? "").trim()
 const letterCount = (s) => (s.match(/\p{L}/gu) || []).length
 
@@ -113,4 +115,36 @@ export function dateOrderProblem(from, to, label = "The end date") {
   const b = new Date(to).getTime()
   if (Number.isNaN(a) || Number.isNaN(b)) return null
   return b < a ? `${label} cannot be before the start date` : null
+}
+
+/**
+ * What is wrong with a company's details in the Control centre, keyed by field
+ * (gstin, stateCode, email, phone, bankAccount, bankIfsc, upi, validityDays).
+ * These print on every invoice and quotation and feed the tax split, so Save is
+ * refused while any is wrong. Blank values are fine: nothing is forced to be
+ * filled in here.
+ */
+export function companySettingsProblems(c = {}, quotation = {}) {
+  const out = {}
+  const gstin = str(c.gstin).toUpperCase()
+  const gst = gstinFormatProblem(gstin)
+  if (gst) out.gstin = gst
+  else if (gstin && str(c.stateCode) && String(c.stateCode).padStart(2, "0") !== gstin.slice(0, 2)) {
+    out.stateCode = "The state does not match the GSTIN"
+  }
+  const email = emailFormatProblem(c.email)
+  if (email) out.email = email
+  const phone = indianPhoneProblem(c.phone)
+  if (phone) out.phone = phone
+  const account = bankAccountProblem(c.bankAccount)
+  if (account) out.bankAccount = account
+  const ifsc = ifscProblem(c.bankIfsc)
+  if (ifsc) out.bankIfsc = ifsc
+  const upi = upiProblem(c.upi)
+  if (upi) out.upi = upi
+  if (quotation && quotation.validityDays !== undefined) {
+    const days = wholeNumberProblem(quotation.validityDays, { label: "Validity", required: true, min: 1, max: 365 })
+    if (days) out.validityDays = days
+  }
+  return out
 }

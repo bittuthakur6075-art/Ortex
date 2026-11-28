@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
+import { moneyProblem, wholeNumberProblem } from "../../lib/fieldRules"
 import { Plus, Wallet } from "../../components/ui/Icons"
 import { Avatar, Badge, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyState, ExportButton, Field, Input, Modal, PageLoader, SearchInput, Select, Textarea } from "../../components/ui/Ui"
 import { exportCsv } from "../../lib/csv"
@@ -296,8 +297,10 @@ export function NewAdvance({ people, userId = "", start = thisMonthIST(), onClos
 
   const submit = async () => {
     if (!f.user_id) return toast.error("Choose who the advance is for")
-    if (!(amount > 0)) return toast.error("Enter the amount")
-    if (f.recovery === "instalments" && !(Number(f.months) >= 2)) return toast.error("Enter 2 or more instalments, or recover it in full")
+    const amountError = moneyProblem(f.amount, { label: "The advance", required: true, min: 1, max: 10000000 })
+    if (amountError) return toast.error(amountError)
+    const monthsError = f.recovery === "instalments" ? wholeNumberProblem(f.months, { label: "The number of instalments", required: true, min: 2, max: 60 }) : null
+    if (monthsError) return toast.error(monthsError)
     if (!f.start) return toast.error("Choose the first month to recover it")
     setBusy(true)
     try {

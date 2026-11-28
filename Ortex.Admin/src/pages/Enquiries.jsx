@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { cleanPhoneInput } from "../lib/validateCustomer"
+import { indianPhoneProblem } from "../lib/validateDocument"
+import { personNameProblem } from "../lib/fieldRules"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
 import { Inbox, Search, Plus, PhoneOutgoing, MessageCircle, MoreHorizontal, ImportFile, ExportFile, Mic, UserCheck, RefreshCw, Trash2 } from "../components/ui/Icons"
@@ -480,16 +483,31 @@ function NewLeadDrawer({ open, onClose, me, onCreated }) {
   const blank = { name: "", phone: "", productInterest: "", companyId: defaultCompany }
   const [form, setForm] = useState(blank)
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  const [touched, setTouched] = useState({})
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
   const dirty = [form.name, form.phone, form.productInterest].some((v) => v.trim())
-  const close = () => (setForm(blank), onClose())
+  const close = () => (setForm(blank), setTouched({}), onClose())
+  // The same rules as a customer: a real mobile (or a landline with its STD code)
+  // and a name that is not a keyboard mash. Shown beside the field once it has
+  // been left, and for everything on Add.
+  const problems = {
+    name: personNameProblem(form.name),
+    phone: indianPhoneProblem(form.phone) || (!form.name.trim() && !form.phone.trim() ? "Enter a name or a phone number" : null),
+  }
+  const shown = (k) => (touched[k] ? problems[k] : null)
+  const touch = (k) => setTouched((t) => ({ ...t, [k]: true }))
   useEffect(() => setForm((f) => (f.companyId ? f : { ...f, companyId: defaultCompany })), [defaultCompany])
 
   const save = async () => {
+    if (savingRef.current) return
     const name = form.name.trim()
     const phone = form.phone.trim()
-    if (!name && !phone) return toast.error("Enter a name or a phone number")
-    if (phone && phone.replace(/\D/g, "").length < 10) return toast.error("Enter the full 10-digit mobile number")
+    if (problems.name || problems.phone) {
+      setTouched({ name: true, phone: true })
+      return
+    }
+    savingRef.current = true
     setSaving(true)
     try {
       const base = newEnquiry()
@@ -500,6 +518,7 @@ function NewLeadDrawer({ open, onClose, me, onCreated }) {
     } catch (err) {
       toast.error(friendlyError(err, "Could not add the lead"))
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
@@ -520,11 +539,11 @@ function NewLeadDrawer({ open, onClose, me, onCreated }) {
     >
       <form className="space-y-4" onSubmit={(ev) => (ev.preventDefault(), save())}>
         <CompanyField value={form.companyId} onChange={(id) => set("companyId", id)} />
-        <Field label="Name">
-          <Input autoFocus value={form.name} onChange={(ev) => set("name", ev.target.value)} placeholder="Who called" />
+        <Field label="Name" error={shown("name")}>
+          <Input autoFocus value={form.name} maxLength={100} onChange={(ev) => set("name", ev.target.value)} onBlur={() => touch("name")} placeholder="Who called" />
         </Field>
-        <Field label="Phone">
-          <Input type="tel" inputMode="tel" value={form.phone} onChange={(ev) => set("phone", ev.target.value)} placeholder="10-digit mobile" />
+        <Field label="Phone" error={shown("phone")}>
+          <Input type="tel" inputMode="tel" value={form.phone} onChange={(ev) => set("phone", cleanPhoneInput(ev.target.value))} onBlur={() => touch("phone")} placeholder="10-digit mobile" />
         </Field>
         <Field label="Product">
           <Select value={form.productInterest} onChange={(ev) => set("productInterest", ev.target.value)}>

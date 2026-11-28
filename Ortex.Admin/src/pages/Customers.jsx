@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react"
+import { useEffect, useRef, useState, useMemo } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { Users, Plus, AlertTriangle } from "../components/ui/Icons"
 import { toast } from "sonner"
@@ -282,6 +282,12 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
   }, [open, defaultCompany])
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)
+  const savingRef = useRef(false)
+  // A field is judged as soon as it is left, not only when Add is pressed.
+  const [touched, setTouched] = useState({})
+  const live = validateCustomer(form, customers)
+  const blur = (k) => setTouched((t) => ({ ...t, [k]: true }))
+  const problem = (k) => errors[k] || (touched[k] ? live[k] : undefined)
   const navigate = useNavigate()
   const set = (k, v) => {
     setForm((f) => ({ ...f, [k]: v }))
@@ -298,9 +304,12 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
   }
 
   const save = async () => {
+    if (savingRef.current) return
     const found = validateCustomer(form, customers)
     setErrors(found)
+    setTouched({ company: true, name: true, email: true, phone: true })
     if (Object.keys(found).length) return
+    savingRef.current = true
     setSaving(true)
     try {
       const created = await repo.create("customers", { ...normaliseCustomer(form), ...(companyId ? { companyId } : {}) })
@@ -311,6 +320,7 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
     } catch (e) {
       toast.error(friendlyError(e, "Could not add the customer"))
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
@@ -352,17 +362,17 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
       )}
       <CompanyField value={companyId} onChange={setCompanyId} className="mb-4" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <Field label="Company" error={errors.company}>
-          <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} placeholder="Enter company name" />
+        <Field label="Company" error={problem("company")}>
+          <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} onBlur={() => blur("company")} placeholder="Enter company name" />
         </Field>
-        <Field label="Contact Name" error={errors.name}>
-          <Input value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} />
+        <Field label="Contact Name" error={problem("name")}>
+          <Input value={form.name} maxLength={100} onChange={(e) => set("name", e.target.value)} onBlur={() => blur("name")} />
         </Field>
-        <Field label="Email" error={errors.email}>
-          <Input type="email" value={form.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
+        <Field label="Email" error={problem("email")}>
+          <Input type="email" value={form.email} maxLength={254} onChange={(e) => set("email", e.target.value)} onBlur={() => blur("email")} />
         </Field>
-        <Field label="Phone" error={errors.phone} hint="Stored without +91">
-          <Input type="tel" inputMode="tel" value={form.phone} maxLength={40} onChange={(e) => set("phone", cleanPhoneInput(e.target.value))} />
+        <Field label="Phone" error={problem("phone")} hint="Stored without +91">
+          <Input type="tel" inputMode="tel" value={form.phone} maxLength={40} onChange={(e) => set("phone", cleanPhoneInput(e.target.value))} onBlur={() => blur("phone")} />
         </Field>
       </div>
     </Modal>

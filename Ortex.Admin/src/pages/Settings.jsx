@@ -39,6 +39,7 @@ import { isMedinetix, isAman } from "../lib/companyMark"
 import { companySlug } from "../lib/roles"
 import { uploadCompanyLogo, removeCompanyLogo, LOGO_TYPES } from "../services/companyLogos"
 import { prefixProblems } from "../lib/numbering"
+import { companySettingsProblems } from "../lib/fieldRules"
 import { settingsFor } from "../data/domain/settingsDefaults"
 import { friendlyError } from "../lib/friendlyError"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
@@ -255,6 +256,12 @@ export default function Settings() {
       toast.error(numberingProblems[0])
       return
     }
+    // These print on every document and feed the tax split: refuse a wrong one.
+    const detailProblems = Object.values(companySettingsProblems((companiesOn && cedit ? cedit.draft : draft).company, draft.quotation))
+    if (detailProblems.length) {
+      toast.error(`Not saved. ${detailProblems[0]}`)
+      return
+    }
     setSaving(true)
     try {
       if (changes.length) await savePaths(changes)
@@ -428,14 +435,17 @@ function Group({ title, description, children, className }) {
 }
 
 // A setting: label and why on the left, the control on the right; stacked on a phone.
-function Row({ label, hint, children }) {
+function Row({ label, hint, error, children }) {
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:gap-5">
       <div className="sm:w-[170px] sm:flex-none">
         <div className="text-[13.5px] font-medium text-foreground">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-subtle-foreground">{hint}</div>}
       </div>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1">
+        {children}
+        {error && <p className="mt-1.5 text-xs font-medium text-destructive-text">{error}</p>}
+      </div>
     </div>
   )
 }
@@ -450,6 +460,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
   const gstState = gstOk ? gstin.slice(0, 2) : null
   const stateMismatch = gstOk && c.stateCode && String(c.stateCode).padStart(2, "0") !== gstState
   const acct = String(c.bankAccount || "")
+  const problems = companySettingsProblems(c)
 
   return (
     <SectionHead title="Company" description={perCompany ? "How this company appears on its quotations, invoices and receipts." : "How your business appears on quotations and invoices."}>
@@ -468,7 +479,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             <Row label="Tagline" hint="Optional, under the name">
               <Input value={c.tagline} onChange={(e) => set("company", "tagline", e.target.value)} />
             </Row>
-            <Row label="GSTIN" hint="15 characters">
+            <Row label="GSTIN" hint="15 characters" error={problems.gstin}>
               <Input
                 value={c.gstin}
                 onChange={(e) => {
@@ -485,7 +496,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
                 </p>
               )}
             </Row>
-            <Row label="State" hint="Place of business: sets local or interstate GST">
+            <Row label="State" hint="Place of business: sets local or interstate GST" error={problems.stateCode}>
               <Select value={String(c.stateCode || "").padStart(2, "0")} onChange={(e) => set("company", "stateCode", e.target.value)}>
                 <option value="00">Choose a state</option>
                 {Object.entries(GST_STATES).map(([code, name]) => (
@@ -495,10 +506,10 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
                 ))}
               </Select>
             </Row>
-            <Row label="Email">
+            <Row label="Email" error={problems.email}>
               <Input type="email" value={c.email} onChange={(e) => set("company", "email", e.target.value)} />
             </Row>
-            <Row label="Phone">
+            <Row label="Phone" error={problems.phone}>
               <Input value={c.phone} onChange={(e) => set("company", "phone", e.target.value)} />
             </Row>
             <Row label="Website" hint="Optional">
@@ -517,7 +528,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             <Row label="Bank name">
               <Input value={c.bankName} onChange={(e) => set("company", "bankName", e.target.value)} />
             </Row>
-            <Row label="Account number">
+            <Row label="Account number" error={problems.bankAccount}>
               <div className="relative">
                 <Input
                   value={showAcct || !acct ? acct : `•••• •••• ${acct.slice(-4)}`}
@@ -538,13 +549,13 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
                 )}
               </div>
             </Row>
-            <Row label="IFSC and branch">
+            <Row label="IFSC and branch" error={problems.bankIfsc}>
               <div className="grid grid-cols-2 gap-2.5">
                 <Input value={c.bankIfsc} onChange={(e) => set("company", "bankIfsc", e.target.value.toUpperCase())} placeholder="IFSC" />
                 <Input value={c.bankBranch} onChange={(e) => set("company", "bankBranch", e.target.value)} placeholder="Branch" />
               </div>
             </Row>
-            <Row label="UPI ID" hint="Optional">
+            <Row label="UPI ID" hint="Optional" error={problems.upi}>
               <Input value={c.upi} onChange={(e) => set("company", "upi", e.target.value)} placeholder="name@bank" />
             </Row>
             <Row
@@ -934,7 +945,10 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
       </Group>
       <Group title="Quotation terms" description="Pre-filled on every new quotation; each one can be edited.">
         <Row label="Valid for" hint="Days from the issue date">
-          <Input type="number" min="1" value={draft.quotation.validityDays} onChange={(e) => set("quotation", "validityDays", Number(e.target.value))} className="max-w-[160px]" />
+          <Input type="number" min="1" max="365" step="1" value={draft.quotation.validityDays} onChange={(e) => set("quotation", "validityDays", e.target.value === "" ? "" : Number(e.target.value))} className="max-w-[160px]" />
+          {companySettingsProblems({}, draft.quotation).validityDays && (
+            <p className="mt-1.5 text-xs font-medium text-destructive-text">{companySettingsProblems({}, draft.quotation).validityDays}</p>
+          )}
         </Row>
         <Row label="Terms and conditions" hint="One term per line">
           <Textarea

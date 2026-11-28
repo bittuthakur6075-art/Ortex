@@ -50,3 +50,21 @@ describe("numbers and dates", () => {
     expect(dateOrderProblem("", "2026-11-02")).toBeNull()
   })
 })
+
+import { companySettingsProblems } from "./fieldRules"
+
+describe("company settings", () => {
+  it("passes blanks and good values", () => {
+    expect(companySettingsProblems({})).toEqual({})
+    expect(companySettingsProblems({ email: "sales@ortexindustries.in", phone: "9812345679", bankAccount: "23060200002712", bankIfsc: "FDRL0002306", upi: "ortex2712@fbl" }, { validityDays: 15 })).toEqual({})
+  })
+  it("names each wrong field", () => {
+    const p = companySettingsProblems({ gstin: "ZZ", email: "nope", phone: "345", bankAccount: "abc", bankIfsc: "X", upi: "nobank" }, { validityDays: 0 })
+    expect(Object.keys(p).sort()).toEqual(["bankAccount", "bankIfsc", "email", "gstin", "phone", "upi", "validityDays"])
+  })
+  it("a blank validity is an error, 365 is the ceiling", () => {
+    expect(companySettingsProblems({}, { validityDays: "" }).validityDays).toBeTruthy()
+    expect(companySettingsProblems({}, { validityDays: 366 }).validityDays).toBeTruthy()
+    expect(companySettingsProblems({}, { validityDays: 30 }).validityDays).toBeUndefined()
+  })
+})

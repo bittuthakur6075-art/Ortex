@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react"
+import { moneyProblem, hsnProblem, wholeNumberProblem } from "../../lib/fieldRules"
 import { Trash2 } from "../../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../../data/store/repository"
@@ -138,7 +139,17 @@ export default function ProductForm({ open, product, categories = [], presetCate
   const save = async () => {
     const e = {}
     if (!form.name.trim()) e.name = "Name is required"
-    if (form.basePrice < 0) e.basePrice = "Invalid price"
+    else if (form.name.trim().length > 200) e.name = "Keep the name under 200 characters"
+    // A price is required and real: an empty one used to save as 0 or NaN.
+    const price = moneyProblem(form.basePrice, { label: "The base price", required: true })
+    if (price) e.basePrice = price
+    const cost = moneyProblem(form.costPrice, { label: "The cost price" })
+    if (cost) e.costPrice = cost
+    else if (String(form.costPrice ?? "").trim() !== "" && !price && Number(form.costPrice) > Number(form.basePrice)) e.costPrice = "The cost is above the selling price"
+    const hsn = hsnProblem(form.hsn)
+    if (hsn) e.hsn = hsn
+    const moq = wholeNumberProblem(form.moq, { label: "MOQ", min: 1, max: 10000000 })
+    if (moq) e.moq = moq
     setErrors(e)
     if (Object.keys(e).length) return
 
@@ -263,7 +274,7 @@ export default function ProductForm({ open, product, categories = [], presetCate
           <Field label="Base price (₹)" required error={errors.basePrice}>
             <Input type="number" min="0" step="0.01" value={form.basePrice} onChange={(e) => set("basePrice", e.target.value)} />
           </Field>
-          <Field label="Cost price (₹)" hint="For margin analytics">
+          <Field label="Cost price (₹)" hint="For margin analytics" error={errors.costPrice}>
             <Input type="number" min="0" step="0.01" value={form.costPrice} onChange={(e) => set("costPrice", e.target.value)} />
           </Field>
         </div>
@@ -282,8 +293,8 @@ export default function ProductForm({ open, product, categories = [], presetCate
 
         {/* 6. Taxation (HSN & GST %) */}
         <div className="grid grid-cols-2 gap-4">
-          <Field label="HSN code" hint="4-digit for turnover ≤ ₹5cr">
-            <Input value={form.hsn} maxLength={8} onChange={(e) => set("hsn", e.target.value)} placeholder="Enter HSN code" />
+          <Field label="HSN code" hint="4, 6 or 8 digits" error={errors.hsn}>
+            <Input value={form.hsn} maxLength={8} inputMode="numeric" onChange={(e) => set("hsn", e.target.value.replace(/\D/g, ""))} placeholder="Enter HSN code" />
           </Field>
           <Field label="GST %">
             <Select value={form.gstRate} onChange={(e) => set("gstRate", e.target.value)}>
@@ -307,7 +318,7 @@ export default function ProductForm({ open, product, categories = [], presetCate
               ))}
             </Select>
           </Field>
-          <Field label="MOQ">
+          <Field label="MOQ" error={errors.moq}>
             <Input type="number" min="1" value={form.moq} onChange={(e) => set("moq", e.target.value)} />
           </Field>
           <Field label="Lead time (days)">

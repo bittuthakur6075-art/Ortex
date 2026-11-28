@@ -1,4 +1,6 @@
 import { useState, useMemo } from "react"
+import { emailFormatProblem } from "../../lib/validateDocument"
+import { personNameProblem } from "../../lib/fieldRules"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
 import { Banner, Button, Input, Select, Field, Modal } from "../../components/ui/Ui"
@@ -86,6 +88,9 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
 
   const save = async () => {
     if (!isEdit && (!email.trim() || !password)) return toast.error("Email and password are required")
+    if (!isEdit && emailFormatProblem(email)) return toast.error(emailFormatProblem(email))
+    if (!name.trim()) return toast.error("Enter the person's full name")
+    if (personNameProblem(name)) return toast.error(personNameProblem(name))
     if (!isEdit && password.length < 8) return toast.error("Password must be at least 8 characters")
     if (isSelf && role !== user.role) return toast.error("You can't change your own role")
     if (isSelf && !active) return toast.error("You can't disable your own account")

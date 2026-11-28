@@ -1758,6 +1758,42 @@ await scenario("Lead, quotation and invoice links (0089)", async () => {
   eq("an invoice that is not the quotation's current one leaves it alone", await val(null, "select doc->>'status' from quotations where id = $1", [q5]), "invoiced")
 })
 
+await scenario("Customer and product guards (0090)", async () => {
+  const cust = (doc) => err(null, "insert into customers (doc, company_id) values ($1, 'ortex')", [J(doc)])
+  like("a phone with letters is refused", await cust({ name: "QA", phone: "abc123" }), /not a valid phone/)
+  like("a too-short phone is refused", await cust({ name: "QA", phone: "345" }), /not a valid phone/)
+  like("a bad email is refused", await cust({ name: "QA", email: "sdfsdfsdf" }), /email address/)
+  like("a bad GSTIN is refused", await cust({ name: "QA", gstin: "ZZ12" }), /GSTIN is 15 characters/)
+  like("a bad state is refused", await cust({ name: "QA", stateCode: "9" }), /state from the list/)
+  like("a huge record is refused", await cust({ name: "QA", notes: "x".repeat(70000) }), /too large/)
+  eq("a good customer saves", await cust({ name: "Rahul Verma", phone: "+91 98123 45679", email: "rahul@interglow.example", gstin: "07AABCU9603R1ZP", stateCode: "07" }), null)
+  eq("empty fields are fine", await cust({ name: "Only A Name" }), null)
+  eq("a Tally-stamped customer is not judged", await cust({ name: "Tally Row", phone: "n/a", tally: { status: "synced" } }), null)
+
+  // an old bad value does not block an unrelated edit, but changing it is judged
+  await run(null, "alter table customers disable trigger aa_customers_validate_doc")
+  const legacy = (await one(null, "insert into customers (doc, company_id) values ($1, 'ortex') returning id", [J({ name: "Legacy Two", phone: "98765" })])).id
+  await run(null, "alter table customers enable trigger aa_customers_validate_doc")
+  eq("editing something else on a legacy row is fine", await err(null, "update customers set doc = doc || '{\"notes\":\"call back\"}'::jsonb where id = $1", [legacy]), null)
+  like("but changing its phone to junk is not", await err(null, "update customers set doc = doc || '{\"phone\":\"12\"}'::jsonb where id = $1", [legacy]), /not a valid phone/)
+  eq("or to a real one", await err(null, "update customers set doc = doc || '{\"phone\":\"9812345679\"}'::jsonb where id = $1", [legacy]), null)
+
+  // lead capture is never refused: a customer made by the enquiry trigger is left alone
+  eq("an enquiry with a junk phone still saves",
+    await err(null, "insert into enquiries (doc, company_id) values ($1, 'ortex')", [J({ status: "new", customer: { name: "Depth Qa", email: "depth.qa@example.com", phone: "12" } })]), null)
+  eq("and its customer was made by the trigger without error",
+    await val(null, "select count(*)::int from customers where doc->>'email' = 'depth.qa@example.com'"), 1)
+
+  // products
+  const prod = (doc) => err(null, "insert into products (doc) values ($1)", [J(doc)])
+  like("a negative price is refused", await prod({ name: "QA", basePrice: -5 }), /between 0 and/)
+  like("a text price is refused", await prod({ name: "QA", basePrice: "abc" }), /must be a number/)
+  like("a bad HSN is refused", await prod({ name: "QA", basePrice: 10, hsn: "12" }), /HSN code is 4, 6 or 8/)
+  like("a zero MOQ is refused", await prod({ name: "QA", basePrice: 10, moq: 0 }), /whole number of 1 or more/)
+  eq("a good product saves", await prod({ name: "Embossed Diary", basePrice: 176, costPrice: 120.5, hsn: "4820", moq: 50 }), null)
+  eq("a product with no prices yet saves", await prod({ name: "Draft" }), null)
+})
+
 // ---- report -----------------------------------------------------------------------------
 console.log("")
 let fails = 0
