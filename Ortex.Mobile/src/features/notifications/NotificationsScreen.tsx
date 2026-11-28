@@ -121,7 +121,7 @@ export default function NotificationsScreen({ navigation }: StackScreenProps<"No
           <EmptyState
             icon="bell"
             title={view === "unread" ? "Nothing unread" : "You are all caught up"}
-            hint="New enquiries, Anu's voice leads and quotations about to expire land here."
+            hint="New enquiries, Alisha's voice leads and quotations about to expire land here."
           />
         ),
         renderItem: ({ item }: { item: unknown }) => {

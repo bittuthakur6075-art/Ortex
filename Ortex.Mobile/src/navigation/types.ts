@@ -54,7 +54,7 @@ export type RootStackParamList = {
   NotificationSettings: undefined
   Search: undefined
   // The team's voice assistant; `ask` starts the call with that question.
-  Anu: { ask?: string } | undefined
+  Alisha: { ask?: string } | undefined
   // Home's deeper analysis: opened on Home's period, scrolled to a section.
   Insights: { range?: RangeKey; section?: InsightSection } | undefined
   Profile: undefined

@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox } from "../../components/ui/Icons"
 import { QUOTATION_STATUS, LOST_REASONS } from "../../data/domain/schema"
 import { formatDate } from "../../lib/format"
-import { exportCsv } from "../../lib/csv"
+import { downloadListWorkbook } from "../../lib/excelExport"
 import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
 import { useStoredChoice } from "../../hooks/useCollection"
@@ -231,22 +231,26 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
   }
 
   const handleExport = () =>
-    exportCsv(
-      `ortex-quotations-${new Date().toISOString().slice(0, 10)}.csv`,
-      [
-        { header: "Number", value: (r) => r.q.number },
-        { header: "Date", value: (r) => formatDate(r.q.issueDate) },
+    downloadListWorkbook({
+      filename: `ortex-quotations-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      title: "Quotations",
+      summaryLine: `Open ${compact(filtered.filter((r) => r.open).reduce((s, r) => s + r.total, 0))}  ·  Total ${compact(filtered.reduce((s, r) => s + r.total, 0))}`,
+      filterLine: [view !== "all" && `View: ${views.find((v) => v.key === view)?.label}`, query.trim() && `Search: "${query.trim()}"`].filter(Boolean).join("  ·  "),
+      columns: [
+        { header: "Quotation no.", value: (r) => r.q.number, width: 18 },
+        { header: "Date", value: (r) => r.q.issueDate, type: "date" },
         { header: "Customer", value: (r) => r.q.customer?.company || r.q.customer?.name },
         { header: "Contact", value: (r) => r.q.customer?.name },
-        { header: "Status", value: (r) => r.st },
-        { header: "Taxable", value: (r) => r.q.totals?.taxable },
-        { header: "Grand total", value: (r) => r.q.totals?.grandTotal },
-        { header: "Valid until", value: (r) => formatDate(r.q.validUntil) },
-        { header: "Seller", value: (r) => r.q.sellerName },
-        { header: "Lead", value: (r) => r.lead?.reference },
+        { header: "Status", value: (r) => r.st, tone: true, width: 12 },
+        { header: "Taxable value", value: (r) => r.q.totals?.taxable, type: "money", total: true },
+        { header: "GST", value: (r) => r.q.totals?.gstTotal, type: "money", total: true },
+        { header: "Grand total", value: (r) => r.q.totals?.grandTotal, type: "money", total: true },
+        { header: "Valid until", value: (r) => r.q.validUntil, type: "date" },
+        { header: "Sales owner", value: (r) => r.q.sellerName },
+        { header: "Source lead", value: (r) => r.lead?.reference, width: 18 },
       ],
-      filtered,
-    )
+      rows: filtered,
+    })
 
   const open = rows.filter((r) => r.open)
   const ninety = rows.filter((r) => now - new Date(r.q.issueDate) <= 90 * DAY && ["accepted", "invoiced", "rejected", "expired"].includes(r.st))
@@ -268,7 +272,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
         </Button>
       </ListHeader>
 
-      <SmartViews views={views.filter((v) => v.key !== "all")} value={view} onChange={(v) => setView(v === view ? "all" : v)} />
+      <SmartViews views={views} value={view} onChange={(v) => setView(v === view ? "all" : v)} className="md:grid-cols-4 xl:grid-cols-7" />
 
       <div id="quotes-table" className="squircle scroll-mt-4 overflow-hidden rounded-card bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">

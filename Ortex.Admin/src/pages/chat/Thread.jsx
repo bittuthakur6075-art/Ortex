@@ -108,7 +108,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
   }
 
   const clearAnu = async () => {
-    if (!window.confirm("Clear your conversation with Anu? This cannot be undone.")) return
+    if (!window.confirm("Clear your conversation with Alisha? This cannot be undone.")) return
     try {
       await chat.clearAssistant()
       thread.setMessages([])
@@ -125,7 +125,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
     : typers.length
       ? isMultiPerson(conv) ? `${typers.map((id) => firstName(members.get(id)?.name)).join(", ")} typing…` : "typing…"
       : conv.kind === "team"
-        ? `${conv.members?.length || 0} members · Anu posts the daily update and attendance here`
+        ? `${conv.members?.length || 0} members · Alisha posts the daily update and attendance here`
         : conv.kind === "group"
         ? memberLine(conv, meId)
         : peer && presence?.online.has(peer.id) ? "Online" : peer?.active === false ? "Account deactivated" : "Offline"
@@ -257,7 +257,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
         meId={meId}
         disabled={isAnu && assistant.thinking}
         allowFiles={!isAnu}
-        placeholder={isAnu ? "Ask Anu about leads, quotations, or how to do something" : conv.kind === "direct" && peer?.active === false ? "This account is deactivated" : "Type a message"}
+        placeholder={isAnu ? "Ask Alisha about leads, quotations, or how to do something" : conv.kind === "direct" && peer?.active === false ? "This account is deactivated" : "Type a message"}
       />
       )}
     </div>
@@ -267,8 +267,8 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
 function AnuWelcome({ name, onAsk, disabled }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-10 text-center">
-      <img src={ANU_PHOTO} alt="Anu" className="h-20 w-20 rounded-full object-cover" />
-      <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Namaste {name}, I'm Anu</h3>
+      <img src={ANU_PHOTO} alt="Alisha" className="h-20 w-20 rounded-full object-cover" />
+      <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Namaste {name}, I'm Alisha</h3>
       <p className="mt-1.5 text-[13px] text-muted-foreground">
         I read the Ortex database and answer straight from it: today's to-dos, who is in, your team's daily update, leads, quotations, customers, products and sales. I can also pass a message to another team, and explain how to use the console.
       </p>
@@ -293,7 +293,7 @@ function AnuThinking({ steps }) {
   return (
     <div className="mt-3 flex items-end gap-2">
       <div className="rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5">
-        <div className="flex items-center gap-1" aria-label="Anu is thinking">
+        <div className="flex items-center gap-1" aria-label="Alisha is thinking">
           {[0, 1, 2].map((i) => (
             <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${i * 150}ms` }} />
           ))}

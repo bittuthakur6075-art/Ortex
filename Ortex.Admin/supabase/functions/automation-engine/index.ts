@@ -228,14 +228,40 @@ Deno.serve(async (req: Request) => {
     // 5. Extract common context from metadata
     // ------------------------------------------------------------------
     const customer = (metadata?.customer as Record<string, string>) ?? {}
-    const customerName: string = clip(customer.name, 120)
+    let customerName: string = clip(customer.name, 120)
     const productName: string = clip(
       (metadata?.product as Record<string, string>)?.name ??
         (metadata?.productName as string) ??
         '',
       160,
     )
-    const phone: string = clip(customer.phone, 20)
+    // This function is public, so a phone number in the body proves nothing: anyone
+    // could name any number and any text and have staff send it a WhatsApp. A
+    // number is kept only when a real enquiry from that same number was saved in
+    // the last 30 minutes, and then the saved name replaces the one sent.
+    // Without a match the event still runs its rules, with no phone.
+    const nationalDigits = (v: unknown): string => {
+      const d = String(v ?? '').replace(/D/g, '')
+      return d.length >= 10 ? d.slice(-10) : ''
+    }
+    let phone = ''
+    const wanted = nationalDigits(customer.phone)
+    if (/^[6-9]d{9}$/.test(wanted)) {
+      const since = new Date(Date.now() - 30 * 60 * 1000).toISOString()
+      const { data: recent } = await supabase
+        .from('enquiries')
+        .select('doc')
+        .gte('created_at', since)
+        .order('created_at', { ascending: false })
+        .limit(200)
+      const hit = (recent ?? []).find(
+        (r: { doc?: { customer?: { phone?: string } } }) => nationalDigits(r.doc?.customer?.phone) === wanted,
+      ) as { doc?: { customer?: { name?: string } } } | undefined
+      if (hit) {
+        phone = wanted
+        customerName = clip(hit.doc?.customer?.name, 120) || customerName
+      }
+    }
     const quantity: string = clip(metadata?.quantity, 20)
     const unit: string = clip(metadata?.unit, 20)
     const messageSnippet: string = clip((metadata?.messageSnippet as string) ?? description ?? '', 500)

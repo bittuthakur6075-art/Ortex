@@ -1641,6 +1641,33 @@ await scenario("Security hardening 2 (0086)", async () => {
   like("but editing its lines is checked", await err(U.ADMIN, "update quotations set doc = jsonb_set(doc, '{lines}', $2) where id = $1", [legacy, J([line({ rate: -2 })])]), /rate cannot be negative/)
 })
 
+await scenario("Password flag and notifications log (0088)", async () => {
+  const flag = (id) => val("service", "select must_change_password from profiles where id = $1", [id])
+  eq("nobody starts flagged", await flag(U.STAFF1), false)
+  await run("service", "update profiles set must_change_password = true where id = $1", [U.STAFF1])
+  eq("the service role can flag a login", await flag(U.STAFF1), true)
+  await run(U.STAFF1, "update profiles set must_change_password = false where id = $1", [U.STAFF1])
+  eq("the person cannot clear it with a plain update", await flag(U.STAFF1), true)
+  await run(U.ADMIN, "update profiles set must_change_password = false where id = $1", [U.STAFF1])
+  eq("nor can an admin from the browser", await flag(U.STAFF1), true)
+  like("anon cannot call password_changed", await err("anon", "select password_changed()"), /permission denied/)
+  await run(U.STAFF2, "select password_changed()")
+  eq("someone else's call leaves it alone", await flag(U.STAFF1), true)
+  await run(U.STAFF1, "select password_changed()")
+  eq("password_changed clears the caller's own flag", await flag(U.STAFF1), false)
+  await run(U.STAFF1, "update profiles set must_change_password = true where id = $1", [U.STAFF1])
+  eq("and a person cannot flag themselves either", await flag(U.STAFF1), false)
+
+  eq("staff can add a log row", await err(U.STAFF1, "insert into notifications (doc) values ('{\"qa\":1}')"), null)
+  check("staff can read the log", (await val(U.STAFF1, "select count(*)::int from notifications")) >= 1, ">= 1", "staff reads")
+  eq("staff cannot edit rows",
+    await val(U.STAFF1, "with u as (update notifications set doc = '{}' returning 1) select count(*)::int from u"), 0)
+  eq("staff cannot delete rows",
+    await val(U.STAFF1, "with d as (delete from notifications returning 1) select count(*)::int from d"), 0)
+  eq("an admin can delete them",
+    (await val(U.ADMIN, "with d as (delete from notifications returning 1) select count(*)::int from d")) >= 1, true)
+})
+
 // ---- report -----------------------------------------------------------------------------
 console.log("")
 let fails = 0

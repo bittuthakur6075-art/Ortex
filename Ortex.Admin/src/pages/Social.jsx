@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from "react"
+import { isHttpUrl } from "../lib/safeUrl"
 import { useSearchParams } from "react-router-dom"
 import { ImageIcon, Instagram, Search } from "../components/ui/Icons"
 import { useCollection } from "../hooks/useCollection"
@@ -335,7 +336,8 @@ function FollowUps({ rows, onOpen, activeId }) {
 
 function Detail({ record: r, onClose }) {
   if (!r) return null
-  const link = (href, text) => (
+  // Only http(s): a stored "javascript:" value must never become a clickable link.
+  const link = (href, text) => !isHttpUrl(href) ? <span className="text-muted-foreground">{text} unavailable</span> : (
     <a href={href} target="_blank" rel="noopener noreferrer" className="font-medium text-primary hover:underline">
       {text}
     </a>

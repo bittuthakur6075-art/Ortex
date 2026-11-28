@@ -105,7 +105,7 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
   return (
     <AppScreen
       title="Chat"
-      subtitle={inbox.unread ? `${inbox.unread} unread` : "Your team, and Anu"}
+      subtitle={inbox.unread ? `${inbox.unread} unread` : "Your team, and Alisha"}
       back={!asTab}
       onBack={() => navigation.goBack()}
       inTabs={asTab}
@@ -210,13 +210,13 @@ function AnuPanel({
       <Pressable
         onPress={() => onOpen()}
         accessibilityRole="button"
-        accessibilityLabel={`Anu, your assistant${conv.unread ? `, ${conv.unread} unread` : ""}`}
+        accessibilityLabel={`Alisha, your assistant${conv.unread ? `, ${conv.unread} unread` : ""}`}
         style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
       >
         <ConversationAvatar conv={conv} meId={meId} size={52} />
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
-            <Text style={[textVariants.listTitle, { color: t.text }]}>Anu</Text>
+            <Text style={[textVariants.listTitle, { color: t.text }]}>Alisha</Text>
             <View style={[styles.tag, { backgroundColor: t.primary10 }]}>
               <Text style={[textVariants.captionStrong, { color: t.primary }]}>Assistant</Text>
             </View>

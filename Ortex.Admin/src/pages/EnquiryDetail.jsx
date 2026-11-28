@@ -118,7 +118,7 @@ export default function EnquiryDetail() {
     { key: "activity", label: "Activity", count: (e.activity || []).length },
     { key: "quotations", label: "Quotations", count: related.length },
     l.flags.artwork && { key: "files", label: "Files", count: 1 },
-    anuCalls.length > 0 && { key: "anu", label: "Anu calls", count: anuCalls.length },
+    anuCalls.length > 0 && { key: "anu", label: "Alisha calls", count: anuCalls.length },
   ].filter(Boolean)
 
   return (
@@ -331,7 +331,7 @@ export default function EnquiryDetail() {
           )}
 
           {tab === "anu" && (
-            <Box attached title="Anu calls" sub="Calls from this number to the website assistant." action={<Button variant="outline" onClick={() => navigate("/crm?tab=voice")}>Open Voice calls</Button>}>
+            <Box attached title="Alisha calls" sub="Calls from this number to the website assistant." action={<Button variant="outline" onClick={() => navigate("/crm?tab=voice")}>Open Voice calls</Button>}>
               <ul className="divide-y divide-border">
                 {anuCalls.map((r) => (
                   <li key={r.id} className="flex items-start gap-3 py-2.5 text-[13px]">
@@ -569,7 +569,7 @@ const KIND = {
   call: { icon: PhoneOutgoing, tone: "blue", title: "Call logged", filter: "calls" },
   whatsapp: { icon: MessageCircle, tone: "emerald", title: "WhatsApp sent", filter: "calls" },
   followup: { icon: Calendar, tone: "amber", title: "Follow-up set", filter: "notes" },
-  anu: { icon: Mic, tone: "violet", title: "Anu call", filter: "calls" },
+  anu: { icon: Mic, tone: "violet", title: "Alisha call", filter: "calls" },
   system: { icon: Globe, tone: "slate", title: "", filter: "system" },
   quote: { icon: FileText, tone: "blue", title: "", filter: "system" },
 }
@@ -587,15 +587,15 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
 
   const entries = useMemo(() => {
     const out = (e.activity || []).map((a) => ({ ...a, kind: a.type }))
-    for (const r of anuCalls) if (r.id !== e.id) out.push({ id: r.id, kind: "anu", at: r.createdAt, text: r.message || r.productInterest || "", by: "Anu" })
+    for (const r of anuCalls) if (r.id !== e.id) out.push({ id: r.id, kind: "anu", at: r.createdAt, text: r.message || r.productInterest || "", by: "Alisha" })
     for (const q of related) out.push({ id: `q-${q.id}`, kind: "quote", at: q.createdAt || q.issueDate, title: `Quotation ${q.number} ${q.status === "draft" ? "drafted" : q.status}`, text: `${rupees(q.totals?.grandTotal)} incl. GST`, by: q.sellerName })
     out.push({
       id: "received",
       kind: "system",
       at: e.createdAt,
-      title: l.flags.quote ? "Quote request received from the website" : l.flags.voice ? "Captured by Anu on a call" : e.imported ? "Imported from a sheet" : `Received · ${e.source || "Direct"}`,
+      title: l.flags.quote ? "Quote request received from the website" : l.flags.voice ? "Captured by Alisha on a call" : e.imported ? "Imported from a sheet" : `Received · ${e.source || "Direct"}`,
       text: l.items.length ? `${l.items.length} item${l.items.length === 1 ? "" : "s"}${l.flags.artwork === "attached" ? ` · artwork ${artworkName(e)} attached` : ""}` : "",
-      by: e.imported ? "Import" : l.channel === "website" ? "Website" : l.flags.voice ? "Anu" : "",
+      by: e.imported ? "Import" : l.channel === "website" ? "Website" : l.flags.voice ? "Alisha" : "",
     })
     return out.filter((x) => x.at).sort((a, b) => new Date(b.at) - new Date(a.at))
   }, [e, l, related, anuCalls])
@@ -626,7 +626,7 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
   return (
     <Box
       title="Activity and conversations"
-      sub="The website, Anu's calls, WhatsApp and your team, newest first."
+      sub="The website, Alisha's calls, WhatsApp and your team, newest first."
       action={
         <div className="squircle flex rounded-[10px] bg-muted p-0.5">
           {FEED.map((f) => (

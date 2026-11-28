@@ -256,7 +256,7 @@ function Kpis({ t, access, sparks }) {
       sub: t.overdue > 0 ? `${money(t.overdue)} of it overdue` : "Nothing overdue",
     },
     access.quotations && { label: "Quoted", value: money(t.quoted.value), change: <Change d={t.quoted.delta} />, spark: sparks.quoted, tone: up(t.quoted.delta), sub: plural(t.quoted.count, "quotation") + " sent" },
-    (access.enquiries || access.voice) && { label: "New leads", value: formatNumber(t.leads.value), change: <Change d={t.leads.delta} />, spark: sparks.leads, tone: up(t.leads.delta), sub: "Web and Anu calls" },
+    (access.enquiries || access.voice) && { label: "New leads", value: formatNumber(t.leads.value), change: <Change d={t.leads.delta} />, spark: sparks.leads, tone: up(t.leads.delta), sub: "Web and Alisha calls" },
     access.quotations && {
       label: "Win rate",
       value: t.winRate.pct == null ? "–" : `${t.winRate.pct}%`,

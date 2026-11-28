@@ -96,7 +96,7 @@ export default function LeadsScreen({ navigation }: TabScreenProps<"Leads">) {
   const chips = [
     { key: "all", label: "All", count: rows.length },
     ...ENQUIRY_STATUS.filter((st) => counts[st.id]).map((st) => ({ key: st.id, label: st.label, count: counts[st.id] })),
-    ...(canVoice && calls.length ? [{ key: "anu", label: "Anu Calls", count: calls.length }] : []),
+    ...(canVoice && calls.length ? [{ key: "anu", label: "Alisha Calls", count: calls.length }] : []),
   ]
   // The chip in use can vanish (its last lead moved on): fall back to All.
   const filterGone = !loading && !chips.some((c) => c.key === filter)
@@ -150,7 +150,7 @@ export default function LeadsScreen({ navigation }: TabScreenProps<"Leads">) {
               title={filter === "all" ? "No leads yet" : "Nothing here"}
               hint={
                 filter === "all"
-                  ? "Website forms, the quote calculator and Anu's calls land here."
+                  ? "Website forms, the quote calculator and Alisha's calls land here."
                   : "Try another filter above."
               }
             />
@@ -239,7 +239,7 @@ function CallRow({ call, first, now, onPress, onCall }: { call: VoiceCall; first
     <LeadRow
       name={call.name || "Caller"}
       what={what}
-      meta={[call.name || "Caller", shortAge(call.endedAt), call.callTotal > 1 ? `call ${call.callIndex} of ${call.callTotal}` : "Anu"]}
+      meta={[call.name || "Caller", shortAge(call.endedAt), call.callTotal > 1 ? `call ${call.callIndex} of ${call.callTotal}` : "Alisha"]}
       flag={
         call.flags.support
           ? { label: "Support", tone: "danger" }

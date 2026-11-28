@@ -33,7 +33,7 @@ const quoteDate = (q) => q.issueDate || q.createdAt
 const value = (q) => Number(q?.totals?.grandTotal) || 0
 const sum = (xs) => round2(xs.reduce((s, x) => s + (Number(x) || 0), 0))
 
-export const VOICE_LABEL = "Anu voice calls"
+export const VOICE_LABEL = "Alisha voice calls"
 
 export function median(values) {
   if (!values.length) return null

@@ -48,7 +48,7 @@ export function useAnuChat(profile: Profile | null, thread: Thread) {
         await reply(out.body, (out.meta as Record<string, unknown>) || null)
         if (out.pending) setPending(out.pending)
       } catch (e) {
-        setError((e as Error).message || "Anu could not answer. Try again.")
+        setError((e as Error).message || "Alisha could not answer. Try again.")
       } finally {
         setThinking(false)
         busy.current = false

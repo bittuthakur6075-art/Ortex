@@ -7,6 +7,7 @@ import React from "react"
 import { Modal } from "react-native"
 
 import AccountUnavailableView from "@/features/auth/AccountUnavailableView"
+import ChoosePasswordScreen from "@/features/auth/ChoosePasswordScreen"
 import LockScreen from "@/features/auth/LockScreen"
 import SplashView from "@/features/auth/SplashView"
 import LoginScreen from "@/features/auth/LoginScreen"
@@ -130,6 +131,8 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     if (!profile) {
       return profileError ? <AccountUnavailableView reason="offline" /> : <SplashView message="Loading your account" />
     }
+    // An Admin chose this person's password (0088): they pick their own first.
+    if (profile.must_change_password) return <ChoosePasswordScreen />
     // A profile that reaches no tab at all would hand the tab navigator zero
     // screens, which React Navigation refuses with a throw, not a blank page.
     if (!hasAnyTab(profile)) return <AccountUnavailableView reason="no-modules" />
@@ -181,7 +184,7 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="Search" component={GlobalSearchScreen} />
           {/* Anu takes the whole screen and rises from the bottom, like a call. */}
           <Stack.Screen
-            name="Anu"
+            name="Alisha"
             component={AnuScreen}
             options={{ presentation: "fullScreenModal", animation: "slide_from_bottom", gestureEnabled: false }}
           />

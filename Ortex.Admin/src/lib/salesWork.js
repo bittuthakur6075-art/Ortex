@@ -82,7 +82,7 @@ export function leadNextStep(e, now = Date.now()) {
   let due
   switch (e.status || "new") {
     case "new":
-      label = flags.support ? "Hand to accounts" : flags.voice ? "Call back (Anu call)" : "First call"
+      label = flags.support ? "Hand to accounts" : flags.voice ? "Call back (Alisha call)" : "First call"
       due = created + 2 * HOUR
       break
     case "contacted":

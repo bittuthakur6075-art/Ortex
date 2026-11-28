@@ -86,6 +86,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
 
   const save = async () => {
     if (!isEdit && (!email.trim() || !password)) return toast.error("Email and password are required")
+    if (!isEdit && password.length < 8) return toast.error("Password must be at least 8 characters")
     if (isSelf && role !== user.role) return toast.error("You can't change your own role")
     if (isSelf && !active) return toast.error("You can't disable your own account")
     if (companiesOn && canSetCompanies && !companies.length) return toast.error("Tick at least one company")

@@ -25,7 +25,7 @@ describe("buildLead maps every source", () => {
     expect(l.askedItems).toEqual([{ product: "Polyester lanyard", quantity: "1000", unit: "pcs" }])
   })
 
-  it("Anu call with one item: quantity from the message, city from the address", () => {
+  it("Alisha call with one item: quantity from the message, city from the address", () => {
     const l = build({ source: "Voice assistant (Anu)", customer: { name: "Rahul", phone: "9820144120", address: "Andheri East, Mumbai" }, productInterest: "Leather diaries", message: "Wants A5 diaries · Qty: 1000 · Timeline: by 10 Oct" })
     expect(l.qtyText).toBe("1000")
     expect(l.askedSub).toBe("Qty 1,000")
@@ -34,7 +34,7 @@ describe("buildLead maps every source", () => {
     expect(l.timeline).toBe("by 10 Oct")
   })
 
-  it("Anu call with several items", () => {
+  it("Alisha call with several items", () => {
     const l = build({ source: "Voice assistant (Anu)", customer: { name: "Rahul", phone: "9820144120" }, productInterest: "Lanyards, ID holders", items: [{ product: "Lanyards", quantity: "1000" }, { product: "ID holders", quantity: "500" }], message: "Items: 1000 x Lanyards; 500 x ID holders" })
     expect(l.askedItems.map((i) => i.product)).toEqual(["Lanyards", "ID holders"])
     expect(l.asked).toBe("Lanyards +1 more")

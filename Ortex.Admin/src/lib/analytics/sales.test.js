@@ -44,7 +44,7 @@ const quotations = [
 ]
 
 describe("leadsFrom", () => {
-  it("folds Anu captures into one call and keeps every row id", () => {
+  it("folds Alisha captures into one call and keeps every row id", () => {
     const leads = leadsFrom(enquiries)
     const voice = leads.filter((l) => l.kind === "voice")
     expect(voice).toHaveLength(1)

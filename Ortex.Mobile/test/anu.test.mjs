@@ -54,7 +54,7 @@ test("findCustomers ranks by the name and joins their quotations by phone", () =
   assert.match(hit.won_value, /10,620/)
 })
 
-test("briefing counts untouched web enquiries, returns Anu calls and lapsing quotes, and respects access", () => {
+test("briefing counts untouched web enquiries, returns Alisha calls and lapsing quotes, and respects access", () => {
   const enquiries = [
     enquiry(),
     enquiry({ id: "e2", createdAt: ago(3) }),
@@ -75,7 +75,7 @@ test("briefing counts untouched web enquiries, returns Anu calls and lapsing quo
   assert.equal(salesOnly.quotations, undefined)
 })
 
-test("findEnquiries keeps web enquiries and Anu calls apart and filters by status", () => {
+test("findEnquiries keeps web enquiries and Alisha calls apart and filters by status", () => {
   const enquiries = [
     enquiry(),
     enquiry({ id: "e2", status: "won", productInterest: "Acrylic trophies" }),

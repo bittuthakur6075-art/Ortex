@@ -269,7 +269,7 @@ export function buildQuotationState(call) {
   const context = [
     call.summary,
     call.timeline ? `Timeline: ${call.timeline}` : "",
-    `Captured by Anu on ${formatDateTime(call.endedAt)} (${call.reference})`,
+    `Captured by Alisha on ${formatDateTime(call.endedAt)} (${call.reference})`,
   ].filter(Boolean).join(" · ")
 
   return {

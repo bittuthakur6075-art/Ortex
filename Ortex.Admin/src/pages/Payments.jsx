@@ -11,7 +11,7 @@ import { useProfile } from "../hooks/useProfile"
 import { isSuperAdmin } from "../lib/roles"
 import ReceiptView from "../components/documents/ReceiptView"
 import { formatDate, formatCurrency, round2 } from "../lib/format"
-import { exportCsv } from "../lib/csv"
+import { downloadListWorkbook } from "../lib/excelExport"
 import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
 import { Button, ExportButton, Card, CardHeader, SearchInput, StatCard, EmptyState, Money, Chip, ChipGroup, PageLoader, SortTh } from "../components/ui/Ui"
@@ -92,20 +92,24 @@ export default function Payments() {
   const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`
 
   const handleExport = () => {
-    exportCsv(
-      `ortex-payments-${new Date().toISOString().slice(0, 10)}.csv`,
-      [
-        { header: "Number", value: (p) => p.number },
-        { header: "Date", value: (p) => formatDate(p.date) },
-        { header: "Type", value: (p) => (p.type === "inflow" ? "Received" : "Paid out") },
+    const inflow = filtered.filter((p) => p.type === "inflow").reduce((s, p) => s + (Number(p.amount) || 0), 0)
+    const payout = filtered.filter((p) => p.type !== "inflow").reduce((s, p) => s + (Number(p.amount) || 0), 0)
+    return downloadListWorkbook({
+      filename: `ortex-payments-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      title: "Payments",
+      summaryLine: `Received ${formatCurrency(inflow)}  ·  Paid out ${formatCurrency(payout)}  ·  Net ${formatCurrency(inflow - payout)}`,
+      columns: [
+        { header: "Payment no.", value: (p) => p.number, width: 16 },
+        { header: "Date", value: (p) => p.date, type: "date" },
+        { header: "Type", value: (p) => (p.type === "inflow" ? "Received" : "Paid out"), tone: (v) => (v === "Received" ? "green" : "slate"), width: 12 },
         { header: "Party", value: (p) => p.party },
-        { header: "Invoice", value: (p) => p.invoiceNumber },
-        { header: "Method", value: (p) => p.method },
-        { header: "Reference", value: (p) => p.reference },
-        { header: "Amount", value: (p) => p.amount },
+        { header: "Invoice", value: (p) => p.invoiceNumber, width: 16 },
+        { header: "Method", value: (p) => p.method, width: 14 },
+        { header: "Reference / UTR", value: (p) => p.reference, width: 24 },
+        { header: "Amount", value: (p) => (p.type === "inflow" ? p.amount : -Math.abs(Number(p.amount) || 0)), type: "money", total: true },
       ],
-      filtered,
-    )
+      rows: filtered,
+    })
   }
 
   const remove = async (p) => {
@@ -148,7 +152,7 @@ export default function Payments() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, reference, invoice"
           />
-          <ExportButton onClick={handleExport} disabled={!filtered.length} />
+          <ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />
         </div>
       </div>
 

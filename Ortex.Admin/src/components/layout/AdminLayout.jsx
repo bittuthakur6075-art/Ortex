@@ -42,6 +42,7 @@ import { useChatInbox } from "../../hooks/useChat"
 import { canAccess } from "../../data/domain/modules"
 import { roleLabel } from "../../lib/roles"
 import { cn } from "../../lib/cn"
+import ChoosePassword from "./ChoosePassword"
 // The one version number: bump package.json and the sidebar follows. A named
 // import lets Vite inline just this field rather than the whole manifest.
 import { version as APP_VERSION } from "../../../package.json"
@@ -588,6 +589,8 @@ export default function AdminLayout() {
                 instead of blanking the console (cleared by changing page). */}
             {profile?.loadError ? (
               <AccountLoadError />
+            ) : profile?.must_change_password ? (
+              <ChoosePassword />
             ) : (
               <RouteErrorBoundary key={location.pathname}>
                 <Suspense fallback={<PageLoader />}>

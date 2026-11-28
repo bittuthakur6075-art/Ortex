@@ -708,8 +708,8 @@ function ResetPasswordSheet({
   }, [visible])
 
   const submit = async () => {
-    if (password.trim().length < 6) {
-      setError("At least 6 characters")
+    if (password.trim().length < 8) {
+      setError("At least 8 characters")
       feedback.error()
       return
     }

@@ -338,9 +338,9 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon="assistant"
               tone="violet"
-              title="Ask Anu How to…"
+              title="Ask Alisha How to…"
               subtitle="Leave kaise apply karun?"
-              onPress={() => navigation.navigate("Anu", { ask: "Leave kaise apply karun?" })}
+              onPress={() => navigation.navigate("Alisha", { ask: "Leave kaise apply karun?" })}
             />
             <CardRow
               icon="gift"

@@ -34,7 +34,7 @@ const SALES: Ask[] = [
 ]
 // Without lead or quote access Anu can only search the catalogue and customers,
 // so each of those asks shows only with its module; the help ask always does.
-const HELP: Ask = { label: "Anu kya kar sakti hai?", ask: "Tum mere liye kya kya kar sakti ho?", icon: "assistant" }
+const HELP: Ask = { label: "Alisha kya kar sakti hai?", ask: "Tum mere liye kya kya kar sakti ho?", icon: "assistant" }
 const PRODUCTS: Ask = { label: "Lanyard ka rate", ask: "Satin lanyard ka rate kya hai?", icon: "product" }
 const CUSTOMERS: Ask = { label: "Customer dhoondo", ask: "Mujhe ek customer dhoondna hai", icon: "customer" }
 const ADMIN: Ask[] = [
@@ -55,7 +55,7 @@ export default function AnuHomeCard() {
 
   const open = (ask?: string) => {
     feedback.tap()
-    navigation.navigate("Anu", ask ? { ask } : undefined)
+    navigation.navigate("Alisha", ask ? { ask } : undefined)
   }
 
   return (
@@ -63,7 +63,7 @@ export default function AnuHomeCard() {
       <Pressable
         onPress={() => open()}
         accessibilityRole="button"
-        accessibilityLabel="Talk to Anu, your AI assistant"
+        accessibilityLabel="Talk to Alisha, your AI assistant"
         style={({ pressed }) => [styles.hero, { opacity: pressed ? state.pressedOpacity : 1 }]}
       >
         <View>
@@ -73,7 +73,7 @@ export default function AnuHomeCard() {
           </View>
         </View>
         <View style={styles.body}>
-          <Text style={[styles.name, { color: t.text }]}>Ask Anu</Text>
+          <Text style={[styles.name, { color: t.text }]}>Ask Alisha</Text>
           <Text style={[styles.sub, { color: t.textSecondary }]} numberOfLines={1}>
             Bolo ya likho, main hoon na
           </Text>
@@ -89,7 +89,7 @@ export default function AnuHomeCard() {
             key={a.label}
             onPress={() => open(a.ask)}
             accessibilityRole="button"
-            accessibilityLabel={`Ask Anu: ${a.label}`}
+            accessibilityLabel={`Ask Alisha: ${a.label}`}
             style={({ pressed }) => [styles.ask, { opacity: pressed ? state.pressedOpacity : 1 }]}
           >
             <SquircleBackground fill={t.surfaceInset} radius={14} />

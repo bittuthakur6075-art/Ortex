@@ -160,7 +160,7 @@ function ResetPasswordDialog({ user, isSelf, onClose, onDone }) {
   const [busy, setBusy] = useState(false)
 
   const submit = async () => {
-    if (password.length < 6) return toast.error("Password must be at least 6 characters")
+    if (password.length < 8) return toast.error("Password must be at least 8 characters")
     setBusy(true)
     const res = await resetUserPassword(user.id, password, notify)
     setBusy(false)

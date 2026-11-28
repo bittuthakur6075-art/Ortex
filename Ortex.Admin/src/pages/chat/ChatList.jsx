@@ -32,7 +32,7 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
         <h2 className="text-lg font-semibold tracking-tight text-foreground">Chats</h2>
         <div className="flex items-center gap-1.5">
           {onAutomations && (
-            <Button size="sm" variant="ghost" icon onClick={onAutomations} title="Anu's automations" aria-label="Anu's automations">
+            <Button size="sm" variant="ghost" icon onClick={onAutomations} title="Alisha's automations" aria-label="Alisha's automations">
               <Settings className="h-4 w-4" />
             </Button>
           )}

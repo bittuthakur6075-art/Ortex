@@ -130,7 +130,7 @@ export default function AnuFace({ size = 120, mood = "idle", readLevel, classNam
         style={{ left: pad, top: pad, width: size, height: size }}
       >
         {photoOk ? (
-          <img src={ANU_PHOTO} alt="Anu" className="h-full w-full object-cover" onError={() => setPhotoOk(false)} draggable={false} />
+          <img src={ANU_PHOTO} alt="Alisha" className="h-full w-full object-cover" onError={() => setPhotoOk(false)} draggable={false} />
         ) : (
           <span className="grid h-full w-full place-items-center text-primary">
             <Sparkles style={{ width: size * 0.42, height: size * 0.42 }} />

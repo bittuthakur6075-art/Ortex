@@ -45,6 +45,8 @@ export type Profile = {
    * 0027). Absent entirely on a project that has not had 0027 pushed, which the
    * app treats as "keep them on this phone".
    */
+  /** Admin migration 0088: an Admin set this password, so the person picks their own first. */
+  must_change_password?: boolean
   quotation_defaults?: { paymentTerms?: string | null; terms?: string | null; notes?: string | null } | null
 }
 

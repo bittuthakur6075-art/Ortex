@@ -46,7 +46,7 @@ describe("answers", () => {
     expect(attentionCounts({ enquiries, quotations }, ALL, NOW)).toMatchObject({ newEnquiries: 1, callsToReturn: 1, expiring: 1, waiting: 1 })
   })
 
-  it("keeps web enquiries and Anu calls apart by access", () => {
+  it("keeps web enquiries and Alisha calls apart by access", () => {
     expect(findEnquiries(enquiries, {}, { enquiries: true, voice: false }, NOW).results.map((r) => r.kind)).not.toContain("voice_call")
     expect(findEnquiries(enquiries, { query: "priya" }, { enquiries: true, voice: true }, NOW).results[0].kind).toBe("voice_call")
   })

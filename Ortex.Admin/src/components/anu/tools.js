@@ -15,7 +15,7 @@ export const ANU_TOOLS = [
       {
         name: "get_briefing",
         description:
-          "What needs the person's attention today: new website enquiries not yet handled, Anu's customer calls nobody has returned (support complaints flagged), sent quotations expiring within 3 days or already expired, quotations waiting a week for a decision, and the open pipeline value. Use for 'what's pending', 'what should I do today', 'any new leads'.",
+          "What needs the person's attention today: new website enquiries not yet handled, Alisha's customer calls nobody has returned (support complaints flagged), sent quotations expiring within 3 days or already expired, quotations waiting a week for a decision, and the open pipeline value. Use for 'what's pending', 'what should I do today', 'any new leads'.",
       },
       {
         name: "find_customers",
@@ -26,7 +26,7 @@ export const ANU_TOOLS = [
       {
         name: "find_enquiries",
         description:
-          "Search leads: website enquiries AND Anu's recorded customer calls. Filter by words (customer, company, phone, product), by status and by how recent. With no query it lists the most recent. Returns a total and up to 5 results.",
+          "Search leads: website enquiries AND Alisha's recorded customer calls. Filter by words (customer, company, phone, product), by status and by how recent. With no query it lists the most recent. Returns a total and up to 5 results.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -61,13 +61,13 @@ export const ANU_TOOLS = [
       },
       {
         name: "sales_summary",
-        description: "Quoted value, won value, win rate, website enquiries and Anu calls over the last N days. Use for 'how are we doing', 'this month's numbers'.",
+        description: "Quoted value, won value, win rate, website enquiries and Alisha calls over the last N days. Use for 'how are we doing', 'this month's numbers'.",
         parameters: { type: "OBJECT", properties: { days: { type: "NUMBER", description: "Period length in days, for example 7, 30 or 90" } }, required: ["days"] },
       },
       {
         name: "set_enquiry_status",
         description:
-          "Propose a status change for one enquiry or Anu call. Nothing is saved by this call: the console shows the change with Confirm and Cancel, and only the person's Confirm click saves it.",
+          "Propose a status change for one enquiry or Alisha call. Nothing is saved by this call: the console shows the change with Confirm and Cancel, and only the person's Confirm click saves it.",
         parameters: {
           type: "OBJECT",
           properties: {
@@ -102,7 +102,7 @@ export const ANU_TOOLS = [
       },
       {
         name: "open_record",
-        description: "Show a record in the console right now: a customer, enquiry, Anu call, quotation or product. It opens beside you and the conversation carries on.",
+        description: "Show a record in the console right now: a customer, enquiry, Alisha call, quotation or product. It opens beside you and the conversation carries on.",
         parameters: {
           type: "OBJECT",
           properties: {

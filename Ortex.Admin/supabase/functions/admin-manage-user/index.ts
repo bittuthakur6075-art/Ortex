@@ -109,10 +109,13 @@ Deno.serve(async (req) => {
     // ---- reset password -----------------------------------------------------
     if (action === "reset-password") {
       const password = String(body?.password ?? "")
-      if (password.length < 6) return json({ error: "Password must be at least 6 characters" }, 400)
+      if (password.length < 8) return json({ error: "Password must be at least 8 characters" }, 400)
 
       const { error } = await admin.auth.admin.updateUserById(id, { password })
       if (error) return json({ error: error.message }, 400)
+      // A password somebody else chose is known to them and was emailed: the
+      // person picks their own at next sign-in (0088). Not for your own reset.
+      if (id !== staff.userId) await admin.from("profiles").update({ must_change_password: true }).eq("id", id)
 
       // Every other session that user has open keeps working on its old access
       // token until it expires, so revoke them — a reset exists precisely for

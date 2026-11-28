@@ -82,8 +82,8 @@ function ReadBack({ confirmed }: { confirmed: boolean }) {
       <Icon name={confirmed ? "tick" : "warning"} size={16} color={ink} />
       <Text style={[textVariants.caption, { color: ink, flex: 1 }]}>
         {confirmed
-          ? "Anu read the details back and the caller agreed."
-          : "Anu never got the details read back. Confirm everything on the call."}
+          ? "Alisha read the details back and the caller agreed."
+          : "Alisha never got the details read back. Confirm everything on the call."}
       </Text>
     </View>
   )

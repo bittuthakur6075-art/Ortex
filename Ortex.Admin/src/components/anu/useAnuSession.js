@@ -41,11 +41,11 @@ const SILENCE_MS = 550
 const GOODBYE_GRACE_MS = 6000
 
 const ERROR_TEXT = {
-  "mic-denied": "Anu needs the microphone. Allow it for this site in the browser's address bar, then try again.",
+  "mic-denied": "Alisha needs the microphone. Allow it for this site in the browser's address bar, then try again.",
   "mic-failed": "Could not open the microphone. Another app may be using it.",
-  network: "Lost the connection to Anu. Check your internet and try again.",
-  token: "Anu could not start. Check your connection and try again.",
-  backend: "Anu needs the Supabase backend, which is not configured here.",
+  network: "Lost the connection to Alisha. Check your internet and try again.",
+  token: "Alisha could not start. Check your connection and try again.",
+  backend: "Alisha needs the Supabase backend, which is not configured here.",
 }
 
 /** A short-lived Live token from the staff-only function. A 429 carries its own wording. */
@@ -248,7 +248,7 @@ export function useAnuSession({ profile, navigate }) {
           setPendingAction({
             name, args,
             title: `Mark as ${label}`,
-            detail: record ? `${record.title}${record.subtitle ? ` · ${record.subtitle}` : ""}` : kind === "voice_call" ? "An Anu call" : "An enquiry",
+            detail: record ? `${record.title}${record.subtitle ? ` · ${record.subtitle}` : ""}` : kind === "voice_call" ? "An Alisha call" : "An enquiry",
           })
           return [{ ok: false, needs_confirmation: true, next: "Not saved yet. Read the change back and ask them to press Confirm on screen." }]
         }
@@ -287,7 +287,7 @@ export function useAnuSession({ profile, navigate }) {
           ? { name: picked.name || "", company: picked.company || "", email: picked.email || "", phone: picked.phone || "", gstin: picked.gstin || "", stateCode: picked.stateCode || "", address: picked.address || "" }
           : { name: String(args.customer_name || "") }
         const { lines, unmatched } = draftLines(products, items)
-        navigate("/quotations", { state: { fromEnquiry: { customer, lines, message: "Drafted with Anu" } } })
+        navigate("/quotations", { state: { fromEnquiry: { customer, lines, message: "Drafted with Alisha" } } })
         return [{
           ok: true,
           opened: "a draft quotation in the editor",
@@ -351,7 +351,7 @@ export function useAnuSession({ profile, navigate }) {
     // normal end, not a network fault.
     if (message?.goAway && !goneAwayRef.current) {
       goneAwayRef.current = true
-      push({ role: "tool", text: "Anu's session time is up. Start again to carry on.", tool: "cancel" })
+      push({ role: "tool", text: "Alisha's session time is up. Start again to carry on.", tool: "cancel" })
     }
     const calls = message?.toolCall?.functionCalls
     if (calls?.length) for (const fc of calls) void handleTool(fc)
@@ -489,9 +489,9 @@ export function useAnuSession({ profile, navigate }) {
       queuedRef.current = []
       if (question) {
         push({ role: "user", text: question, typed: true })
-        sendText(`[${first} opened Anu in the console and asks:] ${question}`, { echo: false })
+        sendText(`[${first} opened Alisha in the console and asks:] ${question}`, { echo: false })
       } else if (!queued.length) {
-        sendText(`[${first} just opened Anu in the console. Greet them in one short Hinglish line.]`, { echo: false })
+        sendText(`[${first} just opened Alisha in the console. Greet them in one short Hinglish line.]`, { echo: false })
       }
       for (const t of queued) sendText(t, { echo: false })
 

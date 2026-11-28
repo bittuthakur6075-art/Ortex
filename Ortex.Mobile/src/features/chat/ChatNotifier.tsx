@@ -56,7 +56,7 @@ export function ChatNotifier() {
 
         const senderName =
           m.kind === "bot"
-            ? "Anu"
+            ? "Alisha"
             : conv.members.find((x) => x.id === m.sender_id)?.name || (m.meta?.sender_name as string | undefined) || "Someone"
         const title =
           conv.kind === "group" || conv.kind === "team"

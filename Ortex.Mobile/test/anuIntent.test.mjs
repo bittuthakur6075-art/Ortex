@@ -51,6 +51,8 @@ const SAMPLES = [
   "report on all leads",
   "send all quotations expiring this week",
   "who all came late today",
+  "alisha calls this week",
+  "anu calls this week",
   "",
 ]
 

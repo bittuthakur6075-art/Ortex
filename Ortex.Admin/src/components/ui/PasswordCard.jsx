@@ -14,7 +14,7 @@ export default function PasswordCard({ title = "Change password", description = 
 
   const submit = async (e) => {
     e.preventDefault()
-    if (next.length < 6) return toast.error("New password must be at least 6 characters")
+    if (next.length < 8) return toast.error("New password must be at least 8 characters")
     if (next !== confirm) return toast.error("Passwords do not match")
     setBusy(true)
     const check = await login(currentEmail() || "", current)

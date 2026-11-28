@@ -152,10 +152,10 @@ function voiceSignals(enquiries, now) {
       urgent: support || urgent,
       pinned: support,
       title: support
-        ? [b(call.name), " called Anu about a problem"]
+        ? [b(call.name), " called Alisha about a problem"]
         : urgent
           ? [b(call.name), " needs it ", b("urgently")]
-          : [b(call.name), " spoke to Anu"],
+          : [b(call.name), " spoke to Alisha"],
       detail: support ? `Support, not a sale. ${detail}` : detail,
       tags: [
         support ? { label: "Complaint", tone: "rose" } : null,

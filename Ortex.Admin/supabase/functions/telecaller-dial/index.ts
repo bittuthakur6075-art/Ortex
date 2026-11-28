@@ -19,7 +19,7 @@
 
 import { cors, json } from "../_shared/http.ts"
 import { isAdminRole, requireStaff } from "../_shared/auth.ts"
-import { callerHasModule } from "../_shared/guard.ts"
+import { QUOTA_MESSAGE, callerHasModule, withinUserQuota } from "../_shared/guard.ts"
 import { briefForJob, dialJob, getDoc, insertDoc, isIndianMobile, linksOutsideCompany, loadSettings, newJob, normalizePhone, recordLiveCall, vapiConfigured } from "../_shared/telecaller.ts"
 
 Deno.serve(async (req) => {
@@ -32,6 +32,8 @@ Deno.serve(async (req) => {
   if (!isAdminRole(staff.role) && !(await callerHasModule(req, "telecaller"))) {
     return json({ error: "You need access to the Call agent to place calls." }, 403)
   }
+  // Real calls cost money: 15 a 10 minutes and 100 a day per person, admins included.
+  if (!(await withinUserQuota("telecaller-dial", staff.userId, 15, 100))) return json({ error: QUOTA_MESSAGE }, 429)
   if (!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")) return json({ error: "Telecaller is not configured (missing service role)." }, 500)
 
   try {

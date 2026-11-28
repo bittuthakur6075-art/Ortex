@@ -406,7 +406,7 @@ export default function Login() {
 
             <div className="lgn-caption">
               <h2>One console for the whole business</h2>
-              <p>Leads, quotations, invoices and payments, alongside attendance, payroll and team chat. Anu keeps an eye on the day, so nothing slips between the floor and the books.</p>
+              <p>Leads, quotations, invoices and payments, alongside attendance, payroll and team chat. Alisha keeps an eye on the day, so nothing slips between the floor and the books.</p>
             </div>
 
           </div>

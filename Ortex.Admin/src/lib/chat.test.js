@@ -10,10 +10,10 @@ const rahul = { id: "r", name: "Rahul Verma", last_read_at: null }
 const self = { id: ME, name: "Louis", last_read_at: null }
 
 describe("conversation naming", () => {
-  it("names a direct chat after the other person, a group by title, the assistant Anu", () => {
+  it("names a direct chat after the other person, a group by title, the assistant Alisha", () => {
     expect(conversationTitle({ kind: "direct", members: [self, priya] }, ME)).toBe("Priya Sharma")
     expect(conversationTitle({ kind: "group", title: "Dispatch", members: [self, priya] }, ME)).toBe("Dispatch")
-    expect(conversationTitle({ kind: "assistant", members: [self] }, ME)).toBe("Anu")
+    expect(conversationTitle({ kind: "assistant", members: [self] }, ME)).toBe("Alisha")
     expect(conversationTitle({ kind: "direct", members: [self] }, ME)).toBe("Former colleague")
   })
 
@@ -67,7 +67,7 @@ describe("threadSections", () => {
 })
 
 describe("inbox", () => {
-  it("pins Anu and sorts the rest by activity", () => {
+  it("pins Alisha and sorts the rest by activity", () => {
     const list = sortInbox([
       { id: "old", kind: "direct", activity_at: "2026-09-20T00:00:00Z" },
       { id: "anu", kind: "assistant", activity_at: "2026-01-01T00:00:00Z" },

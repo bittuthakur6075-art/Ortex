@@ -92,7 +92,7 @@ function SpeedRow({ label, value, tone = "slate" }) {
 // ---- Lead sources ----------------------------------------------------------------
 
 const SOURCE_ICON = [
-  [/voice|anu/i, Mic],
+  [/voice|anu|alisha/i, Mic],
   [/call agent|telecall/i, PhoneOutgoing],
   [/social|instagram|facebook|linkedin/i, Hash],
   [/web|site|form/i, Globe],
@@ -118,7 +118,7 @@ export function LeadSources({ data, range }) {
               <li key={r.label}>
                 <div className="flex items-center gap-2.5">
                   <Icon className="h-[18px] w-[18px] flex-none text-primary" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{r.label === VOICE_LABEL ? "Anu voice" : r.label}</span>
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{r.label === VOICE_LABEL ? "Alisha voice" : r.label}</span>
                   <span className="text-[13px] font-semibold text-foreground tabular">{r.count}</span>
                   <Pill tone={best && r.label === best.label ? "emerald" : "slate"} className="text-[11px]">
                     {r.conv == null ? "–" : `${r.conv}%`}
@@ -130,7 +130,7 @@ export function LeadSources({ data, range }) {
           })}
         </ul>
       )}
-      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12.5px] font-medium leading-4 text-primary">{best.label === VOICE_LABEL ? "Anu voice" : best.label} leads convert best, at {best.conv}%.</p>}
+      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12.5px] font-medium leading-4 text-primary">{best.label === VOICE_LABEL ? "Alisha voice" : best.label} leads convert best, at {best.conv}%.</p>}
     </Panel>
   )
 }

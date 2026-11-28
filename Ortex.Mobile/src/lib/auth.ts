@@ -91,7 +91,14 @@ export async function signOut(): Promise<void> {
 
 export async function changePassword(next: string): Promise<AuthResult> {
   const { error } = await supabase.auth.updateUser({ password: next })
-  return error ? { error: errorMessage(error, "Could not change the password") } : { ok: true }
+  if (error) return { error: errorMessage(error, "Could not change the password") }
+  // Admin 0088: lift the "choose your own" gate. A failure here must not undo
+  // the change; the gate just asks once more.
+  await supabase.rpc("password_changed").then(
+    () => {},
+    () => {},
+  )
+  return { ok: true }
 }
 
 // LOGIN SESSIONS (migration 0063). PORT OF the console's listSessions /

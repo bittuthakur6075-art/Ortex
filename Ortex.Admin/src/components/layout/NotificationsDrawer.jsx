@@ -276,7 +276,7 @@ export function NotificationsDrawer() {
               <p className="mt-1 text-xs text-muted-foreground">
                 {tab === "archived"
                   ? "Archived notifications will show up here."
-                  : "New enquiries, Anu calls, follow-ups, expiring quotes and invoice reminders land here."}
+                  : "New enquiries, Alisha calls, follow-ups, expiring quotes and invoice reminders land here."}
               </p>
             </div>
           ) : (

@@ -6,7 +6,7 @@ import { useCollection, useSettingsFor, useSorting } from "../hooks/useCollectio
 import { useCompany } from "../hooks/useCompany"
 import DocumentView from "../components/documents/DocumentView"
 import { Button, ExportButton, EmptyState, PageLoader } from "../components/ui/Ui"
-import { emptyDraft, exportInvoicesCsv } from "./invoices/helpers"
+import { emptyDraft, exportInvoicesXlsx } from "./invoices/helpers"
 import useInvoiceList from "./invoices/useInvoiceList"
 import { useProfile } from "../hooks/useProfile"
 import { canAccess } from "../data/domain/modules"
@@ -58,7 +58,7 @@ export default function Invoices() {
   const { rows, filtered } = useInvoiceList({ items, payments, query, statusFilter, sort })
 
   const handleExport = () => {
-    exportInvoicesCsv(filtered)
+    exportInvoicesXlsx(filtered, { filterLine: [statusFilter !== "all" && `Status: ${statusFilter}`, query.trim() && `Search: "${query.trim()}"`].filter(Boolean).join("  ·  ") })
   }
 
   if (!settings) return <PageLoader />
@@ -90,7 +90,7 @@ export default function Invoices() {
         setQuery={setQuery}
         statusFilter={statusFilter}
         setStatusFilter={setStatusFilter}
-        actions={<ExportButton onClick={handleExport} disabled={!filtered.length} />}
+        actions={<ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />}
       />
 
       {loading ? (

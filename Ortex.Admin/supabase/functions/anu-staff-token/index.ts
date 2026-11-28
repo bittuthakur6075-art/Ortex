@@ -30,11 +30,11 @@ Deno.serve(async (req) => {
 
   // Per person, so one leaked session cannot drain the Live quota everyone shares.
   if (!(await withinLimit(`anu-staff:user:${staff.userId}`, 20, 3600))) {
-    return json({ error: "You have started Anu many times this hour. Please wait a little and try again." }, 429)
+    return json({ error: "You have started Alisha many times this hour. Please wait a little and try again." }, 429)
   }
 
   const apiKey = Deno.env.get("GEMINI_API_KEY")
-  if (!apiKey) return json({ error: "Anu is not configured." }, 500)
+  if (!apiKey) return json({ error: "Alisha is not configured." }, 500)
 
   try {
     const now = Date.now()
@@ -54,7 +54,7 @@ Deno.serve(async (req) => {
     const data = await r.json()
     if (!r.ok || !data?.name) {
       console.error("anu-staff-token mint failed", r.status, JSON.stringify(data).slice(0, 300))
-      return json({ error: "Could not start Anu." }, 502)
+      return json({ error: "Could not start Alisha." }, 502)
     }
     return json({ token: data.name, expiresAt: body.expireTime })
   } catch (err) {

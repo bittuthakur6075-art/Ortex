@@ -9,7 +9,7 @@ import { repo } from "../data/store/repository"
 import { ENQUIRY_STATUS, PRODUCT_CATEGORIES, newEnquiry } from "../data/domain/schema"
 import { isAdmin } from "../lib/roles"
 import { formatDateTime } from "../lib/format"
-import { exportCsv } from "../lib/csv"
+import { downloadListWorkbook } from "../lib/excelExport"
 import { cn } from "../lib/cn"
 import { LEAD_GROUPS, dueLabel, rupees } from "../lib/salesWork"
 import EnquiryImport from "../components/editors/EnquiryImport"
@@ -136,7 +136,7 @@ export default function Enquiries() {
       { key: "open", label: "All open", value: open.length, sub: `${compact(open.reduce((s, l) => s + l.value, 0))} pipeline`, match: (l) => l.open },
       { key: "today", label: "Needs you today", tone: "rose", alert: due.length > 0, value: due.length, sub: `${due.filter((l) => l.group === "overdue").length} overdue`, match: (l) => l.open && (l.group === "overdue" || l.group === "today") },
       { key: "quotes", label: "Quote requests", tone: "blue", value: quotes.length, sub: "not yet quoted", match: (l) => l.open && l.flags.quote && l.e.status !== "quoted" },
-      { key: "anu", label: "Anu calls", tone: "violet", value: anu.length, sub: `${anu.filter((l) => l.e.status === "new").length} to call back`, match: (l) => l.open && l.channel === "anu" },
+      { key: "anu", label: "Alisha calls", tone: "violet", value: anu.length, sub: `${anu.filter((l) => l.e.status === "new").length} to call back`, match: (l) => l.open && l.channel === "anu" },
       { key: "support", label: "Support", tone: "amber", value: support.length, sub: "route to accounts", match: (l) => l.open && l.flags.support },
       { key: "won", label: `Won · ${month}`, tone: "emerald", value: won.length, sub: `${compact(wonValue)} · ${pct}%`, match: (l) => l.e.status === "won" && monthKey(l.e.updatedAt || l.e.createdAt) === thisMonth },
     ]
@@ -255,28 +255,30 @@ export default function Enquiries() {
   }
 
   const handleExport = () =>
-    exportCsv(
-      `ortex-leads-${new Date().toISOString().slice(0, 10)}.csv`,
-      [
-        { header: "Reference", value: (l) => l.e.reference },
-        { header: "Date", value: (l) => formatDateTime(l.e.createdAt) },
+    downloadListWorkbook({
+      filename: `ortex-leads-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      title: "Leads and enquiries",
+      summaryLine: `${filtered.filter((l) => l.open).length.toLocaleString("en-IN")} open  ·  ${filtered.filter((l) => l.open && !l.e.owner).length} unassigned`,
+      columns: [
+        { header: "Reference", value: (l) => l.e.reference, width: 18 },
+        { header: "Received", value: (l) => l.e.createdAt, type: "datetime" },
         { header: "Name", value: (l) => l.e.customer?.name },
         { header: "Company", value: (l) => l.e.customer?.company },
-        { header: "Email", value: (l) => l.e.customer?.email },
-        { header: "Phone", value: (l) => l.e.customer?.phone },
-        { header: "Alternate mobile", value: (l) => l.e.altPhone },
-        { header: "City", value: (l) => l.e.customer?.city },
-        { header: "Source", value: (l) => l.e.source },
-        { header: "Interest", value: (l) => l.e.productInterest },
-        { header: "Quantity", value: (l) => l.e.quantity },
-        { header: "Rate", value: (l) => l.e.rate },
-        { header: "Status", value: (l) => l.e.status },
+        { header: "Phone", value: (l) => l.e.customer?.phone, width: 16 },
+        { header: "Alternate mobile", value: (l) => l.e.altPhone, width: 16 },
+        { header: "Email", value: (l) => l.e.customer?.email, width: 28 },
+        { header: "City", value: (l) => l.e.customer?.city, width: 16 },
+        { header: "Source", value: (l) => l.e.source, width: 22 },
+        { header: "Interest", value: (l) => l.e.productInterest, width: 28 },
+        { header: "Quantity", value: (l) => l.e.quantity, type: "int" },
+        { header: "Rate", value: (l) => l.e.rate, type: "money" },
+        { header: "Status", value: (l) => l.e.status, tone: true, width: 12 },
         { header: "Owner", value: (l) => l.e.owner },
-        { header: "Next step", value: (l) => l.step?.label },
-        { header: "Message", value: (l) => l.e.message },
+        { header: "Next step", value: (l) => l.step?.label, width: 24 },
+        { header: "Message", value: (l) => l.e.message, width: 48, wrap: true },
       ],
-      filtered,
-    )
+      rows: filtered,
+    })
 
   const open = leads.filter((l) => l.open)
   const overdueCount = open.filter((l) => l.group === "overdue").length
@@ -307,13 +309,13 @@ export default function Enquiries() {
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Leads" summary={summary}>
-        <Button variant="outline" onClick={() => setParams({ tab: "voice" })} title="Anu's calls, with recordings">
+        <Button variant="outline" onClick={() => setParams({ tab: "voice" })} title="Alisha's calls, with recordings">
           <Mic className="h-4 w-4" /> Voice calls
         </Button>
         <Button variant="outline" onClick={() => (companiesOn && companyNow === "all" ? toast.error("Choose one company in the header to import into") : setImporting(true))} title="Import enquiries from an Excel sheet">
           <ImportFile className="h-4 w-4" /> Import
         </Button>
-        <Button variant="outline" onClick={handleExport} disabled={!filtered.length} title="Download the leads in this view as CSV">
+        <Button variant="outline" onClick={handleExport} disabled={!filtered.length} title="Download the leads in this view as an Excel file">
           <ExportFile className="h-4 w-4" /> Export
         </Button>
         <Button onClick={() => setCreating(true)}>
@@ -341,7 +343,7 @@ export default function Enquiries() {
         {loading ? (
           <PageLoader />
         ) : items.length === 0 ? (
-          <EmptyState icon={Inbox} title="No leads yet" description="Website enquiries, Anu's calls and imported sheets appear here." />
+          <EmptyState icon={Inbox} title="No leads yet" description="Website enquiries, Alisha's calls and imported sheets appear here." />
         ) : filtered.length === 0 ? (
           <EmptyState icon={Search} title="No matches" description="Try another view, or clear the filters." />
         ) : (

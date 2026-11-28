@@ -7,7 +7,7 @@ export default function CallTimeline({ call }) {
   return (
     <div>
       <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-        What Anu heard
+        What Alisha heard
         {call.captures > 1 && ` · ${call.captures} updates`}
       </h3>
       {/* Newest first: Anu re-saves as the picture firms up, so the last

@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
     // 2) Validate input.
     const { email, password, name, role, modules, companies, notify = true, moduleLabels = [] } = await req.json()
     if (!email || !password) return json({ error: "Email and password are required" }, 400)
-    if (String(password).length < 6) return json({ error: "Password must be at least 6 characters" }, 400)
+    if (String(password).length < 8) return json({ error: "Password must be at least 8 characters" }, 400)
     if (!CREATABLE.includes(role)) {
       return json({ error: "Role must be Super Admin, Admin, Accounts, Sales Executive or Staff" }, 400)
     }
@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
     //    error rather than a silently inactive login.
     const { data: granted, error: grantErr } = await admin
       .from("profiles")
-      .update({ role, modules: Array.isArray(modules) ? modules : [], companies: companyList, active: true })
+      .update({ role, modules: Array.isArray(modules) ? modules : [], companies: companyList, active: true, must_change_password: true })
       .eq("id", id)
       .select("id")
     if (grantErr || !granted?.length) {

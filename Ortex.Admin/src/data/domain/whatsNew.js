@@ -10,6 +10,43 @@
 
 export const RELEASES = [
   {
+    id: "1.59.0",
+    version: "1.59.0",
+    date: "2026-11-28",
+    title: "Excel exports, Alisha and a safer sign-in",
+    items: [
+      {
+        kind: "new",
+        title: "Proper Excel files",
+        detail:
+          "Invoices, Quotations, Payments, Customers and Leads now export as formatted Excel files with a title block, totals, filter arrows, real dates and rupee amounts, and coloured statuses. They print neatly on A4.",
+      },
+      {
+        kind: "new",
+        title: "Choose your own password",
+        detail:
+          "When an Admin creates your login or resets your password, you pick your own password the first time you sign in. Passwords must now be at least 8 characters.",
+      },
+      {
+        kind: "improved",
+        title: "Anu is now Alisha",
+        detail:
+          "Our assistant is called Alisha everywhere in the console. You can still say Anu and she will answer.",
+      },
+      {
+        kind: "fixed",
+        title: "All quotations in one tap",
+        detail: "The Quotations summary cards now include All quotations, so you can get back to the full list at once.",
+      },
+      {
+        kind: "improved",
+        title: "Tighter security",
+        detail:
+          "Customer artwork can be opened only by people who work on enquiries and quotations, the console is protected from being shown inside other sites, and calls placed by the Call agent are limited per person.",
+      },
+    ],
+  },
+  {
     id: "1.58.0",
     version: "1.58.0",
     date: "2026-10-26",

@@ -103,7 +103,7 @@ export type Lead = {
   rowIds: string[]
 }
 
-export const VOICE_LABEL = "Anu voice calls"
+export const VOICE_LABEL = "Alisha voice calls"
 
 export function leadsFrom(enquiries: Enquiry[] = []): Lead[] {
   const web: Lead[] = enquiries
@@ -185,7 +185,7 @@ export function attentionItems(
           title: call.name,
           detail: call.flags.urgent
             ? `Urgent request, called ${ageWords(age)}`
-            : `Called Anu ${ageWords(age)}, not yet contacted`,
+            : `Called Alisha ${ageWords(age)}, not yet contacted`,
           phone: call.customer.phone || "",
           target: { screen: "VoiceCallDetail", id: call.id },
         })

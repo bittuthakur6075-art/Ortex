@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { isHttpUrl } from "../../lib/safeUrl"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { CheckCircle2, MessageCircle, Phone, RefreshCw } from "../../components/ui/Icons"
@@ -109,7 +110,7 @@ export default function CallDrawer({ call, onClose }) {
           <Row label="Feedback">{a.feedbackRating ? `${a.feedbackRating}/5${a.feedbackNotes ? ` - ${a.feedbackNotes}` : ""}` : null}</Row>
           <Row label="Upsell">{a.upsellAccepted ? "Accepted an add-on / reorder" : null}</Row>
           <Row label="Ended">{call.endedReason}</Row>
-          {call.recordingUrl && (
+          {isHttpUrl(call.recordingUrl) && (
             <Row label="Recording"><a className="text-primary underline" href={call.recordingUrl} target="_blank" rel="noopener noreferrer">Listen</a></Row>
           )}
         </div>

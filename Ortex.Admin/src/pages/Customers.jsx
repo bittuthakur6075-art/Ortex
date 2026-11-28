@@ -14,7 +14,7 @@ import { newCustomer } from "../data/domain/schema"
 import { customerStats, CUSTOMER_STATUS } from "../lib/customerStats"
 import { formatCurrency, formatDate } from "../lib/format"
 import { stateName } from "../lib/gstStates"
-import { exportCsv } from "../lib/csv"
+import { downloadListWorkbook } from "../lib/excelExport"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
 import { CompanyChip, CompanyField } from "../components/ui/CompanyChip"
 import { useCompany } from "../hooks/useCompany"
@@ -115,24 +115,28 @@ export default function Customers({ embedded = false }) {
   }, [enriched, query, sort])
 
   const handleExport = () => {
-    exportCsv(
-      `ortex-customers-${new Date().toISOString().slice(0, 10)}.csv`,
-      [
-        { header: "Name", value: (c) => c.name },
-        { header: "Company", value: (c) => c.company },
-        { header: "Email", value: (c) => c.email },
-        { header: "Phone", value: (c) => c.phone },
-        { header: "GSTIN", value: (c) => c.gstin },
-        { header: "State", value: (c) => stateName(c.stateCode) || c.stateCode },
-        { header: "Orders", value: (c) => c._orders },
-        { header: "Quotations", value: (c) => c._quotes },
-        { header: "Last order", value: (c) => (c._lastOrderAt ? formatDate(c._lastOrderAt) : "") },
-        { header: "Lifetime business", value: (c) => c._business },
-        { header: "Outstanding", value: (c) => c._outstanding },
-        { header: "Status", value: (c) => c._status },
+    const sum = (f) => filtered.reduce((s, c) => s + (Number(f(c)) || 0), 0)
+    return downloadListWorkbook({
+      filename: `ortex-customers-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      title: "Customers",
+      summaryLine: `Lifetime business ${formatCurrency(sum((c) => c._business))}  ·  Outstanding ${formatCurrency(sum((c) => c._outstanding))}`,
+      filterLine: query.trim() ? `Search: "${query.trim()}"` : "",
+      columns: [
+        { header: "Customer", value: (c) => c.company || c.name },
+        { header: "Contact person", value: (c) => c.name },
+        { header: "Phone", value: (c) => c.phone, width: 16 },
+        { header: "Email", value: (c) => c.email, width: 28 },
+        { header: "GSTIN", value: (c) => c.gstin, width: 18 },
+        { header: "State", value: (c) => stateName(c.stateCode) || c.stateCode, width: 18 },
+        { header: "Orders", value: (c) => c._orders, type: "int", total: true },
+        { header: "Quotations", value: (c) => c._quotes, type: "int", total: true },
+        { header: "Last order", value: (c) => c._lastOrderAt, type: "date" },
+        { header: "Lifetime business", value: (c) => c._business, type: "money", total: true },
+        { header: "Outstanding", value: (c) => c._outstanding, type: "money", total: true },
+        { header: "Status", value: (c) => c._status, tone: true, width: 12 },
       ],
-      filtered,
-    )
+      rows: filtered,
+    })
   }
 
   return (
@@ -156,7 +160,7 @@ export default function Customers({ embedded = false }) {
             }}
             options={presetOf(sort) === "column" ? [...SORT_PRESETS, { value: "column", label: "By column" }] : SORT_PRESETS}
           />
-          <ExportButton onClick={handleExport} disabled={!filtered.length} />
+          <ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />
         </div>
       </div>
 

@@ -38,7 +38,7 @@ const KIND = {
   quotation: { icon: FileText, label: "Quotation" },
   customer: { icon: Users, label: "Customer" },
   enquiry: { icon: Inbox, label: "Enquiry" },
-  voice_call: { icon: Headset, label: "Anu call" },
+  voice_call: { icon: Headset, label: "Alisha call" },
   product: { icon: Package, label: "Product" },
 }
 
@@ -93,7 +93,7 @@ export default function AnuPanel() {
         "no-print fixed inset-y-0 right-0 z-30 flex w-full flex-col border-l border-border bg-card animate-drawer-in",
         PANEL_W,
       )}
-      aria-label="Anu, voice assistant"
+      aria-label="Alisha, voice assistant"
     >
       {/* Head: aligned with the console's 56px top bar */}
       <div className="flex h-14 flex-none items-center gap-3 border-b border-border px-5">
@@ -107,7 +107,7 @@ export default function AnuPanel() {
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-tight text-foreground">Anu</p>
+          <p className="text-sm font-semibold leading-tight text-foreground">Alisha</p>
           <p className="truncate text-xs text-muted-foreground" aria-live="polite">
             {statusText(session)}
             {(session.status === "live" || session.status === "ended") && session.seconds > 0 && (
@@ -155,7 +155,7 @@ function Welcome({ first }) {
   // "For you": only questions with something behind them, most urgent first.
   const forYou = [
     counts.support > 0 && { tone: "danger", icon: AlertTriangle, text: `${counts.support} support ${counts.support === 1 ? "call" : "calls"} to return`, ask: "Kaunse support calls return karne hain?" },
-    counts.callsToReturn > 0 && { tone: "primary", icon: Headset, text: `${counts.callsToReturn} Anu ${counts.callsToReturn === 1 ? "call" : "calls"} nobody has returned`, ask: "Anu ki kaunsi calls abhi tak return nahi hui?" },
+    counts.callsToReturn > 0 && { tone: "primary", icon: Headset, text: `${counts.callsToReturn} Alisha ${counts.callsToReturn === 1 ? "call" : "calls"} nobody has returned`, ask: "Alisha ki kaunsi calls abhi tak return nahi hui?" },
     counts.newEnquiries > 0 && { tone: "primary", icon: Inbox, text: `${counts.newEnquiries} new ${counts.newEnquiries === 1 ? "enquiry" : "enquiries"} waiting`, ask: "Mere new enquiries batao." },
     counts.expiring > 0 && { tone: "warning", icon: Clock, text: `${counts.expiring} ${counts.expiring === 1 ? "quotation" : "quotations"} expiring or lapsed`, ask: "Kaunse quotations expire hone wale hain ya ho chuke hain?" },
     counts.waiting > 0 && { tone: "muted", icon: FileText, text: `${counts.waiting} sent a week ago, no decision`, ask: "Kaunse quotations ek hafte se decision ka wait kar rahe hain?" },
@@ -202,7 +202,7 @@ function Welcome({ first }) {
           </Section>
         )}
 
-        <Section title="Ask Anu">
+        <Section title="Ask Alisha">
           <div className="grid grid-cols-2 gap-2">
             {ASK.map((q) => (
               <button
@@ -219,7 +219,7 @@ function Welcome({ first }) {
         </Section>
 
         <p className="px-6 pb-6 pt-1 text-center text-xs text-subtle-foreground">
-          Anu reads only what your access allows, and asks before changing anything.
+          Alisha reads only what your access allows, and asks before changing anything.
         </p>
       </div>
 
@@ -289,7 +289,7 @@ function Conversation({ first }) {
             {statusText(session)}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {session.status === "connecting" && "Mic aur Anu ko jod rahe hain"}
+            {session.status === "connecting" && "Mic aur Alisha ko jod rahe hain"}
             {session.status === "live" && (session.muted ? "Mic off hai. Type karke poochiye." : "Boliye, ya neeche type kijiye")}
             {session.status === "ended" && `${clock(session.seconds)} ki baat-cheet`}
             {session.status === "error" && "Neeche dekhiye"}
@@ -302,7 +302,7 @@ function Conversation({ first }) {
           {session.partial.anu && <AnuLine text={session.partial.anu} partial />}
           {session.thinking && !session.partial.anu && session.status === "live" && <Thinking />}
           {session.status === "live" && !session.turns.length && !session.partial.anu && !session.thinking && (
-            <p className="text-center text-[13px] text-subtle-foreground">Anu {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
+            <p className="text-center text-[13px] text-subtle-foreground">Alisha {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
           )}
         </div>
       </div>
@@ -448,7 +448,7 @@ function PendingAction() {
           <AlertTriangle className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-foreground">Anu wants to: {p.title}</p>
+          <p className="text-[13px] font-semibold text-foreground">Alisha wants to: {p.title}</p>
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.detail}</p>
         </div>
       </div>
@@ -519,7 +519,7 @@ function Composer({ idle = false }) {
           onChange={(e) => setText(e.target.value)}
           placeholder={idle ? "Type a question, or tap the mic" : connecting ? "Connecting…" : "Type instead of speaking"}
           className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtle-foreground disabled:opacity-60"
-          aria-label="Message Anu"
+          aria-label="Message Alisha"
         />
         {text.trim() ? (
           <Button type="submit" icon size="sm" aria-label="Send">

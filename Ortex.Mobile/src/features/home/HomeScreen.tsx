@@ -308,7 +308,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
                   label="New leads"
                   value={formatNumber(d.leads.total)}
                   tag={<DeltaTag d={d.leads.delta} />}
-                  note={`Web ${formatNumber(d.leads.web)} · Anu ${formatNumber(d.leads.voice)}`}
+                  note={`Web ${formatNumber(d.leads.web)} · Alisha ${formatNumber(d.leads.voice)}`}
                 />
                 <Widget
                   icon="insights"

@@ -67,7 +67,7 @@ export const MOTIVATION: { title: string; body: string }[] = [
   { title: "New week energy", body: "Every big customer started as one enquiry. Treat today's like it could be the big one." },
   { title: "Reply before they chase", body: "If a customer has to ask twice, the order is already at risk. Reply first." },
   { title: "Sharp and simple", body: "Short messages get read. Price, quantity, date, and a clear next step." },
-  { title: "Keep learning", body: "Ask Anu about a product you rarely sell. Tomorrow's customer might want exactly that." },
+  { title: "Keep learning", body: "Ask Alisha about a product you rarely sell. Tomorrow's customer might want exactly that." },
   { title: "Proud work", body: "Every lanyard and trophy we ship carries someone's name. Sell it like it matters, because it does." },
 ]
 
@@ -162,7 +162,7 @@ export function dailyInsight({
   if (seesLeads) {
     parts.push(
       leads.length
-        ? `${plural(leads.length, "new lead")}${voice && web ? ` (${web} website, ${voice} Anu)` : voice ? " from Anu" : ""}`
+        ? `${plural(leads.length, "new lead")}${voice && web ? ` (${web} website, ${voice} Alisha)` : voice ? " from Alisha" : ""}`
         : "no new leads",
     )
   }

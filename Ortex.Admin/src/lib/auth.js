@@ -173,7 +173,11 @@ export async function logoutOtherDevices() {
 export async function changePassword(next) {
   if (hasSupabase) {
     const { error } = await supabase.auth.updateUser({ password: next })
-    return error ? fail(error) : { ok: true }
+    if (error) return fail(error)
+    // 0088: the person chose this one, so lift the "choose your own" gate. A
+    // failure here must not undo the change; the gate just asks once more.
+    await supabase.rpc("password_changed").then(() => {}, () => {})
+    return { ok: true }
   }
   localStorage.setItem(PASSWORD_KEY, next)
   return { ok: true }

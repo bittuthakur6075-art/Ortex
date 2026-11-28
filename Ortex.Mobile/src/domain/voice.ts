@@ -361,7 +361,7 @@ export function buildQuotationPrefill(call: VoiceCall): {
   const notes = [
     call.summary,
     call.timeline ? `Timeline: ${call.timeline}` : "",
-    `Captured by Anu on ${formatDateTime(call.endedAt)}${call.reference ? ` (${call.reference})` : ""}`,
+    `Captured by Alisha on ${formatDateTime(call.endedAt)}${call.reference ? ` (${call.reference})` : ""}`,
   ]
     .filter(Boolean)
     .join(" · ")

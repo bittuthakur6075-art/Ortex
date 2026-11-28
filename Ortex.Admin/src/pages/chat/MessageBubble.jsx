@@ -49,7 +49,7 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
         )}
       >
         {!mine && isGroup && runStart && (
-          <p className="mb-0.5 text-xs font-semibold text-primary">{sender ? (isBot ? "Anu" : firstName(sender.name)) : "Former colleague"}{isBot && <span className="ml-1.5 font-normal text-muted-foreground">automatic update</span>}</p>
+          <p className="mb-0.5 text-xs font-semibold text-primary">{sender ? (isBot ? "Alisha" : firstName(sender.name)) : "Former colleague"}{isBot && <span className="ml-1.5 font-normal text-muted-foreground">automatic update</span>}</p>
         )}
 
         {replied && !deleted && (

@@ -12,8 +12,8 @@ describe("leadNextStep", () => {
     expect(dueLabel(s.due, now)).toBe("Overdue 3 days")
   })
 
-  it("an Anu call is a call back, a complaint goes to accounts", () => {
-    expect(leadNextStep({ status: "new", source: "Voice assistant (Anu)", createdAt: iso(now) }, now).label).toBe("Call back (Anu call)")
+  it("an Alisha call is a call back, a complaint goes to accounts", () => {
+    expect(leadNextStep({ status: "new", source: "Voice assistant (Anu)", createdAt: iso(now) }, now).label).toBe("Call back (Alisha call)")
     expect(leadNextStep({ status: "new", message: "damaged keychains, want a refund", createdAt: iso(now) }, now).label).toBe("Hand to accounts")
   })
 

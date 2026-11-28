@@ -51,6 +51,8 @@ describe("lookups", () => {
   it("reads leads with status and period", () => {
     expect(intent("new leads this week")).toEqual({ intent: "enquiries", query: "", status: "new", days: 7 })
     expect(intent("leads from mehta")).toMatchObject({ intent: "enquiries", query: "mehta" })
+    expect(intent("alisha calls this week")).toEqual({ intent: "enquiries", query: "", status: null, days: 7 })
+    expect(intent("anu calls this week")).toEqual(intent("alisha calls this week"))
   })
   it("reads products and prices", () => {
     expect(intent("price of satin lanyard")).toEqual({ intent: "products", query: "satin lanyard" })
@@ -111,7 +113,7 @@ describe("reply templates", () => {
       quotations: { expiring_within_3_days: [{ number: "QT-1", customer: "Bright", value: "₹1,000" }], already_expired_but_still_sent: [], waiting_a_week_or_more: [], open_pipeline_value: "₹5,000" },
     })
     expect(text).toContain("2 new website enquiries not contacted yet, 1 waiting over 2 days.")
-    expect(text).toContain("1 Anu call to return, including 1 support complaint.")
+    expect(text).toContain("1 Alisha call to return, including 1 support complaint.")
     expect(text).toContain("QT-1 (Bright, ₹1,000)")
     expect(text).not.toMatch(/[—–]/)
   })

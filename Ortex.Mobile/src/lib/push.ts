@@ -137,7 +137,7 @@ export async function configurePush(): Promise<void> {
     }).catch(() => {})
     await Notifications.setNotificationChannelAsync(CHANNEL_CHAT, {
       name: "Team chat",
-      description: "Messages from colleagues, team channels and Anu",
+      description: "Messages from colleagues, team channels and Alisha",
       importance: Notifications.AndroidImportance.HIGH,
       enableVibrate: true,
       vibrationPattern: [0, 180, 90, 180],

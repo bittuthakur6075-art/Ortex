@@ -56,9 +56,9 @@ Deno.serve(async (req) => {
       if (check === "skip" && !(await withinLimit(`orty-live:unverified:${ip}`, 2, 600))) return busy()
     }
     if (
-      !(await withinLimit(`orty-live:ip:${ip}`, 6, 600)) ||
-      !(await withinLimit(`orty-live:ipday:${ip}`, 20, 86400)) ||
-      !(await withinLimit("orty-live:all", 400, 86400))
+      !(await withinLimit(`orty-live:ip:${ip}`, 6, 600, true)) ||
+      !(await withinLimit(`orty-live:ipday:${ip}`, 20, 86400, true)) ||
+      !(await withinLimit("orty-live:all", 400, 86400, true))
     ) {
       return busy()
     }

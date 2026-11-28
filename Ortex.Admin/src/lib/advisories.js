@@ -107,7 +107,7 @@ export function voiceCallAdvisories(call, { related = [] } = {}) {
     out.push({
       key: "unnamed",
       tone: "info",
-      text: "Anu never captured a name. Open with the number and the requirement instead, and get the name early.",
+      text: "Alisha never captured a name. Open with the number and the requirement instead, and get the name early.",
     })
   }
 
@@ -135,7 +135,7 @@ export function voiceCallAdvisories(call, { related = [] } = {}) {
       tone: "warning",
       text: items.length
         ? "One or more items have no quantity. Confirm them before quoting. A line without a quantity cannot be priced."
-        : "Anu never captured what they want. Start the callback by establishing the item and the quantity.",
+        : "Alisha never captured what they want. Start the callback by establishing the item and the quantity.",
     })
   }
 

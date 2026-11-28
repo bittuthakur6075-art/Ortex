@@ -46,7 +46,7 @@ describe("attentionItems", () => {
     expect(ids.some((id) => id.endsWith("i3") || id.endsWith("i4"))).toBe(false)
   })
 
-  it("counts one Anu conversation once, however many captures it saved", () => {
+  it("counts one Alisha conversation once, however many captures it saved", () => {
     expect(items.filter((i) => i.id.startsWith("call-"))).toHaveLength(1)
   })
 

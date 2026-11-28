@@ -49,12 +49,14 @@ export function liveLockFor(model: unknown) {
 /**
  * One hit against `key`; false once it has had more than `max` hits in the
  * current `windowSec` window. Fails OPEN (true) when the limiter itself is
- * unavailable, so a missing migration can never take a public page down.
+ * unavailable, so a missing migration can never take a public page down. A
+ * caller that spends money per hit (the voice token) passes `failClosed`: an
+ * unreachable limiter then refuses instead of letting everyone through.
  */
-export async function withinLimit(key: string, max: number, windowSec: number): Promise<boolean> {
+export async function withinLimit(key: string, max: number, windowSec: number, failClosed = false): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL")
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
-  if (!url || !service) return true
+  if (!url || !service) return !failClosed
   try {
     const { data, error } = await createClient(url, service).rpc("rate_limit_hit", {
       p_key: key,
@@ -63,12 +65,12 @@ export async function withinLimit(key: string, max: number, windowSec: number): 
     })
     if (error) {
       console.error("rate limit unavailable", error.message)
-      return true
+      return !failClosed
     }
     return data !== false
   } catch (e) {
     console.error("rate limit unavailable", e)
-    return true
+    return !failClosed
   }
 }
 

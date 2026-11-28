@@ -161,7 +161,7 @@ export function parseIntent(raw: string): Intent {
 
   if (has(t, /\b(lead|leads|enquir\w*|inquir\w*|calls?|anu\s+calls?|voice\s+calls?)\b/)) {
     const status = statusIn(t, ENQUIRY_STATUSES)
-    return { intent: "enquiries", query: queryOf(t, [...ENQUIRY_STATUSES, ...periodWords, "anu", "voice", "website", "web"]), status, days: daysOf(t) }
+    return { intent: "enquiries", query: queryOf(t, [...ENQUIRY_STATUSES, ...periodWords, "anu", "alisha", "voice", "website", "web"]), status, days: daysOf(t) }
   }
 
   if (has(t, /\b(price|prices|rate|rates|cost|catalogue|catalog|product|products|moq|minimum\s+order|lanyards?|keychains?|trophy|trophies|mdf|acrylic|badges?|id\s+cards?|mementos?)\b/)) {

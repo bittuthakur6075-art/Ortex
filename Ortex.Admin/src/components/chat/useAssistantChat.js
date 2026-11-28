@@ -40,7 +40,7 @@ export function useAssistantChat({ profile, thread }) {
       await reply(out.body, out.meta || null)
       if (out.pending) setPending(out.pending)
     } catch (e) {
-      setError(e?.message || "Anu could not answer. Try again.")
+      setError(e?.message || "Alisha could not answer. Try again.")
     } finally {
       setThinking(false)
       busy.current = false

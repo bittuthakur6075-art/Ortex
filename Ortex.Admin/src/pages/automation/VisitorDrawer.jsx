@@ -71,7 +71,7 @@ function LeadCard({ lead, mask, access, onOpen }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="text-[11px] font-medium uppercase tracking-wide text-success-text">
-            {voice ? "Spoke to Anu" : "Sent an enquiry"} · {formatDateTime(lead.submittedAt || lead.createdAt)}
+            {voice ? "Spoke to Alisha" : "Sent an enquiry"} · {formatDateTime(lead.submittedAt || lead.createdAt)}
           </div>
           <div className="mt-1 text-sm font-semibold text-foreground">{c.name || c.company || "No name given"}</div>
           {c.company && c.name && <div className="text-[13px] text-muted-foreground">{c.company}</div>}

@@ -10,7 +10,7 @@ import { stateName } from "../../lib/gstStates"
 // on each avatar; `source` stays the raw field it is derived from.
 export const CHANNELS = [
   { key: "website", label: "Website", icon: Globe },
-  { key: "anu", label: "Anu call", icon: Mic },
+  { key: "anu", label: "Alisha call", icon: Mic },
   { key: "whatsapp", label: "WhatsApp", icon: MessageCircle },
   { key: "import", label: "Import", icon: FileSpreadsheet },
   { key: "email", label: "Email", icon: Mail },

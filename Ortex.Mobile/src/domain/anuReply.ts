@@ -17,7 +17,7 @@ export const NOT_ALLOWED = "That is not in your access. An admin can grant it in
 
 export function greetReply(firstName: string) {
   return lines(
-    `Namaste ${firstName || ""}! I'm Anu. I read the Ortex database and answer straight from it.`.replace(" !", "!"),
+    `Namaste ${firstName || ""}! I'm Alisha. I read the Ortex database and answer straight from it.`.replace(" !", "!"),
     "Try:",
     bullets([
       "What needs my attention today?",
@@ -62,8 +62,8 @@ export function briefingReply(r: R) {
   if (r.anu_calls_to_return) {
     const c = r.anu_calls_to_return
     out.push(c.count
-      ? `${plural(c.count, "Anu call")} to return${c.support_complaints ? `, including ${plural(c.support_complaints, "support complaint")}` : ""}.`
-      : "No Anu calls waiting to be returned.")
+      ? `${plural(c.count, "Alisha call")} to return${c.support_complaints ? `, including ${plural(c.support_complaints, "support complaint")}` : ""}.`
+      : "No Alisha calls waiting to be returned.")
   }
   if (r.quotations) {
     const q = r.quotations
@@ -97,7 +97,7 @@ export function enquiriesReply(r: R, { query, status, days }: { query?: string; 
     `${plural(r.total, "lead")} ${scope}${r.total > r.results.length ? `. The latest ${r.results.length}:` : ":"}`.replace(/\s+/g, " ").replace(" :", ":"),
     bullets(r.results.map((e: R) =>
       e.kind === "voice_call"
-        ? `${e.caller} (Anu call${e.support ? ", support" : ""}), wants ${e.wants}, ${e.status}, ${e.called}`
+        ? `${e.caller} (Alisha call${e.support ? ", support" : ""}), wants ${e.wants}, ${e.status}, ${e.called}`
         : `${e.customer}, wants ${e.wants}, ${e.status}, ${e.received}`)),
   )
 }
@@ -142,7 +142,7 @@ export function salesReply(r: R) {
     if (r.drafts_not_sent) out.push(`Drafts not sent yet: ${r.drafts_not_sent}`)
   }
   if (r.website_enquiries !== undefined) out.push(`Website enquiries: ${r.website_enquiries}`)
-  if (r.anu_calls !== undefined) out.push(`Anu calls: ${r.anu_calls}`)
+  if (r.anu_calls !== undefined) out.push(`Alisha calls: ${r.anu_calls}`)
   if (!out.length) return NOT_ALLOWED
   return lines(`Sales in ${r.period}:`, bullets(out))
 }

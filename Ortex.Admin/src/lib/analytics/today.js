@@ -141,15 +141,15 @@ export function attentionItems(
       if (!(age >= 0 && age <= 14 * DAY)) continue
       const base = { group: "leads", title: call.name, phone: call.customer.phone || "", to: "/crm?tab=voice", state: { openId: call.id } }
       if (call.flags.support) {
-        out.push({ ...base, id: `support-${call.id}`, priority: 0, tone: "rose", kind: "Complaint", detail: `Support call to Anu ${ageWords(age)}` })
+        out.push({ ...base, id: `support-${call.id}`, priority: 0, tone: "rose", kind: "Complaint", detail: `Support call to Alisha ${ageWords(age)}` })
       } else if (call.status === "new") {
         out.push({
           ...base,
           id: `call-${call.id}`,
           priority: call.flags.urgent ? 1 : age > DAY ? 2 : 3,
           tone: call.flags.urgent || age > DAY ? "amber" : "blue",
-          kind: call.flags.urgent ? "Urgent call" : "Anu call",
-          detail: `${call.productInterest || "Called Anu"} · ${ageWords(age)}, not yet contacted`,
+          kind: call.flags.urgent ? "Urgent call" : "Alisha call",
+          detail: `${call.productInterest || "Called Alisha"} · ${ageWords(age)}, not yet contacted`,
         })
       }
     }

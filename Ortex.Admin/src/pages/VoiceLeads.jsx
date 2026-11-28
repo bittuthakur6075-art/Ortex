@@ -159,7 +159,7 @@ export default function VoiceLeads() {
           description={
             filtering
               ? "Try a different search term, another view, or a wider date range."
-              : "When Anu captures a customer's details on the website, the summarised call appears here."
+              : "When Alisha captures a customer's details on the website, the summarised call appears here."
           }
         />
       ) : (

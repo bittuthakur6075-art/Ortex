@@ -398,7 +398,7 @@ export default function CustomerDetailScreen({ route, navigation }: StackScreenP
         )}
 
         {theirCalls.length > 0 && (
-          <Panel title={`Calls with Anu · ${theirCalls.length}`}>
+          <Panel title={`Calls with Alisha · ${theirCalls.length}`}>
             {theirCalls.map((c, i) => (
               <View key={c.id}>
                 {i > 0 && <Divider inset={68} />}

@@ -173,7 +173,7 @@ function useKeyboardLift(reduced: boolean) {
   return { ref, lift, onLayout: measure }
 }
 
-export default function AnuScreen({ navigation, route }: StackScreenProps<"Anu">) {
+export default function AnuScreen({ navigation, route }: StackScreenProps<"Alisha">) {
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const { profile } = useAuth()
@@ -266,11 +266,11 @@ export default function AnuScreen({ navigation, route }: StackScreenProps<"Anu">
 
       {/* TOP BAR */}
       <View style={[styles.bar, { borderBottomColor: t.divider }]}>
-        <IconButton name="close" onPress={close} accessibilityLabel="Close Anu" />
+        <IconButton name="close" onPress={close} accessibilityLabel="Close Alisha" />
         <View style={styles.barCentre}>
           <View style={styles.titleRow}>
             <Icon name="assistant" size={16} color={t.primary} variant="Bulk" />
-            <Text style={[styles.barTitle, { color: t.text }]}>Anu</Text>
+            <Text style={[styles.barTitle, { color: t.text }]}>Alisha</Text>
           </View>
           <View style={styles.statusRow} accessibilityLiveRegion="polite">
             {anu.status === "live" && <View style={[styles.liveDot, { backgroundColor: anu.muted ? t.warning : t.success }]} />}
@@ -298,7 +298,7 @@ export default function AnuScreen({ navigation, route }: StackScreenProps<"Anu">
               <Icon name="warning" size={18} color={t.warning} variant="Bulk" />
             </View>
             <View style={styles.flex}>
-              <Text style={[textVariants.smallStrong, { color: t.warningText }]}>Anu wants to: {anu.pendingAction.title}</Text>
+              <Text style={[textVariants.smallStrong, { color: t.warningText }]}>Alisha wants to: {anu.pendingAction.title}</Text>
               {!!anu.pendingAction.detail && (
                 <Text numberOfLines={2} style={[textVariants.caption, { color: t.warningText }]}>
                   {anu.pendingAction.detail}
@@ -367,7 +367,7 @@ function Welcome({
 
       {wantsData && <ForYou access={access} ready={ready} onAsk={onAsk} />}
 
-      <Panel title="Ask Anu" padded>
+      <Panel title="Ask Alisha" padded>
         <View style={styles.grid}>
           {ASK.map((q) => (
             <Pressable
@@ -375,7 +375,7 @@ function Welcome({
               onPress={() => onAsk(q.ask)}
               disabled={!ready}
               accessibilityRole="button"
-              accessibilityLabel={`Ask Anu: ${q.label}`}
+              accessibilityLabel={`Ask Alisha: ${q.label}`}
               style={({ pressed }) => [styles.tile, { backgroundColor: t.surfaceInset, opacity: pressed ? state.pressedOpacity : 1 }]}
             >
               <Icon name={q.icon} size={20} color={t.primary} variant="Bulk" />
@@ -386,7 +386,7 @@ function Welcome({
       </Panel>
 
       <Text style={[textVariants.caption, styles.footnote, { color: t.textTertiary }]}>
-        Anu reads only what your access allows, and asks before changing anything.
+        Alisha reads only what your access allows, and asks before changing anything.
       </Text>
     </ScrollView>
   )
@@ -440,7 +440,7 @@ function ForYou({
                 onPress={() => onAsk(r.ask)}
                 disabled={!ready}
                 accessibilityRole="button"
-                accessibilityLabel={`${r.text}. Ask Anu`}
+                accessibilityLabel={`${r.text}. Ask Alisha`}
                 style={({ pressed }) => [styles.forYouRow, { backgroundColor: t.surfaceInset, opacity: pressed ? state.pressedOpacity : 1 }]}
               >
                 <View style={[styles.well, { backgroundColor: c.bg }]}>
@@ -483,7 +483,7 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
 
   const hint =
     anu.status === "connecting"
-      ? "Mic aur Anu ko jod rahe hain"
+      ? "Mic aur Alisha ko jod rahe hain"
       : anu.status === "live"
         ? anu.muted
           ? "Mic off hai. Type karke poochiye."
@@ -518,14 +518,14 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
       {anu.thinking && anu.partial?.role !== "anu" && anu.status === "live" && <Thinking reduced={reduced} />}
       {anu.status === "live" && !anu.turns.length && !anu.partial && !anu.thinking && (
         <Text style={[textVariants.small, styles.centre, { color: t.textTertiary }]}>
-          Anu {first ? `${first} ji` : "aap"} ko greet kar rahi hai
+          Alisha {first ? `${first} ji` : "aap"} ko greet kar rahi hai
         </Text>
       )}
       {anu.status === "error" && (
         <View style={[styles.errorBox, { backgroundColor: t.dangerBg }]}>
           <Icon name="warning" size={18} color={t.danger} variant="Bulk" />
           <View style={styles.flex}>
-            <Text style={[textVariants.small, { color: t.dangerText }]}>{anu.error || "Anu abhi nahi mil payi. Phir se try kijiye."}</Text>
+            <Text style={[textVariants.small, { color: t.dangerText }]}>{anu.error || "Alisha abhi nahi mil payi. Phir se try kijiye."}</Text>
             {anu.micDenied ? (
               <Button label="Open settings" size="sm" variant="secondary" onPress={() => void Linking.openSettings()} style={styles.settingsBtn} />
             ) : null}
@@ -559,7 +559,7 @@ function UserBubble({ text, partial, typed }: { text: string; partial?: boolean;
 function AnuLine({ text, partial }: { text: string; partial?: boolean }) {
   const t = useTheme()
   return (
-    <View style={styles.anuRow} accessibilityLabel={`Anu: ${text}`}>
+    <View style={styles.anuRow} accessibilityLabel={`Alisha: ${text}`}>
       <Image source={PHOTO} style={styles.anuAvatar} accessible={false} />
       <Text style={[textVariants.body, styles.flex, { color: partial ? t.textSecondary : t.text }]}>{text}</Text>
     </View>
@@ -724,7 +724,7 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
           maxLength={500}
           selectionColor={t.fieldCursor}
           cursorColor={t.fieldCursor}
-          accessibilityLabel="Message Anu"
+          accessibilityLabel="Message Alisha"
           style={[styles.input, { color: t.text, opacity: connecting ? 0.6 : 1 }]}
         />
         {hasText ? (
@@ -746,7 +746,7 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
             }}
             disabled={!anu.ready}
             accessibilityRole="button"
-            accessibilityLabel="Talk to Anu"
+            accessibilityLabel="Talk to Alisha"
             style={({ pressed }) => [
               styles.talk,
               { backgroundColor: t.primary, opacity: !anu.ready ? 0.5 : pressed ? state.pressedOpacity : 1 },
@@ -788,7 +788,7 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
               anu.hangUp()
             }}
             accessibilityRole="button"
-            accessibilityLabel="Done, finish talking to Anu"
+            accessibilityLabel="Done, finish talking to Alisha"
             style={({ pressed }) => [styles.pill, { backgroundColor: t.text, opacity: pressed ? state.pressedOpacity : 1 }]}
           >
             <Icon name="tick" size={18} color={t.background} variant="Bold" />

@@ -114,6 +114,6 @@ export function summaryStats(s) {
   if (s.won_value) out.push({ label: "Won", value: s.won_value })
   if (s.win_rate) out.push({ label: "Win rate", value: s.win_rate })
   if (s.website_enquiries !== undefined) out.push({ label: "Enquiries", value: String(s.website_enquiries) })
-  if (s.anu_calls !== undefined) out.push({ label: "Anu calls", value: String(s.anu_calls) })
+  if (s.anu_calls !== undefined) out.push({ label: "Alisha calls", value: String(s.anu_calls) })
   return out.slice(0, 4)
 }

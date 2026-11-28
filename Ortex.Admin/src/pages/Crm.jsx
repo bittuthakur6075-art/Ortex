@@ -50,7 +50,7 @@ export default function Crm() {
   return (
     <div>
       <HeaderBand>
-        <PageHeader title="Leads" subtitle="Everything customers send in, from the website and from Anu's calls" />
+        <PageHeader title="Leads" subtitle="Everything customers send in, from the website and from Alisha's calls" />
         <Tabs
           items={items}
           value={current.value}

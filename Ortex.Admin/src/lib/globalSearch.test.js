@@ -44,7 +44,7 @@ describe("globalSearch", () => {
     expect(group(g, "quotation")[0].state).toEqual({ openId: "q1" })
   })
 
-  it("keeps web enquiries and Anu calls apart, folding a call's captures into one hit", () => {
+  it("keeps web enquiries and Alisha calls apart, folding a call's captures into one hit", () => {
     const g = searchIndex(all, "kiran")
     expect(kinds(g)).toEqual(["voice"])
     expect(group(g, "voice")).toHaveLength(1)
@@ -55,7 +55,7 @@ describe("globalSearch", () => {
     expect(group(w, "voice")).toEqual([])
   })
 
-  it("finds a call by the items Anu captured", () => {
+  it("finds a call by the items Alisha captured", () => {
     expect(group(searchIndex(all, "card holders"), "voice")).toHaveLength(1)
   })
 
