@@ -1668,6 +1668,63 @@ await scenario("Password flag and notifications log (0088)", async () => {
     (await val(U.ADMIN, "with d as (delete from notifications returning 1) select count(*)::int from d")) >= 1, true)
 })
 
+await scenario("Lead, quotation and invoice links (0089)", async () => {
+  const enq = async (status = "new") => (await one(null, "insert into enquiries (doc, company_id) values ($1, 'ortex') returning id", [J({ status, customer: { name: "QA Link" } })])).id
+  const quo = async (enquiryId, status = "draft") => (await one(null, "insert into quotations (doc, company_id) values ($1, 'ortex') returning id", [J({ number: "QA-Q-" + randomUUID().slice(0, 8), status, enquiryId })])).id
+  const estatus = (id) => val(null, "select doc->>'status' from enquiries where id = $1", [id])
+  const qset = (id, patch) => run(null, "update quotations set doc = doc || $2::jsonb where id = $1", [id, J(patch)])
+  const inv = (quotationId, status = "sent") => one(null, "insert into invoices (doc, company_id) values ($1, 'ortex') returning id", [J({ number: "QA-I-" + randomUUID().slice(0, 8), status, quotationId, totals: { grandTotal: 100 }, tally: { status: "synced" } })]).then((r) => r.id)
+
+  // lead follows its quotation, forward only
+  const e1 = await enq()
+  const q1 = await quo(e1)
+  eq("a draft quotation leaves the lead alone", await estatus(e1), "new")
+  await qset(q1, { status: "sent" })
+  eq("sent -> the lead is quoted", await estatus(e1), "quoted")
+  await qset(q1, { status: "accepted" })
+  eq("accepted -> the lead is won", await estatus(e1), "won")
+  await qset(q1, { status: "sent" })
+  eq("a won lead is never moved back", await estatus(e1), "won")
+
+  const e2 = await enq("contacted")
+  const q2a = await quo(e2, "sent")
+  const q2b = await quo(e2, "draft")
+  await qset(q2a, { status: "rejected", lostReason: "Price" })
+  eq("rejecting one of two live quotations keeps the lead open", await estatus(e2), "quoted")
+  await qset(q2b, { status: "rejected", lostReason: "Price" })
+  eq("rejecting the last live one closes it as lost", await estatus(e2), "lost")
+  eq("with the reason", await val(null, "select doc->>'lostReason' from enquiries where id = $1", [e2]), "Price")
+
+  const e3 = await enq("lost")
+  const q3 = await quo(e3)
+  await qset(q3, { status: "sent" })
+  eq("a lost lead is not reopened by a new quotation being sent", await estatus(e3), "lost")
+  await qset(q3, { status: "accepted" })
+  eq("but an accepted one wins it", await estatus(e3), "won")
+
+  eq("a quotation with no lead is fine", await err(null, "insert into quotations (doc, company_id) values ('{\"status\":\"sent\"}', 'ortex')"), null)
+  eq("and one pointing at a missing lead", await err(null, "insert into quotations (doc, company_id) values ($1, 'ortex')", [J({ status: "sent", enquiryId: randomUUID() })]), null)
+
+  // one live invoice per quotation; cancelling or deleting reopens the quotation
+  const q4 = await quo(null, "accepted")
+  const i1 = await inv(q4)
+  await qset(q4, { status: "invoiced", invoiceId: i1 })
+  like("a second live invoice for the quotation is refused", await err(null, "insert into invoices (doc, company_id) values ($1, 'ortex')", [J({ number: "QA-I-DUP", status: "sent", quotationId: q4, totals: { grandTotal: 1 }, tally: { status: "synced" } })]), /invoices_quotation_key/)
+  await run(null, "update invoices set doc = doc || '{\"status\":\"cancelled\"}'::jsonb where id = $1", [i1])
+  eq("cancelling the invoice reopens its quotation", await val(null, "select doc->>'status' from quotations where id = $1", [q4]), "accepted")
+  eq("and clears the link", await val(null, "select doc ? 'invoiceId' from quotations where id = $1", [q4]), false)
+  const i2 = await inv(q4)
+  eq("a new live invoice is allowed after a cancelled one", !!i2, true)
+  await qset(q4, { status: "invoiced", invoiceId: i2 })
+  await run(null, "delete from invoices where id = $1", [i2])
+  eq("deleting the invoice reopens it too", await val(null, "select doc->>'status' from quotations where id = $1", [q4]), "accepted")
+  const q5 = await quo(null, "accepted")
+  const i3 = await inv(q5)
+  await qset(q5, { status: "invoiced", invoiceId: randomUUID() })
+  await run(null, "delete from invoices where id = $1", [i3])
+  eq("an invoice that is not the quotation's current one leaves it alone", await val(null, "select doc->>'status' from quotations where id = $1", [q5]), "invoiced")
+})
+
 // ---- report -----------------------------------------------------------------------------
 console.log("")
 let fails = 0

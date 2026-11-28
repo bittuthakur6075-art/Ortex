@@ -476,7 +476,7 @@ export function useLiveSession() {
   // longer be updated (staff picked it up, or it is over two hours old) the
   // save starts a fresh one.
   const persistVoiceLead = useCallback((saved, call) => {
-    const digits = (v) => String(v || "").replace(/D/g, "").slice(-10)
+    const digits = (v) => String(v || "").replace(/\D/g, "").slice(-10)
     const fresh = () => ({ reference: newReference(), callId: callIdRef.current, phone: digits(saved.phone) })
     const current = voiceRowRef.current
     if (!current || (current.phone && digits(saved.phone) && current.phone !== digits(saved.phone))) {

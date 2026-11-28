@@ -351,6 +351,19 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     v.reveal()
   }
   const lead = form.enquiryId ? enquiries.find((e) => e.id === form.enquiryId) : null
+  // Most quotations are started from scratch, so the lead they answer is never
+  // linked and the pipeline loses sight of the sale. When the customer matches an
+  // OPEN lead (same email or mobile, same company), offer the link in one click;
+  // the lead then follows the quotation's status (migration 0089).
+  const suggestedLead = useMemo(() => {
+    if (form.enquiryId || !form.customer) return null
+    const open = ["new", "contacted", "qualified", "quoted"]
+    return (
+      enquiries.find(
+        (e) => open.includes(e.status || "new") && (!form.companyId || !e.companyId || e.companyId === form.companyId) && sameCustomer(form.customer, e.customer),
+      ) || null
+    )
+  }, [enquiries, form.customer, form.enquiryId, form.companyId])
   const party = useMemo(() => {
     const c = form.customer || {}
     const qs = quotations.filter((q) => sameCustomer(c, q.customer))
@@ -640,6 +653,14 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                   <Link to={`/enquiries/${lead.id}`} className="font-medium text-primary hover:underline">
                     From lead {lead.reference || lead.customer?.name}
                   </Link>
+                </>
+              )}
+              {!lead && suggestedLead && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="font-medium text-primary hover:underline">
+                    Link open lead {suggestedLead.reference || suggestedLead.customer?.name}
+                  </button>
                 </>
               )}
             </p>
@@ -1023,6 +1044,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 <Mini label="Won" value={`${party.won} · ${Math.round((party.won / party.count) * 100)}%`} />
                 <Mini label="Billed" value={compactRs(party.billed)} />
               </div>
+              {!lead && suggestedLead && (
+                <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="mt-3 flex items-center gap-2 text-[12.5px] font-medium text-primary hover:underline">
+                  Link open lead {suggestedLead.reference || suggestedLead.customer?.name} <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              )}
               {lead && (
                 <Link to={`/enquiries/${lead.id}`} className="mt-3 flex items-center gap-2 text-[12.5px] font-medium text-primary hover:underline">
                   From lead {lead.reference || lead.customer?.name} <ArrowRight className="h-3.5 w-3.5" />

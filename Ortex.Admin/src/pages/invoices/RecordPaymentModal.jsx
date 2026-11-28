@@ -200,9 +200,13 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
     if (amt !== Number(payment.amount)) patch.amount = round2(amt)
     if (date !== initial.date) patch.date = paymentDateIso(date)
     for (const [k, v] of Object.entries({ method, reference, note, party: partyName })) if (v !== initial[k]) patch[k] = v
-    const nextInvoice = isPayout ? null : linked?.id || null
+    // A person without the Invoices module is handed no invoices to pick from, so
+    // "not in the list" must not read as "unlinked": an untouched picker keeps
+    // the payment on its invoice.
+    const pickerUntouched = invoiceId === (payment.invoiceId || "")
+    const nextInvoice = isPayout ? null : pickerUntouched ? payment.invoiceId || null : linked?.id || null
     if (nextInvoice !== (payment.invoiceId || null)) Object.assign(patch, { invoiceId: nextInvoice, invoiceNumber: linked?.number || "", customer: linked?.customer || null })
-    const adv = advance && !isPayout && !linked
+    const adv = advance && !isPayout && !nextInvoice
     if (adv !== !!payment.advance) patch.advance = adv
     if (!Object.keys(patch).length) return
     await repo.update("payments", payment.id, patch)

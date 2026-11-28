@@ -241,12 +241,12 @@ Deno.serve(async (req: Request) => {
     // the last 30 minutes, and then the saved name replaces the one sent.
     // Without a match the event still runs its rules, with no phone.
     const nationalDigits = (v: unknown): string => {
-      const d = String(v ?? '').replace(/D/g, '')
+      const d = String(v ?? '').replace(/\D/g, '')
       return d.length >= 10 ? d.slice(-10) : ''
     }
     let phone = ''
     const wanted = nationalDigits(customer.phone)
-    if (/^[6-9]d{9}$/.test(wanted)) {
+    if (/^[6-9]\d{9}$/.test(wanted)) {
       const since = new Date(Date.now() - 30 * 60 * 1000).toISOString()
       const { data: recent } = await supabase
         .from('enquiries')

@@ -13,6 +13,7 @@ import {
   emailInvoice,
   isInterState,
 } from "../../data/domain/domain"
+import { SETTLE_TOLERANCE } from "../../lib/invoiceMoney"
 import { notifyMessage } from "../../services/notify"
 import { INVOICE_STATUS, statusMeta } from "../../data/domain/schema"
 import { computeDocument } from "../../lib/pricing"
@@ -99,6 +100,20 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
     if (v.count) {
       if (Object.keys(v.errors).some((k) => k.startsWith("shipTo."))) setMoreOpen(true)
       return v.reveal()
+    }
+    // Money already received is a fact about this invoice: its total cannot be cut
+    // below it (the balance would turn negative and the status would lie), and a
+    // change of customer, state or GSTIN can flip the tax type of an invoice that
+    // has been paid against, so that one asks first. Record a refund, or cancel
+    // and reissue, instead.
+    if (isEdit && hasPayments) {
+      if (grand + SETTLE_TOLERANCE < paid) {
+        return toast.error(`The total (${formatCurrency(grand)}) cannot be less than the ${formatCurrency(paid)} already received. Adjust the payment first, or cancel this invoice and issue a new one.`)
+      }
+      const was = saved.shipTo?.stateCode || saved.customer?.stateCode || ""
+      const now = form.shipTo?.stateCode || form.customer?.stateCode || ""
+      const partyChanged = (saved.customer?.gstin || "") !== (form.customer?.gstin || "") || (saved.customer?.name || "") !== (form.customer?.name || "")
+      if ((was !== now || partyChanged) && !window.confirm("Payments are already recorded against this invoice. Changing the customer, GSTIN or place of supply can change its tax. Save anyway?")) return
     }
     // The editor's line items are the source of truth. Drop any aggregate
     // `totals` carried in from a Tally import so createInvoice recomputes them.

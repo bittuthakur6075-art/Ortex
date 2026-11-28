@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { PhoneOutgoing, MessageCircle, Mail, Send, RefreshCw, UserCheck, Calendar, Clock, UserTag, Sparkles, AlertTriangle, FileText } from "../../components/ui/Icons"
 import { repo } from "../../data/store/repository"
-import { ENQUIRY_STATUS, LOST_REASONS } from "../../data/domain/schema"
+import { ENQUIRY_STATUS, LOST_REASONS, newLine } from "../../data/domain/schema"
+import { parseQuantity } from "../../lib/enquiryImport"
 import { rfqToQuotationLines } from "../../lib/quoteRfq"
 import { snoozePresets, tomorrowAt10 } from "../../lib/salesWork"
 import { waNumber } from "../voice-leads/helpers"
@@ -16,6 +17,18 @@ import { friendlyError } from "../../lib/friendlyError"
 // People a lead can be assigned to. `owner` on an enquiry is a display name
 // (it always was), so this is a list of names: the staff directory where the
 // database has one, else just the signed-in person (demo mode).
+// What a lead without a calculator order asked for (website enquiry, imported
+// sheet, phone), as a first quotation line: the product, the quantity if it is a
+// number, and the rate the rep noted, so the editor opens part-filled instead of
+// blank. Nothing is invented: no product named, no line.
+function seedLine(e) {
+  const what = String(e.productInterest || "").trim()
+  if (!what) return []
+  const qty = parseQuantity(e.quantity)
+  const rate = Number(e.rate)
+  return [newLine({ description: what, quantity: qty || 1, rate: Number.isFinite(rate) && rate > 0 ? rate : 0 })]
+}
+
 export function useStaffNames(profile) {
   const [names, setNames] = useState([])
   useEffect(() => {
@@ -109,7 +122,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
           companyId: e.companyId,
           customer: e.customer,
           message: e.reference || "",
-          lines: e.rfqItems?.length ? rfqToQuotationLines(e.rfqItems, products) : [],
+          lines: e.rfqItems?.length ? rfqToQuotationLines(e.rfqItems, products) : seedLine(e),
         },
       },
     })
@@ -185,7 +198,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
     try {
       const results = await Promise.allSettled(rows.map((r) => repo.remove("enquiries", r.id)))
       const gone = rows.filter((_, i) => results[i].status === "fulfilled")
-      if (gone.length < rows.length) toast.error(`Deleted ${gone.length} of ${rows.length}. ${results.find((r) => r.status === "rejected").friendlyError(reason, "Please try again.")}`)
+      if (gone.length < rows.length) toast.error(`Deleted ${gone.length} of ${rows.length}. ${friendlyError(results.find((r) => r.status === "rejected")?.reason, "Please try again.")}`)
       if (gone.length) {
         toast.success(gone.length === 1 ? "Lead deleted" : `${gone.length} leads deleted`, {
           action: {

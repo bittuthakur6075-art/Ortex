@@ -8,6 +8,7 @@ import { computeDocument } from "../../lib/pricing"
 import { documentNumber, uid } from "../../lib/id"
 import { round2 } from "../../lib/format"
 import { stageProbability } from "./schema"
+import { validateDocument } from "../../lib/validateDocument"
 import { notifyInvoiceCreated } from "../../services/notify"
 import { nationalDigits } from "../../lib/validateCustomer"
 import { hasSupabase } from "../store/supabaseClient"
@@ -148,18 +149,41 @@ export async function convertQuotationToInvoice(quotationId) {
 
   // Idempotency: if this quotation was already converted, return the existing
   // invoice instead of minting a second invoice number / duplicate invoice
-  // (e.g. a double-click before the status flip hides the button).
-  if (q.invoiceId) {
-    const existing = await repo.get("invoices", q.invoiceId)
-    if (existing) return { ...existing, _notify: { skipped: true } }
+  // (a double-click, a second tab, or a save that failed after the invoice was
+  // created). The link on the quotation is not trusted alone: it is written
+  // AFTER the invoice, so the invoice's own quotationId is looked up as well. A
+  // cancelled invoice does not count: its quotation may be invoiced again.
+  const live = (inv) => inv && inv.status !== "cancelled"
+  let existing = q.invoiceId ? await repo.get("invoices", q.invoiceId) : null
+  if (!live(existing)) {
+    const all = await repo.list("invoices").catch(() => [])
+    existing = all.find((inv) => inv.quotationId === q.id && live(inv)) || null
   }
+  if (existing) {
+    if (q.invoiceId !== existing.id || q.status !== "invoiced") await repo.update("quotations", quotationId, { status: "invoiced", invoiceId: existing.id })
+    return { ...existing, _notify: { skipped: true } }
+  }
+
+  // Only an accepted quotation becomes an invoice: a draft, a rejected or a
+  // lapsed one is a mistake to stop here (the list only offers Convert on
+  // accepted, but a stale tab, a shortcut or Anu can still ask).
+  if (q.status !== "accepted") throw new Error("Mark the quotation accepted before turning it into an invoice.")
+  // And the same field rules as the invoice editor, BEFORE a number is used, so a
+  // quotation with no place of supply cannot silently print CGST + SGST.
+  const { errors } = validateDocument({ ...q, issueDate: new Date().toISOString() }, { kind: "invoice" })
+  const firstError = Object.values(errors)[0]
+  if (firstError) throw new Error(`Fix the quotation first: ${firstError}.`)
 
   const number = await generateNumber("invoice", companyId)
   const issueDate = new Date().toISOString()
   const dueDate = new Date(Date.now() + 15 * 86400000).toISOString()
   const totals = totalsFor(q.lines, settings, q.customer, q.extraDiscountPercent, q.shipTo)
 
-  const invoice = await repo.create("invoices", {
+  // Two people converting at once: the database allows one live invoice per
+  // quotation (0089 invoices_quotation_key), so the loser gets the winner's.
+  let invoice
+  try {
+    invoice = await repo.create("invoices", {
     ...withCompany(companyId),
     number,
     status: "sent",
@@ -177,7 +201,14 @@ export async function convertQuotationToInvoice(quotationId) {
     quotationId: q.id,
     quotationNumber: q.number,
     amountPaid: 0,
-  }).catch(numberTaken("invoices_number_key", "invoice"))
+    }).catch(numberTaken("invoices_number_key", "invoice"))
+  } catch (e) {
+    if (/invoices_quotation_key/.test(String(e?.message || e))) {
+      const winner = (await repo.list("invoices").catch(() => [])).find((inv) => inv.quotationId === q.id && inv.status !== "cancelled")
+      if (winner) return { ...winner, _notify: { skipped: true } }
+    }
+    throw e
+  }
 
   await repo.update("quotations", quotationId, { status: "invoiced", invoiceId: invoice.id })
   // Email a copy (mailto or EmailJS per settings). `_notify` is transient, the
