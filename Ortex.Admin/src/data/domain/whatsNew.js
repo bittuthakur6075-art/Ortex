@@ -10,6 +10,48 @@
 
 export const RELEASES = [
   {
+    id: "1.60.0",
+    version: "1.60.0",
+    date: "2026-11-28",
+    title: "IDs for every lead and customer, and smoother quote-to-cash",
+    items: [
+      {
+        kind: "new",
+        title: "A readable ID on every lead and customer",
+        detail:
+          "Leads now carry an ID like LD-2627-0001 and customers like CUS-00001, with their own prefix for each company. Existing ones have been numbered too. The ID shows under the name in the lists, on the customer page, in search and in the Excel exports.",
+      },
+      {
+        kind: "improved",
+        title: "Leads, quotations, invoices and payments stay in step",
+        detail:
+          "A lead now follows its quotation: sent moves it to Quoted, accepted or invoiced to Won. A quotation offers to link the customer's open lead. Cancelling or deleting an invoice reopens its quotation, and one quotation can have only one live invoice.",
+      },
+      {
+        kind: "improved",
+        title: "Safer invoicing",
+        detail:
+          "Only an accepted quotation turns into an invoice, and it is checked first. An invoice's total can no longer be cut below what was already received, and changing the customer or state on a paid invoice asks first.",
+      },
+      {
+        kind: "improved",
+        title: "Forms check what you type",
+        detail:
+          "New customer, new lead, company details, products, users and salary advances now say what is wrong beside the field, as you leave it. Phone numbers, emails, GSTIN, bank account, IFSC, UPI ID, HSN and amounts must be real values, and double-clicking Add no longer saves twice.",
+      },
+      {
+        kind: "improved",
+        title: "Calmer loading",
+        detail: "Pages now show grey placeholder rows while they load instead of a spinner, so nothing jumps when the data arrives.",
+      },
+      {
+        kind: "improved",
+        title: "State is a list",
+        detail: "A customer's state is now chosen from the GST state list instead of typed as a code.",
+      },
+    ],
+  },
+  {
     id: "1.59.0",
     version: "1.59.0",
     date: "2026-11-28",
