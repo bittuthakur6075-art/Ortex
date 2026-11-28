@@ -669,10 +669,44 @@ export function Spinner({ className }) {
   return <Loader2 className={cn("h-5 w-5 animate-spin text-muted-foreground", className)} />
 }
 
-export function PageLoader() {
+// A grey block that pulses while real content loads. Sized by the caller to
+// match what it stands in for, so nothing jumps when the data arrives.
+export function Skeleton({ className, style }) {
+  return <span aria-hidden="true" className={cn("block animate-pulse rounded-md bg-foreground/[0.07] motion-reduce:animate-none", className)} style={style} />
+}
+
+// Rows that look like a list's rows (an avatar, two lines, a few figures), 56px
+// tall like the V2 lists, so the page does not change height when they load.
+// The `ks-fade-in` delay keeps a fast load from flashing grey at all.
+export function TableSkeleton({ rows = 6, className }) {
+  const widths = [64, 48, 72, 56, 60, 44, 68, 52]
   return (
-    <div className="flex h-64 items-center justify-center">
-      <Spinner className="h-6 w-6" />
+    <div role="status" aria-busy="true" aria-live="polite" className={cn("w-full animate-fade-in", className)} style={{ animationDelay: "150ms" }}>
+      <span className="sr-only">Loading</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex h-14 items-center gap-3 border-b border-border px-4 last:border-b-0">
+          <Skeleton className="h-8 w-8 flex-none rounded-full" />
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-3" style={{ width: `${widths[i % widths.length]}%` }} />
+            <Skeleton className="h-2.5 !bg-foreground/[0.045]" style={{ width: `${Math.max(24, widths[(i + 3) % widths.length] - 20)}%` }} />
+          </div>
+          <Skeleton className="hidden h-3 w-20 flex-none sm:block" />
+          <Skeleton className="hidden h-3 w-16 flex-none md:block" />
+          <Skeleton className="h-6 w-16 flex-none rounded-full" />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// The page-level loader: list-shaped rows, about as tall as the old spinner box
+// (so a page does not jump), announced to screen readers, and invisible for the
+// first 150ms so a quick load shows no flicker.
+export function PageLoader() {
+  // On its own it sits on a card; inside a card it blends in.
+  return (
+    <div className="squircle overflow-hidden rounded-card bg-card">
+      <TableSkeleton rows={5} />
     </div>
   )
 }

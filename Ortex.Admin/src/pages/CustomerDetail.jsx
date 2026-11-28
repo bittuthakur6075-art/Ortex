@@ -133,6 +133,7 @@ export default function CustomerDetail() {
   }
 
   const metaBits = [
+    record.number,
     form.company ? form.name : "",
     form.email,
     form.phone,

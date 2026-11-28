@@ -87,6 +87,7 @@ Plans: `docs/pm/ATTENDANCE_LEAVE_PLAN.md`, `docs/pm/PAYROLL_PLAN.md`.
 
 Tokens in `src/index.css` (Tailwind v4 `@theme` over HSL vars); kit in `components/ui/Ui.jsx`.
 
+* **Loading states are skeletons, not spinners**: `PageLoader` is five list-shaped rows (`TableSkeleton`, 56px rows like the V2 lists, `Skeleton` is the pulsing block) that appear only after 150 ms, so a page keeps its height and a fast load shows no flicker; the Dashboard and Team chat have their own shaped ones. Do not add a centred spinner for a page or list.
 * **Flat surfaces**: every `--shadow-*` token is `none` except the two overlay tokens (1px ring). Never add an in-page `shadow-*`.
 * **Semantic utilities only** (`bg-card`, `text-muted-foreground`, `text-warning-text`, `bg-success/12`, `squircle`, ...). Never raw Tailwind hues or hex.
 * **Buttons: exactly three sizes** via `size` on `Button`: `sm` 30px, `md` 40px (default), `lg` 50px; `icon` for square. Never override height, text, padding or radius from a page. Every button carries `squircle`.

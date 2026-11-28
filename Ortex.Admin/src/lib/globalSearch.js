@@ -79,9 +79,9 @@ export function buildSearchIndex(data = {}, can = () => true) {
 
   if (can("customers")) {
     for (const c of data.customers || []) {
-      out.push(entry("customer", c, [c.name, c.company, c.email, c.gstin, c.address], [c.phone], {
+      out.push(entry("customer", c, [c.name, c.company, c.email, c.gstin, c.address, c.number], [c.phone], {
         title: c.company || c.name || "Unnamed customer",
-        meta: join(c.company && c.name && c.company !== c.name ? c.name : "", c.phone || c.email),
+        meta: join(c.number, c.company && c.name && c.company !== c.name ? c.name : "", c.phone || c.email),
         to: `/customers/${c.id}`,
       }))
     }

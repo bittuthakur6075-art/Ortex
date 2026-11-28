@@ -593,7 +593,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
               {e.starred && <span className="flex-none text-xs text-warning" aria-label="Starred">★</span>}
               <CompanyChip companyId={e.companyId} className="flex-none" />
             </div>
-            <div className="truncate text-xs text-muted-foreground">{c.company || ch.label}</div>
+            <div className="truncate text-xs text-muted-foreground">{[e.reference, c.company || ch.label].filter(Boolean).join(" · ")}</div>
           </div>
         </div>
       </td>

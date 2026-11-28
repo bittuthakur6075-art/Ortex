@@ -1794,6 +1794,65 @@ await scenario("Customer and product guards (0090)", async () => {
   eq("a product with no prices yet saves", await prod({ name: "Draft" }), null)
 })
 
+await scenario("Lead and customer IDs (0091)", async () => {
+  const { readFileSync } = await import("node:fs")
+  const migration = readFileSync(new URL("../migrations/0091_lead_and_customer_ids.sql", import.meta.url), "utf8")
+  const backfill = migration.slice(migration.indexOf("alter table public.enquiries disable trigger user;"), migration.indexOf("alter table public.customers enable trigger user;") + "alter table public.customers enable trigger user;".length)
+
+  eq("fy_code: 31 March is the old year", await val(null, "select fy_code('2026-03-31T10:00:00+05:30'::timestamptz)"), "2526")
+  eq("fy_code: 1 April starts the new one", await val(null, "select fy_code('2026-04-01T10:00:00+05:30'::timestamptz)"), "2627")
+  eq("fy_code: December", await val(null, "select fy_code('2026-12-05T10:00:00+05:30'::timestamptz)"), "2627")
+
+  // a clean slate, and one lead and one customer numbered by the trigger first
+  await run(null, "delete from enquiries")
+  await run(null, "delete from customers")
+  await run(null, "delete from sequences where series like '%:lead' or series like '%:customer'")
+  const ePre = (await one(null, "insert into enquiries (doc, company_id) values ($1, 'ortex') returning doc->>'reference' as r", [J({ customer: { name: "Pre lead" } })])).r
+  eq("the first lead made after the migration is number 1", ePre.replace(/-\d{4}-/, "-FY-"), "LD-FY-0001")
+  await run(null, "insert into customers (doc, company_id) values ($1, 'ortex')", [J({ name: "Pre customer" })])
+  // rows made before the triggers existed: no reference, no number
+  await run(null, "alter table enquiries disable trigger aa0_enquiries_reference")
+  await run(null, "alter table customers disable trigger aa0_customers_number")
+  const mkE = (company, at, doc) => one(null, "insert into enquiries (doc, company_id, created_at) values ($1, $2, $3) returning id, updated_at", [J(doc), company, at])
+  const e2 = await mkE("ortex", "2026-06-02T10:00:00Z", { customer: { name: "B second" } })
+  const e1 = await mkE("ortex", "2026-05-01T10:00:00Z", { customer: { name: "A first" } })
+  const e3 = await mkE("ortex", "2027-02-01T10:00:00Z", { customer: { name: "C third" } })
+  const eA = await mkE("aman", "2026-07-01T10:00:00Z", { customer: { name: "Aman lead" } })
+  const eW = await mkE("ortex", "2026-06-15T10:00:00Z", { reference: "ORT-QA0091SITE", customer: { name: "Website" } })
+  const mkC = (company, at, name) => one(null, "insert into customers (doc, company_id, created_at) values ($1, $2, $3) returning id", [J({ name }), company, at])
+  const c2 = await mkC("ortex", "2026-06-02T10:00:00Z", "Second")
+  const c1 = await mkC("ortex", "2026-05-01T10:00:00Z", "First")
+  const cA = await mkC("aman", "2026-07-01T10:00:00Z", "Aman customer")
+  await run(null, "alter table enquiries enable trigger aa0_enquiries_reference")
+  await run(null, "alter table customers enable trigger aa0_customers_number")
+  await run(null, "delete from sequences where series in ('ortex:lead','aman:lead','ortex:customer','aman:customer')")
+
+  await db.exec("begin;\n" + backfill + "\ncommit;")
+  const ref = (id) => val(null, "select doc->>'reference' from enquiries where id = $1", [id])
+  eq("numbering continues after one already handed out, oldest first", await ref(e1.id), "LD-2627-0002")
+  eq("then the next", await ref(e2.id), "LD-2627-0003")
+  eq("its financial year follows its own date", await ref(e3.id), "LD-2627-0004")
+  eq("another company has its own series and prefix", await ref(eA.id), "AMNLD-2627-0001")
+  eq("a website reference is never replaced", await ref(eW.id), "ORT-QA0091SITE")
+  eq("the backfill moved no updated_at", (await val(null, "select updated_at from enquiries where id = $1", [e1.id])).toISOString(), e1.updated_at.toISOString())
+  eq("customers are numbered oldest first, after the existing one", await val(null, "select doc->>'number' from customers where id = $1", [c1.id]), "CUS-00002")
+  eq("then the next", await val(null, "select doc->>'number' from customers where id = $1", [c2.id]), "CUS-00003")
+  eq("another company's customer", await val(null, "select doc->>'number' from customers where id = $1", [cA.id]), "AMNCUS-00001")
+  eq("the lead counter stands one past", await val(null, "select value from sequences where series = 'ortex:lead'"), 5)
+  eq("the customer counter too", await val(null, "select value from sequences where series = 'ortex:customer'"), 4)
+
+  // from now on a number is given on insert, and an existing one is kept
+  const fresh = (await one(null, "insert into enquiries (doc, company_id) values ($1, 'ortex') returning doc->>'reference' as r", [J({ customer: { name: "New phone lead" } })])).r
+  eq("a new lead continues the series", fresh.replace(/-\d{4}-/, "-FY-"), "LD-FY-0005")
+  const keep = (await one(null, "insert into enquiries (doc, company_id) values ($1, 'ortex') returning doc->>'reference' as r", [J({ reference: "ORT-KEEPME", customer: { name: "Site" } })])).r
+  eq("a given reference is kept", keep, "ORT-KEEPME")
+  eq("a new customer continues the series", (await one(null, "insert into customers (doc, company_id) values ($1, 'ortex') returning doc->>'number' as n", [J({ name: "New" })])).n, "CUS-00004")
+  eq("an enquiry with a customer: the trigger-made customer is numbered too",
+    await err(null, "insert into enquiries (doc, company_id) values ($1, 'ortex')", [J({ customer: { name: "Via Trigger", email: "viatrigger@example.com" } })]), null)
+  eq("and has a number", /^CUS-\d{5}$/.test(await val(null, "select doc->>'number' from customers where doc->>'email' = 'viatrigger@example.com'")), true)
+  like("two customers of a company cannot share a number", await err(null, "insert into customers (doc, company_id) values ($1, 'ortex')", [J({ name: "Dup", number: "CUS-00001" })]), /customers_number_key|duplicate key/)
+})
+
 // ---- report -----------------------------------------------------------------------------
 console.log("")
 let fails = 0

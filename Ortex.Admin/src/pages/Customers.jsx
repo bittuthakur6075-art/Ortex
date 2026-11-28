@@ -106,7 +106,7 @@ export default function Customers({ embedded = false }) {
     let rows = enriched
     if (q) {
       rows = rows.filter((c) =>
-        [c.name, c.company, c.email, c.phone, c.gstin, stateName(c.stateCode)]
+        [c.number, c.name, c.company, c.email, c.phone, c.gstin, stateName(c.stateCode)]
           .filter(Boolean)
           .some((v) => v.toLowerCase().includes(q)),
       )
@@ -122,6 +122,7 @@ export default function Customers({ embedded = false }) {
       summaryLine: `Lifetime business ${formatCurrency(sum((c) => c._business))}  ·  Outstanding ${formatCurrency(sum((c) => c._outstanding))}`,
       filterLine: query.trim() ? `Search: "${query.trim()}"` : "",
       columns: [
+        { header: "Customer ID", value: (c) => c.number, width: 16 },
         { header: "Customer", value: (c) => c.company || c.name },
         { header: "Contact person", value: (c) => c.name },
         { header: "Phone", value: (c) => c.phone, width: 16 },
@@ -216,7 +217,7 @@ export default function Customers({ embedded = false }) {
                           </Link>
                           <CompanyChip companyId={c.companyId} />
                           <div className="truncate text-xs text-muted-foreground">
-                            {[c.company ? c.name : "", c.email].filter(Boolean).join(" · ") || "No contact details"}
+                            {[c.number, c.company ? c.name : "", c.email].filter(Boolean).join(" · ") || "No contact details"}
                           </div>
                         </div>
                       </div>
