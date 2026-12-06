@@ -183,3 +183,150 @@ export function linkSegments(text) {
   if (last < s.length) out.push({ text: s.slice(last) })
   return out
 }
+
+// ---- Orty's daily team update, read back into numbers ------------------------
+//
+// The scheduled post (`anu_daily_update`, latest definition in migration 0076)
+// is plain text, which is what a push preview, a copy and an older app read.
+// The thread draws it as a report card by parsing that text here; anything not
+// recognised is kept as a plain line, and a post that is not a daily update
+// returns null and is drawn as text. Mirrored line for line by
+// Ortex.Mobile/src/domain/chat.ts (parity test test/anuIntent.test.mjs).
+
+const MONEY = "(-?₹[\\d,]+)"
+
+/** "₹1,10,000" -> 110000, "-₹5" -> -5. */
+export function moneyValue(text) {
+  const s = String(text || "")
+  const n = Number(s.replace(/[^\d]/g, "")) || 0
+  return s.trim().startsWith("-") ? -n : n
+}
+
+const intOf = (s) => Number(s) || 0
+
+/** "MEDINETIX HEALTHCARE PRIVATE LIMITED" -> "Medinetix Healthcare Private Limited". */
+export function tidyCompanyName(name) {
+  const s = String(name || "").trim()
+  if (!/[A-Z]/.test(s) || s !== s.toUpperCase()) return s
+  return s.toLowerCase().replace(/(^|[\s(&/-])([a-z])/g, (_, a, b) => a + b.toUpperCase())
+}
+
+function emptyBlock(name) {
+  return { name, extra: [] }
+}
+
+/** Parse one daily update; null when the text is not one. */
+export function parseTeamUpdate(body) {
+  const lines = String(body || "").split("\n").map((l) => l.trim()).filter(Boolean)
+  const head = /^Good morning, (.+?)\. Your update for (.+?)\.$/.exec(lines[0] || "")
+  if (!head) return null
+  const report = { team: head[1], day: head[2], companies: [], extra: [] }
+  let block = null
+  let list = null
+  const ensure = () => {
+    if (!block) {
+      block = emptyBlock(null)
+      report.companies.push(block)
+    }
+    return block
+  }
+  for (const line of lines.slice(1)) {
+    let m
+    if (line.startsWith("- ") && list) {
+      const item = line.slice(2)
+      if (list.kind === "overdue" && (m = new RegExp(`^(\\S+), (.+), ${MONEY}, (\\d+) days? late$`).exec(item))) {
+        list.items.push({ number: m[1], party: m[2], amount: moneyValue(m[3]), daysLate: intOf(m[4]) })
+        continue
+      }
+      if (list.kind === "expiring" && (m = new RegExp(`^(\\S+), (.+), ${MONEY}, valid till (.+)$`).exec(item))) {
+        list.items.push({ number: m[1], party: m[2], amount: moneyValue(m[3]), until: m[4] })
+        continue
+      }
+      ensure().extra.push(line)
+      continue
+    }
+    list = null
+    if ((m = /^Waiting for approval: (\d+) leave requests?, (\d+) attendance corrections?\.$/.exec(line))) {
+      report.approvals = { leave: intOf(m[1]), corrections: intOf(m[2]) }
+      block = null
+    } else if ((m = /^Attendance yesterday( \(whole company\))?: (\d+) present, (\d+) absent, (\d+) late\.$/.exec(line))) {
+      report.attendance = { wholeCompany: !!m[1], present: intOf(m[2]), absent: intOf(m[3]), late: intOf(m[4]) }
+      block = null
+    } else if ((m = /^Coming up: (.+) holiday on (.+)\.$/.exec(line))) {
+      report.holiday = { name: m[1], on: m[2] }
+      block = null
+    } else if ((m = /^Leads yesterday: (\d+) website enquir(?:y|ies), (\d+) Anu calls?\.$/.exec(line))) {
+      ensure().leads = { web: intOf(m[1]), anu: intOf(m[2]) }
+    } else if ((m = /^Still new, not contacted: (\d+)(?: \((\d+) waiting over 2 days\))?\.$/.exec(line))) {
+      ensure().stillNew = { count: intOf(m[1]), waiting: intOf(m[2]) }
+    } else if ((m = new RegExp(`^Quotations yesterday: (\\d+) sent \\(${MONEY}\\), (\\d+) won \\(${MONEY}\\)\\.$`).exec(line))) {
+      ensure().quotes = { sent: intOf(m[1]), sentAmount: moneyValue(m[2]), won: intOf(m[3]), wonAmount: moneyValue(m[4]) }
+    } else if (line === "Expiring in 3 days, follow up:") {
+      list = { kind: "expiring", items: [] }
+      ensure().expiring = list.items
+    } else if ((m = new RegExp(`^Open pipeline: (\\d+) sent quotations? worth ${MONEY}\\.$`).exec(line))) {
+      ensure().pipeline = { count: intOf(m[1]), amount: moneyValue(m[2]) }
+    } else if ((m = new RegExp(`^Overdue invoices: (\\d+) \\(${MONEY}\\)\\.(?: Due in the next 3 days: (\\d+) \\(${MONEY}\\)\\.)?$`).exec(line))) {
+      ensure().overdue = { count: intOf(m[1]), amount: moneyValue(m[2]), dueSoon: m[3] ? { count: intOf(m[3]), amount: moneyValue(m[4]) } : null }
+    } else if (line === "Biggest overdue:") {
+      list = { kind: "overdue", items: [] }
+      ensure().biggest = list.items
+    } else if ((m = new RegExp(`^Payments received yesterday: (\\d+) \\(${MONEY}\\)\\.$`).exec(line))) {
+      ensure().received = { count: intOf(m[1]), amount: moneyValue(m[2]) }
+    } else if ((m = /^(.+):$/.exec(line))) {
+      block = emptyBlock(m[1])
+      report.companies.push(block)
+    } else if (block) {
+      block.extra.push(line)
+    } else {
+      report.extra.push(line)
+    }
+  }
+  return report
+}
+
+/** A company block with nothing that needs anyone: no money owed, none in, no leads, no quotes. */
+export function isQuietBlock(b) {
+  if (!b || b.extra.length) return false
+  const zero = (x, ...keys) => !x || keys.every((k) => !x[k])
+  return (
+    zero(b.overdue, "count") &&
+    !b.overdue?.dueSoon?.count &&
+    !b.biggest?.length &&
+    zero(b.received, "count") &&
+    zero(b.leads, "web", "anu") &&
+    zero(b.stillNew, "count") &&
+    zero(b.quotes, "sent", "won") &&
+    !b.expiring?.length &&
+    zero(b.pipeline, "count")
+  )
+}
+
+/**
+ * One number per earlier daily update in the thread, oldest first, ending with
+ * this post: the bars under a company. `posts` are `{ day, report }` (day as
+ * YYYY-MM-DD); `pick(block)` returns the number or null. At most `size` points.
+ */
+export function updateTrend(posts, day, company, pick, size = 7) {
+  const out = []
+  for (const p of posts || []) {
+    if (!p?.report || !p.day || p.day > day) continue
+    const b = p.report.companies.find((c) => (c.name || "") === (company || ""))
+    const v = b ? pick(b) : null
+    if (v == null) continue
+    const at = out.findIndex((o) => o.day === p.day)
+    if (at >= 0) out[at] = { day: p.day, value: v }
+    else out.push({ day: p.day, value: v })
+  }
+  return out.sort((a, b) => (a.day < b.day ? -1 : 1)).slice(-size)
+}
+
+/** "₹1,18,567" -> "₹1.19L", for a tile that must stay short. */
+export function shortMoney(n) {
+  const v = Math.abs(Number(n) || 0)
+  const sign = Number(n) < 0 ? "-" : ""
+  if (v >= 1e7) return `${sign}₹${(v / 1e7).toFixed(2).replace(/\.?0+$/, "")}Cr`
+  if (v >= 1e5) return `${sign}₹${(v / 1e5).toFixed(2).replace(/\.?0+$/, "")}L`
+  if (v >= 1e3) return `${sign}₹${(v / 1e3).toFixed(1).replace(/\.0$/, "")}K`
+  return `${sign}₹${Math.round(v)}`
+}

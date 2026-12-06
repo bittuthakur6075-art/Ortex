@@ -37,7 +37,7 @@ Never run destructive SQL, a test write or a bulk import against it casually.
 |---|---|
 | `Ortex.Admin/src/lib/pricing.js`, `format.js`, `id.js`, `gstStates.js`, `quoteRfq.js`, `data/domain/schema.js`, `settingsDefaults.js`, `data/domain/domain.js` (quotations), `data/domain/modules.js`, `pages/voice-leads/helpers.js`, `data/store/apiStore.js` | The line-for-line mirror in `Ortex.Mobile/src/domain/` (and `src/data/repo.ts`). `npm test` in Mobile fails if the GST engines drift. |
 | `Ortex.Admin/src/lib/anu.js` (staff Anu answers) | `Ortex.Mobile/src/domain/anu.ts` |
-| `Ortex.Admin/src/lib/anuIntent.js`, `anuReply.js`, `chat.js` (Team chat and Anu in chat) | `Ortex.Mobile/src/domain/anuIntent.ts`, `anuReply.ts`, `chat.ts` (parity test `test/anuIntent.test.mjs`) |
+| `Ortex.Admin/src/lib/anuIntent.js`, `anuReply.js`, `chat.js` (Team chat, Anu in chat, `parseTeamUpdate` for the daily update card; that parser also follows the text of `anu_daily_update`) | `Ortex.Mobile/src/domain/anuIntent.ts`, `anuReply.ts`, `chat.ts` (parity test `test/anuIntent.test.mjs`) |
 | `Ortex.Admin/src/lib/attendance.js` | Nothing: it is GENERATED from `Ortex.Mobile/src/domain/attendance.ts` (`npm run gen:attendance` in Ortex.Mobile); parity test `Ortex.Mobile/test/attendance.test.mjs` |
 | `PAYMENT_METHODS` in `Ortex.Admin/src/data/domain/schema.js`, the "same reference" branch of `findDuplicate` in `lib/paymentReader.js`, the Payments page totals | `Ortex.Mobile/src/features/payments/payments.ts` (parity test `test/payments.parity.test.mjs`) |
 | `Ortex.Admin/src/lib/roles.js` (incl. the company helpers `companiesOf`, `hasCompany`, `pickCompany`, `companyScope`, `inCompanies`, `companyForCreate`) | `Ortex.Mobile/src/domain/modules.ts` |

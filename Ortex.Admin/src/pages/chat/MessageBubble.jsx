@@ -5,6 +5,7 @@ import { cn } from "../../lib/cn"
 import { clock, firstName, isMultiPerson, linkSegments, tickState } from "../../lib/chat"
 import { routeFor } from "../../lib/anu"
 import { ANU_PERSON, Attachment, PersonAvatar, Ticks } from "./parts"
+import TeamUpdateCard from "./TeamUpdateCard"
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000
 
@@ -12,7 +13,7 @@ const CARD_ICON = { customer: Users, quotation: FileText, product: Package, enqu
 
 // One message. Mine sit right in the brand colour, everyone else's left on
 // white, system lines centred, Anu's answers carry their record cards.
-export default function MessageBubble({ item, conv, meId, members, replied, onReply, onEdit, onDelete, onRetry, onDiscard }) {
+export default function MessageBubble({ item, conv, meId, members, replied, onReply, onEdit, onDelete, onRetry, onDiscard, update, updatePosts }) {
   const { message: m, runStart, runEnd } = item
   const mine = m.sender_id === meId && m.kind !== "assistant" && m.kind !== "bot"
   const isBot = m.kind === "bot"
@@ -70,7 +71,7 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
         ) : (
           <>
             {m.attachment && <div className="mb-1"><Attachment att={m.attachment} mine={mine} /></div>}
-            {m.body && <Body text={m.body} mine={mine} />}
+            {update?.report ? <TeamUpdateCard report={update.report} day={update.day} posts={updatePosts} /> : m.body && <Body text={m.body} mine={mine} />}
             {(m.kind === "assistant" || isBot) && <AssistantExtras meta={m.meta} />}
           </>
         )}

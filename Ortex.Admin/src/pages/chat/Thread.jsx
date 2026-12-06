@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { Button } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
-import { conversationTitle, firstName, isMultiPerson, memberLine, peerOf, threadSections } from "../../lib/chat"
+import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
 import { useChatThread, patchConversation } from "../../hooks/useChat"
 import { useTypingSignal } from "../../hooks/useChatPresence"
 import { useAssistantChat } from "../../components/chat/useAssistantChat"
@@ -40,6 +40,17 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
   const members = useMemo(() => new Map((conv.members || []).map((m) => [m.id, m])), [conv.members])
   const sections = useMemo(() => threadSections(thread.messages), [thread.messages])
   const byId = useMemo(() => new Map(thread.messages.map((m) => [m.id, m])), [thread.messages])
+  // Orty's daily updates, read back into numbers: each draws as a report card,
+  // and together they give that card its trend (TeamUpdateCard.jsx).
+  const updates = useMemo(() => {
+    const map = new Map()
+    for (const m of thread.messages) {
+      if (m.kind !== "bot" || m.deleted_at) continue
+      const report = parseTeamUpdate(m.body)
+      if (report) map.set(m.id, { day: typeof m.meta?.day === "string" ? m.meta.day : String(m.created_at).slice(0, 10), report })
+    }
+    return { byId: map, posts: [...map.values()] }
+  }, [thread.messages])
 
   useEffect(() => { setReplyTo(null); setEditing(null); setNewBelow(false); atBottom.current = true }, [conv.id])
 
@@ -214,6 +225,8 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
                 onDelete={remove}
                 onRetry={(m) => thread.retry(m).catch(() => {})}
                 onDiscard={thread.discard}
+                update={updates.byId.get(item.message.id) || null}
+                updatePosts={updates.posts}
               />
             ))}
           </section>

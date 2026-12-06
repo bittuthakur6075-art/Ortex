@@ -143,3 +143,22 @@ export async function clearDownloadedApks(): Promise<void> {
     // A leftover file in the cache is harmless; Android clears it when space is short.
   }
 }
+
+/**
+ * The link to the newest published APK, for Profile -> Share the App: the same
+ * file the update screen downloads, so whoever opens it installs the current
+ * build. Null when no release has been published (or there was never signal).
+ */
+export async function appDownloadUrl(): Promise<string | null> {
+  const manifest = (await loadManifest().catch(() => null)) || (await loadCachedManifest().catch(() => null))
+  return manifest?.apk ? `${BUCKET_URL}/${manifest.apk}` : null
+}
+
+/** What a colleague receives on WhatsApp (or anywhere else): the link and how to use it. */
+export function appShareMessage(url: string): string {
+  return [
+    "Install the Ortex app on your Android phone:",
+    url,
+    "Open the link, tap Install (allow installs from this source if Android asks), then sign in with the email and password your admin gave you.",
+  ].join("\n\n")
+}

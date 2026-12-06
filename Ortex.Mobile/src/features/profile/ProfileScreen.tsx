@@ -24,7 +24,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as ImagePicker from "expo-image-picker"
 import React from "react"
-import { StyleSheet, Text } from "react-native"
+import { Share, StyleSheet, Text } from "react-native"
 import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { supabase } from "@/data/supabase"
@@ -39,6 +39,7 @@ import { CompanyRow } from "@/features/company/CompanySwitcher"
 import { useCompany } from "@/store/CompanyContext"
 import { SquircleBackground } from "@/ui/Squircle"
 import { MAX_AVATAR_MB, base64Bytes, removeAvatar, uploadAvatar } from "@/lib/avatarUpload"
+import { appDownloadUrl, appShareMessage } from "@/lib/appUpdate"
 import { feedback } from "@/lib/feedback"
 import { useNotificationStore } from "@/lib/notificationStore"
 import { useQuotationDefaults } from "@/lib/quotationDefaults"
@@ -68,6 +69,33 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
   const { theme, pref, setPref } = useThemePref()
   const t = theme.colors
   const toast = useToast()
+  const [sharing, setSharing] = React.useState(false)
+
+  // Android's share sheet: WhatsApp sits at the top of it, and every other
+  // app (SMS, Gmail, Telegram, Nearby Share) is one tap further.
+  const shareApp = async () => {
+    if (sharing) return
+    feedback.tap()
+    setSharing(true)
+    try {
+      const url = await appDownloadUrl()
+      if (!url) {
+        toast.show({
+          message: "The download link is not available right now. Try again with signal",
+          tone: "danger",
+        })
+        return
+      }
+      await Share.share(
+        { title: "Ortex app", message: appShareMessage(url) },
+        { dialogTitle: "Share the Ortex app" },
+      )
+    } catch {
+      toast.show({ message: "Could not open sharing", tone: "danger" })
+    } finally {
+      setSharing(false)
+    }
+  }
   const { profile, session, biometricEnabled, setBiometricEnabled, refreshProfile, signOut } = useAuth()
   const multiCompany = useCompany().multi
   const { prefs: notificationPrefs } = useNotificationStore()
@@ -360,6 +388,12 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
                 AsyncStorage.setItem(WHATS_NEW_SEEN_KEY, APP_VERSION).catch(() => {})
                 navigation.navigate("WhatsNew")
               }}
+            />
+            <CardRow
+              icon="share"
+              title="Share the App"
+              subtitle={sharing ? "Getting the link" : "Send the download link on WhatsApp or any app"}
+              onPress={() => void shareApp()}
             />
             {/* The published terms, carried locally (features/profile/legal.ts) so
                 they open on a warehouse floor with no signal. */}

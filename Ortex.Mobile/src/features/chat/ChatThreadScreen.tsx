@@ -26,6 +26,7 @@ import {
   isImage,
   isMultiPerson,
   memberLine,
+  parseTeamUpdate,
   peerOf,
   threadSections,
   tickState,
@@ -36,6 +37,7 @@ import {
 import { relativeTime } from "@/domain/format"
 import { usePresence, presenceLine } from "@/lib/presence"
 import { ConversationAvatar, OrtyFace, PersonFace, Ticks } from "@/features/chat/chatUi"
+import TeamUpdateCard, { type UpdatePost } from "@/features/chat/TeamUpdateCard"
 import { useDismissChatNotification } from "@/features/chat/ChatNotifier"
 import { useAnuChat } from "@/features/chat/useAnuChat"
 import {
@@ -212,6 +214,21 @@ export default function ChatThreadScreen({ navigation, route }: StackScreenProps
   const [confirmClear, setConfirmClear] = React.useState(false)
 
   useDismissChatNotification(route.params.id)
+
+  // Orty's daily updates in this thread, read back into numbers once per
+  // change of the message list: each draws as a report card, and together they
+  // give that card its trend across the earlier updates.
+  const updates = React.useMemo(() => {
+    const byId = new Map<string, UpdatePost>()
+    for (const m of thread.messages) {
+      if (m.kind !== "bot" || m.deleted_at) continue
+      const report = parseTeamUpdate(m.body)
+      if (!report) continue
+      const day = typeof m.meta?.day === "string" ? (m.meta.day as string) : String(m.created_at).slice(0, 10)
+      byId.set(m.id, { day, report })
+    }
+    return { byId, posts: [...byId.values()] }
+  }, [thread.messages])
 
   // Opened from one of Anu's questions on the Chat tab: ask it once, when the
   // thread has loaded, so the answer lands under what is already there.
@@ -517,6 +534,8 @@ export default function ChatThreadScreen({ navigation, route }: StackScreenProps
                   onRetry={() => void thread.retry(item.message).catch(() => undefined)}
                   onDiscard={() => thread.discard(item.message)}
                   onOpenCard={(kind, id) => CARD_ROUTE[kind] && navigation.navigate(CARD_ROUTE[kind], { id })}
+                  update={updates.byId.get(item.message.id) || null}
+                  updatePosts={updates.posts}
                 />
               )
             }
@@ -716,6 +735,8 @@ function Bubble({
   onRetry,
   onDiscard,
   onOpenCard,
+  update,
+  updatePosts,
 }: {
   m: ChatMessage
   runStart: boolean
@@ -729,6 +750,9 @@ function Bubble({
   onRetry: () => void
   onDiscard: () => void
   onOpenCard: (kind: string, id: string) => void
+  /** This post read as Orty's daily update, when it is one. */
+  update: UpdatePost | null
+  updatePosts: UpdatePost[]
 }) {
   const t = useTheme()
   const [viewing, setViewing] = React.useState(false)
@@ -869,7 +893,9 @@ function Bubble({
         ) : (
           <>
             {m.attachment ? <Photo att={m.attachment} viewing={viewing} onView={setViewing} /> : null}
-            {m.body ? (
+            {update?.report ? (
+              <TeamUpdateCard report={update.report} day={update.day} posts={updatePosts} />
+            ) : m.body ? (
               <Text selectable style={[textVariants.body, { color: ink }]}>
                 {m.body}
               </Text>
