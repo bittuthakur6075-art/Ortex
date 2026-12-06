@@ -1,18 +1,18 @@
 import React from "react"
-import { Image, StyleSheet, Text, View } from "react-native"
+import { StyleSheet } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { peerOf, type Conversation, type Tick } from "@/domain/chat"
 import { useTheme } from "@/store/ThemeContext"
 import { fontFamily } from "@/theme/typography"
 import { Avatar, Icon, type IconName } from "@/ui"
+import OrtyDisc from "@/ui/OrtyDisc"
 
 /**
  * The small shared pieces of Team chat on the phone: a conversation's picture
  * (a colleague's photo with a live dot, a group, a team channel, or Anu) and
  * WhatsApp's ticks. The console's pages/chat/parts.jsx, in React Native.
  */
-
-export const ANU_PHOTO = require("../../../assets/anu.jpg")
 
 const TEAM_ICON: Record<string, IconName> = {
   sales: "insights",
@@ -22,33 +22,62 @@ const TEAM_ICON: Record<string, IconName> = {
   everyone: "website",
 }
 
-export function ConversationAvatar({ conv, meId, online, size = 48 }: { conv: Conversation; meId: string | null; online?: Set<string>; size?: number }) {
+export function ConversationAvatar({
+  conv,
+  meId,
+  online,
+  size = 48,
+}: {
+  conv: Conversation
+  meId: string | null
+  online?: Set<string>
+  size?: number
+}) {
   const t = useTheme()
   const round = { width: size, height: size, borderRadius: size / 2 }
 
-  if (conv.kind === "assistant") {
-    return (
-      <View style={{ width: size, height: size }}>
-        <Image source={ANU_PHOTO} style={[round, { backgroundColor: t.primary10 }]} />
-        <View style={[styles.aiBadge, { backgroundColor: t.primary, borderColor: t.surface }]}>
-          <Text style={[styles.aiText, { color: t.textOnPrimary }]}>AI</Text>
-        </View>
-      </View>
-    )
-  }
+  if (conv.kind === "assistant") return <OrtyFace size={size} />
   if (conv.kind === "team" || conv.kind === "group") {
-    const team = conv.kind === "team"
+    // The same well as every icon in the app: brand at 10% with a Bold brand glyph.
     return (
-      <View style={[round, styles.center, { backgroundColor: team ? t.successBg : t.primary10 }]}>
-        <Icon name={team ? TEAM_ICON[conv.team || ""] || "customer" : "customer"} size={size * 0.46} color={team ? t.success : t.primary} variant="Bulk" />
+      <View style={[round, styles.center, { backgroundColor: t.primary10 }]}>
+        <Icon
+          name={conv.kind === "team" ? TEAM_ICON[conv.team || ""] || "customer" : "customer"}
+          size={size * 0.46}
+          color={t.primary}
+          variant="Bold"
+        />
       </View>
     )
   }
   const peer = peerOf(conv, meId)
-  return <PersonFace name={peer?.name || "?"} uri={peer?.avatar_url || undefined} online={Boolean(peer && online?.has(peer.id))} size={size} />
+  return (
+    <PersonFace
+      name={peer?.name || "?"}
+      uri={peer?.avatar_url || undefined}
+      online={Boolean(peer && online?.has(peer.id))}
+      size={size}
+    />
+  )
 }
 
-export function PersonFace({ name, uri, online, size = 40 }: { name: string; uri?: string; online?: boolean; size?: number }) {
+/** Orty's own face, on the messages it posts itself. */
+export function OrtyFace({ size = 28 }: { size?: number }) {
+  const t = useTheme()
+  return <OrtyDisc size={size} hole={t.surface} />
+}
+
+export function PersonFace({
+  name,
+  uri,
+  online,
+  size = 40,
+}: {
+  name: string
+  uri?: string
+  online?: boolean
+  size?: number
+}) {
   const t = useTheme()
   return (
     <View style={{ width: size, height: size }}>
@@ -66,7 +95,9 @@ export function Ticks({ state, color, readColor }: { state: Tick; color: string;
   return (
     <View
       accessible
-      accessibilityLabel={state === "read" ? "Read" : state === "pending" ? "Sending" : state === "failed" ? "Not sent" : "Sent"}
+      accessibilityLabel={
+        state === "read" ? "Read" : state === "pending" ? "Sending" : state === "failed" ? "Not sent" : "Sent"
+      }
     >
       <Icon name={name} size={14} color={tint} variant={state === "read" ? "Bold" : "Linear"} />
     </View>

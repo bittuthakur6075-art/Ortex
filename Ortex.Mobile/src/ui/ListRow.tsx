@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { statusMeta, type StatusOption } from "@/domain/schema"
 import { useTheme } from "@/store/ThemeContext"
@@ -32,9 +33,9 @@ export const ROW_PADDING = gutter
 export const ROW_SEPARATOR_HEIGHT = 3
 
 /** The 1px line BETWEEN rows of one section, indented to the text. */
-export function RowRule({ inset = 72 }: { inset?: number }) {
+export function RowRule({ inset = 72, endInset = 0 }: { inset?: number; endInset?: number }) {
   const c = useTheme()
-  return <View style={{ height: 1, marginLeft: inset, backgroundColor: c.border }} />
+  return <View style={{ height: 1, marginLeft: inset, marginRight: endInset, backgroundColor: c.border }} />
 }
 
 export function RowSeparator() {

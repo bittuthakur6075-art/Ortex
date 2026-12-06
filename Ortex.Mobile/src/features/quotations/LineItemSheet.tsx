@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { formatCurrency } from "@/domain/format"
 import { computeLine } from "@/domain/pricing"

@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import type { AttentionItem, Delta } from "@/domain/dashboard"
 import { formatCurrency } from "@/domain/format"
@@ -258,18 +259,20 @@ export function DeltaTag({ d, points }: { d: Delta | null | undefined; points?: 
     : d.pct == null
     ? "New"
     : `${Math.abs(d.pct)}%`
-  return <Tag label={label} tone={up ? "success" : "danger"} icon={d.pct == null || points ? undefined : up ? "up" : "down"} />
+  return (
+    <Tag
+      label={label}
+      tone={up ? "success" : "danger"}
+      icon={d.pct == null || points ? undefined : up ? "up" : "down"}
+    />
+  )
 }
 
 /**
  * The business in ONE row: label and value per column, split by hairlines.
  * No change figures or notes, so three numbers read at a glance on a phone.
  */
-export function StatRow({
-  items,
-}: {
-  items: { label: string; value: string }[]
-}) {
+export function StatRow({ items }: { items: { label: string; value: string }[] }) {
   const t = useTheme()
   return (
     <View style={styles.statRow}>
@@ -288,7 +291,12 @@ export function StatRow({
           <Text numberOfLines={1} style={[styles.statLabel, { color: t.textTertiary }]}>
             {it.label.toUpperCase()}
           </Text>
-          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.statValue, { color: t.text }]}>
+          <Text
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+            style={[styles.statValue, { color: t.text }]}
+          >
             {it.value}
           </Text>
         </View>
@@ -461,7 +469,11 @@ const UNDO_MS = 5000
  */
 export function ApprovalsCard({ onAll }: { onAll: () => void }) {
   const toast = useToast()
-  const { data: items, error, retry } = useCardLoad<Decision[]>("approvals", async () => {
+  const {
+    data: items,
+    error,
+    retry,
+  } = useCardLoad<Decision[]>("approvals", async () => {
     const [leave, corr] = await Promise.all([leaveLib.pendingLeave(), pendingCorrections()])
     return [
       ...leave.map((r) => ({
@@ -514,7 +526,10 @@ export function ApprovalsCard({ onAll }: { onAll: () => void }) {
   // costs nothing; Decline needs a note, so it opens the approvals page.
   const approve = (d: Decision) => {
     setHeld((s) => new Set(s).add(d.id))
-    timers.current.set(d.id, setTimeout(() => void commit(d), UNDO_MS))
+    timers.current.set(
+      d.id,
+      setTimeout(() => void commit(d), UNDO_MS),
+    )
     toast.show({
       message: d.kind === "leave" ? "Leave approved" : "Correction approved",
       tone: "success",
@@ -602,7 +617,9 @@ export function RequestsCard({ onLeave }: { onLeave: () => void }) {
           key: `l${r.id}`,
           icon: "calendar" as IconName,
           tone: "violet" as OneTone,
-          title: `Leave, ${dayLabel(r.from_day)}${r.to_day !== r.from_day ? ` to ${dayLabel(r.to_day)}` : ""}`,
+          title: `Leave, ${dayLabel(r.from_day)}${
+            r.to_day !== r.from_day ? ` to ${dayLabel(r.to_day)}` : ""
+          }`,
           sub: r.days === 1 ? "1 day" : `${r.days} days`,
           status: r.status,
           open: onLeave,
@@ -724,10 +741,22 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   headed: { paddingTop: 18 },
   quotePills: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
-  quotePill: { flex: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, alignItems: "flex-start" },
+  quotePill: {
+    flex: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    alignItems: "flex-start",
+  },
   quoteValue: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   quoteLabel: { fontFamily: fontFamily.medium, fontSize: 11.5, lineHeight: 15 },
-  needsSummary: { fontFamily: fontFamily.regular, fontSize: 13.5, lineHeight: 18, paddingHorizontal: gutter, paddingBottom: 8 },
+  needsSummary: {
+    fontFamily: fontFamily.regular,
+    fontSize: 13.5,
+    lineHeight: 18,
+    paddingHorizontal: gutter,
+    paddingBottom: 8,
+  },
   head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: gutter, paddingBottom: 8 },
   headTitle: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   headActionRow: { flexDirection: "row", alignItems: "center", gap: 2 },
@@ -744,7 +773,13 @@ const styles = StyleSheet.create({
   quick: { paddingVertical: 16 },
   quickRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
   quickItem: { flex: 1, alignItems: "center", gap: 8 },
-  quickWell: { alignSelf: "stretch", height: 56, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  quickWell: {
+    alignSelf: "stretch",
+    height: 56,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   quickLabel: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 17, textAlign: "center" },
   tile: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, gap: 5 },
   tileLabel: { fontFamily: fontFamily.semibold, fontSize: 11.5, lineHeight: 14, letterSpacing: 0.5 },

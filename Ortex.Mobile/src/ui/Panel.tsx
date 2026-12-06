@@ -1,3 +1,4 @@
+import { titleCase } from "@/lib/titleCase"
 import React from "react"
 import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
 
@@ -64,9 +65,7 @@ export default function Panel({
       <View style={[{ backgroundColor: t.surface }, style]}>
         {hasHead && (
           <View style={styles.head}>
-            {!!title && (
-              <Text style={[styles.title, { color: t.text }, titleStyle]}>{title}</Text>
-            )}
+            {!!title && <Text style={[styles.title, { color: t.text }, titleStyle]}>{titleCase(title)}</Text>}
             {!!meta && (
               <Text style={[textVariants.caption, styles.meta, { color: t.textTertiary }]}>{meta}</Text>
             )}

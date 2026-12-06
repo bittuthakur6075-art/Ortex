@@ -1,6 +1,7 @@
 import type { BottomTabBarProps } from "@react-navigation/bottom-tabs"
 import React from "react"
-import { Animated, Pressable, StyleSheet, View } from "react-native"
+import { Animated, StyleSheet } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useChatInbox } from "@/features/chat/useChat"
@@ -52,19 +53,29 @@ const TAB_FOR_SCREEN: Record<string, string> = {
 function TabDot({ on, color, ring }: { on: boolean; color: string; ring: string }) {
   const v = React.useRef(new Animated.Value(on ? 1 : 0)).current
   React.useEffect(() => {
-    Animated.spring(v, { toValue: on ? 1 : 0, stiffness: 320, damping: 24, mass: 0.6, useNativeDriver: true }).start()
+    Animated.spring(v, {
+      toValue: on ? 1 : 0,
+      stiffness: 320,
+      damping: 24,
+      mass: 0.6,
+      useNativeDriver: true,
+    }).start()
   }, [on, v])
   return (
     <Animated.View
       pointerEvents="none"
-      style={[styles.tabDot, { backgroundColor: color, borderColor: ring, opacity: v, transform: [{ scale: v }] }]}
+      style={[
+        styles.tabDot,
+        { backgroundColor: color, borderColor: ring, opacity: v, transform: [{ scale: v }] },
+      ]}
     />
   )
 }
 
 export default function OneUiTabBar(props: BottomTabBarProps) {
   const { options } = props.descriptors[props.state.routes[props.state.index].key]
-  if ((StyleSheet.flatten(options.tabBarStyle) as { display?: string } | undefined)?.display === "none") return null
+  if ((StyleSheet.flatten(options.tabBarStyle) as { display?: string } | undefined)?.display === "none")
+    return null
   return <TabBar {...props} />
 }
 
@@ -87,40 +98,46 @@ function TabBar({ state: navState, descriptors, navigation }: BottomTabBarProps)
 
   return (
     <View style={[styles.dock, { bottom: insets.bottom + PILL_GAP }]} pointerEvents="box-none">
-    <View style={styles.bar}>
-      {navState.routes.map((route, index) => {
-        const focused = navState.index === index
-        const { options } = descriptors[route.key]
-        const label = (options.title ?? route.name) as string
-        const name = ICONS[route.name] ?? "quote"
-        return (
-          <Pressable
-            key={route.key}
-            accessibilityRole="button"
-            accessibilityState={focused ? { selected: true } : {}}
-            accessibilityLabel={label}
-            android_ripple={{ color: "rgba(255,255,255,0.18)", borderless: true, radius: 26 }}
-            onPress={() => {
-              const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true })
-              if (focused || event.defaultPrevented) return
-              feedback.select()
-              navigation.navigate(route.name)
-            }}
-            style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.6 : 1 }]}
-          >
-            <View style={[styles.well, { backgroundColor: focused ? "#FFFFFF" : "rgba(255,255,255,0.05)" }]}>
-              <Icon
-                name={name}
-                size={24}
-                color={focused ? c.primary : "#FFFFFF"}
-                variant={focused ? "Bold" : "Linear"}
-              />
-              <TabDot on={dotted.has(route.name)} ring={focused ? "#FFFFFF" : PILL} color="#FF4D5E" />
-            </View>
-          </Pressable>
-        )
-      })}
-    </View>
+      <View style={styles.bar}>
+        {navState.routes.map((route, index) => {
+          const focused = navState.index === index
+          const { options } = descriptors[route.key]
+          const label = (options.title ?? route.name) as string
+          const name = ICONS[route.name] ?? "quote"
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="button"
+              accessibilityState={focused ? { selected: true } : {}}
+              accessibilityLabel={label}
+              android_ripple={{ color: "rgba(255,255,255,0.18)", borderless: true, radius: 26 }}
+              onPress={() => {
+                const event = navigation.emit({
+                  type: "tabPress",
+                  target: route.key,
+                  canPreventDefault: true,
+                })
+                if (focused || event.defaultPrevented) return
+                feedback.select()
+                navigation.navigate(route.name)
+              }}
+              style={({ pressed }) => [styles.tab, { opacity: pressed ? 0.6 : 1 }]}
+            >
+              <View
+                style={[styles.well, { backgroundColor: focused ? "#FFFFFF" : "rgba(255,255,255,0.05)" }]}
+              >
+                <Icon
+                  name={name}
+                  size={24}
+                  color={focused ? c.primary : "#FFFFFF"}
+                  variant={focused ? "Bold" : "Linear"}
+                />
+                <TabDot on={dotted.has(route.name)} ring={focused ? "#FFFFFF" : PILL} color="#FF4D5E" />
+              </View>
+            </Pressable>
+          )
+        })}
+      </View>
     </View>
   )
 }

@@ -178,12 +178,14 @@ async function announce(
 
   if (event === "INSERT" && row.status === "pending") {
     if (!admin || row.user_id === me) return
-    const dir = await loadDirectory().catch(() => ({}) as Record<string, { name?: string }>)
+    const dir = await loadDirectory().catch(() => ({} as Record<string, { name?: string }>))
     const who = (dir as Record<string, { name?: string }>)[row.user_id]?.name || "A colleague"
     title = leave ? `Leave request · ${who}` : `Correction request · ${who}`
     body = leave
       ? `${row.type_code} · ${row.days} ${Number(row.days) === 1 ? "day" : "days"} · ${
-          row.from_day === row.to_day ? dayWords(row.from_day) : `${dayWords(row.from_day)} to ${dayWords(row.to_day)}`
+          row.from_day === row.to_day
+            ? dayWords(row.from_day)
+            : `${dayWords(row.from_day)} to ${dayWords(row.to_day)}`
         }`
       : `${dayWords(row.day)}. ${row.reason || ""}`.trim()
     targetScreen = "AttendanceApprovals"
@@ -194,11 +196,14 @@ async function announce(
     row.decided_by &&
     row.decided_by !== me
   ) {
-    const verdict = row.status === "approved" ? "approved" : row.status === "rejected" ? "not approved" : "cancelled"
+    const verdict =
+      row.status === "approved" ? "approved" : row.status === "rejected" ? "not approved" : "cancelled"
     title = leave ? `Your leave was ${verdict}` : `Your correction was ${verdict}`
     body = leave
       ? `${row.type_code} · ${
-          row.from_day === row.to_day ? dayWords(row.from_day) : `${dayWords(row.from_day)} to ${dayWords(row.to_day)}`
+          row.from_day === row.to_day
+            ? dayWords(row.from_day)
+            : `${dayWords(row.from_day)} to ${dayWords(row.to_day)}`
         }${row.decision_note ? `. ${row.decision_note}` : ""}`
       : `${dayWords(row.day)}${row.decision_note ? `. ${row.decision_note}` : ""}`
     targetScreen = leave ? "LeaveRequest" : "AttendanceDay"

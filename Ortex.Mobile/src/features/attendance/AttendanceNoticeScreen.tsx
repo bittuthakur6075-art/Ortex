@@ -1,6 +1,7 @@
 import { Camera } from "expo-camera"
 import React from "react"
-import { Linking, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Linking, ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { markNoticeSeen } from "@/features/attendance/useAttendance"
@@ -48,7 +49,9 @@ export default function AttendanceNoticeScreen({ navigation, route }: StackScree
     try {
       const cam = await Camera.requestCameraPermissionsAsync()
       if (!cam.granted) {
-        setBlocked(cam.canAskAgain ? "Ortex needs the camera to read the code on the office screen." : "camera")
+        setBlocked(
+          cam.canAskAgain ? "Ortex needs the camera to read the code on the office screen." : "camera",
+        )
         return
       }
       await markNoticeSeen(session?.user?.id)
@@ -71,7 +74,11 @@ export default function AttendanceNoticeScreen({ navigation, route }: StackScree
         <Text style={[textVariants.body, { color: t.textSecondary }]}>{notice || FALLBACK_NOTICE}</Text>
 
         <View style={styles.rows}>
-          <Explain icon="camera" title="Camera" body="To read the code on the office screen. No photo is taken or stored." />
+          <Explain
+            icon="camera"
+            title="Camera"
+            body="To read the code on the office screen. No photo is taken or stored."
+          />
         </View>
 
         {!!blocked && (

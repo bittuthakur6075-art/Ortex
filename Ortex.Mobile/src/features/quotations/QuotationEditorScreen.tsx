@@ -1,6 +1,7 @@
 import { usePreventRemove } from "@react-navigation/native"
 import React from "react"
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native"
+import { ScrollView, StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { repo } from "@/data/repo"
@@ -45,18 +46,7 @@ import { useCompany } from "@/store/CompanyContext"
 import { useTheme } from "@/store/ThemeContext"
 import { border, gutter, radius, size as sizes, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
-import {
-  Avatar,
-  Button,
-  Chip,
-  Dialog,
-  Divider,
-  Icon,
-  IconButton,
-  Switch,
-  TextField,
-  useToast,
-} from "@/ui"
+import { Avatar, Button, Chip, Dialog, Divider, Icon, IconButton, Switch, TextField, useToast } from "@/ui"
 import ListTextField from "@/ui/ListTextField"
 import OptionSheet from "@/ui/OptionSheet"
 import KeyboardAwareScrollView from "@/ui/KeyboardAwareScrollView"
@@ -228,7 +218,8 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
     setDraft((d) => ({
       ...d,
       terms: d.terms === prev.quotation.terms ? settings.quotation.terms : d.terms,
-      validityDays: d.validityDays === prev.quotation.validityDays ? settings.quotation.validityDays : d.validityDays,
+      validityDays:
+        d.validityDays === prev.quotation.validityDays ? settings.quotation.validityDays : d.validityDays,
     }))
   }, [settings, seeded, editingId])
 
@@ -266,7 +257,8 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
   // every problem once Create (or the footer's count) is pressed.
   const { items: products } = useCollection<Product>("products")
   const check = React.useMemo(
-    () => validateDocument(draft, { kind: "quotation", products, companyRequired: company.multi && !editingId }),
+    () =>
+      validateDocument(draft, { kind: "quotation", products, companyRequired: company.multi && !editingId }),
     [draft, products, company.multi, editingId],
   )
   const [touched, setTouched] = React.useState<Record<string, boolean>>({})
@@ -337,7 +329,9 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
         }
         feedback.created()
         toast.show({
-          message: followUp ? `Quotation ${created.number} created. ${followUp}` : `Quotation ${created.number} created`,
+          message: followUp
+            ? `Quotation ${created.number} created. ${followUp}`
+            : `Quotation ${created.number} created`,
           tone: followUp ? "neutral" : "success",
         })
         leaving.current = true
@@ -374,7 +368,8 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
   const customerName = draft.customer.company || draft.customer.name
   // A GSTIN from one state with a place of supply in another: allowed, but said.
   const gstFrom = gstinState(draft.customer.gstin)
-  const gstMismatch = gstFrom && draft.customer.stateCode && gstFrom !== draft.customer.stateCode ? gstFrom : ""
+  const gstMismatch =
+    gstFrom && draft.customer.stateCode && gstFrom !== draft.customer.stateCode ? gstFrom : ""
   const customerSub =
     draft.customer.company && draft.customer.name ? draft.customer.name : prettyPhone(draft.customer.phone)
 
@@ -401,7 +396,11 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
         </Text>
       </View>
 
-      <KeyboardAwareScrollView contentContainerStyle={styles.content} bottomOffset={footerHeight} scrollRef={scrollRef}>
+      <KeyboardAwareScrollView
+        contentContainerStyle={styles.content}
+        bottomOffset={footerHeight}
+        scrollRef={scrollRef}
+      >
         {/* The company itself could not be loaded, so this document is being
             priced on the built-in defaults: a placeholder GSTIN and a Delhi
             home state. Said before anything is typed, not discovered on the PDF. */}
@@ -421,7 +420,11 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
               <PickerField
                 label="Company"
                 value={company.nameOf(draft.companyId) || "Choose a company"}
-                hint={editingId ? "A quotation stays with the company it was raised for" : "Numbering, GSTIN and terms follow it"}
+                hint={
+                  editingId
+                    ? "A quotation stays with the company it was raised for"
+                    : "Numbering, GSTIN and terms follow it"
+                }
                 warn={!draft.companyId}
                 error={err("companyId")}
                 onPress={() => {
@@ -615,7 +618,9 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
             </Pressable>
           )}
           {!hasCustomer && !customerFormOpen && !!err("customer.name") && (
-            <Text style={[textVariants.caption, styles.panelError, { color: t.danger }]}>{err("customer.name")}</Text>
+            <Text style={[textVariants.caption, styles.panelError, { color: t.danger }]}>
+              {err("customer.name")}
+            </Text>
           )}
         </Panel>
 
@@ -848,7 +853,8 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
                 onBlur={touch("paymentTerms")}
                 error={err("paymentTerms")}
                 ai={{
-                  purpose: "Payment terms printed on a B2B quotation, one short line (for example the advance and when the balance is due)",
+                  purpose:
+                    "Payment terms printed on a B2B quotation, one short line (for example the advance and when the balance is due)",
                   format: "short",
                   maxChars: 160,
                   context: () => ({ validityDays: draft.validityDays, lineCount: draft.lines.length }),
@@ -868,7 +874,10 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
                   context: () => ({
                     validityDays: draft.validityDays,
                     paymentTerms: draft.paymentTerms,
-                    items: draft.lines.map((l) => l.description).filter(Boolean).slice(0, 10),
+                    items: draft.lines
+                      .map((l) => l.description)
+                      .filter(Boolean)
+                      .slice(0, 10),
                   }),
                 }}
               />
@@ -880,10 +889,14 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
                 hint={check.warnings.notes}
                 numberOfLines={4}
                 ai={{
-                  purpose: "Short notes to the customer printed on the quotation, such as artwork proofs, samples or delivery notes. One note per line.",
+                  purpose:
+                    "Short notes to the customer printed on the quotation, such as artwork proofs, samples or delivery notes. One note per line.",
                   maxChars: 500,
                   context: () => ({
-                    items: draft.lines.map((l) => l.description).filter(Boolean).slice(0, 10),
+                    items: draft.lines
+                      .map((l) => l.description)
+                      .filter(Boolean)
+                      .slice(0, 10),
                     paymentTerms: draft.paymentTerms,
                   }),
                 }}
@@ -1022,7 +1035,9 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
         onClose={() => setConfirmLeave(false)}
         title="Leave without saving?"
         message={
-          editingId ? "Your changes to this quotation are not saved." : "The draft is kept on this phone, so you can pick it up again."
+          editingId
+            ? "Your changes to this quotation are not saved."
+            : "The draft is kept on this phone, so you can pick it up again."
         }
         actions={[
           { label: "Keep editing", onPress: () => setConfirmLeave(false) },
@@ -1146,7 +1161,9 @@ function LineProblem({ error, warning }: { error?: string; warning?: string }) {
   const text = error || warning
   if (!text) return null
   return (
-    <Text style={[textVariants.caption, styles.lineProblem, { color: error ? t.danger : t.warningText }]}>{text}</Text>
+    <Text style={[textVariants.caption, styles.lineProblem, { color: error ? t.danger : t.warningText }]}>
+      {text}
+    </Text>
   )
 }
 
@@ -1173,7 +1190,6 @@ function TotalRow({ label, value, strong }: { label: string; value: string; stro
     </View>
   )
 }
-
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

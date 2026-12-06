@@ -2,7 +2,8 @@ import { usePreventRemove, type NavigationAction } from "@react-navigation/nativ
 import { Image } from "expo-image"
 import * as ImagePicker from "expo-image-picker"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
@@ -232,7 +233,12 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
             accessibilityRole="button"
             accessibilityLabel={draft.image ? "Work photo. Tap to replace" : "Choose a photo"}
           >
-            <View style={[styles.photo, { backgroundColor: t.surfaceInset, borderColor: error ? t.dangerText : t.border }]}>
+            <View
+              style={[
+                styles.photo,
+                { backgroundColor: t.surfaceInset, borderColor: error ? t.dangerText : t.border },
+              ]}
+            >
               {draft.image ? (
                 <Image
                   source={{ uri: draft.image }}
@@ -248,14 +254,22 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
                 </View>
               )}
               {uploading && (
-                <View style={[StyleSheet.absoluteFill as object, styles.uploading, { backgroundColor: t.scrim }]}>
+                <View
+                  style={[StyleSheet.absoluteFill as object, styles.uploading, { backgroundColor: t.scrim }]}
+                >
                   <Spinner />
                 </View>
               )}
             </View>
           </Pressable>
           {!!draft.image && (
-            <Button label="Replace photo" variant="secondary" fullWidth onPress={() => void pickPhoto()} disabled={uploading} />
+            <Button
+              label="Replace photo"
+              variant="secondary"
+              fullWidth
+              onPress={() => void pickPhoto()}
+              disabled={uploading}
+            />
           )}
           {!!error && <Text style={[textVariants.caption, { color: t.dangerText }]}>{error}</Text>}
         </Section>
@@ -268,7 +282,8 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
             placeholder="e.g. Acrylic award trophies for an annual day"
             autoCapitalize="sentences"
             ai={{
-              purpose: "Caption for a photo of finished work in the website gallery, 3 to 8 words, specific and searchable",
+              purpose:
+                "Caption for a photo of finished work in the website gallery, 3 to 8 words, specific and searchable",
               format: "short",
               maxChars: 70,
               context: () => ({ category: draft.category, altText: draft.alt }),
@@ -279,7 +294,9 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
             accessibilityRole="button"
             accessibilityLabel={`Category: ${draft.category || "No category"}`}
           >
-            <Text style={[textVariants.caption, styles.pickerLabel, { color: t.textSecondary }]}>Category</Text>
+            <Text style={[textVariants.caption, styles.pickerLabel, { color: t.textSecondary }]}>
+              Category
+            </Text>
             <View style={[styles.picker, { borderColor: t.border, backgroundColor: t.surface }]}>
               <Text style={[styles.pickerValue, { color: draft.category ? t.text : t.textTertiary }]}>
                 {draft.category || "No category"}
@@ -333,7 +350,12 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
             onPress={() => void save()}
           />
           {original && (
-            <Button label="Remove from gallery" variant="danger" fullWidth onPress={() => setConfirmDelete(true)} />
+            <Button
+              label="Remove from gallery"
+              variant="danger"
+              fullWidth
+              onPress={() => setConfirmDelete(true)}
+            />
           )}
           <Text style={[textVariants.caption, styles.hint, { color: t.textTertiary }]}>
             The gallery is public. Anything here can be seen by anyone visiting the website.

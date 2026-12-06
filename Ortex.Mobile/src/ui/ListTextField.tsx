@@ -1,5 +1,11 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View, type NativeSyntheticEvent, type TextInputSelectionChangeEventData } from "react-native"
+import {
+  StyleSheet,
+  Text,
+  type NativeSyntheticEvent,
+  type TextInputSelectionChangeEventData,
+} from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { afterChange, appendClause, toggleBullets, toggleNumbered, type Edit } from "@/domain/listText"
 import type { AiFieldConfig } from "@/features/ai/AiWriterSheet"
@@ -98,7 +104,10 @@ export default function ListTextField({
       hitSlop={4}
       style={({ pressed }) => [
         styles.tool,
-        { backgroundColor: active ? t.primary10 : t.surfaceInset, opacity: pressed ? state.pressedOpacity : 1 },
+        {
+          backgroundColor: active ? t.primary10 : t.surfaceInset,
+          opacity: pressed ? state.pressedOpacity : 1,
+        },
       ]}
     >
       <Text style={[textVariants.smallStrong, { color: active ? t.primary : t.text }]}>{text}</Text>
@@ -126,18 +135,26 @@ export default function ListTextField({
         {tool(
           "num",
           "1.",
-          () => apply(toggleNumbered(value, selection.current.start, selection.current.end), { undoable: true }),
+          () =>
+            apply(toggleNumbered(value, selection.current.start, selection.current.end), { undoable: true }),
           numbered,
           numbered ? "Remove numbering" : "Numbered list",
         )}
         {tool(
           "bul",
           "•",
-          () => apply(toggleBullets(value, selection.current.start, selection.current.end), { undoable: true }),
+          () =>
+            apply(toggleBullets(value, selection.current.start, selection.current.end), { undoable: true }),
           bulleted,
           bulleted ? "Remove bullets" : "Bulleted list",
         )}
-        {tool("clause", "+ Clause", () => apply(appendClause(value), { undoable: true }), false, "Add a numbered clause")}
+        {tool(
+          "clause",
+          "+ Clause",
+          () => apply(appendClause(value), { undoable: true }),
+          false,
+          "Add a numbered clause",
+        )}
         <View style={styles.spacer} />
         {history.length > 0 &&
           tool("undo", "Undo", () => {
@@ -146,7 +163,14 @@ export default function ListTextField({
             onChangeText(prev)
             setForced({ start: prev.length, end: prev.length })
           })}
-        {value.length > 0 && tool("clear", "Clear", () => apply({ text: "", cursor: 0 }, { undoable: true }), false, "Clear all text")}
+        {value.length > 0 &&
+          tool(
+            "clear",
+            "Clear",
+            () => apply({ text: "", cursor: 0 }, { undoable: true }),
+            false,
+            "Clear all text",
+          )}
       </View>
 
       <View style={styles.foot}>
@@ -155,10 +179,12 @@ export default function ListTextField({
         ) : (
           <View style={styles.hint} />
         )}
-        <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-          {value.length}
-          {maxLength ? ` / ${maxLength}` : ""} chars
-        </Text>
+        {value.length > 0 && (
+          <Text style={[textVariants.caption, { color: t.textTertiary }]}>
+            {value.length}
+            {maxLength ? ` / ${maxLength}` : ""} chars
+          </Text>
+        )}
       </View>
     </View>
   )
@@ -177,6 +203,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   spacer: { flex: 1 },
-  foot: { flexDirection: "row", alignItems: "flex-start", marginTop: spacing.sm, marginBottom: spacing.md, gap: spacing.md },
+  foot: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginTop: spacing.sm,
+    marginBottom: spacing.md,
+    gap: spacing.md,
+  },
   hint: { flex: 1 },
 })

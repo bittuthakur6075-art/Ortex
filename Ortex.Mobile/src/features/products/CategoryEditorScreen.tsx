@@ -2,7 +2,8 @@ import { usePreventRemove, type NavigationAction } from "@react-navigation/nativ
 import { Image } from "expo-image"
 import * as ImagePicker from "expo-image-picker"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { getCollectionSnapshot, loadCollection } from "@/data/collectionStore"
 import { repo } from "@/data/repo"
@@ -23,7 +24,18 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import { AppScreen, Button, Dialog, Icon, OptionSheet, Section, Spinner, Switch, TextField, useToast } from "@/ui"
+import {
+  AppScreen,
+  Button,
+  Dialog,
+  Icon,
+  OptionSheet,
+  Section,
+  Spinner,
+  Switch,
+  TextField,
+  useToast,
+} from "@/ui"
 
 type Draft = ReturnType<typeof newCategory>
 
@@ -35,7 +47,9 @@ type Draft = ReturnType<typeof newCategory>
 async function moveProducts(from: string, to: string) {
   await loadCollection("products")
   const orphans = getCollectionSnapshot<Product & Row>("products").items.filter((p) => p.category === from)
-  const results = await Promise.allSettled(orphans.map((p) => repo.update("products", p.id, { category: to })))
+  const results = await Promise.allSettled(
+    orphans.map((p) => repo.update("products", p.id, { category: to })),
+  )
   return { moved: results.filter((r) => r.status === "fulfilled").length, total: orphans.length }
 }
 
@@ -178,7 +192,8 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
   const duplicate = React.useMemo(
     () =>
       categories.some(
-        (c) => c.id !== editingId && (c.name || "").trim().toLowerCase() === name.toLowerCase() && name.length > 0,
+        (c) =>
+          c.id !== editingId && (c.name || "").trim().toLowerCase() === name.toLowerCase() && name.length > 0,
       ),
     [categories, editingId, name],
   )
@@ -315,7 +330,9 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
                 </View>
               )}
               {uploading && (
-                <View style={[StyleSheet.absoluteFill as object, styles.uploading, { backgroundColor: t.scrim }]}>
+                <View
+                  style={[StyleSheet.absoluteFill as object, styles.uploading, { backgroundColor: t.scrim }]}
+                >
                   <Spinner />
                 </View>
               )}
@@ -323,7 +340,12 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
           </Pressable>
           {!!draft.image && (
             <View style={styles.photoActions}>
-              <Button label="Replace" variant="secondary" onPress={() => void pickImage()} disabled={uploading} />
+              <Button
+                label="Replace"
+                variant="secondary"
+                onPress={() => void pickImage()}
+                disabled={uploading}
+              />
               <Button label="Remove" variant="ghost" onPress={clearImage} disabled={uploading} />
             </View>
           )}
@@ -368,11 +390,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
           </View>
         </Section>
 
-        <Section
-          title="Tax Defaults"
-          style={styles.section}
-          bodyStyle={styles.form}
-        >
+        <Section title="Tax Defaults" style={styles.section} bodyStyle={styles.form}>
           <Text style={[textVariants.caption, { color: t.textTertiary }]}>
             Copied onto every new product in this category.
           </Text>
@@ -388,7 +406,9 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
             accessibilityRole="button"
             accessibilityLabel={`Default GST: ${draft.gstRate}%`}
           >
-            <Text style={[textVariants.caption, styles.pickerLabel, { color: t.textSecondary }]}>Default GST</Text>
+            <Text style={[textVariants.caption, styles.pickerLabel, { color: t.textSecondary }]}>
+              Default GST
+            </Text>
             <View style={[styles.picker, { borderColor: t.border, backgroundColor: t.surface }]}>
               <Text style={[styles.pickerValue, { color: t.text }]}>{draft.gstRate}%</Text>
               <Icon name="down" size={18} color={t.textTertiary} variant="Linear" />

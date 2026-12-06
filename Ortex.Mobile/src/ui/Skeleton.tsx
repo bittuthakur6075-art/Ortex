@@ -1,5 +1,5 @@
 import React from "react"
-import { Animated, Easing, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import { Animated, Easing, StyleSheet, type StyleProp, type ViewStyle, View } from "react-native"
 
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
@@ -100,9 +100,7 @@ function Skeleton({ width = "100%", height = 16, radius: r = 8, style }: BlockPr
   const opacity = useSharedPulse()
 
   return (
-    <Animated.View
-      style={[{ width, height, borderRadius: r, backgroundColor: t.fieldBg, opacity }, style]}
-    />
+    <Animated.View style={[{ width, height, borderRadius: r, backgroundColor: t.fieldBg, opacity }, style]} />
   )
 }
 
@@ -172,10 +170,7 @@ export function SkeletonRow({
  * A run of placeholder rows with the 2dp bands a real list carries between and
  * after its rows, so the loading list has the same rhythm as the loaded one.
  */
-export function SkeletonList({
-  count = 6,
-  ...row
-}: SkeletonRowProps & { count?: number }) {
+export function SkeletonList({ count = 6, ...row }: SkeletonRowProps & { count?: number }) {
   const t = useTheme()
   return (
     <View>

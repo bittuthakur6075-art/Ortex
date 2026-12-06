@@ -1,14 +1,6 @@
 import React from "react"
-import {
-  Animated,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type TextStyle,
-  type ViewStyle,
-} from "react-native"
+import { Animated, StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -168,7 +160,13 @@ export function ChartTooltip({
       return
     }
     if (visible) Animated.spring(show, { toValue: 1, ...SPRING.pop, useNativeDriver: true }).start()
-    else Animated.timing(show, { toValue: 0, duration: DURATION.fade, easing: EASE, useNativeDriver: true }).start()
+    else
+      Animated.timing(show, {
+        toValue: 0,
+        duration: DURATION.fade,
+        easing: EASE,
+        useNativeDriver: true,
+      }).start()
   }, [visible, reduce, show])
 
   const ARROW = 6
@@ -204,7 +202,9 @@ export function ChartTooltip({
         },
       ]}
       accessibilityLiveRegion="polite"
-      accessibilityLabel={`${title}. ${rows.map((r) => `${r.label} ${r.value}`).join(", ")}${footer ? `. ${footer}` : ""}`}
+      accessibilityLabel={`${title}. ${rows.map((r) => `${r.label} ${r.value}`).join(", ")}${
+        footer ? `. ${footer}` : ""
+      }`}
     >
       <Text style={[textVariants.captionStrong, { color: fg, opacity: 0.72 }]} numberOfLines={1}>
         {title}

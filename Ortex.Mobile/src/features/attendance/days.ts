@@ -36,11 +36,18 @@ export function weekCells(
   cols: { day: string; label: string; minutes: number; today: boolean; future: boolean }[],
   rows: { day: string; status: DayStatus | null }[],
   holiday: string | null | undefined,
-): (typeof cols[number] & { status: DayStatus | null; planned: DayStatus | null })[] {
+  /** Weekly off weekdays (0 = Sunday). A day with no status and no hours on one is planned as WO. */
+  weeklyOff: number[] = [],
+): ((typeof cols)[number] & { status: DayStatus | null; planned: DayStatus | null })[] {
   const byDay = new Map(rows.map((d) => [d.day, d.status]))
   return cols.map((c) => ({
     ...c,
     status: byDay.get(c.day) ?? null,
-    planned: c.future && c.day === holiday ? ("H" as DayStatus) : null,
+    planned:
+      c.future && c.day === holiday
+        ? ("H" as DayStatus)
+        : !byDay.get(c.day) && !c.minutes && weeklyOff.includes(new Date(`${c.day}T00:00:00Z`).getUTCDay())
+        ? ("WO" as DayStatus)
+        : null,
   }))
 }

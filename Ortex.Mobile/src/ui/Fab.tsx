@@ -1,10 +1,11 @@
 import React from "react"
-import { StyleSheet, View } from "react-native"
+import { StyleSheet } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useTheme } from "@/store/ThemeContext"
 import { feedback } from "@/lib/feedback"
-import { size, spacing } from "@/theme/tokens"
+import { gutter, size, spacing } from "@/theme/tokens"
 import Icon, { type IconName } from "@/ui/Icon"
 import { AnimatedPressable, usePressMotion } from "@/ui/motion"
 
@@ -72,23 +73,23 @@ export default function Fab({
           <View style={[styles.bar, styles.barV, { backgroundColor: t.textOnPrimary }]} />
         </View>
       ) : (
-        <Icon name={icon} size={26} color={t.textOnPrimary} variant="Bold" />
+        <Icon name={icon} size={28} color={t.textOnPrimary} variant="Bold" />
       )}
     </AnimatedPressable>
   )
 }
 
 const styles = StyleSheet.create({
+  plus: { width: 18, height: 18, alignItems: "center", justifyContent: "center" },
+  bar: { position: "absolute", width: 18, height: 3.2, borderRadius: 999 },
+  barV: { transform: [{ rotate: "90deg" }] },
   fab: {
     position: "absolute",
-    right: spacing.lg,
+    right: gutter,
     width: 60,
     minHeight: 60,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
-  plus: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
-  bar: { position: "absolute", width: 24, height: 3.5, borderRadius: 999 },
-  barV: { transform: [{ rotate: "90deg" }] },
 })

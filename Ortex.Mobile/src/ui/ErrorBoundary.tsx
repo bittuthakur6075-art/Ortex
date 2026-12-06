@@ -47,7 +47,9 @@ function CrashView({ error, onRetry }: { error: Error; onRetry: () => void }) {
         <EmptyState
           icon="warning"
           title="Something went wrong"
-          hint={`This screen stopped working: ${error.message || "an unexpected error"}. Try again, and if it keeps happening, check for an app update or tell the office.`}
+          hint={`This screen stopped working: ${
+            error.message || "an unexpected error"
+          }. Try again, and if it keeps happening, check for an app update or tell the office.`}
           actionLabel="Try again"
           onAction={onRetry}
         />

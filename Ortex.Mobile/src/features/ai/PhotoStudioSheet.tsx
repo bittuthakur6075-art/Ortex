@@ -1,6 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { aiEnhancePhoto, type PhotoStyle } from "@/lib/ai"
 import { feedback } from "@/lib/feedback"
@@ -46,7 +47,14 @@ type Props = {
   onReplace?: (newUrl: string, oldUrl: string) => void
 }
 
-export default function PhotoStudioSheet({ visible, onClose, imageUrl, productName, onAdd, onReplace }: Props) {
+export default function PhotoStudioSheet({
+  visible,
+  onClose,
+  imageUrl,
+  productName,
+  onAdd,
+  onReplace,
+}: Props) {
   const t = useTheme()
   const [style, setStyle] = React.useState<PhotoStyle>("studio")
   const [instruction, setInstruction] = React.useState("")
@@ -163,7 +171,14 @@ export default function PhotoStudioSheet({ visible, onClose, imageUrl, productNa
                   style={styles.flex}
                 />
               ) : null}
-              <Button label="Try again" variant="outline" size="md" onPress={() => void generate()} loading={busy} style={styles.flex} />
+              <Button
+                label="Try again"
+                variant="outline"
+                size="md"
+                onPress={() => void generate()}
+                loading={busy}
+                style={styles.flex}
+              />
             </View>
           </>
         ) : (
@@ -185,7 +200,17 @@ export default function PhotoStudioSheet({ visible, onClose, imageUrl, productNa
   )
 }
 
-function Tile({ label, uri, busy, onPress }: { label: string; uri?: string; busy?: boolean; onPress: () => void }) {
+function Tile({
+  label,
+  uri,
+  busy,
+  onPress,
+}: {
+  label: string
+  uri?: string
+  busy?: boolean
+  onPress: () => void
+}) {
   const t = useTheme()
   return (
     <View style={styles.tileWrap}>
@@ -202,12 +227,20 @@ function Tile({ label, uri, busy, onPress }: { label: string; uri?: string; busy
         <SquircleBackground fill={t.surfaceInset} stroke={t.border} strokeWidth={1} radius={radius.card} />
         {uri ? (
           // The squircle draws, it does not clip: the photo keeps a plain radius just inside it.
-          <Image source={{ uri }} style={styles.tileImage} contentFit="cover" transition={160} accessible={false} />
+          <Image
+            source={{ uri }}
+            style={styles.tileImage}
+            contentFit="cover"
+            transition={160}
+            accessible={false}
+          />
         ) : (
           <Icon name={busy ? "assistant" : "image"} size={28} color={t.textTertiary} variant="Bulk" />
         )}
       </Pressable>
-      <Text style={[textVariants.captionStrong, { color: t.textSecondary, textAlign: "center" }]}>{label}</Text>
+      <Text style={[textVariants.captionStrong, { color: t.textSecondary, textAlign: "center" }]}>
+        {label}
+      </Text>
     </View>
   )
 }

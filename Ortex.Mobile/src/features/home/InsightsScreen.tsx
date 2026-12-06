@@ -11,6 +11,7 @@ import AppScreen, { type ScrollableList } from "@/ui/AppScreen"
 import DataNotice from "@/ui/DataNotice"
 import ListRefreshControl from "@/ui/ListRefreshControl"
 import Panel from "@/ui/Panel"
+import MainHeader from "@/ui/MainHeader"
 import SegmentedControl from "@/ui/SegmentedControl"
 import { SkeletonPanel } from "@/ui/Skeleton"
 
@@ -46,9 +47,12 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
   // NEXT frame, so the control's slide is never stuck behind a full analytics
   // pass (React defers the heavy render and keeps the old one on screen).
   const shownRange = React.useDeferredValue(range)
-  const { d, now, web, access, loading, refreshing, error, fromCache, cachedAt, reload } = useDashboard(shownRange, {
-    withWeb: true,
-  })
+  const { d, now, web, access, loading, refreshing, error, fromCache, cachedAt, reload } = useDashboard(
+    shownRange,
+    {
+      withWeb: true,
+    },
+  )
   const r = rangeFor(shownRange)
 
   // ---- scroll to the section Home asked for, once it has been laid out.
@@ -67,7 +71,9 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
     if (!jumped.current && key === target && !loading) {
       jumped.current = true
       // Leave the pinned period bar's height clear above the section head.
-      requestAnimationFrame(() => listRef.current?.scrollToOffset?.({ offset: Math.max(0, y - 56), animated: true }))
+      requestAnimationFrame(() =>
+        listRef.current?.scrollToOffset?.({ offset: Math.max(0, y - 56), animated: true }),
+      )
     }
   }
 
@@ -87,8 +93,7 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
       <AppScreen
         title="Insights"
         subtitle={`Last ${r.label}, compared with the ${r.noun}`}
-        back
-        onBack={() => navigation.goBack()}
+        bar={<MainHeader title="Insights" onBack={() => navigation.goBack()} rule={false} />}
         inTabs={false}
         listRef={listRef}
         stickyBar={<View style={styles.sticky}>{periods}</View>}
@@ -125,7 +130,11 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
 
             {access.leads && (
               <View onLayout={anchor("sources")}>
-                <Panel title="Where Leads Come From" meta={`Share of ${formatNumber(d.leads.total)} ${d.leads.total === 1 ? "lead" : "leads"}`} padded>
+                <Panel
+                  title="Where Leads Come From"
+                  meta={`Share of ${formatNumber(d.leads.total)} ${d.leads.total === 1 ? "lead" : "leads"}`}
+                  padded
+                >
                   {d.sources.length ? (
                     // Volume AND conversion in one mark: the whole bar is the leads a
                     // source sent, the dark part inside it the ones that were won.
@@ -173,7 +182,9 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
                         label: p.name,
                         value: p.value,
                         display: money(p.value),
-                        sub: `${formatNumber(p.quantity)} pcs across ${p.quotes} quote${p.quotes === 1 ? "" : "s"}`,
+                        sub: `${formatNumber(p.quantity)} pcs across ${p.quotes} quote${
+                          p.quotes === 1 ? "" : "s"
+                        }`,
                       }))}
                     />
                   ) : (
@@ -197,7 +208,9 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
                         value: c.value,
                         part: c.wonValue,
                         display: money(c.value),
-                        sub: `${c.quotes} quote${c.quotes === 1 ? "" : "s"}${c.wonValue ? ` · ${money(c.wonValue)} won` : " · none won yet"}`,
+                        sub: `${c.quotes} quote${c.quotes === 1 ? "" : "s"}${
+                          c.wonValue ? ` · ${money(c.wonValue)} won` : " · none won yet"
+                        }`,
                       }))}
                     />
                   ) : (
@@ -214,7 +227,12 @@ export default function InsightsScreen({ navigation, route }: StackScreenProps<"
                     <RankedBars
                       color={t.danger}
                       total={d.lostReasons.reduce((s, l) => s + l.count, 0)}
-                      rows={d.lostReasons.map((l) => ({ key: l.reason, label: l.reason, value: l.count, display: `${l.count}` }))}
+                      rows={d.lostReasons.map((l) => ({
+                        key: l.reason,
+                        label: l.reason,
+                        value: l.count,
+                        display: `${l.count}`,
+                      }))}
                     />
                   ) : (
                     <Muted text="No quotation was rejected in this period." />

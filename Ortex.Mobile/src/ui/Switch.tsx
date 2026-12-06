@@ -1,14 +1,6 @@
 import React, { memo, useEffect, useRef } from "react"
-import {
-  Animated,
-  Easing,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native"
+import { Animated, Easing, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"

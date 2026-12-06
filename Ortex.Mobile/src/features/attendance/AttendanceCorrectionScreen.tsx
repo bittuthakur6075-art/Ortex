@@ -29,7 +29,10 @@ const pad = (hhmm: string) => hhmm.padStart(5, "0")
  * itself; anything past midnight is an admin's to sort out, and the form says
  * so rather than guessing a date.
  */
-export default function AttendanceCorrectionScreen({ navigation, route }: StackScreenProps<"AttendanceCorrection">) {
+export default function AttendanceCorrectionScreen({
+  navigation,
+  route,
+}: StackScreenProps<"AttendanceCorrection">) {
   const { day, inAt, outAt } = route.params
   const t = useTheme()
   const toast = useToast()
@@ -53,7 +56,9 @@ export default function AttendanceCorrectionScreen({ navigation, route }: StackS
       const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()
       const [s, mine] = await Promise.all([
         loadSettings().catch(() => null),
-        myCorrections({ from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` }).catch(() => []),
+        myCorrections({ from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` }).catch(
+          () => [],
+        ),
       ])
       if (!alive) return
       if (s?.shift?.start) setInBase(pad(s.shift.start))
@@ -74,8 +79,10 @@ export default function AttendanceCorrectionScreen({ navigation, route }: StackS
   const problem = (() => {
     if (!useIn && !useOut) return "Choose the time you came in, the time you left, or both."
     if (useIn && !inTime) return "Choose the time you came in."
-    if (useIn && useOut && inTime && outTime <= inTime) return "The time you left must be after the time you came in."
-    if (isToday && ((useIn && inTime && inTime > nowHHMM) || (useOut && outTime > nowHHMM))) return "A time today cannot be later than now."
+    if (useIn && useOut && inTime && outTime <= inTime)
+      return "The time you left must be after the time you came in."
+    if (isToday && ((useIn && inTime && inTime > nowHHMM) || (useOut && outTime > nowHHMM)))
+      return "A time today cannot be later than now."
     if (reason.trim().length < 3) return "Say briefly what happened, so the admin can approve it."
     if (left && left.used >= left.cap) return `You have used all ${left.cap} corrections for this month.`
     return null
@@ -109,14 +116,20 @@ export default function AttendanceCorrectionScreen({ navigation, route }: StackS
   const remaining = left ? Math.max(0, left.cap - left.used) : null
 
   return (
-    <AppScreen title="Correction" bar={<MainHeader title="Correction" onBack={() => navigation.goBack()} />} inTabs={false}>
+    <AppScreen
+      title="Correction"
+      bar={<MainHeader title="Correction" onBack={() => navigation.goBack()} />}
+      inTabs={false}
+    >
       <Panel>
         <View style={styles.dayHead}>
           <DateBadge day={day} today={isToday} />
           <View style={{ flex: 1, gap: 6 }}>
             <Text style={[textVariants.listTitle, { color: t.text }]}>{dayLabel(day)}</Text>
             <Text style={[textVariants.small, { color: t.textSecondary }]}>
-              {`Recorded: in ${inAt ? clock12(istHHMM(inAt)) : "none"}, out ${outAt ? clock12(istHHMM(outAt)) : "none"}`}
+              {`Recorded: in ${inAt ? clock12(istHHMM(inAt)) : "none"}, out ${
+                outAt ? clock12(istHHMM(outAt)) : "none"
+              }`}
             </Text>
             {remaining !== null && (
               <InfoChip icon="edit" tone={remaining ? "neutral" : "warning"} align="start">

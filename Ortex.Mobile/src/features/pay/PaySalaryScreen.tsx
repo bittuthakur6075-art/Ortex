@@ -39,12 +39,20 @@ export default function PaySalaryScreen({ navigation }: StackScreenProps<"PaySal
 
   // The revision in force today: the latest effective on or before this month.
   const thisMonth = new Date().toISOString().slice(0, 7) + "-01"
-  const current = revs ? revs.find((r) => r.effective_from <= thisMonth) || revs[revs.length - 1] || null : null
+  const current = revs
+    ? revs.find((r) => r.effective_from <= thisMonth) || revs[revs.length - 1] || null
+    : null
   const terms = payTermsOf(current)
   const others = revs && current ? revs.filter((r) => r.id !== current.id) : []
 
   return (
-    <AppScreen title="My pay rate" subtitle="Pay changes are made by payroll." back onBack={() => navigation.goBack()} inTabs={false}>
+    <AppScreen
+      title="My pay rate"
+      subtitle="Pay changes are made by payroll."
+      back
+      onBack={() => navigation.goBack()}
+      inTabs={false}
+    >
       <DataNotice error={error} onRetry={() => void load()} />
       {revs === null ? (
         <>
@@ -53,7 +61,11 @@ export default function PaySalaryScreen({ navigation }: StackScreenProps<"PaySal
         </>
       ) : !current || !terms ? (
         <Panel>
-          <EmptyState icon="money" title="No pay on record yet" hint="Payroll sets up your pay. It appears here once they do." />
+          <EmptyState
+            icon="money"
+            title="No pay on record yet"
+            hint="Payroll sets up your pay. It appears here once they do."
+          />
         </Panel>
       ) : (
         <>
@@ -87,9 +99,9 @@ export default function PaySalaryScreen({ navigation }: StackScreenProps<"PaySal
                       leadingIcon="calendar"
                       leadingTone={r.effective_from > thisMonth ? "emerald" : "slate"}
                       title={`${money(rt.rate)} ${per(rt.type)}`}
-                      subtitle={`${r.effective_from > thisMonth ? "From" : "Since"} ${monthLabel(r.effective_from)} · ${PAY_TYPE_LABEL[rt.type]}${
-                        r.reason ? ` · ${r.reason}` : ""
-                      }`}
+                      subtitle={`${r.effective_from > thisMonth ? "From" : "Since"} ${monthLabel(
+                        r.effective_from,
+                      )} · ${PAY_TYPE_LABEL[rt.type]}${r.reason ? ` · ${r.reason}` : ""}`}
                       chevron={false}
                     />
                   </React.Fragment>

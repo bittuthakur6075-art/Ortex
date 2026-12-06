@@ -27,6 +27,9 @@ export type QuotationPrefill = {
   companyId?: string
 }
 
+/** A page's own search: its icon searches only that page's data. */
+export type SearchScope = "leads" | "quotations" | "customers" | "products" | "chats"
+
 export type RootStackParamList = {
   Tabs: undefined
   // Team chat (migrations 0045/0046), opened from the app bar: the inbox, then
@@ -53,7 +56,7 @@ export type RootStackParamList = {
   WorkEditor: { id?: string } | undefined
   Notifications: undefined
   NotificationSettings: undefined
-  Search: undefined
+  Search: { scope?: SearchScope } | undefined
   // The team's voice assistant; `ask` starts the call with that question.
   Alisha: { ask?: string } | undefined
   // Home's deeper analysis: opened on Home's period, scrolled to a section.

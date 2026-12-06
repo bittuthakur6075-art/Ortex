@@ -1,6 +1,6 @@
 import { useNavigation } from "@react-navigation/native"
 import React from "react"
-import { Pressable, View } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useAuth } from "@/store/AuthContext"

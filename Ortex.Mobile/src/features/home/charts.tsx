@@ -1,5 +1,6 @@
 import React from "react"
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { GestureDetector } from "react-native-gesture-handler"
 
 import type { Delta } from "@/domain/dashboard"
@@ -61,10 +62,10 @@ export function DeltaText({
       ? "0 pts"
       : "0%"
     : points
-      ? `${Math.abs(Math.round(delta.diff))} pts`
-      : delta.pct === null
-        ? "New"
-        : `${Math.abs(delta.pct)}%`
+    ? `${Math.abs(Math.round(delta.diff))} pts`
+    : delta.pct === null
+    ? "New"
+    : `${Math.abs(delta.pct)}%`
   return (
     <Animated.View
       style={[
@@ -114,7 +115,10 @@ function Column({
   const total = values.reduce((s, v) => s + v, 0)
   const scale = useMorph(total / max, order)
   const opacity = useFade(!dim, 0.32)
-  const live = values.map((v, k) => ({ v, k })).filter((s) => s.v > 0).reverse()
+  const live = values
+    .map((v, k) => ({ v, k }))
+    .filter((s) => s.v > 0)
+    .reverse()
   return (
     <Animated.View style={{ width, opacity, transformOrigin: "bottom", transform: [{ scaleY: scale }] }}>
       {live.map((s, idx) => (
@@ -186,7 +190,9 @@ export function StackedColumns({
             style={[styles.plot, { height, borderBottomColor: t.border }]}
             onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
             accessible
-            accessibilityLabel={`${format(total)} ${unit}. ${buckets.map((b, i) => `${b.label}: ${totals[i]}`).join(", ")}`}
+            accessibilityLabel={`${format(total)} ${unit}. ${buckets
+              .map((b, i) => `${b.label}: ${totals[i]}`)
+              .join(", ")}`}
           >
             {/* One recessive gridline at the top, labelled with the scale's max. */}
             <View style={[styles.gridTop, { borderTopColor: t.divider }]}>
@@ -230,7 +236,9 @@ export function StackedColumns({
       </View>
 
       <View style={styles.axis}>
-        <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>{buckets[0]?.label.split(" – ")[0]}</Text>
+        <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>
+          {buckets[0]?.label.split(" – ")[0]}
+        </Text>
         <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>
           {buckets[buckets.length - 1]?.label.split(" – ").pop()}
         </Text>
@@ -255,16 +263,37 @@ export function Swatch({ color, label, value }: { color: string; label: string; 
       <Text style={[textVariants.caption, { color: t.textSecondary, flexShrink: 1 }]} numberOfLines={1}>
         {label}
       </Text>
-      {value ? <Text style={[textVariants.captionStrong, { color: t.text, marginLeft: 6 }]}>{value}</Text> : null}
+      {value ? (
+        <Text style={[textVariants.captionStrong, { color: t.text, marginLeft: 6 }]}>{value}</Text>
+      ) : null}
     </View>
   )
 }
 
 // ---- one stacked horizontal bar, with its legend ------------------------------
 
-export type Segment = { key: string; value: number; color: string; label: string; count: number; display: string }
+export type Segment = {
+  key: string
+  value: number
+  color: string
+  label: string
+  count: number
+  display: string
+}
 
-function StackPiece({ seg, flex, lit, first, lastPiece }: { seg: Segment; flex: number; lit: string | null; first: boolean; lastPiece: boolean }) {
+function StackPiece({
+  seg,
+  flex,
+  lit,
+  first,
+  lastPiece,
+}: {
+  seg: Segment
+  flex: number
+  lit: string | null
+  first: boolean
+  lastPiece: boolean
+}) {
   const opacity = useFade(!lit || lit === seg.key, 0.22)
   return (
     <Animated.View
@@ -282,7 +311,19 @@ function StackPiece({ seg, flex, lit, first, lastPiece }: { seg: Segment; flex: 
   )
 }
 
-function LegendRow({ s, active, dimmed, unit, onPress }: { s: Segment; active: boolean; dimmed: boolean; unit: string; onPress: () => void }) {
+function LegendRow({
+  s,
+  active,
+  dimmed,
+  unit,
+  onPress,
+}: {
+  s: Segment
+  active: boolean
+  dimmed: boolean
+  unit: string
+  onPress: () => void
+}) {
   const t = useTheme()
   const opacity = useFade(!dimmed, 0.45)
   const wash = useFade(active, 0)
@@ -294,7 +335,13 @@ function LegendRow({ s, active, dimmed, unit, onPress }: { s: Segment; active: b
       accessibilityLabel={`${s.label}, ${s.count} ${unit}${s.count === 1 ? "" : "s"}, ${s.display}`}
       style={styles.legendRow}
     >
-      <Animated.View style={[StyleSheet.absoluteFill, styles.legendWash, { backgroundColor: t.surfaceInset, opacity: wash }]} />
+      <Animated.View
+        style={[
+          StyleSheet.absoluteFill,
+          styles.legendWash,
+          { backgroundColor: t.surfaceInset, opacity: wash },
+        ]}
+      />
       <Animated.View style={[styles.legendInner, { opacity }]}>
         <Swatch color={s.color} label={s.label} />
         <Text style={[textVariants.caption, styles.legendCount, { color: t.textTertiary }]}>
@@ -336,7 +383,7 @@ export function StackBar({ segments, unit = "quote" }: { segments: Segment[]; un
     },
   })
   const hit = scrub.active?.key ?? null
-  const lit = hit !== null ? (live[hit]?.key ?? null) : focus
+  const lit = hit !== null ? live[hit]?.key ?? null : focus
 
   if (!total) return null
   const tip = hit ?? 0
@@ -348,9 +395,21 @@ export function StackBar({ segments, unit = "quote" }: { segments: Segment[]; un
       <View>
         <GestureDetector gesture={scrub.gesture}>
           <View style={styles.stackHit} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-            <Animated.View style={[styles.stack, { opacity: redraw, transformOrigin: "left", transform: [{ scaleX: grow }] }]}>
+            <Animated.View
+              style={[
+                styles.stack,
+                { opacity: redraw, transformOrigin: "left", transform: [{ scaleX: grow }] },
+              ]}
+            >
               {live.map((s, i) => (
-                <StackPiece key={s.key} seg={s} flex={s.value / total} lit={lit} first={i === 0} lastPiece={i === live.length - 1} />
+                <StackPiece
+                  key={s.key}
+                  seg={s}
+                  flex={s.value / total}
+                  lit={lit}
+                  first={i === 0}
+                  lastPiece={i === live.length - 1}
+                />
               ))}
             </Animated.View>
           </View>
@@ -363,7 +422,13 @@ export function StackBar({ segments, unit = "quote" }: { segments: Segment[]; un
             y={14}
             bounds={width}
             title={tipSeg.label}
-            rows={[{ color: tipSeg.color, label: `${tipSeg.count} ${unit}${tipSeg.count === 1 ? "" : "s"}`, value: tipSeg.display }]}
+            rows={[
+              {
+                color: tipSeg.color,
+                label: `${tipSeg.count} ${unit}${tipSeg.count === 1 ? "" : "s"}`,
+                value: tipSeg.display,
+              },
+            ]}
             footer={`${Math.round((tipSeg.value / total) * 100)}% of the total`}
           />
         )}
@@ -390,7 +455,17 @@ export function StackBar({ segments, unit = "quote" }: { segments: Segment[]; un
 
 // ---- funnel -----------------------------------------------------------------
 
-function FunnelBar({ fraction, order, color, opacity }: { fraction: number; order: number; color: string; opacity: number }) {
+function FunnelBar({
+  fraction,
+  order,
+  color,
+  opacity,
+}: {
+  fraction: number
+  order: number
+  color: string
+  opacity: number
+}) {
   const scale = useMorph(fraction, order * 2)
   return (
     <Animated.View
@@ -413,7 +488,13 @@ function FunnelBar({ fraction, order, color, opacity }: { fraction: number; orde
  * each pair in words: the conversion is the insight, the bar only shows it at a
  * glance. Stages fill in top to bottom, the order a lead travels.
  */
-export function Funnel({ stages, color }: { stages: { stage: string; count: number; display?: string }[]; color: string }) {
+export function Funnel({
+  stages,
+  color,
+}: {
+  stages: { stage: string; count: number; display?: string }[]
+  color: string
+}) {
   const t = useTheme()
   const max = Math.max(1, ...stages.map((s) => s.count))
   return (
@@ -429,13 +510,18 @@ export function Funnel({ stages, color }: { stages: { stage: string; count: numb
               </Text>
             )}
             <View style={styles.funnelRow}>
-              <Text style={[textVariants.smallStrong, styles.funnelLabel, { color: t.textSecondary }]} numberOfLines={1}>
+              <Text
+                style={[textVariants.smallStrong, styles.funnelLabel, { color: t.textSecondary }]}
+                numberOfLines={1}
+              >
                 {s.stage}
               </Text>
               <View style={styles.funnelTrack}>
                 <FunnelBar fraction={s.count / max} order={i} color={color} opacity={1 - i * 0.15} />
               </View>
-              <Text style={[textVariants.smallStrong, styles.funnelValue, { color: t.text }]}>{s.display ?? s.count}</Text>
+              <Text style={[textVariants.smallStrong, styles.funnelValue, { color: t.text }]}>
+                {s.display ?? s.count}
+              </Text>
             </View>
           </View>
         )

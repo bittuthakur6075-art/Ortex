@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { cachedAt, readCache, writeCache } from "@/data/cache"
 import { supabase, errorMessage } from "@/data/supabase"
@@ -22,7 +23,14 @@ import {
   SkeletonList,
 } from "@/ui"
 
-type Contact = { id: string; name: string | null; email: string | null; phone: string | null; avatar_url: string | null; role: string | null }
+type Contact = {
+  id: string
+  name: string | null
+  email: string | null
+  phone: string | null
+  avatar_url: string | null
+  role: string | null
+}
 
 /**
  * The Staff role's Team tab: a phone book of colleagues and nothing more. No
@@ -95,9 +103,19 @@ export default function TeamContactsScreen() {
         ListEmptyComponent: loading ? (
           <SkeletonList count={6} leading="avatar" leadingSize={48} />
         ) : failed && !savedAt ? (
-          <EmptyState icon="warning" title="Could not load the team" hint={failed} actionLabel="Try again" onAction={() => void load()} />
+          <EmptyState
+            icon="warning"
+            title="Could not load the team"
+            hint={failed}
+            actionLabel="Try again"
+            onAction={() => void load()}
+          />
         ) : (
-          <EmptyState icon="search" title="No one matches" hint={needle ? `Nobody on the team matches “${query.trim()}”.` : "No one to show."} />
+          <EmptyState
+            icon="search"
+            title="No one matches"
+            hint={needle ? `Nobody on the team matches “${query.trim()}”.` : "No one to show."}
+          />
         ),
         renderItem: ({ item }: { item: unknown }) => {
           const p = item as Contact
@@ -114,10 +132,15 @@ export default function TeamContactsScreen() {
                 </Text>
                 <View style={styles.meta}>
                   <View style={[styles.pill, { backgroundColor: tone.bg }]}>
-                    <Text style={[styles.pillText, { color: tone.fg }]}>{roleLabel(p.role || undefined) || "No role"}</Text>
+                    <Text style={[styles.pillText, { color: tone.fg }]}>
+                      {roleLabel(p.role || undefined) || "No role"}
+                    </Text>
                   </View>
                   {!!p.phone && (
-                    <Text numberOfLines={1} style={[textVariants.small, styles.flex, { color: t.textSecondary }]}>
+                    <Text
+                      numberOfLines={1}
+                      style={[textVariants.small, styles.flex, { color: t.textSecondary }]}
+                    >
                       {prettyPhone(p.phone)}
                     </Text>
                   )}
@@ -130,12 +153,24 @@ export default function TeamContactsScreen() {
               </View>
               {!you && !!p.phone && (
                 <>
-                  <IconButton name="call" accessibilityLabel={`Call ${name}`} onPress={() => void callNumber(p.phone!)} />
-                  <IconButton name="whatsapp" accessibilityLabel={`WhatsApp ${name}`} onPress={() => void whatsapp(p.phone!)} />
+                  <IconButton
+                    name="call"
+                    accessibilityLabel={`Call ${name}`}
+                    onPress={() => void callNumber(p.phone!)}
+                  />
+                  <IconButton
+                    name="whatsapp"
+                    accessibilityLabel={`WhatsApp ${name}`}
+                    onPress={() => void whatsapp(p.phone!)}
+                  />
                 </>
               )}
               {!you && !p.phone && !!p.email && (
-                <IconButton name="mail" accessibilityLabel={`Email ${name}`} onPress={() => void email(p.email!)} />
+                <IconButton
+                  name="mail"
+                  accessibilityLabel={`Email ${name}`}
+                  onPress={() => void email(p.email!)}
+                />
               )}
             </View>
           )
@@ -152,7 +187,13 @@ export default function TeamContactsScreen() {
 
 const styles = StyleSheet.create({
   tools: { paddingBottom: spacing.sm },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.sm, paddingHorizontal: gutter, paddingVertical: spacing.md },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    paddingHorizontal: gutter,
+    paddingVertical: spacing.md,
+  },
   body: { flex: 1, minWidth: 0, gap: 3, marginLeft: spacing.xs },
   meta: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   flex: { flexShrink: 1 },

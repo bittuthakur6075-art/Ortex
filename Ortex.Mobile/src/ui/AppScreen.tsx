@@ -121,6 +121,14 @@ type Props = {
    */
   stickyThreshold?: number
   /**
+   * The pinned bar steps aside while the page is read downwards and comes back
+   * on a short pull up (a quick return), so a filter row costs no height while
+   * scrolling a long list yet is one flick away.
+   */
+  stickyQuickReturn?: boolean
+  /** Draw the 1px line under a pushed page's header (default). */
+  headerRule?: boolean
+  /**
    * Changes when the content under the sticky bar is swapped (a new segment).
    * If the page is scrolled past `stickyThreshold` at that moment, the shell
    * scrolls back to exactly the threshold: the bar stays pinned and the new
@@ -165,6 +173,8 @@ export default function AppScreen({
   contentStyle,
   stickyBar,
   stickyThreshold = 0,
+  stickyQuickReturn = false,
+  headerRule = true,
   stickyKey,
   titleSize,
   titleTop,
@@ -179,7 +189,11 @@ export default function AppScreen({
   // Every pushed page (a back arrow, no header of its own) gets the one pinned
   // header: arrow, 18 semibold title, bottom rule, its right slot. No large title
   // and no subtitle.
-  const bar = barProp ?? (back && onBack ? <MainHeader title={barTitle ?? title} onBack={onBack} right={headerRight} /> : undefined)
+  const bar =
+    barProp ??
+    (back && onBack ? (
+      <MainHeader title={barTitle ?? title} onBack={onBack} right={headerRight} rule={headerRule} />
+    ) : undefined)
   // Uber: the page is always white; sections are parted by the 8dp grey band.
   const ground = c.background
   const insets = useSafeAreaInsets()
@@ -207,7 +221,11 @@ export default function AppScreen({
   // A SectionList has no scrollToOffset, so it goes through its ScrollView.
   const scrollInnerTo = React.useCallback((opts: { offset: number; animated?: boolean }) => {
     const inner = innerListRef.current as
-      | (ScrollableList & { getScrollResponder?: () => { scrollTo?: (o: { x: number; y: number; animated?: boolean }) => void } | null })
+      | (ScrollableList & {
+          getScrollResponder?: () => {
+            scrollTo?: (o: { x: number; y: number; animated?: boolean }) => void
+          } | null
+        })
       | null
     if (inner?.scrollToOffset) inner.scrollToOffset(opts)
     else inner?.getScrollResponder?.()?.scrollTo?.({ x: 0, y: opts.offset, animated: opts.animated })
@@ -274,12 +292,36 @@ export default function AppScreen({
     outputRange: [-8, 0],
     extrapolate: "clamp",
   })
+  // The header's real bottom edge: a screen's own `bar` is not always the stock app bar's height.
+  const [barBottom, setBarBottom] = React.useState(0)
   const [stuck, setStuck] = React.useState(false)
+  // Quick return: 1 = the pinned bar is out, 0 = tucked away. It only ever
+  // changes on a clear direction (a few dp up to show, a few down to hide) so a
+  // thumb resting or a bounce does not make it flicker.
+  const quick = React.useRef(new Animated.Value(1)).current
+  const quickOut = React.useRef(true)
+  const [quickShown, setQuickShown] = React.useState(true)
+  const lastY = React.useRef(0)
+  const setQuick = React.useCallback(
+    (out: boolean) => {
+      if (quickOut.current === out) return
+      quickOut.current = out
+      setQuickShown(out)
+      Animated.timing(quick, { toValue: out ? 1 : 0, duration: 180, useNativeDriver: true }).start()
+    },
+    [quick],
+  )
   const stuckRef = React.useRef(false)
 
   const trackOffset = React.useCallback(
     (y: number) => {
+      const dy = y - lastY.current
+      lastY.current = y
       offsetY.current = y
+      if (stickyQuickReturn && stickyBar) {
+        if (y < stickyThreshold || dy < -6) setQuick(true)
+        else if (dy > 4) setQuick(false)
+      }
       if (!stickyBar) return
       const next = stickyThreshold > 0 && y >= stickyThreshold
       if (next !== stuckRef.current) {
@@ -287,7 +329,7 @@ export default function AppScreen({
         setStuck(next)
       }
     },
-    [stickyBar, stickyThreshold],
+    [stickyBar, stickyThreshold, stickyQuickReturn, setQuick],
   )
 
   // A new segment under a pinned bar: return to the threshold, not to the top,
@@ -442,7 +484,12 @@ export default function AppScreen({
       {/* Only the status bar and the app bar are white; everything under them is
           the page ground, so no white band can show between the bar and an
           inset page's grey canvas. */}
-      <View style={{ paddingTop: insets.top, backgroundColor: c.appBar }}>{bar ?? appBar}</View>
+      <View
+        style={{ paddingTop: insets.top, backgroundColor: c.appBar }}
+        onLayout={(e) => setBarBottom(e.nativeEvent.layout.height)}
+      >
+        {bar ?? appBar}
+      </View>
       {/* A list arrives through this wrapper, never through its own style: on
           Android a refreshControl takes the list's style onto its native
           SwipeRefreshLayout, where the native driver never reaches, so the
@@ -539,15 +586,24 @@ export default function AppScreen({
           shove the list by that height at the moment someone is reading it. */}
       {stickyBar ? (
         <Animated.View
-          pointerEvents={stuck ? "auto" : "none"}
+          pointerEvents={stuck && quickShown ? "auto" : "none"}
           style={[
             styles.sticky,
             {
-              top: insets.top + sizes.appBar,
+              top: barBottom || insets.top + sizes.appBar,
               backgroundColor: c.appBar,
               borderBottomColor: c.divider,
-              opacity: stickyOpacity,
-              transform: [{ translateY: stickyShift }],
+              opacity: stickyQuickReturn ? Animated.multiply(stickyOpacity, quick) : stickyOpacity,
+              transform: [
+                {
+                  translateY: stickyQuickReturn
+                    ? Animated.add(
+                        stickyShift,
+                        quick.interpolate({ inputRange: [0, 1], outputRange: [-28, 0] }),
+                      )
+                    : stickyShift,
+                },
+              ],
             },
           ]}
         >

@@ -35,10 +35,12 @@ export function cardFor(r: Record<string, unknown> | null | undefined): Surfaced
     kind === "quotation"
       ? [r.customer, r.status, r.value].filter(Boolean).join(" · ")
       : kind === "customer"
-        ? [r.company !== "none" ? r.company : "", r.phone !== "not recorded" ? r.phone : ""].filter(Boolean).join(" · ")
-        : kind === "product"
-          ? [r.price_ex_gst, r.minimum_order].filter(Boolean).join(" · ")
-          : [r.wants, r.status || r.received].filter(Boolean).join(" · ")
+      ? [r.company !== "none" ? r.company : "", r.phone !== "not recorded" ? r.phone : ""]
+          .filter(Boolean)
+          .join(" · ")
+      : kind === "product"
+      ? [r.price_ex_gst, r.minimum_order].filter(Boolean).join(" · ")
+      : [r.wants, r.status || r.received].filter(Boolean).join(" · ")
   return {
     key: `${kind}:${id}`,
     kind,
@@ -122,7 +124,8 @@ export function appendTurn(turns: Turn[], input: TurnInput, now = Date.now()): T
       if (b && (a === b || a.includes(b))) return turns
     }
   }
-  if (last && input.role !== "tool" && last.role === input.role && normText(last.text) === normText(text)) return turns
+  if (last && input.role !== "tool" && last.role === input.role && normText(last.text) === normText(text))
+    return turns
 
   const next: Turn = { ...input, text, at, id: (last?.id ?? 0) + 1 }
   return [...turns, next].slice(-MAX_TURNS)
@@ -142,7 +145,9 @@ export function activityLabel(name: string, args: Record<string, unknown> = {}):
     case "find_customers":
       return `Searched customers${q}`
     case "find_enquiries":
-      return `Searched leads${q}${args.status ? `, ${args.status}` : ""}${args.days ? `, last ${args.days} days` : ""}`
+      return `Searched leads${q}${args.status ? `, ${args.status}` : ""}${
+        args.days ? `, last ${args.days} days` : ""
+      }`
     case "find_quotations":
       return `Searched quotations${q}${args.status ? `, ${args.status}` : ""}`
     case "get_quotation":
@@ -180,13 +185,19 @@ export function summaryStats(s: Record<string, unknown>): Stat[] {
   if (s.won_value) out.push({ label: "Won", value: String(s.won_value) })
   if (s.win_rate) out.push({ label: "Win rate", value: String(s.win_rate) })
   if (s.website_enquiries !== undefined) out.push({ label: "Enquiries", value: String(s.website_enquiries) })
-  if (s.anu_calls !== undefined) out.push({ label: "Orty calls", value: String(s.anu_calls) })
+  if (s.anu_calls !== undefined) out.push({ label: "Alisha calls", value: String(s.anu_calls) })
   return out.slice(0, 4)
 }
 
 // ---- "For you" ----------------------------------------------------------------
 
-export type AttentionCounts = { newEnquiries: number; callsToReturn: number; support: number; expiring: number; waiting: number }
+export type AttentionCounts = {
+  newEnquiries: number
+  callsToReturn: number
+  support: number
+  expiring: number
+  waiting: number
+}
 
 /** The briefing as counts: each is a question worth offering only when something is behind it. */
 export function attentionCounts(
@@ -197,13 +208,19 @@ export function attentionCounts(
   const b = briefing(data, access, now) as {
     new_enquiries?: { count: number }
     anu_calls_to_return?: { count: number; support_complaints: number }
-    quotations?: { expiring_within_3_days: unknown[]; already_expired_but_still_sent: unknown[]; waiting_a_week_or_more: unknown[] }
+    quotations?: {
+      expiring_within_3_days: unknown[]
+      already_expired_but_still_sent: unknown[]
+      waiting_a_week_or_more: unknown[]
+    }
   }
   return {
     newEnquiries: b.new_enquiries?.count || 0,
     callsToReturn: b.anu_calls_to_return?.count || 0,
     support: b.anu_calls_to_return?.support_complaints || 0,
-    expiring: (b.quotations?.expiring_within_3_days.length || 0) + (b.quotations?.already_expired_but_still_sent.length || 0),
+    expiring:
+      (b.quotations?.expiring_within_3_days.length || 0) +
+      (b.quotations?.already_expired_but_still_sent.length || 0),
     waiting: b.quotations?.waiting_a_week_or_more.length || 0,
   }
 }
@@ -225,31 +242,31 @@ export function forYouRows(c: AttentionCounts): ForYouRow[] {
       key: "support",
       tone: "danger",
       text: `${c.support} support ${plural(c.support, "call", "calls")} to return`,
-      ask: "Kaunse support calls return karne hain?",
+      ask: "Which support calls do I need to return?",
     },
     c.callsToReturn > 0 && {
       key: "calls",
       tone: "primary",
-      text: `${c.callsToReturn} Orty ${plural(c.callsToReturn, "call", "calls")} nobody has returned`,
-      ask: "Orty ki kaunsi calls abhi tak return nahi hui?",
+      text: `${c.callsToReturn} Alisha ${plural(c.callsToReturn, "call", "calls")} nobody has returned`,
+      ask: "Which Alisha calls has nobody returned yet?",
     },
     c.newEnquiries > 0 && {
       key: "enquiries",
       tone: "primary",
       text: `${c.newEnquiries} new ${plural(c.newEnquiries, "enquiry", "enquiries")} waiting`,
-      ask: "Mere new enquiries batao.",
+      ask: "Show me my new enquiries.",
     },
     c.expiring > 0 && {
       key: "expiring",
       tone: "warning",
       text: `${c.expiring} ${plural(c.expiring, "quotation", "quotations")} expiring or lapsed`,
-      ask: "Kaunse quotations expire hone wale hain ya ho chuke hain?",
+      ask: "Which quotations are expiring or have lapsed?",
     },
     c.waiting > 0 && {
       key: "waiting",
       tone: "muted",
       text: `${c.waiting} sent a week ago, no decision`,
-      ask: "Kaunse quotations ek hafte se decision ka wait kar rahe hain?",
+      ask: "Which quotations have waited a week for a decision?",
     },
   ]
   return rows.filter(Boolean) as ForYouRow[]
@@ -257,7 +274,12 @@ export function forYouRows(c: AttentionCounts): ForYouRow[] {
 
 // ---- writes: Confirm / Cancel ---------------------------------------------------
 
-export type PendingAction = { name: "set_enquiry_status" | "start_quotation"; args: Record<string, unknown>; title: string; detail: string }
+export type PendingAction = {
+  name: "set_enquiry_status" | "start_quotation"
+  args: Record<string, unknown>
+  title: string
+  detail: string
+}
 
 /**
  * The on-screen card for a write Anu proposed without `confirmed: true`, or null
@@ -279,14 +301,29 @@ export function pendingActionFor(
       name,
       args,
       title: `Mark as ${label}`,
-      detail: record ? [record.title, record.subtitle].filter(Boolean).join(" · ") : kind === "voice_call" ? "An Orty call" : "An enquiry",
+      detail: record
+        ? [record.title, record.subtitle].filter(Boolean).join(" · ")
+        : kind === "voice_call"
+        ? "An Alisha call"
+        : "An enquiry",
     }
   }
   if (name === "start_quotation") {
-    const items = Array.isArray(args.items) ? (args.items as { product?: string; quantity?: string | number }[]) : []
-    const customer = String(args.customer_name || "") || get(`customer:${args.customer_id}`)?.title || "No customer named"
-    const list = items.map((i) => [i.quantity, i.product].filter((v) => v !== undefined && v !== "").join(" x ")).filter(Boolean).join(", ")
-    return { name, args, title: "Start a draft quotation", detail: [customer, list].filter(Boolean).join(" · ") }
+    const items = Array.isArray(args.items)
+      ? (args.items as { product?: string; quantity?: string | number }[])
+      : []
+    const customer =
+      String(args.customer_name || "") || get(`customer:${args.customer_id}`)?.title || "No customer named"
+    const list = items
+      .map((i) => [i.quantity, i.product].filter((v) => v !== undefined && v !== "").join(" x "))
+      .filter(Boolean)
+      .join(", ")
+    return {
+      name,
+      args,
+      title: "Start a draft quotation",
+      detail: [customer, list].filter(Boolean).join(" · "),
+    }
   }
   return null
 }
@@ -296,11 +333,15 @@ export function pendingActionFor(
 /** The first turn of a session: the question typed or tapped, or a greeting cue. */
 export function openingLine(first: string, question?: string): string {
   const q = String(question || "").trim()
-  return q ? `[${first} opened Orty and asks (reply in Hinglish):] ${q}` : `[${first} just opened Orty. Greet them in one short Hinglish line.]`
+  return q
+    ? `[${first} opened Orty and asks (reply in Hinglish):] ${q}`
+    : `[${first} just opened Orty. Greet them in one short Hinglish line.]`
 }
 
 export const confirmedLine = (first: string, response: unknown) =>
-  `[${first} pressed Confirm on screen. Result: ${JSON.stringify(response)}. Tell them the outcome in one short Hinglish line, and follow any "next" in the result.]`
+  `[${first} pressed Confirm on screen. Result: ${JSON.stringify(
+    response,
+  )}. Tell them the outcome in one short Hinglish line, and follow any "next" in the result.]`
 
 export const cancelledLine = (first: string) =>
   `[${first} pressed Cancel on screen. Do not make that change. Acknowledge in a few words.]`

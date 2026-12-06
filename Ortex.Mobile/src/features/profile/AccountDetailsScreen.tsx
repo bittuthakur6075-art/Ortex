@@ -100,7 +100,10 @@ export default function AccountDetailsScreen({ navigation }: StackScreenProps<"A
       await refreshProfile()
       feedback.created()
       setEditing(null)
-      toast.show({ message: field === "phone" ? "Phone number saved" : "Your name was updated", tone: "success" })
+      toast.show({
+        message: field === "phone" ? "Phone number saved" : "Your name was updated",
+        tone: "success",
+      })
     } catch (e) {
       feedback.error()
       toast.show({ message: (e as Error)?.message || "Could not save your details", tone: "danger" })
@@ -148,7 +151,6 @@ export default function AccountDetailsScreen({ navigation }: StackScreenProps<"A
           <SectionRow
             leadingIcon="lock"
             title="Change password"
-            subtitle="You will be asked for your current one first"
             onPress={() => {
               feedback.tap()
               navigation.navigate("ChangePassword")
@@ -172,9 +174,6 @@ export default function AccountDetailsScreen({ navigation }: StackScreenProps<"A
             />
           )}
         </Section>
-        <Text style={[textVariants.caption, styles.hint, { color: t.textTertiary }]}>
-          Access is set by an admin in the Ortex console, not here.
-        </Text>
       </AppScreen>
 
       {/* ONE OPERATION PER SURFACE: a full sheet rather than an in-card form

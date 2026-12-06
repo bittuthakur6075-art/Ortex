@@ -1,22 +1,13 @@
 import React, { useEffect, useRef, useState } from "react"
-import {
-  Animated,
-  Dimensions,
-  Easing,
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Animated, Dimensions, Easing, Modal, ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useKeyboardHeight } from "@/hooks/useKeyboard"
 import { useTheme } from "@/store/ThemeContext"
 import { radius, motion, spacing, gutter } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
+import { fontFamily } from "@/theme/typography"
 import { useReducedMotion } from "@/ui/motion"
 import { SquircleBackground } from "@/ui/Squircle"
 
@@ -107,7 +98,11 @@ export default function Sheet({ visible, onClose, title, children }: Props) {
             corners={{ topLeft: true, topRight: true, bottomLeft: false, bottomRight: false }}
           />
           <View style={[styles.grabber, { backgroundColor: t.borderStrong }]} />
-          {!!title && <Text style={[textVariants.title, styles.title, { color: t.text }]}>{title}</Text>}
+          {!!title && (
+            <Text accessibilityRole="header" style={[styles.title, { color: t.text }]}>
+              {title}
+            </Text>
+          )}
           <ScrollView bounces={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
             {children}
           </ScrollView>
@@ -128,7 +123,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: "rgba(0,0,0,0.45)",
+    backgroundColor: "rgba(0,0,0,0.4)",
   },
   backdropPress: {
     flex: 1,
@@ -140,17 +135,21 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
     maxHeight: "92%",
   },
+  // Uber Eats' sheet: a short grey handle, then a big left-aligned title.
   grabber: {
-    width: 40,
+    width: 36,
     height: 4,
-    borderRadius: 2,
+    borderRadius: 999,
     alignSelf: "center",
-    marginTop: spacing.sm,
+    marginTop: 10,
   },
   title: {
+    fontFamily: fontFamily.semibold,
+    fontSize: 24,
+    lineHeight: 30,
     paddingHorizontal: gutter,
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xs,
+    paddingTop: 20,
+    paddingBottom: 8,
     // Title Case for every sheet, set here rather than in each call site so the
     // rule cannot drift. `capitalize` only touches the first letter of each word,
     // so an acronym a screen passes in ("GSTIN") survives intact.

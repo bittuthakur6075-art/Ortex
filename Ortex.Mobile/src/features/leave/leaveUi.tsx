@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { type LeaveBalance, type LeaveRequest, type LeaveStatus } from "@/domain/attendance"
 import { leaveDatesWords } from "@/features/leave/leaveFormat"
@@ -56,7 +57,6 @@ export function TypeDot({ code }: { code: string }) {
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
 const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
 
-
 /**
  * The compact calendar leaf on a request or holiday row: month, date, weekday,
  * tinted in the leave type's colour (or neutral for a holiday).
@@ -79,7 +79,6 @@ export function DateBadge({ day, code, tone }: { day: string; code?: string; ton
 
 // ---- balance tile ------------------------------------------------------------------------
 
-
 /**
  * One leave type's balance as a compact pill (the Attendance page's month
  * pills): the code, what is AVAILABLE, and anything pending in the warning ink.
@@ -92,7 +91,9 @@ export function BalanceTile({ b, onPress }: { b: LeaveBalance; onPress?: () => v
   const c = t.tones[leaveTone(b.code)]
   const label = unpaid
     ? `${b.name}, unpaid, loss of pay`
-    : `${b.name}, ${daysFigure(b.available)} ${dayUnit(b.available)} available${b.pending ? `, ${daysFigure(b.pending)} pending` : ""}`
+    : `${b.name}, ${daysFigure(b.available)} ${dayUnit(b.available)} available${
+        b.pending ? `, ${daysFigure(b.pending)} pending` : ""
+      }`
   const body = (
     <>
       <View style={[styles.code, { backgroundColor: c.bg }]}>
@@ -107,7 +108,9 @@ export function BalanceTile({ b, onPress }: { b: LeaveBalance; onPress?: () => v
         </Text>
       )}
       {b.pending ? (
-        <Text style={[styles.pillText, { color: t.warningText }]}>{`· ${daysFigure(b.pending)} pending`}</Text>
+        <Text style={[styles.pillText, { color: t.warningText }]}>{`· ${daysFigure(
+          b.pending,
+        )} pending`}</Text>
       ) : null}
     </>
   )
@@ -142,7 +145,15 @@ export function BalanceTileSkeleton({ width = 132 }: { width?: number }) {
  * A leave request in a list: its date leaf, the type with its colour dot, the
  * dates in words, and on the right the day count over the status chip.
  */
-export function LeaveRow({ r, typeName, onPress }: { r: LeaveRequest; typeName: string; onPress?: () => void }) {
+export function LeaveRow({
+  r,
+  typeName,
+  onPress,
+}: {
+  r: LeaveRequest
+  typeName: string
+  onPress?: () => void
+}) {
   const t = useTheme()
   const press = usePressMotion({ scale: 0.985, dim: state.pressedOpacity })
   return (
@@ -152,7 +163,9 @@ export function LeaveRow({ r, typeName, onPress }: { r: LeaveRequest; typeName: 
       onPressOut={press.onPressOut}
       disabled={!onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${typeName}, ${leaveDatesWords(r)}, ${daysFigure(r.days)} ${dayUnit(r.days)}, ${SHORT_STATUS[r.status]}`}
+      accessibilityLabel={`${typeName}, ${leaveDatesWords(r)}, ${daysFigure(r.days)} ${dayUnit(r.days)}, ${
+        SHORT_STATUS[r.status]
+      }`}
       style={[styles.row, press.style]}
     >
       <DateBadge day={r.from_day} code={r.type_code} />
@@ -168,7 +181,12 @@ export function LeaveRow({ r, typeName, onPress }: { r: LeaveRequest; typeName: 
         </Text>
       </View>
       <View style={styles.rowRight}>
-        <Text style={[textVariants.listAmount, { color: r.status === "cancelled" || r.status === "rejected" ? t.textTertiary : t.text }]}>
+        <Text
+          style={[
+            textVariants.listAmount,
+            { color: r.status === "cancelled" || r.status === "rejected" ? t.textTertiary : t.text },
+          ]}
+        >
           {daysFigure(r.days)}
           <Text style={[textVariants.caption, { color: t.textTertiary }]}>{` ${dayUnit(r.days)}`}</Text>
         </Text>
@@ -218,7 +236,14 @@ const styles = StyleSheet.create({
     paddingRight: 14,
     paddingVertical: 6,
   },
-  code: { minWidth: 32, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
+  code: {
+    minWidth: 32,
+    height: 26,
+    borderRadius: 13,
+    paddingHorizontal: 6,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   codeText: { fontFamily: font.semibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.2 },
   pillValue: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   pillText: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 16 },

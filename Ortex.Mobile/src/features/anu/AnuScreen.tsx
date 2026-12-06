@@ -1,20 +1,21 @@
 import React from "react"
+
+import { titleCase } from "@/lib/titleCase"
 import {
   Animated,
   Easing,
-  Image,
   Keyboard,
   LayoutAnimation,
   Linking,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View,
   type KeyboardEvent,
 } from "react-native"
+import type { ViewHandle } from "@/ui/SmoothView"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView } from "react-native-webview"
 
@@ -33,6 +34,7 @@ import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing, state } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
 import { Button, Icon, IconButton, Panel } from "@/ui"
+import OrtyDisc from "@/ui/OrtyDisc"
 import type { IconName } from "@/ui/Icon"
 
 /**
@@ -67,14 +69,12 @@ const EngineView = WebView as unknown as React.ComponentType<
   React.ComponentProps<typeof WebView> & { ref?: React.Ref<WebViewHandle> }
 >
 
-const PHOTO = require("../../../assets/anu.jpg")
-
-// General questions, always offered. Hinglish, as she speaks (the console's four).
+// General questions, always offered.
 const ASK: { label: string; ask: string; icon: IconName }[] = [
-  { label: "Is mahine ki sales", ask: "Is mahine sales kaisi chal rahi hai?", icon: "insights" },
-  { label: "Pending quotations", ask: "Kaunse quotations decision ka wait kar rahe hain?", icon: "quote" },
-  { label: "Customer dhoondo", ask: "Mujhe ek customer dhoondna hai.", icon: "customer" },
-  { label: "Price check karo", ask: "Mujhe ek product ka price check karna hai.", icon: "money" },
+  { label: "Sales this month", ask: "How are sales going this month?", icon: "insights" },
+  { label: "Pending quotations", ask: "Which quotations are waiting for a decision?", icon: "quote" },
+  { label: "Find a customer", ask: "I need to find a customer.", icon: "customer" },
+  { label: "Check a price", ask: "I need to check the price of a product.", icon: "money" },
 ]
 
 const FOR_YOU_ICON: Record<ForYouRow["key"], IconName> = {
@@ -107,7 +107,10 @@ const KIND_ICON: Record<string, IconName> = {
   product: "product",
 }
 
-const KIND_ROUTE: Record<string, "QuotationDetail" | "CustomerDetail" | "EnquiryDetail" | "VoiceCallDetail" | "ProductDetail"> = {
+const KIND_ROUTE: Record<
+  string,
+  "QuotationDetail" | "CustomerDetail" | "EnquiryDetail" | "VoiceCallDetail" | "ProductDetail"
+> = {
   quotation: "QuotationDetail",
   customer: "CustomerDetail",
   enquiry: "EnquiryDetail",
@@ -122,7 +125,7 @@ const LIFT_SLACK = 40
 
 /** How much of this view the keyboard covers, measured in window coordinates. */
 function useKeyboardLift(reduced: boolean) {
-  const ref = React.useRef<View>(null)
+  const ref = React.useRef<ViewHandle>(null)
   const [lift, setLift] = React.useState(0)
   const keyboardTop = React.useRef(0)
 
@@ -228,26 +231,29 @@ export default function AnuScreen({ navigation, route }: StackScreenProps<"Alish
     anu.status === "connecting"
       ? "Connecting"
       : anu.status === "live"
-        ? anu.speaking
-          ? "Speaking"
-          : anu.thinking
-            ? "Looking it up"
-            : anu.muted
-              ? "Muted"
-              : "Listening"
-        : anu.status === "ended"
-          ? "Conversation ended"
-          : anu.micDenied
-            ? "Microphone is off"
-            : anu.status === "error"
-              ? "Could not connect"
-            : "Your Ortex assistant"
+      ? anu.speaking
+        ? "Speaking"
+        : anu.thinking
+        ? "Looking it up"
+        : anu.muted
+        ? "Muted"
+        : "Listening"
+      : anu.status === "ended"
+      ? "Conversation ended"
+      : anu.micDenied
+      ? "Microphone is off"
+      : anu.status === "error"
+      ? "Could not connect"
+      : "Your Ortex assistant"
 
   return (
     <View
       ref={keyboard.ref}
       onLayout={keyboard.onLayout}
-      style={[styles.root, { backgroundColor: t.background, paddingTop: insets.top, paddingBottom: keyboard.lift }]}
+      style={[
+        styles.root,
+        { backgroundColor: t.background, paddingTop: insets.top, paddingBottom: keyboard.lift },
+      ]}
     >
       {/* The engine: invisible, but mounted for the life of the screen. */}
       <View style={styles.engine} pointerEvents="none">
@@ -266,19 +272,31 @@ export default function AnuScreen({ navigation, route }: StackScreenProps<"Alish
 
       {/* TOP BAR */}
       <View style={[styles.bar, { borderBottomColor: t.divider }]}>
-        <IconButton name="close" onPress={close} accessibilityLabel="Close Orty" />
-        <View style={styles.barCentre}>
-          <View style={styles.titleRow}>
-            <Icon name="assistant" size={16} color={t.primary} variant="Bulk" />
-            <Text style={[styles.barTitle, { color: t.text }]}>Orty</Text>
-          </View>
+        <View style={[styles.closeWell, { backgroundColor: t.divider }]}>
+          <IconButton name="close" onPress={close} accessibilityLabel="Close Orty" />
+        </View>
+        <View style={styles.barText}>
+          <Text style={[styles.barTitle, { color: t.text }]}>Orty</Text>
           <View style={styles.statusRow} accessibilityLiveRegion="polite">
-            {anu.status === "live" && <View style={[styles.liveDot, { backgroundColor: anu.muted ? t.warning : t.success }]} />}
-            <Text style={[textVariants.caption, { color: anu.status === "error" ? t.dangerText : t.textSecondary }]}>{statusLine}</Text>
+            {anu.status === "live" && (
+              <View style={[styles.liveDot, { backgroundColor: anu.muted ? t.warning : t.success }]} />
+            )}
+            <Text
+              style={[
+                textVariants.caption,
+                { color: anu.status === "error" ? t.dangerText : t.textSecondary },
+              ]}
+            >
+              {statusLine}
+            </Text>
           </View>
         </View>
-        <View style={[styles.clock, { backgroundColor: anu.status === "live" ? t.surfaceInset : "transparent" }]}>
-          {anu.status === "live" && <Text style={[styles.clockText, { color: t.text }]}>{clock(anu.seconds)}</Text>}
+        <View
+          style={[styles.clock, { backgroundColor: anu.status === "live" ? t.surfaceInset : "transparent" }]}
+        >
+          {anu.status === "live" && (
+            <Text style={[styles.clockText, { color: t.text }]}>{clock(anu.seconds)}</Text>
+          )}
         </View>
       </View>
 
@@ -292,13 +310,18 @@ export default function AnuScreen({ navigation, route }: StackScreenProps<"Alish
       </View>
 
       {anu.pendingAction && (
-        <View style={[styles.pending, { backgroundColor: t.warningBg, borderTopColor: t.divider }]} accessibilityRole="alert">
+        <View
+          style={[styles.pending, { backgroundColor: t.warningBg, borderTopColor: t.divider }]}
+          accessibilityRole="alert"
+        >
           <View style={styles.pendingHead}>
             <View style={[styles.pendingWell, { backgroundColor: t.surface }]}>
               <Icon name="warning" size={18} color={t.warning} variant="Bulk" />
             </View>
             <View style={styles.flex}>
-              <Text style={[textVariants.smallStrong, { color: t.warningText }]}>Orty wants to: {anu.pendingAction.title}</Text>
+              <Text style={[textVariants.smallStrong, { color: t.warningText }]}>
+                Orty wants to: {anu.pendingAction.title}
+              </Text>
               {!!anu.pendingAction.detail && (
                 <Text numberOfLines={2} style={[textVariants.caption, { color: t.warningText }]}>
                   {anu.pendingAction.detail}
@@ -354,35 +377,32 @@ function Welcome({
   const wantsData = access.enquiries || access.voice || access.quotations
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={styles.welcome}>
-      <Panel>
-        <View style={styles.hero}>
-          <AnuFace size={96} status="idle" speaking={false} micLevel={IDLE_LEVEL} outLevel={IDLE_LEVEL} />
-          <Text style={[styles.hello, { color: t.text }]}>Namaste{first ? `, ${first}` : ""}</Text>
-          <Text style={[textVariants.screenSubtitle, styles.helloSub, { color: t.textSecondary }]}>
-            Leads, quotations, customers ya prices: bas poochiye. Main dhoondh ke yahin khol dungi.
-          </Text>
-        </View>
-      </Panel>
+    <ScrollView
+      keyboardShouldPersistTaps="handled"
+      keyboardDismissMode="on-drag"
+      contentContainerStyle={styles.welcome}
+    >
+      <View style={styles.hero}>
+        <OrtyDisc size={64} hole={t.background} />
+        <Text style={[styles.hello, { color: t.text }]}>Namaste{first ? `, ${first}` : ""}</Text>
+        <Text style={[textVariants.body, styles.helloSub, { color: t.textSecondary }]}>
+          Ask about leads, quotations, customers or prices. I will find it and open it here.
+        </Text>
+      </View>
 
       {wantsData && <ForYou access={access} ready={ready} onAsk={onAsk} />}
 
-      <Panel title="Ask Orty" padded>
-        <View style={styles.grid}>
-          {ASK.map((q) => (
-            <Pressable
-              key={q.label}
-              onPress={() => onAsk(q.ask)}
-              disabled={!ready}
-              accessibilityRole="button"
-              accessibilityLabel={`Ask Orty: ${q.label}`}
-              style={({ pressed }) => [styles.tile, { backgroundColor: t.surfaceInset, opacity: pressed ? state.pressedOpacity : 1 }]}
-            >
-              <Icon name={q.icon} size={20} color={t.primary} variant="Bulk" />
-              <Text style={[textVariants.smallStrong, { color: t.text }]}>{q.label}</Text>
-            </Pressable>
-          ))}
-        </View>
+      <Panel title="Ask Orty">
+        {ASK.map((q, i) => (
+          <AskRow
+            key={q.label}
+            icon={q.icon}
+            label={q.label}
+            last={i === ASK.length - 1}
+            disabled={!ready}
+            onPress={() => onAsk(q.ask)}
+          />
+        ))}
       </Panel>
 
       <Text style={[textVariants.caption, styles.footnote, { color: t.textTertiary }]}>
@@ -392,7 +412,51 @@ function Welcome({
   )
 }
 
-const IDLE_LEVEL = new Animated.Value(0)
+/** One flat row: a round well, one line, a chevron and a hairline. Used by For You and Ask Orty. */
+function AskRow({
+  icon,
+  label,
+  tone,
+  last,
+  disabled,
+  onPress,
+}: {
+  icon: IconName
+  label: string
+  tone?: { bg: string; fg: string }
+  last: boolean
+  disabled: boolean
+  onPress: () => void
+}) {
+  const t = useTheme()
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={`Ask Orty: ${label}`}
+      style={({ pressed }) => [
+        styles.askRow,
+        { backgroundColor: pressed ? t.surfacePressed : "transparent" },
+      ]}
+    >
+      <View style={[styles.well, { backgroundColor: tone?.bg ?? t.primary10 }]}>
+        <Icon name={icon} size={20} color={tone?.fg ?? t.primary} variant="Bold" />
+      </View>
+      <View
+        style={[
+          styles.askText,
+          !last && { borderBottomColor: t.divider, borderBottomWidth: StyleSheet.hairlineWidth },
+        ]}
+      >
+        <Text numberOfLines={2} style={[textVariants.bodyStrong, styles.flex, { color: t.text }]}>
+          {label}
+        </Text>
+        <Icon name="forward" size={16} color={t.textTertiary} />
+      </View>
+    </Pressable>
+  )
+}
 
 /** Mounted only when the person can see leads or quotations, so no one fetches what RLS would refuse. */
 function ForYou({
@@ -407,7 +471,9 @@ function ForYou({
   const t = useTheme()
   const enquiries = useCollection<EnquiryRow>("enquiries")
   const quotations = useCollection<QuotationRow>("quotations")
-  const loading = (access.enquiries || access.voice ? enquiries.loading : false) || (access.quotations ? quotations.loading : false)
+  const loading =
+    (access.enquiries || access.voice ? enquiries.loading : false) ||
+    (access.quotations ? quotations.loading : false)
   const rows = React.useMemo(
     () => forYouRows(attentionCounts({ enquiries: enquiries.items, quotations: quotations.items }, access)),
     [enquiries.items, quotations.items, access],
@@ -417,10 +483,10 @@ function ForYou({
     r.tone === "danger"
       ? { bg: t.dangerBg, fg: t.danger }
       : r.tone === "warning"
-        ? { bg: t.warningBg, fg: t.warning }
-        : r.tone === "primary"
-          ? { bg: t.primary10, fg: t.primary }
-          : { bg: t.surfaceInset, fg: t.textSecondary }
+      ? { bg: t.warningBg, fg: t.warning }
+      : r.tone === "primary"
+      ? { bg: t.primary10, fg: t.primary }
+      : { bg: t.surfaceInset, fg: t.textSecondary }
 
   return (
     <Panel title="For You">
@@ -431,40 +497,39 @@ function ForYou({
           ))}
         </View>
       ) : rows.length ? (
-        <View style={styles.forYouList}>
-          {rows.map((r) => {
+        <View>
+          {rows.map((r, i) => {
             const c = tone(r)
             return (
-              <Pressable
+              <AskRow
                 key={r.key}
-                onPress={() => onAsk(r.ask)}
+                icon={FOR_YOU_ICON[r.key]}
+                label={r.text}
+                tone={c}
+                last={i === rows.length - 1}
                 disabled={!ready}
-                accessibilityRole="button"
-                accessibilityLabel={`${r.text}. Ask Orty`}
-                style={({ pressed }) => [styles.forYouRow, { backgroundColor: t.surfaceInset, opacity: pressed ? state.pressedOpacity : 1 }]}
-              >
-                <View style={[styles.well, { backgroundColor: c.bg }]}>
-                  <Icon name={FOR_YOU_ICON[r.key]} size={18} color={c.fg} variant="Bulk" />
-                </View>
-                <Text style={[textVariants.smallStrong, styles.flex, { color: t.text }]}>{r.text}</Text>
-                <Icon name="forward" size={16} color={t.textFaint} />
-              </Pressable>
+                onPress={() => onAsk(r.ask)}
+              />
             )
           })}
           <Pressable
-            onPress={() => onAsk("Aaj mere liye kya pending hai? Poora briefing do.")}
+            onPress={() => onAsk("What is pending for me today? Give me the full briefing.")}
             disabled={!ready}
             accessibilityRole="button"
             style={({ pressed }) => [styles.fullBriefing, { opacity: pressed ? state.pressedOpacity : 1 }]}
           >
-            <Icon name="assistant" size={16} color={t.primary} variant="Bulk" />
-            <Text style={[textVariants.smallStrong, { color: t.primary }]}>Full briefing for today</Text>
+            <Text style={[textVariants.bodyStrong, { color: t.primary }]}>
+              {titleCase("Full briefing for today")}
+            </Text>
+            <Icon name="forward" size={16} color={t.primary} />
           </Pressable>
         </View>
       ) : (
         <View style={[styles.forYouRow, styles.forYouEmpty, { backgroundColor: t.surfaceInset }]}>
           <Icon name="tick" size={20} color={t.success} variant="Bulk" />
-          <Text style={[textVariants.small, styles.flex, { color: t.textSecondary }]}>Nothing waiting on you right now.</Text>
+          <Text style={[textVariants.small, styles.flex, { color: t.textSecondary }]}>
+            Nothing waiting on you right now.
+          </Text>
         </View>
       )}
     </Panel>
@@ -475,7 +540,17 @@ function ForYou({
 
 type Session = ReturnType<typeof useAnuSession>
 
-function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: string; reduced: boolean; onOpen: (card: SurfacedCard) => void }) {
+function Conversation({
+  anu,
+  first,
+  reduced,
+  onOpen,
+}: {
+  anu: Session
+  first: string
+  reduced: boolean
+  onOpen: (card: SurfacedCard) => void
+}) {
   const t = useTheme()
   const scroll = React.useRef<ScrollView>(null)
   // Follow the conversation unless the person has scrolled up to read.
@@ -483,14 +558,16 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
 
   const hint =
     anu.status === "connecting"
-      ? "Mic aur Orty ko jod rahe hain"
+      ? "Connecting your mic to Orty"
       : anu.status === "live"
-        ? anu.muted
-          ? "Mic off hai. Type karke poochiye."
-          : "Boliye, ya neeche type kijiye"
-        : anu.status === "ended"
-          ? `${clock(anu.seconds)} ki baat-cheet${foundCount(anu.turns) ? `, ${foundCount(anu.turns)} records mile` : ""}`
-          : ""
+      ? anu.muted
+        ? "Mic is off. Type your question."
+        : "Speak, or type below"
+      : anu.status === "ended"
+      ? `Talked for ${clock(anu.seconds)}${
+          foundCount(anu.turns) ? `, ${foundCount(anu.turns)} records found` : ""
+        }`
+      : ""
 
   return (
     <ScrollView
@@ -506,8 +583,14 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
       contentContainerStyle={styles.transcript}
     >
       <View style={styles.stage}>
-        <AnuFace size={60} status={anu.status} speaking={anu.speaking} micLevel={anu.micLevel} outLevel={anu.outLevel} />
-        {!!hint && <Text style={[textVariants.caption, { color: t.textSecondary }]}>{hint}</Text>}
+        <AnuFace
+          size={60}
+          status={anu.status}
+          speaking={anu.speaking}
+          micLevel={anu.micLevel}
+          outLevel={anu.outLevel}
+        />
+        {!!hint && <Text style={[textVariants.body, styles.centre, { color: t.textSecondary }]}>{hint}</Text>}
       </View>
 
       {anu.turns.map((turn) => (
@@ -518,16 +601,24 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
       {anu.thinking && anu.partial?.role !== "anu" && anu.status === "live" && <Thinking reduced={reduced} />}
       {anu.status === "live" && !anu.turns.length && !anu.partial && !anu.thinking && (
         <Text style={[textVariants.small, styles.centre, { color: t.textTertiary }]}>
-          Orty {first ? `${first} ji` : "aap"} ko greet kar rahi hai
+          Orty is greeting {first || "you"}
         </Text>
       )}
       {anu.status === "error" && (
         <View style={[styles.errorBox, { backgroundColor: t.dangerBg }]}>
           <Icon name="warning" size={18} color={t.danger} variant="Bulk" />
           <View style={styles.flex}>
-            <Text style={[textVariants.small, { color: t.dangerText }]}>{anu.error || "Orty abhi nahi mil payi. Phir se try kijiye."}</Text>
+            <Text style={[textVariants.small, { color: t.dangerText }]}>
+              {anu.error || "Could not reach Orty. Please try again."}
+            </Text>
             {anu.micDenied ? (
-              <Button label="Open settings" size="sm" variant="secondary" onPress={() => void Linking.openSettings()} style={styles.settingsBtn} />
+              <Button
+                label="Open settings"
+                size="sm"
+                variant="secondary"
+                onPress={() => void Linking.openSettings()}
+                style={styles.settingsBtn}
+              />
             ) : null}
           </View>
         </View>
@@ -536,7 +627,15 @@ function Conversation({ anu, first, reduced, onOpen }: { anu: Session; first: st
   )
 }
 
-function TurnView({ turn, reduced, onOpen }: { turn: Turn; reduced: boolean; onOpen: (card: SurfacedCard) => void }) {
+function TurnView({
+  turn,
+  reduced,
+  onOpen,
+}: {
+  turn: Turn
+  reduced: boolean
+  onOpen: (card: SurfacedCard) => void
+}) {
   if (turn.role === "user") return <UserBubble text={turn.text} typed={turn.typed} />
   if (turn.role === "anu") return <AnuLine text={turn.text} />
   return <ToolStep turn={turn} reduced={reduced} onOpen={onOpen} />
@@ -560,13 +659,25 @@ function AnuLine({ text, partial }: { text: string; partial?: boolean }) {
   const t = useTheme()
   return (
     <View style={styles.anuRow} accessibilityLabel={`Orty: ${text}`}>
-      <Image source={PHOTO} style={styles.anuAvatar} accessible={false} />
-      <Text style={[textVariants.body, styles.flex, { color: partial ? t.textSecondary : t.text }]}>{text}</Text>
+      <View style={styles.anuAvatar}>
+        <OrtyDisc size={26} hole={t.background} />
+      </View>
+      <Text style={[textVariants.body, styles.flex, { color: partial ? t.textSecondary : t.text }]}>
+        {text}
+      </Text>
     </View>
   )
 }
 
-function ToolStep({ turn, reduced, onOpen }: { turn: Turn; reduced: boolean; onOpen: (card: SurfacedCard) => void }) {
+function ToolStep({
+  turn,
+  reduced,
+  onOpen,
+}: {
+  turn: Turn
+  reduced: boolean
+  onOpen: (card: SurfacedCard) => void
+}) {
   const t = useTheme()
   const [expanded, setExpanded] = React.useState(false)
   const cards = turn.cards || []
@@ -576,10 +687,16 @@ function ToolStep({ turn, reduced, onOpen }: { turn: Turn; reduced: boolean; onO
   return (
     <View style={styles.step}>
       <View style={styles.stepHead}>
-        <Icon name={TOOL_ICON[turn.tool || ""] || "search"} size={14} color={turn.failed ? t.danger : t.textTertiary} />
+        <Icon
+          name={TOOL_ICON[turn.tool || ""] || "search"}
+          size={14}
+          color={turn.failed ? t.danger : t.textTertiary}
+        />
         <Text style={[textVariants.caption, styles.flex, { color: ink }]}>
           {turn.text}
-          {typeof turn.count === "number" && <Text style={{ color: t.textTertiary }}> · {turn.count} found</Text>}
+          {typeof turn.count === "number" && (
+            <Text style={{ color: t.textTertiary }}> · {turn.count} found</Text>
+          )}
         </Text>
       </View>
 
@@ -613,12 +730,25 @@ function ToolStep({ turn, reduced, onOpen }: { turn: Turn; reduced: boolean; onO
               </View>
               <View style={styles.flex}>
                 <View style={styles.cardTitleRow}>
-                  <Text numberOfLines={1} style={[textVariants.smallStrong, styles.shrink, { color: t.text }]}>
+                  <Text
+                    numberOfLines={1}
+                    style={[textVariants.smallStrong, styles.shrink, { color: t.text }]}
+                  >
                     {card.title}
                   </Text>
                   {!!card.flag && (
-                    <View style={[styles.flag, { backgroundColor: card.flag === "support" ? t.tones.rose.bg : t.tones.amber.bg }]}>
-                      <Text style={[textVariants.badgeText, { color: card.flag === "support" ? t.tones.rose.fg : t.tones.amber.fg }]}>
+                    <View
+                      style={[
+                        styles.flag,
+                        { backgroundColor: card.flag === "support" ? t.tones.rose.bg : t.tones.amber.bg },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          textVariants.badgeText,
+                          { color: card.flag === "support" ? t.tones.rose.fg : t.tones.amber.fg },
+                        ]}
+                      >
                         {card.flag === "support" ? "Support" : "Urgent"}
                       </Text>
                     </View>
@@ -640,9 +770,14 @@ function ToolStep({ turn, reduced, onOpen }: { turn: Turn; reduced: boolean; onO
                 setExpanded((e) => !e)
               }}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.more, { borderTopColor: t.divider, opacity: pressed ? state.pressedOpacity : 1 }]}
+              style={({ pressed }) => [
+                styles.more,
+                { borderTopColor: t.divider, opacity: pressed ? state.pressedOpacity : 1 },
+              ]}
             >
-              <Text style={[textVariants.captionStrong, { color: t.primary }]}>{expanded ? "Show fewer" : `Show ${cards.length - 3} more`}</Text>
+              <Text style={[textVariants.captionStrong, { color: t.primary }]}>
+                {expanded ? "Show fewer" : `Show ${cards.length - 3} more`}
+              </Text>
             </Pressable>
           )}
         </View>
@@ -657,7 +792,9 @@ function Thinking({ reduced }: { reduced: boolean }) {
   const v = React.useRef(new Animated.Value(0)).current
   React.useEffect(() => {
     if (reduced) return
-    const loop = Animated.loop(Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.linear, useNativeDriver: true }))
+    const loop = Animated.loop(
+      Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.linear, useNativeDriver: true }),
+    )
     loop.start()
     return () => loop.stop()
   }, [v, reduced])
@@ -671,7 +808,9 @@ function Thinking({ reduced }: { reduced: boolean }) {
               styles.dot,
               {
                 backgroundColor: t.primary,
-                opacity: reduced ? 0.6 : v.interpolate({ inputRange: [0, (i + 0.5) / 3, 1], outputRange: [0.25, 1, 0.25] }),
+                opacity: reduced
+                  ? 0.6
+                  : v.interpolate({ inputRange: [0, (i + 0.5) / 3, 1], outputRange: [0.25, 1, 0.25] }),
               },
             ]}
           />
@@ -691,6 +830,7 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
   const live = anu.status === "live"
   const inCall = connecting || live
   const hasText = !!text.trim()
+  const [focused, setFocused] = React.useState(false)
 
   const submit = () => {
     const words = text.trim()
@@ -709,11 +849,25 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
   const placeholder = connecting ? "Connecting" : live ? "Type instead of speaking" : "Type a question"
 
   return (
-    <View style={[styles.composer, { borderTopColor: t.divider, backgroundColor: t.background, paddingBottom: bottom }]}>
-      <View style={[styles.inputRow, { backgroundColor: t.fieldBg }]}>
+    <View
+      style={[
+        styles.composer,
+        { borderTopColor: t.divider, backgroundColor: t.background, paddingBottom: bottom },
+      ]}
+    >
+      <View
+        style={[
+          styles.inputRow,
+          focused
+            ? { backgroundColor: t.background, borderColor: t.text }
+            : { backgroundColor: t.fieldBg, borderColor: t.borderStrong },
+        ]}
+      >
         <TextInput
           value={text}
           onChangeText={setText}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           placeholder={placeholder}
           placeholderTextColor={t.textTertiary}
           editable={!connecting}
@@ -733,7 +887,10 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
             disabled={connecting}
             accessibilityRole="button"
             accessibilityLabel="Send"
-            style={({ pressed }) => [styles.send, { backgroundColor: t.primary, opacity: pressed ? state.pressedOpacity : 1 }]}
+            style={({ pressed }) => [
+              styles.send,
+              { backgroundColor: t.primary, opacity: pressed ? state.pressedOpacity : 1 },
+            ]}
           >
             <Icon name="send" size={18} color={t.textOnPrimary} variant="Bold" />
           </Pressable>
@@ -754,7 +911,11 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
           >
             <Icon name="voice" size={18} color={t.textOnPrimary} variant="Bold" />
             <Text style={[styles.talkText, { color: t.textOnPrimary }]}>
-              {anu.status === "ended" ? "Talk again" : anu.status === "error" && !anu.micDenied ? "Try again" : "Talk"}
+              {anu.status === "ended"
+                ? "Talk Again"
+                : anu.status === "error" && !anu.micDenied
+                ? "Try Again"
+                : "Talk"}
             </Text>
           </Pressable>
         ) : null}
@@ -774,11 +935,21 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
             // Light blue while the mic is open, light red while muted, so a closed mic cannot be missed.
             style={({ pressed }) => [
               styles.pill,
-              { backgroundColor: anu.muted ? t.dangerBg : t.infoBg, opacity: !live ? 0.5 : pressed ? state.pressedOpacity : 1 },
+              {
+                backgroundColor: anu.muted ? t.dangerBg : t.infoBg,
+                opacity: !live ? 0.5 : pressed ? state.pressedOpacity : 1,
+              },
             ]}
           >
-            <Icon name={anu.muted ? "voiceOff" : "voice"} size={18} color={anu.muted ? t.danger : t.info} variant="Bold" />
-            <Text style={[styles.pillText, { color: anu.muted ? t.dangerText : t.infoText }]}>{anu.muted ? "Unmute" : "Mute"}</Text>
+            <Icon
+              name={anu.muted ? "voiceOff" : "voice"}
+              size={18}
+              color={anu.muted ? t.danger : t.info}
+              variant="Bold"
+            />
+            <Text style={[styles.pillText, { color: anu.muted ? t.dangerText : t.infoText }]}>
+              {anu.muted ? "Unmute" : "Mute"}
+            </Text>
           </Pressable>
           {/* NOT a red hang-up: this is an assistant, not a phone call. A quiet
               dark Done finishes the conversation the way closing a sheet does. */}
@@ -789,7 +960,10 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
             }}
             accessibilityRole="button"
             accessibilityLabel="Done, finish talking to Orty"
-            style={({ pressed }) => [styles.pill, { backgroundColor: t.text, opacity: pressed ? state.pressedOpacity : 1 }]}
+            style={({ pressed }) => [
+              styles.pill,
+              { backgroundColor: t.text, opacity: pressed ? state.pressedOpacity : 1 },
+            ]}
           >
             <Icon name="tick" size={18} color={t.background} variant="Bold" />
             <Text style={[styles.pillText, { color: t.background }]}>Done</Text>
@@ -798,8 +972,12 @@ function Composer({ anu, bottom }: { anu: Session; bottom: number }) {
       )}
 
       {anu.status === "ended" && (
-        <Pressable onPress={anu.reset} accessibilityRole="button" style={({ pressed }) => [styles.reset, { opacity: pressed ? state.pressedOpacity : 1 }]}>
-          <Text style={[textVariants.captionStrong, { color: t.primary }]}>Nayi shuruaat</Text>
+        <Pressable
+          onPress={anu.reset}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.reset, { opacity: pressed ? state.pressedOpacity : 1 }]}
+        >
+          <Text style={[textVariants.captionStrong, { color: t.primary }]}>{titleCase("Start over")}</Text>
         </Pressable>
       )}
     </View>
@@ -812,36 +990,90 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   centre: { textAlign: "center" },
   engine: { position: "absolute", width: 1, height: 1, opacity: 0, left: -10, top: -10 },
-  bar: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.sm, height: 56, borderBottomWidth: StyleSheet.hairlineWidth },
-  barCentre: { flex: 1, alignItems: "center" },
-  titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  barTitle: { fontSize: 16, lineHeight: 21, fontFamily: font.semibold },
+  bar: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: spacing.sm,
+    height: 64,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  closeWell: { width: 40, height: 40, borderRadius: 20, overflow: "hidden", marginLeft: 12 },
+  barText: { flex: 1, marginLeft: spacing.sm },
+  barTitle: { fontSize: 18, lineHeight: 24, fontFamily: font.semibold },
   statusRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   liveDot: { width: 7, height: 7, borderRadius: 4 },
-  clock: { minWidth: 56, height: 30, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginRight: spacing.xs },
+  clock: {
+    minWidth: 56,
+    height: 30,
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: spacing.sm,
+  },
   clockText: { fontSize: 13, fontFamily: font.semibold, fontVariant: ["lining-nums"] },
   body: { flex: 1 },
 
   welcome: { paddingBottom: spacing.lg },
-  hero: { alignItems: "center", paddingHorizontal: gutter, paddingBottom: spacing.lg },
-  hello: { fontSize: 26, lineHeight: 34, fontFamily: font.bold, textAlign: "center", marginTop: -spacing.sm },
-  helloSub: { marginTop: spacing.xs, textAlign: "center", maxWidth: 320 },
+  hero: {
+    alignItems: "flex-start",
+    paddingHorizontal: gutter,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+  },
+  hello: { fontSize: 24, lineHeight: 32, fontFamily: font.bold, marginTop: spacing.md },
+  helloSub: { marginTop: spacing.xs },
   forYouList: { paddingHorizontal: gutter, paddingBottom: spacing.md, gap: spacing.sm },
-  forYouRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 12, paddingVertical: 10, borderRadius: radius.md },
+  forYouRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    borderRadius: radius.md,
+  },
   forYouEmpty: { marginHorizontal: gutter, marginBottom: spacing.md },
   skeletonRow: { height: 52, borderRadius: radius.md },
-  fullBriefing: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, height: 40 },
+  fullBriefing: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    height: 52,
+    paddingHorizontal: gutter,
+  },
+  askRow: { flexDirection: "row", alignItems: "center", paddingLeft: gutter, gap: 14 },
+  askText: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 64,
+    paddingRight: gutter,
+  },
   well: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  tile: { flexGrow: 1, flexBasis: "45%", minHeight: 76, padding: 12, borderRadius: radius.md, justifyContent: "space-between", gap: spacing.sm },
-  footnote: { textAlign: "center", paddingHorizontal: gutter, paddingTop: spacing.md },
+  tile: {
+    flexGrow: 1,
+    flexBasis: "45%",
+    minHeight: 76,
+    padding: 12,
+    borderRadius: radius.md,
+    justifyContent: "space-between",
+    gap: spacing.sm,
+  },
+  footnote: { paddingHorizontal: gutter, paddingTop: spacing.lg },
 
   transcript: { paddingHorizontal: gutter, paddingBottom: spacing.lg, gap: spacing.md },
-  stage: { alignItems: "center", paddingTop: spacing.xs, gap: 2 },
+  stage: { alignItems: "center", paddingTop: spacing.md, paddingBottom: spacing.sm, gap: spacing.xs },
   userRow: { flexDirection: "row", justifyContent: "flex-end" },
-  userBubble: { maxWidth: "85%", borderRadius: 18, borderBottomRightRadius: 6, paddingHorizontal: 14, paddingVertical: 8 },
+  userBubble: {
+    maxWidth: "85%",
+    borderRadius: 18,
+    borderBottomRightRadius: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
   anuRow: { flexDirection: "row", gap: 10, alignItems: "flex-start" },
-  anuAvatar: { width: 26, height: 26, borderRadius: 13, marginTop: 1 },
+  anuAvatar: { width: 26, height: 26, marginTop: 1 },
   step: { paddingLeft: 36, gap: spacing.sm },
   stepHead: { flexDirection: "row", alignItems: "center", gap: 6 },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
@@ -858,19 +1090,54 @@ const styles = StyleSheet.create({
   settingsBtn: { marginTop: spacing.sm },
   errorBox: { flexDirection: "row", alignItems: "flex-start", gap: 10, padding: 12, borderRadius: radius.md },
 
-  pending: { paddingHorizontal: gutter, paddingVertical: 12, borderTopWidth: StyleSheet.hairlineWidth, gap: 12 },
+  pending: {
+    paddingHorizontal: gutter,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    gap: 12,
+  },
   pendingHead: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   pendingWell: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   pendingActions: { flexDirection: "row", gap: spacing.sm },
 
   composer: { paddingHorizontal: gutter, paddingTop: 10, borderTopWidth: StyleSheet.hairlineWidth, gap: 10 },
-  inputRow: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 56, borderRadius: 28, paddingLeft: 18, paddingRight: 4 },
-  input: { flex: 1, minWidth: 0, fontSize: 15, fontFamily: font.regular, paddingVertical: Platform.OS === "ios" ? 14 : 8 },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 52,
+    borderWidth: 1.5,
+    borderRadius: 26,
+    paddingLeft: 18,
+    paddingRight: 3,
+  },
+  input: {
+    flex: 1,
+    minWidth: 0,
+    fontSize: 15,
+    fontFamily: font.regular,
+    paddingVertical: Platform.OS === "ios" ? 14 : 8,
+  },
   send: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
-  talk: { flexDirection: "row", alignItems: "center", gap: 6, height: 48, paddingHorizontal: 18, borderRadius: 24 },
+  talk: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    height: 42,
+    paddingHorizontal: 18,
+    borderRadius: 21,
+  },
   talkText: { fontSize: 14, fontFamily: font.semibold },
   controls: { flexDirection: "row", gap: spacing.sm },
-  pill: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, height: 48, borderRadius: 24 },
+  pill: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    height: 44,
+    borderRadius: 22,
+  },
   pillText: { fontSize: 15, fontFamily: font.semibold },
   reset: { alignSelf: "center", paddingVertical: 4 },
 })

@@ -1,7 +1,8 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
-import { relativeTime, formatCurrency } from "@/domain/format"
+import { relativeTime } from "@/domain/format"
 import type { AppNotification } from "@/domain/notifications"
 import { useNotifications } from "@/features/notifications/useNotifications"
 import { feedback } from "@/lib/feedback"
@@ -13,16 +14,16 @@ import { gutter, radius, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
 import {
   AppScreen,
-  Chip,
   DataNotice,
   EmptyState,
   Icon,
   IconButton,
   ListRefreshControl,
   RowSeparator,
-  SegmentedControl,
   SkeletonList,
 } from "@/ui"
+import CountChips from "@/ui/CountChips"
+import MainHeader from "@/ui/MainHeader"
 
 /**
  * Everything that happened while the rep was doing something else.
@@ -47,11 +48,6 @@ import {
 
 type FeedView = "all" | "unread"
 
-const VIEWS: { key: FeedView; label: string }[] = [
-  { key: "all", label: "All" },
-  { key: "unread", label: "Unread" },
-]
-
 export default function NotificationsScreen({ navigation }: StackScreenProps<"Notifications">) {
   const t = useTheme()
   const { active, unread, loading, refreshing, error, reload, isRead } = useNotifications()
@@ -59,6 +55,11 @@ export default function NotificationsScreen({ navigation }: StackScreenProps<"No
   const [view, setView] = React.useState<FeedView>("all")
 
   const data = view === "unread" ? unread : active
+  const [chipsBottom, setChipsBottom] = React.useState(0)
+  const chips = [
+    { key: "all" as FeedView, label: "All", count: active.length },
+    { key: "unread" as FeedView, label: "Unread", count: unread.length },
+  ]
 
   const open = (item: AppNotification) => {
     feedback.tap()
@@ -73,33 +74,42 @@ export default function NotificationsScreen({ navigation }: StackScreenProps<"No
         loading
           ? "Loading…"
           : prefs.enabled
-            ? `${unread.length} unread of ${active.length}`
-            : "Muted. Nothing will be announced"
+          ? `${unread.length} unread of ${active.length}`
+          : "Muted. Nothing will be announced"
       }
-      back
-      onBack={() => navigation.goBack()}
       inTabs={false}
-      headerRight={
-        <View style={styles.headerActions}>
-          <IconButton
-            name="tick"
-            accessibilityLabel="Mark all as read"
-            disabled={!unread.length}
-            onPress={() => {
-              feedback.select()
-              markAllRead(active.map((n) => n.id))
-              // Clearing the list clears the shade with it: leaving twelve
-              // notifications behind a zeroed bell is the state every inbox
-              // gets wrong.
-              void dismissAll()
-            }}
-          />
-          <IconButton
-            name="settings"
-            accessibilityLabel="Notification settings"
-            onPress={() => navigation.navigate("NotificationSettings")}
-          />
-        </View>
+      stickyKey={view}
+      stickyThreshold={chipsBottom}
+      stickyQuickReturn
+      stickyBar={loading ? null : <CountChips options={chips} value={view} onChange={setView} />}
+      bar={
+        <MainHeader
+          title="Notifications"
+          onBack={() => navigation.goBack()}
+          rule={false}
+          right={
+            <View style={styles.headerActions}>
+              <IconButton
+                name="tick"
+                accessibilityLabel="Mark all as read"
+                disabled={!unread.length}
+                onPress={() => {
+                  feedback.select()
+                  markAllRead(active.map((n) => n.id))
+                  // Clearing the list clears the shade with it: leaving twelve
+                  // notifications behind a zeroed bell is the state every inbox
+                  // gets wrong.
+                  void dismissAll()
+                }}
+              />
+              <IconButton
+                name="settings"
+                accessibilityLabel="Notification settings"
+                onPress={() => navigation.navigate("NotificationSettings")}
+              />
+            </View>
+          }
+        />
       }
       list={{
         data: loading ? [] : data,
@@ -112,29 +122,27 @@ export default function NotificationsScreen({ navigation }: StackScreenProps<"No
         ) : error && !active.length ? (
           <EmptyState
             icon="warning"
-            title="Could not load notifications"
+            title="Could Not Load Notifications"
             hint={error}
-            actionLabel="Try again"
+            actionLabel="Try Again"
             onAction={() => void reload()}
           />
         ) : (
           <EmptyState
             icon="bell"
-            title={view === "unread" ? "Nothing unread" : "You are all caught up"}
-            hint="New enquiries, Orty's voice leads and quotations about to expire land here."
+            title={view === "unread" ? "Nothing Unread" : "You Are All Caught Up"}
+            hint="New leads, voice calls and expiring quotes show up here."
           />
         ),
         renderItem: ({ item }: { item: unknown }) => {
           const n = item as AppNotification
-          return (
-            <NotificationCard item={n} read={isRead(n.id)} onOpen={() => open(n)} />
-          )
+          return <NotificationCard item={n} read={isRead(n.id)} onOpen={() => open(n)} />
         },
       }}
     >
       <DataNotice error={error} onRetry={() => void reload()} />
-      <View style={styles.segments}>
-        <SegmentedControl options={VIEWS} value={view} onChange={setView} />
+      <View onLayout={(e) => setChipsBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
+        {loading ? null : <CountChips options={chips} value={view} onChange={setView} />}
       </View>
       {!prefs.enabled && (
         <Pressable
@@ -143,8 +151,7 @@ export default function NotificationsScreen({ navigation }: StackScreenProps<"No
         >
           <Icon name="bell" size={18} color={t.warning} variant="Bulk" />
           <Text style={[textVariants.small, { color: t.warningText, flex: 1 }]}>
-            Notifications are muted. These leads are still listed here, but the phone will not
-            announce them.
+            Muted. Leads still appear here, but the phone stays quiet.
           </Text>
         </Pressable>
       )}
@@ -188,12 +195,21 @@ function NotificationCard({
         </View>
 
         <View style={styles.headBody}>
-          <Text numberOfLines={2} style={[textVariants.listTitle, { color: t.text }]}>
+          <Text
+            numberOfLines={2}
+            style={[read ? textVariants.listTitle : textVariants.bodyStrong, { color: t.text }]}
+          >
             {item.title}
           </Text>
-          <Text numberOfLines={1} style={[textVariants.caption, { color: t.textTertiary, marginTop: 2 }]}>
-            {relativeTime(item.when)} · {item.module}
-            {item.urgent ? " · Needs attention" : ""}
+          {!!item.body && (
+            <Text numberOfLines={1} style={[textVariants.small, { color: t.textSecondary, marginTop: 2 }]}>
+              {item.body}
+            </Text>
+          )}
+          <Text numberOfLines={1} style={[textVariants.caption, { color: t.textTertiary, marginTop: 4 }]}>
+            {[relativeTime(item.when), item.module, item.urgent ? "Needs attention" : ""]
+              .filter(Boolean)
+              .join(" · ")}
           </Text>
         </View>
 
@@ -205,43 +221,15 @@ function NotificationCard({
           onPress={() => markRead(item.id, !read)}
           style={styles.dotSlot}
         >
-          <View
-            style={[
-              styles.dot,
-              read
-                ? { backgroundColor: "transparent", borderWidth: 1, borderColor: t.border }
-                : { backgroundColor: t.primary },
-            ]}
-          />
+          <View style={[styles.dot, { backgroundColor: read ? "transparent" : t.primary }]} />
         </Pressable>
       </View>
-
-      <Text style={[textVariants.small, { color: t.textSecondary, marginTop: spacing.xs }]}>
-        {item.body}
-      </Text>
-
-      {item.value != null && (
-        <View style={[styles.amount, { backgroundColor: t.surfaceInset }]}>
-          <Text style={[textVariants.caption, { color: t.textTertiary }]}>Quote value</Text>
-          <Text style={[textVariants.amount, { color: t.text }]}>{formatCurrency(item.value)}</Text>
-        </View>
-      )}
-
-      {item.facts.length > 0 && (
-        <View style={styles.facts}>
-          {item.facts.map((f) => (
-            <Chip key={f} label={f} small />
-          ))}
-        </View>
-      )}
-
     </Pressable>
   )
 }
 
 const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center" },
-  segments: { paddingHorizontal: gutter, marginBottom: spacing.sm },
   muted: {
     flexDirection: "row",
     alignItems: "center",
@@ -268,11 +256,4 @@ const styles = StyleSheet.create({
   },
   dotSlot: { paddingLeft: spacing.sm, paddingTop: 4 },
   dot: { width: 9, height: 9, borderRadius: 5 },
-  amount: {
-    marginTop: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-  },
-  facts: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: spacing.sm },
 })

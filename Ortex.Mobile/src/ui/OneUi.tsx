@@ -1,5 +1,7 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
+import { titleCase } from "@/lib/titleCase"
+import { StyleSheet, Text, type StyleProp, type TextStyle, type ViewStyle } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -97,7 +99,7 @@ export function SubHeader({
   return (
     <View style={[styles.sub, flush && styles.subFlush]}>
       <Text accessibilityRole="header" style={[styles.subText, { color: t.text }, titleStyle]}>
-        {title}
+        {titleCase(title)}
       </Text>
       {action && onAction ? (
         <Pressable
@@ -164,7 +166,10 @@ export function Tag({
     <View style={[styles.tag, pill && styles.tagPill, { backgroundColor: tint.bg }]}>
       {dot ? <View style={[styles.tagDot, { backgroundColor: tint.solid }]} /> : null}
       {icon ? <Icon name={icon} size={12} color={tint.fg} /> : null}
-      <Text maxFontSizeMultiplier={1.3} style={[styles.tagText, pill && styles.tagTextPill, { color: tint.fg }]}>
+      <Text
+        maxFontSizeMultiplier={1.3}
+        style={[styles.tagText, pill && styles.tagTextPill, { color: tint.fg }]}
+      >
         {pill ? label.toUpperCase() : label}
       </Text>
     </View>
@@ -213,7 +218,10 @@ export function CardRow({
           {title}
         </Text>
         {meta ? (
-          <Text numberOfLines={1} style={[styles.rowSub, { color: t.textSecondary, fontFamily: fontFamily.medium }]}>
+          <Text
+            numberOfLines={1}
+            style={[styles.rowSub, { color: t.textSecondary, fontFamily: fontFamily.medium }]}
+          >
             {meta}
           </Text>
         ) : null}
@@ -243,7 +251,9 @@ export function CardRow({
         onPress()
       }}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? [title, subtitle, tagLabel(trailing)].filter(Boolean).join(", ")}
+      accessibilityLabel={
+        accessibilityLabel ?? [title, subtitle, tagLabel(trailing)].filter(Boolean).join(", ")
+      }
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
     >
       {body}
@@ -290,7 +300,13 @@ const styles = StyleSheet.create({
     borderRadius: ONE_UI.radius,
   },
   padded: { padding: 16 },
-  sub: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
+  sub: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 8,
+  },
   subFlush: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
   subText: { flex: 1, fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   subAction: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 18 },
@@ -345,7 +361,7 @@ export function CardPanel({
     <Card style={[panelStyles.card, style]}>
       {title || action ? (
         <View style={panelStyles.head}>
-          {title ? <Text style={[panelStyles.title, { color: t.text }]}>{title}</Text> : null}
+          {title ? <Text style={[panelStyles.title, { color: t.text }]}>{titleCase(title)}</Text> : null}
           {meta ? <Text style={[panelStyles.meta, { color: t.textTertiary }]}>{meta}</Text> : null}
           <View style={panelStyles.flex} />
           {action}

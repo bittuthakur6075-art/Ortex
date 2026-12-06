@@ -1,14 +1,16 @@
 import React from "react"
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
-import { daysUntil, formatCurrency, formatDate } from "@/domain/format"
+import { daysUntil, formatCurrency, formatDate, formatNumber, relativeTime } from "@/domain/format"
 import { stateLabel } from "@/domain/gstStates"
 import { LOST_REASONS, QUOTATION_STATUS, statusMeta, type Quotation } from "@/domain/schema"
 import { useSettings } from "@/hooks/useSettings"
-import CompanyChip from "@/ui/CompanyChip"
+import MainHeader from "@/ui/MainHeader"
+import { Fact, FactList } from "@/features/leads/leadUi"
 import { callNumber, prettyPhone, whatsapp } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
 import {
@@ -23,11 +25,21 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import type { StatusTone } from "@/theme/theme"
-import { border, gutter, size as sizes, spacing } from "@/theme/tokens"
+import { gutter, size as sizes, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import { Button, Dialog, Icon, IconButton, OptionSheet, PopupMenu, RecordActivityPanel, ScreenLoader, useToast } from "@/ui"
+import {
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  OptionSheet,
+  PanelBand,
+  PopupMenu,
+  RecordActivityPanel,
+  ScreenLoader,
+  useToast,
+} from "@/ui"
 import ActionButton from "@/ui/ActionButton"
-import type { IconName } from "@/ui/Icon"
 import { isAdmin } from "@/domain/modules"
 
 /**
@@ -63,8 +75,6 @@ import { isAdmin } from "@/domain/modules"
 
 /** A quote inside this many days of expiry is worth flagging before it lapses. */
 const EXPIRING_SOON = 3
-/** Scroll distance over which the compact header title takes over from the hero. */
-const TITLE_HANDOVER = 90
 
 export default function QuotationDetailScreen({ route, navigation }: StackScreenProps<"QuotationDetail">) {
   const t = useTheme()
@@ -99,7 +109,6 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   const [askSent, setAskSent] = React.useState<null | "whatsapp" | "sheet">(null)
   const [deleting, setDeleting] = React.useState(false)
   const [sharing, setSharing] = React.useState(false)
-  const scrollY = React.useRef(new Animated.Value(0)).current
 
   const load = React.useCallback(async () => {
     try {
@@ -199,8 +208,8 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   if (loading || (doc && settingsLoading)) {
     return (
       <View style={[styles.root, { backgroundColor: t.surface }]}>
-        <View style={[styles.head, { paddingTop: insets.top, height: insets.top + sizes.appBar }]}>
-          <IconButton name="back" onPress={() => navigation.goBack()} accessibilityLabel="Back" />
+        <View style={{ paddingTop: insets.top }}>
+          <MainHeader title="Quotation" onBack={() => navigation.goBack()} />
         </View>
         <ScreenLoader label="Loading quotation" />
       </View>
@@ -221,6 +230,9 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   }
 
   const totals = doc.totals
+  const rates = Array.from(new Set((doc.lines || []).map((l) => Number(l.gstRate) || 0)))
+  const rateNote = rates.length === 1 && rates[0] ? ` · ${rates[0]}%` : ""
+  const halfNote = rates.length === 1 && rates[0] ? ` · ${rates[0] / 2}%` : ""
   const phone = doc.customer?.phone
   const hasPhone = !!String(phone || "").replace(/\D/g, "")
   const lines = doc.lines || []
@@ -232,80 +244,65 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
     doc.number
   } for ${formatCurrency(totals?.grandTotal || 0)}. ${settings.company.name}`
 
-  // Both header layers ride one scroll value, so the rule and the title can never
-  // disagree about whether the hero has left the screen.
-  const headerShift = scrollY.interpolate({
-    inputRange: [TITLE_HANDOVER * 0.4, TITLE_HANDOVER],
-    outputRange: [0, 1],
-    extrapolate: "clamp",
-  })
-
   return (
     <View style={[styles.root, { backgroundColor: t.surface }]}>
-      <View style={[styles.head, { paddingTop: insets.top, height: insets.top + sizes.appBar }]}>
-        <IconButton name="back" onPress={() => navigation.goBack()} accessibilityLabel="Back" />
-        <Animated.Text numberOfLines={1} style={[styles.headTitle, { color: t.text, opacity: headerShift }]}>
-          {who}
-        </Animated.Text>
-        <IconButton
-          name="edit"
-          onPress={() => navigation.navigate("QuotationEditor", { id: doc.id })}
-          accessibilityLabel="Edit quotation"
-        />
-        <IconButton
-          name="more"
-          onPress={() => {
-            feedback.tap()
-            setMenuOpen(true)
-          }}
-          accessibilityLabel="More actions"
-        />
-        <Animated.View
-          pointerEvents="none"
-          // Always drawn: the page under this bar is white, and a white bar over
-          // a white page has no edge without the divider hairline.
-          style={[styles.headRule, { backgroundColor: t.divider }]}
+      <View style={{ backgroundColor: t.surface, paddingTop: insets.top }}>
+        <MainHeader
+          title="Quotation"
+          onBack={() => navigation.goBack()}
+          right={
+            <>
+              <IconButton
+                name="edit"
+                onPress={() => navigation.navigate("QuotationEditor", { id: doc.id })}
+                accessibilityLabel="Edit quotation"
+              />
+              <IconButton
+                name="more"
+                style={styles.moreRotated}
+                onPress={() => {
+                  feedback.tap()
+                  setMenuOpen(true)
+                }}
+                accessibilityLabel="More actions"
+              />
+            </>
+          }
         />
       </View>
 
-      <Animated.ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 116 }]}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-        })}
-        scrollEventThrottle={16}
-      >
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 116 }]}>
         {/* The head block is loose content on a full-bleed page, so it carries
             the gutter itself. */}
         <View style={styles.pageBlock}>
           {/* WHO it is for, WHAT it is worth, and whether it is still live — the
             three things asked before anything is tapped. */}
-          <Text style={[styles.eyebrow, { color: t.textTertiary }]}>
-            {doc.number} · Issued {formatDate(doc.issueDate)}
-          </Text>
-          <CompanyChip companyId={doc.companyId} style={styles.companyChip} />
           <Text style={[styles.who, { color: t.text }]}>{who}</Text>
-          {!!(doc.customer?.company && doc.customer?.name) && (
-            <Text style={[styles.whoSub, { color: t.textSecondary }]}>{doc.customer.name}</Text>
+          <Text style={[styles.meta, { color: t.textTertiary }]}>{doc.number}</Text>
+          {(hasPhone || (doc.customer?.company && doc.customer?.name)) && (
+            <View style={styles.contactRow}>
+              {!!(doc.customer?.company && doc.customer?.name) && (
+                <Text style={[styles.whoSub, { color: t.textSecondary }]}>{doc.customer.name}</Text>
+              )}
+              {hasPhone && (
+                <Pressable
+                  onPress={() => void callNumber(phone)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Call ${prettyPhone(phone)}`}
+                  style={({ pressed }) => [styles.whoPhoneRow, { opacity: pressed ? 0.6 : 1 }]}
+                >
+                  <Icon name="call" size={14} color={t.primary} variant="Bulk" />
+                  <Text style={[styles.whoPhone, { color: t.primary }]}>{prettyPhone(phone)}</Text>
+                </Pressable>
+              )}
+            </View>
           )}
-          {/* The number sits WITH the name rather than only in Bill to: it is who
-            you are about to ring, not a tax detail, and it should not need a
-            scroll past the totals to find. Tapping it dials. */}
-          {hasPhone && (
-            <Pressable
-              onPress={() => void callNumber(phone)}
-              accessibilityRole="button"
-              accessibilityLabel={`Call ${prettyPhone(phone)}`}
-              style={({ pressed }) => [styles.whoPhoneRow, { opacity: pressed ? 0.6 : 1 }]}
-            >
-              <Icon name="call" size={14} color={t.primary} variant="Bulk" />
-              <Text style={[styles.whoPhone, { color: t.primary }]}>{prettyPhone(phone)}</Text>
-            </Pressable>
-          )}
-          <Text style={[styles.amount, { color: t.text }]}>{formatCurrency(totals?.grandTotal || 0)}</Text>
-          <Text style={[styles.amountNote, { color: t.textTertiary }]}>
-            {totals?.interState ? "Inclusive of IGST" : "Inclusive of CGST + SGST"}
-          </Text>
+          <View style={styles.amountRow}>
+            <Text style={[styles.amount, { color: t.text }]}>{formatCurrency(totals?.grandTotal || 0)}</Text>
+            <Text style={[styles.amountNote, { color: t.textTertiary }]}>
+              {totals?.interState ? "incl. IGST" : "incl. CGST + SGST"}
+            </Text>
+          </View>
 
           <View style={styles.pills}>
             {/* The status pill IS the status picker. */}
@@ -324,10 +321,23 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
               <Text style={[styles.pillText, { color: t.tones[status.tone].fg }]}>{status.label}</Text>
               <Icon name="down" size={14} color={t.tones[status.tone].fg} />
             </Pressable>
+          </View>
 
-            <View style={[styles.pill, { backgroundColor: t.tones[validity.tone].bg }]}>
-              <Icon name="clock" size={13} color={t.tones[validity.tone].fg} variant="Bulk" />
-              <Text style={[styles.pillText, { color: t.tones[validity.tone].fg }]}>{validity.label}</Text>
+          <View style={[styles.dates, { borderColor: t.divider }]}>
+            <View style={styles.dateCol}>
+              <Text style={[styles.dateLabel, { color: t.textTertiary }]}>ISSUED</Text>
+              <Text style={[styles.dateValue, { color: t.text }]}>{formatDate(doc.issueDate)}</Text>
+              <Text style={[styles.dateSub, { color: t.textTertiary }]}>{relativeTime(doc.issueDate)}</Text>
+            </View>
+            <View style={[styles.dateRule, { backgroundColor: t.divider }]} />
+            <View style={styles.dateCol}>
+              <Text style={[styles.dateLabel, { color: t.textTertiary }]}>VALID UNTIL</Text>
+              <Text style={[styles.dateValue, { color: t.text }]}>
+                {doc.validUntil ? formatDate(doc.validUntil) : "Not set"}
+              </Text>
+              <Text style={[styles.dateSub, { color: t.tones[validity.tone].fg }]}>
+                {validityCountdown(left)}
+              </Text>
             </View>
           </View>
 
@@ -368,26 +378,33 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
           </View>
         </View>
 
-        <SectionTitle text={lines.length ? `Items · ${lines.length}` : "Items"} />
+        <SectionTitle text="Items" meta={lines.length ? String(lines.length) : undefined} />
         {lines.map((line, i) => {
           const computed = totals?.lines?.[i]
           return (
             // eslint-disable-next-line react/no-array-index-key -- lines are positional
             <View key={i} style={[styles.row, i > 0 && { borderTopColor: t.divider, borderTopWidth: RULE }]}>
-              <View style={styles.rowBody}>
+              <View style={styles.lineTop}>
                 <Text style={[styles.lineName, { color: t.text }]}>{line.description || "Item"}</Text>
-                <View style={styles.lineMeta}>
-                  <Text style={[styles.lineQty, { color: t.textSecondary }]}>
-                    {line.quantity} {line.unit} × {formatCurrency(line.rate)}
-                  </Text>
-                  <Text style={[styles.lineTag, { color: t.textTertiary }]}>{line.gstRate}% GST</Text>
-                  {!!line.discountPercent && (
-                    <Text style={[styles.lineTag, { color: t.successText }]}>{line.discountPercent}% off</Text>
-                  )}
-                </View>
+                <Text style={[styles.lineAmount, { color: t.text }]}>
+                  {formatCurrency(computed?.taxable ?? 0)}
+                </Text>
               </View>
-              <Text style={[styles.lineAmount, { color: t.text }]}>
-                {formatCurrency(computed?.taxable ?? 0)}
+              <View style={styles.lineMid}>
+                <Text style={[styles.lineQty, { color: t.textSecondary }]}>
+                  {formatNumber(Number(line.quantity) || 0)} {line.unit} × {formatCurrency(line.rate)}
+                </Text>
+                {!!computed?.total && (
+                  <Text style={[styles.lineQty, { color: t.textTertiary }]}>
+                    {formatCurrency(computed.total)} with GST
+                  </Text>
+                )}
+              </View>
+              <Text style={[styles.lineTag, { color: t.textTertiary }]}>
+                {[line.hsn ? `HSN ${line.hsn}` : "", `${line.gstRate}% GST`].filter(Boolean).join(" · ")}
+                {!!line.discountPercent && (
+                  <Text style={{ color: t.successText }}>{` · ${line.discountPercent}% off`}</Text>
+                )}
               </Text>
             </View>
           )
@@ -404,11 +421,11 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
           <TotalRow label="Discount" value={`-${formatCurrency(totals?.totalDiscount)}`} tone="success" />
         )}
         {totals?.interState ? (
-          <TotalRow label="IGST" value={formatCurrency(totals?.igst)} />
+          <TotalRow label={`IGST${rateNote}`} value={formatCurrency(totals?.igst)} />
         ) : (
           <>
-            <TotalRow label="CGST" value={formatCurrency(totals?.cgst)} />
-            <TotalRow label="SGST" value={formatCurrency(totals?.sgst)} />
+            <TotalRow label={`CGST${halfNote}`} value={formatCurrency(totals?.cgst)} />
+            <TotalRow label={`SGST${halfNote}`} value={formatCurrency(totals?.sgst)} />
           </>
         )}
         {!!totals?.roundOff && <TotalRow label="Round off" value={formatCurrency(totals.roundOff)} />}
@@ -419,14 +436,22 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
           <Text style={[styles.grandValue, { color: t.text }]}>{formatCurrency(totals?.grandTotal)}</Text>
         </View>
 
-        <SectionTitle text="Bill to" />
-        {!!doc.customer?.gstin && <Fact icon="gst" label="GSTIN" value={doc.customer.gstin} />}
-        <Fact
-          icon="address"
-          label="Place of supply"
-          value={stateLabel(doc.shipTo?.stateCode || doc.customer?.stateCode) || "Not set"}
-          hint={totals?.interState ? "Taxed as IGST" : "Taxed as CGST + SGST"}
-        />
+        <SectionTitle text="Details" />
+        <View style={styles.pad}>
+          <FactList>
+            {!!settings.company.name && (
+              <Fact icon="company" label="Issued by" value={settings.company.name} />
+            )}
+            {!!doc.customer?.gstin && <Fact icon="gst" label="GSTIN" value={doc.customer.gstin} />}
+            {!!doc.customer?.email && <Fact icon="mail" label="Email" value={doc.customer.email} />}
+            {!!doc.customer?.address && <Fact icon="address" label="Address" value={doc.customer.address} />}
+            <Fact
+              icon="address"
+              label={`Place of supply · ${totals?.interState ? "Taxed as IGST" : "Taxed as CGST + SGST"}`}
+              value={stateLabel(doc.shipTo?.stateCode || doc.customer?.stateCode) || "Not set"}
+            />
+          </FactList>
+        </View>
 
         {!!doc.notes && (
           <>
@@ -437,26 +462,28 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         {!!doc.terms && (
           <>
             <SectionTitle text="Terms" />
-            <Text style={[styles.body, { color: t.textTertiary }]}>{doc.terms}</Text>
+            <Text style={[styles.body, { color: t.textSecondary }]}>{doc.terms}</Text>
           </>
         )}
         {/* The PDF's To Pay box, the same rows in the same order. */}
         {!!settings.company.bankName && (
           <>
             <SectionTitle text="To Pay" />
-            {(
-              [
-                ["Bank name", settings.company.bankName],
-                ["Account number", settings.company.bankAccount],
-                ["IFSC code", settings.company.bankIfsc],
-                ["Branch", settings.company.bankBranch],
-                ["UPI ID", settings.company.upi],
-              ] as const
-            )
-              .filter(([, v]) => v)
-              .map(([k, v]) => (
-                <TotalRow key={k} label={k} value={v} />
-              ))}
+            <View style={{ paddingBottom: spacing.sm }}>
+              {(
+                [
+                  ["Bank name", settings.company.bankName],
+                  ["Account number", settings.company.bankAccount],
+                  ["IFSC code", settings.company.bankIfsc],
+                  ["Branch", settings.company.bankBranch],
+                  ["UPI ID", settings.company.upi],
+                ] as const
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <TotalRow key={k} label={k} value={v} />
+                ))}
+            </View>
           </>
         )}
 
@@ -465,7 +492,7 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
             receipt of ruled rows, not a stack of panels. */}
         <SectionTitle text="Activity" />
         <RecordActivityPanel collection="quotations" record={doc} bare />
-      </Animated.ScrollView>
+      </ScrollView>
 
       <View
         style={[
@@ -474,7 +501,9 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         ]}
       >
         {doc.status === "draft" && (
-          <Text style={[styles.footNote, { color: t.textTertiary }]}>After sharing you can mark it sent.</Text>
+          <Text style={[styles.footNote, { color: t.textTertiary }]}>
+            After sharing you can mark it sent.
+          </Text>
         )}
         <Button
           label={sharing ? "Preparing…" : "Share quotation"}
@@ -536,7 +565,7 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         ]}
       />
 
-{/* WhatsApp keeps a caption on an IMAGE and drops it on a DOCUMENT, which
+      {/* WhatsApp keeps a caption on an IMAGE and drops it on a DOCUMENT, which
           is why the quotation goes twice on purpose: page one as a picture
           carrying the covering message (one message, both things), then the
           real PDF so they can download and forward it. This is the prompt for
@@ -631,6 +660,13 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
  * "Valid until 20 Sep" makes the reader do the subtraction. This does it for
  * them, and carries the tone that goes with the answer.
  */
+function validityCountdown(left: number | null): string {
+  if (left == null) return "No expiry"
+  if (left < 0) return `Expired ${-left} day${left === -1 ? "" : "s"} ago`
+  if (left === 0) return "Expires today"
+  return `${left} day${left === 1 ? "" : "s"} left`
+}
+
 function validityNote(
   validUntil: string | undefined,
   issueDate: string | undefined,
@@ -643,51 +679,19 @@ function validityNote(
   return { label: `Valid to ${formatDate(validUntil)}`, tone: "emerald" }
 }
 
-/**
- * On a white sheet a section is a rule and a word, not a card. The rule is the
- * heavier `border` rather than the row `divider`, so a new section reads as a
- * stronger break than the hairline between two items inside one.
- */
-function SectionTitle({ text }: { text: string }) {
+/** A section: the 3px band, then a 20 medium title with its count, as every Panel on the lead pages. */
+function SectionTitle({ text, meta }: { text: string; meta?: string }) {
   const t = useTheme()
   return (
-    <View style={[styles.sectionHead, { borderTopColor: t.border }]}>
-      <Text style={[styles.sectionText, { color: t.textTertiary }]}>{text.toUpperCase()}</Text>
-    </View>
-  )
-}
-
-
-/** A labelled fact, label over value. */
-function Fact({
-  icon,
-  label,
-  value,
-  hint,
-  onPress,
-}: {
-  icon: IconName
-  label: string
-  value: string
-  hint?: string
-  onPress?: () => void
-}) {
-  const t = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      android_ripple={onPress ? { color: t.accentTint } : undefined}
-      style={({ pressed }) => [styles.fact, { opacity: pressed && onPress ? 0.7 : 1 }]}
-    >
-      <Icon name={icon} size={20} color={t.textTertiary} variant="Bulk" />
-      <View style={styles.factBody}>
-        <Text style={[styles.factLabel, { color: t.textTertiary }]}>{label}</Text>
-        <Text style={[styles.factValue, { color: t.text }]}>{value}</Text>
-        {!!hint && <Text style={[styles.factHint, { color: t.textTertiary }]}>{hint}</Text>}
+    <>
+      <PanelBand />
+      <View style={styles.sectionHead}>
+        <Text accessibilityRole="header" style={[styles.sectionText, { color: t.text }]}>
+          {text}
+        </Text>
+        {!!meta && <Text style={[textVariants.caption, { color: t.textTertiary }]}>{meta}</Text>}
       </View>
-      {onPress && <Icon name="forward" size={16} color={t.textTertiary} />}
-    </Pressable>
+    </>
   )
 }
 
@@ -703,17 +707,11 @@ function TotalRow({ label, value, tone }: { label: string; value: string; tone?:
 
 const RULE = StyleSheet.hairlineWidth
 
-
 const styles = StyleSheet.create({
-  companyChip: { marginTop: 6 },
+  // The three dots stand vertical, the Android overflow glyph.
+  moreRotated: { transform: [{ rotate: "90deg" }] },
   root: { flex: 1 },
   centre: { alignItems: "center", justifyContent: "center" },
-
-  head: { flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 2 },
-  headTitle: { ...textVariants.subtitle, flex: 1, marginHorizontal: 6 },
-  // 1dp, not `StyleSheet.hairlineWidth`: a hairline is 0.33dp on a 3x phone, one
-  // physical pixel of `divider`, which is invisible in the hand.
-  headRule: { position: "absolute", left: 0, right: 0, bottom: 0, height: border.hairline },
 
   // Full bleed: each section head draws the 2dp band that parts it from the one
   // above (the app panel language, ui/Panel.tsx), so only the rows carry the
@@ -723,24 +721,45 @@ const styles = StyleSheet.create({
   // starting flush against its rule — the same 16dp the lead detail pages use.
   pageBlock: { paddingHorizontal: gutter, paddingTop: spacing.md },
 
-  eyebrow: { ...textVariants.captionStrong, letterSpacing: 0.4 },
-  who: { ...textVariants.detailTitle, marginTop: 6 },
-  whoSub: { ...textVariants.screenSubtitle, marginTop: 2 },
-  whoPhoneRow: { flexDirection: "row", alignItems: "center", gap: 5, marginTop: 6 },
-  whoPhone: textVariants.segmentedLabel,
-  amount: { ...textVariants.statLarge, marginTop: 14 },
-  amountNote: { ...textVariants.caption, marginTop: 2 },
+  meta: { ...textVariants.small, marginTop: 2 },
+  contactRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 12,
+    rowGap: 4,
+    marginTop: 8,
+  },
+  amountRow: { flexDirection: "row", alignItems: "baseline", gap: 8, marginTop: 14 },
+  who: { fontFamily: font.semibold, fontSize: 24, lineHeight: 30 },
+  whoSub: { ...textVariants.body },
+  whoPhoneRow: { flexDirection: "row", alignItems: "center", gap: 5 },
+  whoPhone: { fontFamily: font.medium, fontSize: 15, lineHeight: 22 },
+  amount: { fontFamily: font.bold, fontSize: 28, lineHeight: 34 },
+  amountNote: { ...textVariants.small },
 
+  dates: {
+    flexDirection: "row",
+    marginTop: spacing.md,
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  dateCol: { flex: 1, gap: 2 },
+  dateRule: { width: StyleSheet.hairlineWidth, marginHorizontal: 16 },
+  dateLabel: { ...textVariants.captionStrong, letterSpacing: 0.4 },
+  dateValue: { fontFamily: font.semibold, fontSize: 17, lineHeight: 23 },
+  dateSub: { ...textVariants.small, fontFamily: font.medium },
   pills: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
   pill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    height: 28,
-    paddingHorizontal: 11,
+    height: 36,
+    paddingHorizontal: 14,
     borderRadius: 999,
   },
-  pillText: { fontSize: 12.5, fontFamily: font.semibold },
+  pillText: { fontSize: 14, fontFamily: font.semibold },
 
   // Space-between rather than a fixed gap: at four actions a 24dp gap plus four
   // 64dp columns is 328dp, which is the whole 360dp screen less the gutters — one
@@ -750,54 +769,57 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     marginTop: spacing.lg,
-    marginBottom: spacing.xs,
+    marginBottom: spacing.md,
   },
 
+  pad: { paddingHorizontal: gutter },
   sectionHead: {
-    marginTop: spacing.lg,
+    flexDirection: "row",
+    alignItems: "baseline",
+    gap: 8,
     paddingHorizontal: gutter,
     paddingTop: gutter,
-    paddingBottom: 6,
-    borderTopWidth: 2,
+    paddingBottom: spacing.sm,
   },
-  sectionText: { fontSize: 11.5, letterSpacing: 0.6, fontFamily: font.semibold },
+  sectionText: { fontFamily: font.medium, fontSize: 20, lineHeight: 26 },
 
-  row: { flexDirection: "row", alignItems: "flex-start", paddingHorizontal: gutter, paddingVertical: 13 },
-  rowBody: { flex: 1, marginRight: 12 },
-  lineName: { fontSize: 15, lineHeight: 20, fontFamily: font.semibold },
-  lineMeta: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: 4 },
-  lineQty: { fontSize: 13, fontFamily: font.medium },
-  lineTag: { fontSize: 12, fontFamily: font.medium },
-  lineAmount: { fontSize: 15, fontFamily: font.bold },
+  row: { paddingHorizontal: gutter, paddingVertical: 14 },
+  lineTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  lineMid: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  lineName: { flex: 1, fontSize: 16, lineHeight: 22, fontFamily: font.semibold },
+  lineQty: { fontSize: 14, lineHeight: 20, fontFamily: font.regular, marginTop: 2 },
+  lineTag: { fontSize: 12, lineHeight: 17, fontFamily: font.regular, marginTop: 2 },
+  lineAmount: { fontSize: 16, lineHeight: 22, fontFamily: font.bold },
   empty: { paddingVertical: 14, fontSize: 14, lineHeight: 20, fontFamily: font.regular },
 
   totalRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     paddingHorizontal: gutter,
-    paddingVertical: 6,
+    paddingVertical: 8,
   },
-  totalLabel: { fontSize: 14, fontFamily: font.regular },
-  totalValue: { fontSize: 14.5, fontFamily: font.medium },
+  totalLabel: { fontSize: 15, lineHeight: 22, fontFamily: font.regular },
+  totalValue: { fontSize: 15, lineHeight: 22, fontFamily: font.medium },
   grand: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "baseline",
+    alignItems: "center",
     marginHorizontal: gutter,
     marginTop: 10,
     paddingTop: 12,
+    marginBottom: spacing.sm,
     borderTopWidth: RULE,
   },
-  grandLabel: { fontSize: 13, letterSpacing: 0.3, fontFamily: font.semibold },
-  grandValue: { fontSize: 22, letterSpacing: -0.6, fontFamily: font.extrabold },
+  grandLabel: { fontSize: 16, fontFamily: font.semibold },
+  grandValue: { fontSize: 22, lineHeight: 28, fontFamily: font.bold },
 
-  fact: { flexDirection: "row", alignItems: "center", paddingHorizontal: gutter, paddingVertical: 13 },
-  factBody: { flex: 1, marginLeft: 14, minWidth: 0 },
-  factLabel: { fontSize: 12, letterSpacing: 0.3, fontFamily: font.medium },
-  factValue: { marginTop: 2, fontSize: 15.5, fontFamily: font.medium },
-  factHint: { marginTop: 2, fontSize: 12, fontFamily: font.regular },
-
-  body: { fontSize: 14, lineHeight: 21, paddingHorizontal: gutter, fontFamily: font.regular },
+  body: {
+    fontSize: 14,
+    lineHeight: 22,
+    paddingHorizontal: gutter,
+    paddingBottom: gutter,
+    fontFamily: font.regular,
+  },
 
   footer: {
     paddingHorizontal: gutter,
@@ -809,5 +831,4 @@ const styles = StyleSheet.create({
     bottom: 0,
   },
   footNote: { marginBottom: 8, fontSize: 12, textAlign: "center", fontFamily: font.regular },
-
 })

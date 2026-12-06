@@ -12,7 +12,6 @@ import {
   buildSections,
   displayName,
   passes,
-  prefillFromQuery,
   type ContactSection,
   type CustomerRow,
   type Filter,
@@ -37,7 +36,6 @@ import {
   Icon,
   IconButton,
   PopupMenu,
-  SearchField,
   SkeletonList,
   useToast,
 } from "@/ui"
@@ -72,7 +70,8 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const toast = useToast()
-  const { items, loading, refreshing, error, fromCache, cachedAt, reload } = useCollection<CustomerRow>("customers")
+  const { items, loading, refreshing, error, fromCache, cachedAt, reload } =
+    useCollection<CustomerRow>("customers")
   const { items: quotations } = useCollection<Quotation>("quotations")
   const { items: enquiries } = useCollection<Enquiry>("enquiries")
   const favourites = useFavourites()
@@ -80,7 +79,8 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
   // trailing note goes; the row height is fixed for the alphabet rail.
   const companies = useCompany()
 
-  const [query, setQuery] = React.useState("")
+  // Where the in-list chips end: the scroll offset at which the pinned copy takes over.
+  const [chipsBottom, setChipsBottom] = React.useState(0)
   const [sort, setSort] = React.useState<SortMode>("name")
   const [filter, setFilter] = React.useState<Filter>("all")
   const [menuOpen, setMenuOpen] = React.useState(false)
@@ -92,13 +92,20 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
   // "Recent" is judged against when the tab opened, not a clock read mid-render.
   const [now] = React.useState(Date.now)
 
-  const needle = query.trim().toLowerCase()
-
-  const activity = React.useMemo(() => activityIndex(items, quotations, enquiries), [items, quotations, enquiries])
+  const activity = React.useMemo(
+    () => activityIndex(items, quotations, enquiries),
+    [items, quotations, enquiries],
+  )
 
   const counts = React.useMemo(() => {
     const n = (f: Filter) => items.filter((c) => passes(c, f, favourites, activity, now)).length
-    return { all: items.length, favourites: n("favourites"), open: n("open"), recent: n("recent"), nophone: n("nophone") }
+    return {
+      all: items.length,
+      favourites: n("favourites"),
+      open: n("open"),
+      recent: n("recent"),
+      nophone: n("nophone"),
+    }
   }, [items, favourites, activity, now])
 
   // A chip that empties (the last favourite unstarred) must not strand the list
@@ -106,8 +113,8 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
   const active: Filter = filter !== "all" && !counts[filter] ? "all" : filter
 
   const { sections, total } = React.useMemo(
-    () => buildSections(items, { needle, sort, filter: active, favourites, activity, now }),
-    [items, needle, sort, active, favourites, activity, now],
+    () => buildSections(items, { needle: "", sort, filter: active, favourites, activity, now }),
+    [items, sort, active, favourites, activity, now],
   )
 
   const chips = (
@@ -190,14 +197,11 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
     endSelecting()
   }, [selected, starring, toast, endSelecting])
 
-  const addCustomer = () =>
-    // A search that found nobody is the commonest moment for this: carry what
-    // they typed into the field it looks like (name, phone or email).
-    navigation.navigate("ContactEditor", needle ? { prefill: prefillFromQuery(query) } : undefined)
+  const addCustomer = () => navigation.navigate("ContactEditor")
 
   const indexTop = insets.top + sizes.appBar + spacing.sm
   const indexBottom = insets.bottom + TAB_BAR_HEIGHT + spacing.xl
-  const showRail = !selecting && !needle && active !== "recent" && sections.length > 1
+  const showRail = !selecting && active !== "recent" && sections.length > 1
 
   const people = `${counts.all} ${counts.all === 1 ? "customer" : "customers"}`
   const subtitle = loading ? "Loading…" : counts.open ? `${people} · ${counts.open} with open quotes` : people
@@ -207,13 +211,19 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
       <AppScreen
         title={selecting ? `${selected.size} selected` : "Customers"}
         subtitle={selecting ? undefined : subtitle}
-        bar={selecting ? undefined : <MainHeader title="Customers" />}
+        bar={selecting ? undefined : <MainHeader title="Customers" search="customers" />}
+        stickyKey={active}
+        stickyThreshold={chipsBottom}
+        stickyQuickReturn
+        stickyBar={
+          !selecting && !loading && items.length > 0 && chips.length > 1 ? (
+            <CountChips options={chips} value={active} onChange={setFilter} />
+          ) : null
+        }
         headerLeft={
           selecting ? (
-            <IconButton name="close" onPress={endSelecting} accessibilityLabel="Cancel selection" />
-          ) : (
-            null
-          )
+            <IconButton well name="close" onPress={endSelecting} accessibilityLabel="Cancel selection" />
+          ) : null
         }
         headerRight={
           selecting ? (
@@ -224,12 +234,12 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
               accessibilityLabel={allSelected ? "Deselect all" : "Select all"}
               onPress={() => {
                 feedback.select()
-                setSelected(allSelected ? new Set() : new Set(sections.flatMap((s) => s.data).map((c) => c.id)))
+                setSelected(
+                  allSelected ? new Set() : new Set(sections.flatMap((s) => s.data).map((c) => c.id)),
+                )
               }}
             />
-          ) : (
-            null
-          )
+          ) : null
         }
         listRef={listRef}
         overlay={
@@ -265,7 +275,11 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
               const cells = section.data.length + 2
               if (i < cells) {
                 const length = i === 0 ? SECTION_HEAD_HEIGHT : i === cells - 1 ? 0 : CONTACT_ROW_HEIGHT
-                return { length, offset: offset + (i === 0 ? 0 : SECTION_HEAD_HEIGHT + (i - 1) * CONTACT_ROW_HEIGHT), index }
+                return {
+                  length,
+                  offset: offset + (i === 0 ? 0 : SECTION_HEAD_HEIGHT + (i - 1) * CONTACT_ROW_HEIGHT),
+                  index,
+                }
               }
               offset += SECTION_HEAD_HEIGHT + section.data.length * CONTACT_ROW_HEIGHT
               i -= cells
@@ -278,18 +292,12 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
           ListEmptyComponent: loading ? (
             <SkeletonList count={8} leading="avatar" leadingSize={38} />
           ) : error && !items.length ? (
-            <EmptyState icon="warning" title="Could not load customers" hint={error} actionLabel="Try again" onAction={() => void reload()} />
-          ) : needle ? (
             <EmptyState
-              icon="search"
-              title="No matches"
-              hint={
-                active === "all"
-                  ? `Nothing here matches “${query.trim()}”.`
-                  : `No one in this filter matches “${query.trim()}”.`
-              }
-              actionLabel={active === "all" ? "Add them as a customer" : "Search all customers"}
-              onAction={() => (active === "all" ? addCustomer() : setFilter("all"))}
+              icon="warning"
+              title="Could not load customers"
+              hint={error}
+              actionLabel="Try again"
+              onAction={() => void reload()}
             />
           ) : (
             <EmptyState
@@ -304,7 +312,7 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
             loading || !total ? null : (
               <Text style={[styles.count, { color: t.textTertiary }]}>
                 {total} {total === 1 ? "customer" : "customers"}
-                {active === "all" && !needle ? "" : ` of ${counts.all}`}
+                {active === "all" ? "" : ` of ${counts.all}`}
               </Text>
             ),
           renderItem: ({ item }: { item: unknown }) => {
@@ -357,9 +365,8 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
         <DataNotice error={error} fromCache={fromCache} cachedAt={cachedAt} onRetry={() => void reload()} />
         {!selecting && (
           <>
-            <SearchField value={query} onChangeText={setQuery} placeholder="Search name, company, city or phone" />
             {!loading && items.length > 0 && chips.length > 1 && (
-              <View style={styles.chips}>
+              <View onLayout={(e) => setChipsBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
                 <CountChips options={chips} value={active} onChange={setFilter} />
               </View>
             )}
@@ -460,7 +467,12 @@ function SelectionBar({
         },
       ]}
     >
-      <SelectionAction icon="star" label={starring ? "Favourite" : "Unfavourite"} onPress={onStar} disabled={disabled} />
+      <SelectionAction
+        icon="star"
+        label={starring ? "Favourite" : "Unfavourite"}
+        onPress={onStar}
+        disabled={disabled}
+      />
       <SelectionAction icon="share" label="Share" onPress={onShare} disabled={disabled} />
     </View>
   )
@@ -493,7 +505,6 @@ function SelectionAction({
 }
 
 const styles = StyleSheet.create({
-  chips: { paddingTop: spacing.md },
   sectionHead: {
     height: SECTION_HEAD_HEIGHT,
     flexDirection: "row",

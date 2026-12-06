@@ -1,6 +1,7 @@
 import { useFocusEffect } from "@react-navigation/native"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { dayKey } from "@/domain/attendance"
 import { hoursShort } from "@/features/attendance/format"
@@ -68,7 +69,9 @@ export default function ProfileMe({
           })
         })
         .catch(() => alive && setLeft(null))
-      void latestPayslip().then((s) => alive && setPaidOn(s?.released_at ?? null)).catch(() => {})
+      void latestPayslip()
+        .then((s) => alive && setPaidOn(s?.released_at ?? null))
+        .catch(() => {})
       return () => {
         alive = false
       }

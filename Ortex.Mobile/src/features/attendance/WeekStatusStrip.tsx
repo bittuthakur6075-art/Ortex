@@ -1,8 +1,16 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { STATUS_LABEL, type DayStatus } from "@/domain/attendance"
-import { dateOf, dayLabel, hoursShort, STATUS_ORDER, statusColors, statusHue } from "@/features/attendance/format"
+import {
+  dateOf,
+  dayLabel,
+  hoursShort,
+  STATUS_ORDER,
+  statusColors,
+  statusHue,
+} from "@/features/attendance/format"
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
 import { spacing } from "@/theme/tokens"
@@ -121,12 +129,9 @@ export default function WeekStatusStrip({
                   ]}
                 />
                 <Text
-                  style={[
-                    styles.hours,
-                    { color: c.minutes && !c.future ? t.textSecondary : t.textTertiary },
-                  ]}
+                  style={[styles.hours, { color: c.minutes && !c.future ? t.textSecondary : t.textTertiary }]}
                 >
-                  {c.future ? " " : c.minutes ? hoursShort(c.minutes) : "0h"}
+                  {c.future ? " " : c.minutes ? hoursShort(c.minutes) : c.planned === "WO" ? "Off" : "0h"}
                 </Text>
               </>
             )}
@@ -186,7 +191,14 @@ const styles = StyleSheet.create({
   },
   legendItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   legendDot: { width: 8, height: 8, borderRadius: 4 },
-  legendCode: { minWidth: 26, height: 18, borderRadius: 9, paddingHorizontal: 5, alignItems: "center", justifyContent: "center" },
+  legendCode: {
+    minWidth: 26,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   legendCodeText: { fontFamily: font.semibold, fontSize: 10, lineHeight: 13, letterSpacing: 0.2 },
   legendText: { fontFamily: font.regular, fontSize: 12, lineHeight: 16 },
 })

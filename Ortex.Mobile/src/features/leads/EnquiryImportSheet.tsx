@@ -109,7 +109,10 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
     setDone(0)
     try {
       for (let i = 0; i < list.length; i += CHUNK) {
-        await repo.bulkCreate("enquiries", list.slice(i, i + CHUNK).map((e) => ({ ...e, companyId })))
+        await repo.bulkCreate(
+          "enquiries",
+          list.slice(i, i + CHUNK).map((e) => ({ ...e, companyId })),
+        )
         saved = Math.min(list.length, i + CHUNK)
         setDone(saved)
       }
@@ -120,24 +123,42 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
       close()
     } catch (e) {
       setBusy(false)
-      setError(`Stopped after ${formatNumber(saved)}: ${errorMessage(e, "import failed")}. Import the file again to add the rest; rows already in are skipped.`)
+      setError(
+        `Stopped after ${formatNumber(saved)}: ${errorMessage(
+          e,
+          "import failed",
+        )}. Import the file again to add the rest; rows already in are skipped.`,
+      )
     }
   }
 
   const repeatRows = new Set((result?.repeats || []).map((r) => r.row))
   const list = (result?.enquiries || []).filter((e) => withRepeats || !repeatRows.has(e.imported.row))
   const inDb = (result?.skipped || []).filter((x) => x.reason !== "No name or mobile").length
-  const dates = list.map((e) => e.createdAt).filter(Boolean).sort() as string[]
-  const counts = ENQUIRY_STATUS.map((s) => [s.label, list.filter((e) => e.status === s.id).length] as const).filter(([, n]) => n)
+  const dates = list
+    .map((e) => e.createdAt)
+    .filter(Boolean)
+    .sort() as string[]
+  const counts = ENQUIRY_STATUS.map(
+    (s) => [s.label, list.filter((e) => e.status === s.id).length] as const,
+  ).filter(([, n]) => n)
 
   return (
     <Sheet visible={visible} onClose={close} title="Import enquiries">
       {!rows ? (
         <>
           <Text style={[textVariants.body, { color: t.textSecondary, marginBottom: spacing.md }]}>
-            Choose the Excel or CSV call log. It needs a header row with Name and Mobile No.; Date, Status, Mobile No.2, Type of Product, Quantity, Rate, City, company Name and Email id are used when present.
+            Choose the Excel or CSV call log. It needs a header row with Name and Mobile No.; Date, Status,
+            Mobile No.2, Type of Product, Quantity, Rate, City, company Name and Email id are used when
+            present.
           </Text>
-          <Button label={busy ? "Reading…" : "Choose file"} icon="upload" onPress={() => void pick()} loading={busy} fullWidth />
+          <Button
+            label={busy ? "Reading…" : "Choose file"}
+            icon="upload"
+            onPress={() => void pick()}
+            loading={busy}
+            fullWidth
+          />
         </>
       ) : result?.error ? (
         <Text style={[textVariants.body, { color: t.dangerText }]}>{result.error}</Text>
@@ -154,7 +175,11 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
           {inDb ? (
             <Text style={[textVariants.small, { color: t.textSecondary, marginBottom: spacing.sm }]}>
               {result?.enquiries.length
-                ? `${formatNumber(inDb)} ${inDb === 1 ? "row is" : "rows are"} already in the database (same mobile, product and date), so ${inDb === 1 ? "it is" : "they are"} left out.`
+                ? `${formatNumber(inDb)} ${
+                    inDb === 1 ? "row is" : "rows are"
+                  } already in the database (same mobile, product and date), so ${
+                    inDb === 1 ? "it is" : "they are"
+                  } left out.`
                 : "Everything in this file is already in the database. There is nothing new to import."}
             </Text>
           ) : null}
@@ -164,10 +189,15 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
               <Icon name="warning" size={16} color={t.warning} variant="Bulk" />
               <View style={styles.noteText}>
                 <Text style={[textVariants.small, { color: t.warningText, marginBottom: spacing.sm }]}>
-                  {formatNumber(repeatRows.size)} {repeatRows.size === 1 ? "mobile is" : "mobiles are"} already a lead, asking about another product or on another day.{" "}
+                  {formatNumber(repeatRows.size)} {repeatRows.size === 1 ? "mobile is" : "mobiles are"}{" "}
+                  already a lead, asking about another product or on another day.{" "}
                   {withRepeats ? "They will be added as new enquiries." : "They are left out."}
                 </Text>
-                <Chip label={withRepeats ? "Leave them out" : "Include them"} active={withRepeats} onPress={() => setWithRepeats((v) => !v)} />
+                <Chip
+                  label={withRepeats ? "Leave them out" : "Include them"}
+                  active={withRepeats}
+                  onPress={() => setWithRepeats((v) => !v)}
+                />
               </View>
             </View>
           ) : null}
@@ -201,7 +231,8 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
           </View>
 
           <Text style={[textVariants.caption, { color: t.textTertiary, marginBottom: spacing.md }]}>
-            The Status words are kept in each enquiry&apos;s notes. Each person is also added to Customers. Imported enquiries send no alerts.
+            The Status words are kept in each enquiry&apos;s notes. Each person is also added to Customers.
+            Imported enquiries send no alerts.
           </Text>
         </>
       )}
@@ -256,7 +287,13 @@ const styles = StyleSheet.create({
   stats: { flexDirection: "row", gap: spacing.sm, marginVertical: spacing.md },
   stat: { flex: 1, padding: spacing.md, gap: 2 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.md },
-  note: { flexDirection: "row", alignItems: "flex-start", gap: spacing.sm, padding: spacing.md, marginTop: spacing.md },
+  note: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: spacing.sm,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
   noteText: { flex: 1 },
   actions: { flexDirection: "row", gap: spacing.sm, marginTop: spacing.md },
   grow: { flex: 1 },

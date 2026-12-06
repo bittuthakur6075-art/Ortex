@@ -1,8 +1,16 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { clockIST, countsAsLate, STATUS_LABEL } from "@/domain/attendance"
-import { dateOf, dayLabel, hoursShort, statusColors, statusHue, weekdayShort } from "@/features/attendance/format"
+import {
+  dateOf,
+  dayLabel,
+  hoursShort,
+  statusColors,
+  statusHue,
+  weekdayShort,
+} from "@/features/attendance/format"
 import { ShiftBar } from "@/features/attendance/LiveProgress"
 import type { MonthEntry } from "@/features/attendance/month"
 import { shiftMinutes, type ShiftSettings } from "@/features/attendance/progress"
@@ -64,7 +72,10 @@ export default function DayListRow({
               {STATUS_LABEL[entry.status]}
             </Text>
           ) : null}
-          <Text style={[styles.time, { color: row?.last_out ? t.textSecondary : t.warningText }]} numberOfLines={1}>
+          <Text
+            style={[styles.time, { color: row?.last_out ? t.textSecondary : t.warningText }]}
+            numberOfLines={1}
+          >
             {outAt}
           </Text>
         </View>
@@ -86,7 +97,9 @@ export default function DayListRow({
     middle = (
       <View style={styles.timeline}>
         <View style={[styles.track, { backgroundColor: t.fieldBg }]} />
-        <Text style={[styles.time, { color: t.textTertiary }]}>{today ? "Not checked in yet" : "Nothing recorded"}</Text>
+        <Text style={[styles.time, { color: t.textTertiary }]}>
+          {today ? "Not checked in yet" : "Nothing recorded"}
+        </Text>
       </View>
     )
   }
@@ -97,7 +110,9 @@ export default function DayListRow({
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       accessibilityRole="button"
-      accessibilityLabel={`${dayLabel(entry.day)}, ${spoken}${minutes ? `, ${hoursShort(minutes)} worked` : ""}`}
+      accessibilityLabel={`${dayLabel(entry.day)}, ${spoken}${
+        minutes ? `, ${hoursShort(minutes)} worked` : ""
+      }`}
       style={[styles.row, { backgroundColor: t.surface }, press.style]}
     >
       <View style={styles.date}>
@@ -118,7 +133,13 @@ export default function DayListRow({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: 12 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingVertical: 12,
+  },
   date: { width: 40, alignItems: "center" },
   dateNum: { fontFamily: font.bold, fontSize: 20, lineHeight: 24, fontVariant: ["lining-nums"] },
   dateDow: { fontFamily: font.semibold, fontSize: 10, lineHeight: 13, letterSpacing: 0.4 },
@@ -127,7 +148,14 @@ const styles = StyleSheet.create({
   track: { height: 8, borderRadius: 4, overflow: "hidden", position: "relative" },
   ends: { flexDirection: "row", justifyContent: "space-between", gap: spacing.xs },
   time: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, fontVariant: ["lining-nums"] },
-  band: { flexDirection: "row", alignItems: "center", gap: 8, height: 34, borderRadius: 10, paddingHorizontal: 12 },
+  band: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 34,
+    borderRadius: 10,
+    paddingHorizontal: 12,
+  },
   bandDot: { width: 7, height: 7, borderRadius: 3.5 },
   value: { width: 56, alignItems: "flex-end" },
   hours: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },

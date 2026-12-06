@@ -6,6 +6,7 @@ import { useTheme } from "@/store/ThemeContext"
 import { palette } from "@/theme/theme"
 import { font } from "@/theme/typography"
 import { feedback } from "@/lib/feedback"
+import { SquircleBackground } from "@/ui/Squircle"
 import Icon, { type IconName } from "@/ui/Icon"
 import { EASE } from "@/ui/motion"
 
@@ -75,8 +76,7 @@ function ToastBar({ toast, onDismiss }: { toast: ToastOptions; onDismiss: () => 
   }, [slide, toast])
 
   const tone = toast.tone ?? "neutral"
-  const background =
-    tone === "success" ? t.successStrong : tone === "danger" ? t.danger : t.toastBg
+  const background = tone === "success" ? t.successStrong : tone === "danger" ? t.danger : t.toastBg
 
   return (
     <Animated.View
@@ -101,7 +101,8 @@ function ToastBar({ toast, onDismiss }: { toast: ToastOptions; onDismiss: () => 
         },
       ]}
     >
-      <View style={[styles.bar, { backgroundColor: background }]}>
+      <View style={styles.bar}>
+        <SquircleBackground fill={background} radius={16} />
         {toast.icon && (
           <View style={styles.icon}>
             <Icon name={toast.icon} size={18} color={palette.white} variant="Bulk" />
@@ -146,7 +147,6 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: "row",
     alignItems: "center",
-    borderRadius: 16,
     paddingVertical: 14,
     paddingHorizontal: 16,
   },

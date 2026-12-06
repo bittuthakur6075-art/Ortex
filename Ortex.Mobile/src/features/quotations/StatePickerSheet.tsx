@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { GST_STATE_OPTIONS } from "@/domain/gstStates"
 import { useTheme } from "@/store/ThemeContext"

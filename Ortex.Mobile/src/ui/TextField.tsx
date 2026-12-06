@@ -1,14 +1,13 @@
 import React from "react"
 import {
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
-  View,
   type StyleProp,
   type TextInputProps,
   type ViewStyle,
 } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import type { AiFieldConfig } from "@/features/ai/AiWriterSheet"
 import { useReportFocus } from "@/hooks/useKeyboardAwareScroll"
@@ -86,6 +85,7 @@ export default function TextField({
   style,
   fieldStyle,
   ai,
+  numberOfLines,
   ...rest
 }: Props) {
   const c = useTheme()
@@ -126,7 +126,10 @@ export default function TextField({
               hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel={label ? `Write ${label} with AI` : "Write with AI"}
-              style={({ pressed }) => [styles.aiChip, { backgroundColor: c.primary10, opacity: pressed ? 0.7 : 1 }]}
+              style={({ pressed }) => [
+                styles.aiChip,
+                { backgroundColor: c.primary10, opacity: pressed ? 0.7 : 1 },
+              ]}
             >
               <Icon name="assistant" size={14} color={c.primary} variant="Bulk" />
               <Text style={[textVariants.captionStrong, { color: c.primary }]}>AI</Text>
@@ -152,7 +155,9 @@ export default function TextField({
             // 100%-smoothed corner. Painting them here as well would put a
             // circular-cornered rectangle behind the squircle and show as a hard
             // edge at each corner.
-            minHeight: multiline ? 120 : sizes.field,
+            // numberOfLines is a MINIMUM here, never forwarded to the input: on Android
+            // it fixes the height, and longer text then scrolls out of sight.
+            minHeight: multiline ? Math.max(120, (numberOfLines ?? 0) * 24 + spacing.md * 2) : sizes.field,
             paddingHorizontal: spacing.md,
             alignItems: multiline ? "flex-start" : "center",
             paddingVertical: multiline ? spacing.md : 0,

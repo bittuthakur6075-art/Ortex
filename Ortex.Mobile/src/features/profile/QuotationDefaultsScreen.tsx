@@ -33,7 +33,7 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
   const t = useTheme()
   const toast = useToast()
   const { settings, loading: settingsLoading } = useSettings()
-  const { defaults, loaded, save, syncedToAccount } = useQuotationDefaults()
+  const { defaults, loaded, save } = useQuotationDefaults()
   const companyTerms = settings.quotation.terms || ""
 
   const [paymentTerms, setPaymentTerms] = React.useState("")
@@ -59,7 +59,9 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
   }
   const dirty =
     seeded &&
-    (next.paymentTerms !== defaults.paymentTerms || next.terms !== defaults.terms || next.notes !== defaults.notes)
+    (next.paymentTerms !== defaults.paymentTerms ||
+      next.terms !== defaults.terms ||
+      next.notes !== defaults.notes)
   const termsLinked = next.terms === null
 
   const submit = async () => {
@@ -153,7 +155,8 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
           placeholder="For example: Artwork proof shared within 24 hours of order"
           numberOfLines={4}
           ai={{
-            purpose: "Default notes printed on every new quotation, such as artwork proofs or samples. One note per line.",
+            purpose:
+              "Default notes printed on every new quotation, such as artwork proofs or samples. One note per line.",
             maxChars: 500,
           }}
           hint="Leave empty to start blank."
@@ -161,14 +164,14 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
       </Section>
 
       <View style={styles.action}>
-        <Button label="Save defaults" fullWidth loading={busy} disabled={!dirty} onPress={() => void submit()} />
+        <Button
+          label="Save defaults"
+          fullWidth
+          loading={busy}
+          disabled={!dirty}
+          onPress={() => void submit()}
+        />
       </View>
-
-      <Text style={[textVariants.caption, styles.pageText, { color: t.textTertiary }]}>
-        {syncedToAccount
-          ? "Saved to your account, so they follow you to any phone you sign in on. The company terms themselves are changed by an admin in the console."
-          : "Saved on this phone until the database update that syncs them is applied. The company terms themselves are changed by an admin in the console."}
-      </Text>
     </AppScreen>
   )
 }
@@ -176,6 +179,6 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xxl },
   form: { paddingHorizontal: gutter, paddingTop: spacing.xs, paddingBottom: 0 },
-  pageText: { paddingHorizontal: gutter, marginTop: spacing.sm, marginBottom: spacing.lg },
+  pageText: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.lg },
   action: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.md },
 })

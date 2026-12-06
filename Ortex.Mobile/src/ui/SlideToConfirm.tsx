@@ -1,5 +1,6 @@
 import React from "react"
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, PanResponder, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -85,7 +86,9 @@ export default function SlideToConfirm({
           if (m > 0 && g.dx >= m * 0.85) {
             done.current = true
             feedback.unlocked()
-            Animated.timing(x, { toValue: m, duration: 120, useNativeDriver: true }).start(() => confirmRef.current())
+            Animated.timing(x, { toValue: m, duration: 120, useNativeDriver: true }).start(() =>
+              confirmRef.current(),
+            )
           } else {
             Animated.spring(x, { toValue: 0, ...SPRING.soft, useNativeDriver: true }).start()
           }
@@ -115,8 +118,16 @@ export default function SlideToConfirm({
     hold.setValue(0)
   }
 
-  const labelOpacity = x.interpolate({ inputRange: [0, Math.max(1, max * 0.6)], outputRange: [1, 0], extrapolate: "clamp" })
-  const trail = x.interpolate({ inputRange: [0, Math.max(1, max)], outputRange: [0, 1], extrapolate: "clamp" })
+  const labelOpacity = x.interpolate({
+    inputRange: [0, Math.max(1, max * 0.6)],
+    outputRange: [1, 0],
+    extrapolate: "clamp",
+  })
+  const trail = x.interpolate({
+    inputRange: [0, Math.max(1, max)],
+    outputRange: [0, 1],
+    extrapolate: "clamp",
+  })
 
   return (
     <View

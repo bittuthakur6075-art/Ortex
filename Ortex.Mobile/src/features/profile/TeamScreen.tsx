@@ -1,11 +1,19 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { repo } from "@/data/repo"
 import { supabase, errorMessage } from "@/data/supabase"
 import { formatDate, relativeTime } from "@/domain/format"
-import { ROLE_ORDER, ROLE_TONE, isAdmin as isAdminRole, isSuperAdmin, roleLabel, type Profile, type Role } from "@/domain/modules"
-import { StatRow } from "@/features/home/homeCards"
+import {
+  ROLE_ORDER,
+  ROLE_TONE,
+  isAdmin as isAdminRole,
+  isSuperAdmin,
+  roleLabel,
+  type Profile,
+  type Role,
+} from "@/domain/modules"
 import InviteUserSheet from "@/features/profile/InviteUserSheet"
 import { callNumber } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
@@ -17,18 +25,17 @@ import { font, textVariants } from "@/theme/typography"
 import {
   AppScreen,
   Avatar,
-  ChipGroup,
   EmptyState,
   Icon,
   ListRefreshControl,
   RowRule,
   RowSeparator,
-  SearchField,
   SkeletonList,
   useToast,
-  type ChipOption,
 } from "@/ui"
 import Fab from "@/ui/Fab"
+import { presenceLine, usePresence } from "@/lib/presence"
+import CountChips from "@/ui/CountChips"
 import MainHeader from "@/ui/MainHeader"
 
 /**
@@ -67,7 +74,6 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
   const [failed, setFailed] = React.useState<string | null>(null)
   const [loading, setLoading] = React.useState(true)
   const [refreshing, setRefreshing] = React.useState(false)
-  const [query, setQuery] = React.useState("")
   const [filter, setFilter] = React.useState<Filter>("all")
   const [inviting, setInviting] = React.useState(false)
 
@@ -78,7 +84,7 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
       const [{ data, error }, recent] = await Promise.all([
         supabase.from("profiles").select("*").order("email"),
         // Nice to have, never a reason for the roster to fail.
-        repo.lastActivityByActor().catch(() => ({}) as Activity),
+        repo.lastActivityByActor().catch(() => ({} as Activity)),
       ])
       if (error) throw error
       setPeople((data as Profile[]) || [])
@@ -124,33 +130,29 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
     [roster],
   )
 
-  const needle = query.trim().toLowerCase()
-  const digits = needle.replace(/\D/g, "")
   const shown = roster.filter((p) => {
     if (filter === "active" && p.active === false) return false
     if (filter === "off" && p.active !== false) return false
     if (filter === "admin" && !isAdminRole(p)) return false
     if ((filter === "accounts" || filter === "sales" || filter === "staff") && p.role !== filter) return false
-    if (!needle) return true
-    return (
-      (p.name || "").toLowerCase().includes(needle) ||
-      (p.email || "").toLowerCase().includes(needle) ||
-      (!!digits && String(p.phone || "").includes(digits))
-    )
+    return true
   })
 
-  const filters: ChipOption<Filter>[] = [
-    { key: "all", label: `All ${counts.all}` },
-    { key: "active", label: `Active ${counts.active}` },
-    { key: "admin", label: `Admins ${counts.admin}` },
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: counts.all },
+    { key: "active", label: "Active", count: counts.active },
+    { key: "admin", label: "Admins", count: counts.admin },
     // One chip per role that someone actually holds, so an all-sales team is not
     // offered three empty filters.
-    ...(counts.accounts ? [{ key: "accounts" as const, label: `Accounts ${counts.accounts}` }] : []),
-    ...(counts.sales ? [{ key: "sales" as const, label: `Sales ${counts.sales}` }] : []),
-    ...(counts.staff ? [{ key: "staff" as const, label: `Staff ${counts.staff}` }] : []),
-    ...(counts.off ? [{ key: "off" as const, label: `Deactivated ${counts.off}`, tint: t.danger }] : []),
+    ...(counts.accounts ? [{ key: "accounts" as const, label: "Accounts", count: counts.accounts }] : []),
+    ...(counts.sales ? [{ key: "sales" as const, label: "Sales", count: counts.sales }] : []),
+    ...(counts.staff ? [{ key: "staff" as const, label: "Staff", count: counts.staff }] : []),
+    ...(counts.off ? [{ key: "off" as const, label: "Deactivated", count: counts.off }] : []),
   ]
 
+  // Where the in-list chips end: the offset at which the pinned copy takes over.
+  const [chipsBottom, setChipsBottom] = React.useState(0)
+  const presence = usePresence()
   const onlyMe = roster.length === 1 && roster[0]?.id === profile?.id
 
   const open = (p: Profile) => {
@@ -159,35 +161,40 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
     else if (p.phone) void callNumber(p.phone)
   }
 
-  const header = loading || failed || roster.length === 0 ? null : (
-    <View>
-      <View style={styles.stats}>
-        <StatRow
-          items={[
-            { label: "People", value: String(counts.all) },
-            { label: "Active", value: String(counts.active) },
-            { label: "Admins", value: String(counts.admin) },
-            { label: "Off", value: String(counts.off) },
-          ]}
-        />
+  const header =
+    loading || failed || roster.length === 0 ? null : (
+      <View>
+        {onlyMe && (
+          <Text
+            style={[
+              textVariants.small,
+              styles.notice,
+              { color: t.warningText, backgroundColor: t.warningBg },
+            ]}
+          >
+            Only your own account is visible. Ask an administrator to see the rest of the team.
+          </Text>
+        )}
+        <RowSeparator />
       </View>
-      {onlyMe && (
-        <Text style={[textVariants.small, styles.notice, { color: t.warningText, backgroundColor: t.warningBg }]}>
-          Only your own account is visible. Ask an administrator to see the rest of the team.
-        </Text>
-      )}
-      <RowSeparator />
-    </View>
-  )
+    )
 
   return (
     <>
       <AppScreen
         title="Team"
-        bar={<MainHeader title="Team" onBack={() => navigation.goBack()} />}
+        bar={<MainHeader title="Team" onBack={() => navigation.goBack()} rule={false} />}
         inTabs={false}
+        stickyKey={filter}
+        stickyThreshold={chipsBottom}
+        stickyQuickReturn
+        stickyBar={
+          roster.length > 1 ? <CountChips options={filters} value={filter} onChange={setFilter} /> : null
+        }
         overlay={
-          isAdmin ? <Fab inTabs={false} accessibilityLabel="Invite a colleague" onPress={() => setInviting(true)} /> : undefined
+          isAdmin ? (
+            <Fab inTabs={false} accessibilityLabel="Invite a colleague" onPress={() => setInviting(true)} />
+          ) : undefined
         }
         list={{
           data: loading || failed ? [] : shown,
@@ -231,11 +238,10 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
           ) : (
             <EmptyState
               icon="search"
-              title="No one matches"
-              hint={needle ? `Nobody on the team matches “${query.trim()}”.` : "Nobody in this group."}
-              actionLabel="Clear filters"
+              title="No one here"
+              hint="Nobody in this group."
+              actionLabel="Show everyone"
               onAction={() => {
-                setQuery("")
                 setFilter("all")
               }}
             />
@@ -247,16 +253,19 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
                 person={p}
                 you={p.id === profile?.id}
                 lastAt={activity[p.id!]?.at}
+                live={presenceLine(p.id, presence, relativeTime)}
+                online={presence.online.has(p.id!)}
                 onPress={isAdmin || p.phone ? () => open(p) : undefined}
               />
             )
           },
         }}
       >
-        <View style={styles.tools}>
-          <SearchField value={query} onChangeText={setQuery} placeholder="Search name, email or phone" />
-        </View>
-        {roster.length > 1 && <ChipGroup options={filters} value={filter} onChange={setFilter} />}
+        {roster.length > 1 && (
+          <View onLayout={(e) => setChipsBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
+            <CountChips options={filters} value={filter} onChange={setFilter} />
+          </View>
+        )}
       </AppScreen>
 
       <InviteUserSheet visible={inviting} onClose={() => setInviting(false)} onInvited={() => void load()} />
@@ -273,11 +282,16 @@ function PersonRow({
   person,
   you,
   lastAt,
+  live,
+  online,
   onPress,
 }: {
   person: Profile
   you: boolean
   lastAt?: string
+  /** "Online", "Last seen 5m ago" or "Offline". */
+  live: string
+  online: boolean
   onPress?: () => void
 }) {
   const t = useTheme()
@@ -289,13 +303,13 @@ function PersonRow({
   const reach = admin
     ? "All modules"
     : extras
-      ? `Role + ${extras} extra ${extras === 1 ? "module" : "modules"}`
-      : "Role access"
+    ? `Role + ${extras} extra ${extras === 1 ? "module" : "modules"}`
+    : "Role access"
   const seen = lastAt
     ? `Last edit ${relativeTime(lastAt)}`
     : person.created_at
-      ? `Joined ${formatDate(person.created_at)}`
-      : "No recent activity"
+    ? `Joined ${formatDate(person.created_at)}`
+    : "No recent activity"
 
   const body = (
     <View style={[styles.row, off && { opacity: 0.72 }]}>
@@ -304,7 +318,7 @@ function PersonRow({
         <View
           style={[
             styles.dot,
-            { backgroundColor: off ? t.danger : t.success, borderColor: t.surface },
+            { backgroundColor: off ? t.danger : online ? t.success : t.textFaint, borderColor: t.surface },
           ]}
         />
       </View>
@@ -322,16 +336,20 @@ function PersonRow({
           </Text>
         )}
         <View style={styles.metaLine}>
-          <Pill
-            label={roleLabel(person) || "No role"}
-            fg={tone.fg}
-            bg={tone.bg}
-          />
+          <Pill label={roleLabel(person) || "No role"} fg={tone.fg} bg={tone.bg} />
           {off ? (
             <Pill label="Deactivated" fg={t.dangerText} bg={t.dangerBg} />
           ) : (
             <Text numberOfLines={1} style={[textVariants.caption, styles.meta, { color: t.textTertiary }]}>
-              {reach} · {seen}
+              {off
+                ? seen
+                : online
+                ? "Online now"
+                : live === "Offline"
+                ? admin
+                  ? seen
+                  : `${reach} · ${seen}`
+                : live}
             </Text>
           )}
         </View>
@@ -363,10 +381,6 @@ function Pill({ label, fg, bg }: { label: string; fg: string; bg: string }) {
 }
 
 const styles = StyleSheet.create({
-  // SearchField carries its own gutter margin.
-  tools: { paddingBottom: spacing.sm },
-  // StatRow carries its own 16 gutter and space below.
-  stats: { paddingTop: spacing.md },
   notice: { marginHorizontal: gutter, marginBottom: spacing.md, padding: spacing.md, borderRadius: 12 },
   row: {
     flexDirection: "row",

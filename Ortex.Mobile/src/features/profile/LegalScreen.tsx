@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { LEGAL_DOCS } from "@/features/profile/legal"
 import { email as sendEmail } from "@/lib/contact"
@@ -68,7 +69,7 @@ export default function LegalScreen({ route, navigation }: StackScreenProps<"Leg
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: gutter, paddingBottom: spacing.xxl },
+  content: { paddingHorizontal: gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxl },
   intro: { marginTop: spacing.md },
   section: { marginTop: spacing.lg, gap: spacing.sm },
   heading: { marginTop: spacing.xs },

@@ -39,7 +39,9 @@ export default function AccountUnavailableView({ reason }: { reason: "offline" |
           <EmptyState
             icon="warning"
             title="Could not load your account"
-            hint={`${profileError || "No connection."} Ortex needs signal the first time you sign in on this phone.`}
+            hint={`${
+              profileError || "No connection."
+            } Ortex needs signal the first time you sign in on this phone.`}
             actionLabel={busy ? "Trying…" : "Try again"}
             onAction={busy ? undefined : () => void retry()}
           />

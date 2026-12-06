@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import {
   countsAsLate,
@@ -314,7 +315,12 @@ export default function MonthAttendance({
                               {cell.date}
                             </Text>
                             {cell.inMonth && cell.entry && countsAsLate(cell.entry) ? (
-                              <View style={[styles.lateDot, { backgroundColor: t.warning, borderColor: t.surface }]} />
+                              <View
+                                style={[
+                                  styles.lateDot,
+                                  { backgroundColor: t.warning, borderColor: t.surface },
+                                ]}
+                              />
                             ) : null}
                           </View>
                           {/* A worked day shows its hours against the shift, the Home card's bar in small. */}
@@ -338,7 +344,10 @@ export default function MonthAttendance({
                             <Text
                               style={[
                                 styles.code,
-                                { color: status ? statusColors(t, status).fg : leaveTint.fg, opacity: planned ? 0.6 : 1 },
+                                {
+                                  color: status ? statusColors(t, status).fg : leaveTint.fg,
+                                  opacity: planned ? 0.6 : 1,
+                                },
                               ]}
                             >
                               {status || "L"}
@@ -354,10 +363,7 @@ export default function MonthAttendance({
               </View>
             </Panel>
           ) : (
-            <Panel
-              title="Days"
-              meta={entries.length ? `${entries.length}` : undefined}
-            >
+            <Panel title="Days" meta={entries.length ? `${entries.length}` : undefined}>
               {entries.length === 0 ? (
                 <EmptyState
                   icon="calendar"
@@ -430,7 +436,15 @@ const styles = StyleSheet.create({
   date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
   code: { fontFamily: font.semibold, fontSize: 9.5, lineHeight: 12, letterSpacing: 0.2 },
   codeSpace: { height: 12 },
-  lateDot: { position: "absolute", top: 0, right: 0, width: 9, height: 9, borderRadius: 4.5, borderWidth: 1.5 },
+  lateDot: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    width: 9,
+    height: 9,
+    borderRadius: 4.5,
+    borderWidth: 1.5,
+  },
   miniTrack: { width: 22, height: 4, borderRadius: 2, overflow: "hidden" },
   miniFill: { height: 4, borderRadius: 2 },
 })

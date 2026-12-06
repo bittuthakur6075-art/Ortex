@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native"
 import React from "react"
-import { Animated, StyleSheet, View } from "react-native"
+import { Animated, StyleSheet } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { useChatInbox } from "@/features/chat/useChat"
 import { feedback } from "@/lib/feedback"
@@ -24,7 +25,14 @@ export default function ChatButton() {
   const reduceMotion = useReducedMotion()
   React.useEffect(() => {
     if (reduceMotion) dot.setValue(unread ? 1 : 0)
-    else Animated.spring(dot, { toValue: unread ? 1 : 0, stiffness: 320, damping: 24, mass: 0.6, useNativeDriver: true }).start()
+    else
+      Animated.spring(dot, {
+        toValue: unread ? 1 : 0,
+        stiffness: 320,
+        damping: 24,
+        mass: 0.6,
+        useNativeDriver: true,
+      }).start()
   }, [unread, dot, reduceMotion])
   // Staff have Chat as a tab (navigation/tabAccess.ts).
   if (profile?.role === "staff") return null
@@ -42,7 +50,10 @@ export default function ChatButton() {
       />
       <Animated.View
         pointerEvents="none"
-        style={[styles.dot, { backgroundColor: t.primary, borderColor: t.appBar, opacity: dot, transform: [{ scale: dot }] }]}
+        style={[
+          styles.dot,
+          { backgroundColor: t.primary, borderColor: t.appBar, opacity: dot, transform: [{ scale: dot }] },
+        ]}
       />
     </View>
   )

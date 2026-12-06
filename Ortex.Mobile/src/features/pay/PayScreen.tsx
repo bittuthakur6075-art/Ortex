@@ -14,7 +14,14 @@ import {
   type Loan,
   type Payslip,
 } from "@/features/pay/payFormat"
-import { NetPayBars, PayDonut, PayHero, PayHeroSkeleton, PayListSkeleton, StatStrip } from "@/features/pay/payUi"
+import {
+  NetPayBars,
+  PayDonut,
+  PayHero,
+  PayHeroSkeleton,
+  PayListSkeleton,
+  StatStrip,
+} from "@/features/pay/payUi"
 import { usePayColors } from "@/features/pay/usePayColors"
 import { feedback } from "@/lib/feedback"
 import { myLoans, myPayslips } from "@/lib/pay"
@@ -115,10 +122,10 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
             <Panel>
               <View style={styles.heroTop}>
                 <PayHero
-                  eyebrow={`${monthLabel(latest.data.month)} payslip`}
+                  eyebrow={`${monthLabel(latest.data.month)} Payslip`}
                   label="Net pay"
                   amount={latest.data.netPay ?? latest.net_pay}
-                  caption={`Paid on ${formatDate(latest.released_at)}`}
+                  caption={`Paid ${formatDate(latest.released_at)}`}
                 >
                   <StatStrip
                     stats={[
@@ -136,13 +143,17 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
                       { key: "gross", label: "Gross", value: money(latest.data.gross ?? latest.gross) },
                     ]}
                   />
-                  <Button label="View payslip" icon="preview" fullWidth onPress={() => open(latest.id)} />
+                  <Button label="View Payslip" icon="preview" fullWidth onPress={() => open(latest.id)} />
                 </PayHero>
               </View>
             </Panel>
           ) : (
             <Panel>
-              <EmptyState icon="money" title="No payslips yet" hint="They appear here once payroll records a payment." />
+              <EmptyState
+                icon="money"
+                title="No payslips yet"
+                hint="They appear here once payroll records a payment."
+              />
             </Panel>
           )}
 
@@ -155,11 +166,10 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
                     leadingIcon="invoice"
                     leadingTone={s.id === latest?.id ? "primary" : "slate"}
                     title={monthLabel(s.data.month)}
-                    subtitle={`Paid on ${formatDate(s.released_at)}${
+                    subtitle={`Paid ${formatDate(s.released_at)}${
                       (s.data.lopDays || 0) > 0 ? ` · ${daysText(s.data.lopDays)} LOP` : ""
                     }`}
                     value={money(s.data.netPay ?? s.net_pay)}
-                    valueSub={<Text style={[textVariants.caption, { color: t.textTertiary }]}>Net pay</Text>}
                     onPress={() => open(s.id)}
                   />
                 </React.Fragment>
@@ -168,12 +178,22 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
           ))}
 
           {latest && ytd.count > 0 ? (
-            <Panel title="This Financial Year" meta={`${fyWords(latest.data.month)} · ${ytd.count} ${ytd.count === 1 ? "payslip" : "payslips"}`}>
+            <Panel
+              title="This Financial Year"
+              meta={`${fyWords(latest.data.month)} · ${ytd.count} ${
+                ytd.count === 1 ? "payslip" : "payslips"
+              }`}
+            >
               <PayDonut
                 centreLabel="Gross"
                 centreValue={money(ytd.gross)}
                 slices={[
-                  { key: "net", label: "Take-home", value: Math.max(0, ytd.net - ytd.reimbursements), color: c.net },
+                  {
+                    key: "net",
+                    label: "Take-home",
+                    value: Math.max(0, ytd.net - ytd.reimbursements),
+                    color: c.net,
+                  },
                   { key: "ded", label: "Deductions", value: ytd.deductions, color: c.deductions },
                   { key: "tds", label: "Income tax (TDS)", value: ytd.tds, color: c.tds },
                 ]}
@@ -185,7 +205,9 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
               ) : null}
               {trend.length > 1 ? (
                 <>
-                  <Text style={[textVariants.tileLabel, styles.subhead, { color: t.textTertiary }]}>NET PAY BY MONTH</Text>
+                  <Text style={[textVariants.tileLabel, styles.subhead, { color: t.textTertiary }]}>
+                    NET PAY BY MONTH
+                  </Text>
                   <NetPayBars data={trend} onPress={open} />
                 </>
               ) : null}
@@ -197,16 +219,22 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
               {openLoans.map((l, i) => (
                 <React.Fragment key={l.id}>
                   {i > 0 && <RowSeparator />}
-                  <View style={styles.loan} accessible accessibilityLabel={`${l.name}: ${money(l.balance)} left of ${money(l.amount)}`}>
+                  <View
+                    style={styles.loan}
+                    accessible
+                    accessibilityLabel={`${l.name}: ${money(l.balance)} left of ${money(l.amount)}`}
+                  >
                     <View style={styles.loanHead}>
                       <Text style={[textVariants.bodyStrong, { color: t.text, flex: 1 }]}>{l.name}</Text>
-                      <Text style={[textVariants.bodyStrong, { color: t.text }]}>{`${money(l.balance)} left`}</Text>
+                      <Text style={[textVariants.bodyStrong, { color: t.text }]}>{`${money(
+                        l.balance,
+                      )} left`}</Text>
                     </View>
                     <ProgressBar progress={l.amount > 0 ? l.recovered / l.amount : 0} />
                     <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-                      {`${money(l.recovered)} of ${money(l.amount)} recovered · ${money(l.instalment)} a month${
-                        l.status === "paused" ? " · Paused" : ""
-                      }`}
+                      {`${money(l.recovered)} of ${money(l.amount)} recovered · ${money(
+                        l.instalment,
+                      )} a month${l.status === "paused" ? " · Paused" : ""}`}
                     </Text>
                   </View>
                 </React.Fragment>
@@ -228,10 +256,14 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
               <SectionRow
                 leadingIcon="percent"
                 title="Income tax deducted"
-                subtitle={`${fyWords(latest.data.month)}${regime ? ` · ${regime === "old" ? "Old" : "New"} regime` : ""}`}
+                subtitle={`${fyWords(latest.data.month)}${
+                  regime ? ` · ${regime === "old" ? "Old" : "New"} regime` : ""
+                }`}
                 value={money(ytd.tds)}
                 onPress={() => open(latest.id)}
-                accessibilityLabel={`Income tax deducted this year: ${money(ytd.tds)}. Opens the latest payslip.`}
+                accessibilityLabel={`Income tax deducted this year: ${money(
+                  ytd.tds,
+                )}. Opens the latest payslip.`}
               />
             ) : null}
           </Section>

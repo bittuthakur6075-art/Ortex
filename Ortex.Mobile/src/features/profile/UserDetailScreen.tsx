@@ -1,11 +1,21 @@
 import React from "react"
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import type { HistoryEntry } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
-import { formatDate, formatDateTime, relativeTime } from "@/domain/format"
-import { MODULES, ROLE_TONE, canManageUser, isAdmin, isOwner, roleLabel, roleModulesOf, type Profile } from "@/domain/modules"
+import { formatDate, relativeTime } from "@/domain/format"
+import {
+  MODULES,
+  ROLE_TONE,
+  canManageUser,
+  isAdmin,
+  isOwner,
+  roleLabel,
+  roleModulesOf,
+  type Profile,
+} from "@/domain/modules"
 import { QuickAction } from "@/features/leads/leadUi"
 import { useActorHistory } from "@/hooks/useActorHistory"
 import { invalidateDirectory } from "@/hooks/useRecordHistory"
@@ -15,7 +25,7 @@ import { getProfile, randomPassword, resetUserPassword, setUserActive } from "@/
 import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
-import { border, gutter, radius, size as sizes, spacing, state } from "@/theme/tokens"
+import { border, gutter, radius, size as sizes, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
 import {
   Avatar,
@@ -25,6 +35,10 @@ import {
   EmptyState,
   Icon,
   IconButton,
+  FactRow,
+  Panel,
+  Section,
+  SectionRow,
   Sheet,
   Switch,
   TextField,
@@ -52,6 +66,11 @@ import type { IconName } from "@/ui/Icon"
  */
 
 // audit_log stores the table name; these are the words people use for them.
+function plural(word: string, n: number) {
+  if (n === 1) return word
+  return word.endsWith("y") ? `${word.slice(0, -1)}ies` : `${word}s`
+}
+
 const COLLECTION: Record<string, { label: string; icon: IconName }> = {
   products: { label: "product", icon: "product" },
   categories: { label: "category", icon: "catalogue" },
@@ -68,7 +87,11 @@ const COLLECTION: Record<string, { label: string; icon: IconName }> = {
   telecaller_jobs: { label: "telecaller job", icon: "call" },
 }
 
-const ACTION_VERB: Record<HistoryEntry["action"], string> = { insert: "Created", update: "Edited", delete: "Deleted" }
+const ACTION_VERB: Record<HistoryEntry["action"], string> = {
+  insert: "Created",
+  update: "Edited",
+  delete: "Deleted",
+}
 
 const MODULE_ICON: Record<string, IconName> = {
   "voice-leads": "voice",
@@ -125,12 +148,6 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
     void load()
   }, [load])
 
-  const counts = React.useMemo(() => {
-    const c = { insert: 0, update: 0, delete: 0 }
-    for (const e of entries) if (e.action in c) c[e.action] += 1
-    return c
-  }, [entries])
-
   // The records they touch most, so "what does this person actually work on"
   // is answered before the timeline is read.
   const focus = React.useMemo(() => {
@@ -165,7 +182,8 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
   // Migrations 0032 and 0067, mirrored so the page never offers what the server
   // refuses: only a Super Admin acts on an Admin, only the Owner on another
   // Super Admin, and nobody on the Owner, who can never be disabled.
-  const canManage = isSelf || canManageUser(me, user)
+  // Your own password is changed from Account Details, never reset here.
+  const canManage = !isSelf && canManageUser(me, user)
   const canToggle = canManage && !isSelf && !isOwner(user)
   const name = user.name?.trim() || user.email || "Unnamed user"
   const hasPhone = String(user.phone || "").replace(/\D/g, "").length >= 10
@@ -195,7 +213,10 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
       return
     }
     feedback.created()
-    toast.show({ message: next ? `${name} can sign in again` : `${name} can no longer sign in`, tone: "success" })
+    toast.show({
+      message: next ? `${name} can sign in again` : `${name} can no longer sign in`,
+      tone: "success",
+    })
     invalidateDirectory()
     void load()
   }
@@ -234,15 +255,13 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
         >
           {name}
         </Animated.Text>
-        {canManage ? (
-          <IconButton name="refresh" onPress={() => setResetting(true)} accessibilityLabel="Reset password" />
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
+        <View style={{ width: 40 }} />
       </View>
 
       <Animated.ScrollView
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
+          useNativeDriver: true,
+        })}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
       >
@@ -250,9 +269,17 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
         <Panel>
           <View style={styles.identity}>
             <View>
-              <Avatar name={name} uri={user.avatar_url || undefined} size={104} ring={active ? "primary" : "danger"} />
+              <Avatar
+                name={name}
+                uri={user.avatar_url || undefined}
+                size={80}
+                ring={active ? "primary" : "danger"}
+              />
               <View
-                style={[styles.liveDot, { backgroundColor: active ? t.success : t.danger, borderColor: t.surface }]}
+                style={[
+                  styles.liveDot,
+                  { backgroundColor: active ? t.success : t.danger, borderColor: t.surface },
+                ]}
               />
             </View>
             <Text style={[styles.name, { color: t.text }]} numberOfLines={2}>
@@ -284,20 +311,22 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
         {/* Round actions: reach them, then the two account controls. */}
         <Panel>
           <View style={styles.quickRow}>
-            <QuickAction
-              icon="call"
-              label="Call"
-              tone="blue"
-              disabled={!hasPhone}
-              onPress={() => void callNumber(user.phone || "")}
-            />
-            <QuickAction
-              icon="whatsapp"
-              label="WhatsApp"
-              tone="emerald"
-              disabled={!hasPhone}
-              onPress={() => void whatsapp(user.phone || "")}
-            />
+            {hasPhone && (
+              <QuickAction
+                icon="call"
+                label="Call"
+                tone="blue"
+                onPress={() => void callNumber(user.phone || "")}
+              />
+            )}
+            {hasPhone && (
+              <QuickAction
+                icon="whatsapp"
+                label="WhatsApp"
+                tone="emerald"
+                onPress={() => void whatsapp(user.phone || "")}
+              />
+            )}
             <QuickAction
               icon="mail"
               label="Email"
@@ -305,67 +334,38 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
               disabled={!user.email}
               onPress={() => void sendEmail(user.email || "")}
             />
-            <QuickAction
-              icon="lock"
-              label={active ? "Disable" : "Enable"}
-              tone={active ? "rose" : "emerald"}
-              disabled={!canToggle || busy}
-              onPress={toggleActive}
-            />
-          </View>
-        </Panel>
-
-        {/* Stats */}
-        <Panel>
-          <View style={styles.statRow}>
-            <Stat label="Created" value={loadingActivity ? "–" : String(counts.insert)} />
-            <Stat label="Edited" value={loadingActivity ? "–" : String(counts.update)} />
-            <Stat label="Deleted" value={loadingActivity ? "–" : String(counts.delete)} />
-            <Stat
-              label="Last active"
-              value={loadingActivity ? "–" : entries[0] ? relativeTime(entries[0].at) : "Never"}
-              small
-            />
           </View>
         </Panel>
 
         {/* Contact */}
-        <Panel title="Contact">
-          <InfoRow
+        <Section title="Contact">
+          <FactRow
             icon="call"
             label="Mobile"
-            value={user.phone ? prettyPhone(user.phone) : "Not added"}
-            muted={!user.phone}
+            value={user.phone ? prettyPhone(user.phone) : ""}
+            placeholder="Not added"
             onPress={hasPhone ? () => void callNumber(user.phone || "") : undefined}
             onLongPress={user.phone ? () => void copyValue(user.phone || "", "Number") : undefined}
           />
-          <InfoRow
+          <FactRow
             icon="mail"
             label="Sign-in email"
-            value={user.email || "Not recorded"}
+            value={user.email || ""}
+            placeholder="Not added"
             onPress={user.email ? () => void sendEmail(user.email || "") : undefined}
             onLongPress={user.email ? () => void copyValue(user.email || "", "Email") : undefined}
           />
-          <InfoRow
+          <FactRow
             icon="calendar"
             label="Added"
-            value={user.created_at ? `${formatDate(user.created_at)} · ${relativeTime(user.created_at)}` : "Not recorded"}
-            muted={!user.created_at}
-            last
+            value={user.created_at ? formatDate(user.created_at) : ""}
+            placeholder="Not recorded"
           />
-        </Panel>
+        </Section>
 
         {/* Access */}
-        <Panel title="Access">
-          <InfoRow icon="gst" label="Role" value={roleLabel(user) || "No role"} />
-          <InfoRow
-            icon={active ? "tick" : "warning"}
-            label="Sign-in"
-            value={active ? "Allowed: password or emailed code" : "Blocked until reactivated"}
-            last
-          />
-          <View style={[styles.modules, { borderTopColor: t.divider }]}>
-            <Text style={[textVariants.tileLabel, { color: t.textTertiary }]}>MODULES</Text>
+        <Panel title="Modules">
+          <View style={styles.modules}>
             {admin ? (
               <Text style={[textVariants.small, { color: t.textSecondary }]}>Every module, by role.</Text>
             ) : modules.length === 0 && otherGrants.length === 0 ? (
@@ -390,42 +390,37 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
                 ))}
               </View>
             )}
-            <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-              What a role opens is set by the Super Admin; extras per person are ticked in the Ortex console.
-            </Text>
           </View>
         </Panel>
 
         {/* Account controls */}
         {canManage ? (
-        <Panel title="Account">
-          <ActionRow
-            icon={active ? "lock" : "tick"}
-            tone={active ? "danger" : "success"}
-            title={active ? "Deactivate account" : "Activate account"}
-            subtitle={
-              isSelf
-                ? "You can't disable your own account"
-                : isOwner(user)
+          <Section title="Account">
+            <SectionRow
+              leadingIcon={active ? "lock" : "tick"}
+              leadingTone={active ? "danger" : "success"}
+              danger={active}
+              title={active ? "Deactivate account" : "Activate account"}
+              subtitle={
+                isOwner(user)
                   ? "The Owner can't be disabled"
                   : active
-                    ? "Sign them out everywhere and block sign-in"
-                    : "Let them sign in again"
-            }
-            onPress={canToggle ? toggleActive : undefined}
-          />
-          <ActionRow
-            icon="refresh"
-            tone="primary"
-            title="Reset password"
-            subtitle="Set a temporary password and sign them out"
-            onPress={() => {
-              feedback.tap()
-              setResetting(true)
-            }}
-            last
-          />
-        </Panel>
+                  ? "Sign them out everywhere and block sign-in"
+                  : "Let them sign in again"
+              }
+              onPress={canToggle ? toggleActive : undefined}
+              chevron={canToggle}
+            />
+            <SectionRow
+              leadingIcon="refresh"
+              title="Reset password"
+              subtitle="Set a temporary password and sign them out"
+              onPress={() => {
+                feedback.tap()
+                setResetting(true)
+              }}
+            />
+          </Section>
         ) : null}
 
         {/* Activity */}
@@ -436,8 +431,7 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
                 <View key={table} style={[styles.focusChip, { backgroundColor: t.iconWell }]}>
                   <Icon name={COLLECTION[table]?.icon || "info"} size={14} color={t.primary} variant="Bulk" />
                   <Text style={[styles.focusText, { color: t.primary }]}>
-                    {n} {COLLECTION[table]?.label || table}
-                    {n === 1 ? "" : "s"}
+                    {n} {plural(COLLECTION[table]?.label || table, n)}
                   </Text>
                 </View>
               ))}
@@ -451,17 +445,16 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
               <Text style={[textVariants.caption, { color: t.textTertiary }]}>Loading activity…</Text>
             ) : entries.length === 0 ? (
               // Three different nothings, and only one of them means idle.
-              <Text style={[textVariants.small, { color: t.textTertiary, lineHeight: 20 }]}>
-                Nothing audited for this account. Work done before the audit trail was switched on carries no record,
-                and the machine-written tables (website visits, event logs, message sends) are deliberately not
-                audited.
-              </Text>
+              <EmptyState
+                icon="info"
+                title="No Activity Yet"
+                hint="Changes this person makes will show up here."
+              />
             ) : (
               <>
                 {shown.map((e, i) => {
                   const day = dayLabel(e.at)
                   const newDay = i === 0 || dayLabel(shown[i - 1].at) !== day
-                  const lastOfDay = i === shown.length - 1 || dayLabel(shown[i + 1].at) !== day
                   return (
                     <View key={e.id}>
                       {newDay && (
@@ -469,7 +462,7 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
                           {day.toUpperCase()}
                         </Text>
                       )}
-                      <Entry entry={e} isLast={lastOfDay} />
+                      <Entry entry={e} />
                     </View>
                   )
                 })}
@@ -498,32 +491,30 @@ export default function UserDetailScreen({ navigation, route }: StackScreenProps
         visible={confirmDisable}
         onClose={() => !busy && setConfirmDisable(false)}
         title="Deactivate account"
-        message={`${user.email || name} is signed out everywhere and cannot sign in again, by password or by emailed code, until you reactivate them. Their records stay exactly as they are.`}
+        message={`${
+          user.email || name
+        } is signed out everywhere and cannot sign in again, by password or by emailed code, until you reactivate them. Their records stay exactly as they are.`}
         actions={[
           { label: "Cancel", onPress: () => setConfirmDisable(false) },
-          { label: busy ? "Deactivating…" : "Deactivate", tone: "danger", onPress: () => void applyActive(false) },
+          {
+            label: busy ? "Deactivating…" : "Deactivate",
+            tone: "danger",
+            onPress: () => void applyActive(false),
+          },
         ]}
       />
 
-      <ResetPasswordSheet visible={resetting} user={user} isSelf={isSelf} onClose={() => setResetting(false)} />
+      <ResetPasswordSheet
+        visible={resetting}
+        user={user}
+        isSelf={isSelf}
+        onClose={() => setResetting(false)}
+      />
     </View>
   )
 }
 
 /** A full-bleed section: surface, no radius, a 2dp band beneath (ui/Section.tsx's language). */
-function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
-  const t = useTheme()
-  return (
-    <>
-      <View style={{ backgroundColor: t.surface }}>
-        {!!title && <Text style={[styles.sectionLabel, { color: t.textTertiary }]}>{title}</Text>}
-        {children}
-      </View>
-      <View style={[styles.band, { backgroundColor: t.border }]} />
-    </>
-  )
-}
-
 function Pill({ icon, label, fg, bg }: { icon?: IconName; label: string; fg: string; bg: string }) {
   return (
     <View style={[styles.pill, { backgroundColor: bg }]}>
@@ -533,106 +524,7 @@ function Pill({ icon, label, fg, bg }: { icon?: IconName; label: string; fg: str
   )
 }
 
-function Stat({ label, value, small }: { label: string; value: string; small?: boolean }) {
-  const t = useTheme()
-  return (
-    <View style={[styles.stat, { backgroundColor: t.surfaceInset }]}>
-      <Text
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        style={[small ? styles.statValueSmall : styles.statValue, { color: t.text }]}
-      >
-        {value}
-      </Text>
-      <Text numberOfLines={1} style={[styles.statLabel, { color: t.textTertiary }]}>
-        {label}
-      </Text>
-    </View>
-  )
-}
-
-function InfoRow({
-  icon,
-  label,
-  value,
-  muted,
-  onPress,
-  onLongPress,
-  last,
-}: {
-  icon: IconName
-  label: string
-  value: string
-  muted?: boolean
-  onPress?: () => void
-  onLongPress?: () => void
-  last?: boolean
-}) {
-  const t = useTheme()
-  return (
-    <Pressable
-      onPress={onPress}
-      onLongPress={onLongPress}
-      delayLongPress={320}
-      disabled={!onPress && !onLongPress}
-      style={({ pressed }) => ({ opacity: pressed && onPress ? state.pressedOpacity : 1 })}
-    >
-      <View style={styles.infoRow}>
-        <View style={[styles.infoWell, { backgroundColor: t.iconWell }]}>
-          <Icon name={icon} size={18} color={t.primary} variant="Bulk" />
-        </View>
-        <View style={[styles.infoBody, !last && { borderBottomColor: t.divider, borderBottomWidth: border.hairline }]}>
-          <Text style={[styles.infoLabel, { color: t.textTertiary }]}>{label}</Text>
-          <Text style={[styles.infoValue, { color: muted ? t.textTertiary : t.text }]}>{value}</Text>
-        </View>
-        {!!onPress && <Icon name="forward" size={16} color={t.textTertiary} />}
-      </View>
-    </Pressable>
-  )
-}
-
-function ActionRow({
-  icon,
-  tone,
-  title,
-  subtitle,
-  onPress,
-  last,
-}: {
-  icon: IconName
-  tone: "primary" | "danger" | "success"
-  title: string
-  subtitle: string
-  onPress?: () => void
-  last?: boolean
-}) {
-  const t = useTheme()
-  const ink = { primary: t.primary, danger: t.danger, success: t.success }[tone]
-  const well = { primary: t.iconWell, danger: t.dangerBg, success: t.successBg }[tone]
-  const text = { primary: t.text, danger: t.dangerText, success: t.successText }[tone]
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole="button"
-      accessibilityLabel={title}
-      style={({ pressed }) => ({ opacity: !onPress ? 0.5 : pressed ? state.pressedOpacity : 1 })}
-    >
-      <View style={styles.infoRow}>
-        <View style={[styles.infoWell, { backgroundColor: well }]}>
-          <Icon name={icon} size={18} color={ink} variant="Bulk" />
-        </View>
-        <View style={[styles.infoBody, !last && { borderBottomColor: t.divider, borderBottomWidth: border.hairline }]}>
-          <Text style={[styles.actionTitle, { color: text }]}>{title}</Text>
-          <Text style={[textVariants.caption, { color: t.textTertiary, marginTop: 2 }]}>{subtitle}</Text>
-        </View>
-        {!!onPress && <Icon name="forward" size={16} color={t.textTertiary} />}
-      </View>
-    </Pressable>
-  )
-}
-
-function Entry({ entry, isLast }: { entry: HistoryEntry; isLast: boolean }) {
+function Entry({ entry }: { entry: HistoryEntry }) {
   const t = useTheme()
   const meta = COLLECTION[entry.collection]
   const kind = meta?.label || entry.collection
@@ -642,10 +534,16 @@ function Entry({ entry, isLast }: { entry: HistoryEntry; isLast: boolean }) {
   const fields =
     entry.action === "update"
       ? Object.keys(entry.changes || {})
-          .map((k) => k.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase())
+          .map((k) =>
+            k
+              .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+              .replace(/[_-]+/g, " ")
+              .toLowerCase(),
+          )
           .slice(0, 6)
       : []
-  const tone = entry.action === "insert" ? t.tones.emerald : entry.action === "delete" ? t.tones.rose : t.tones.blue
+  const tone =
+    entry.action === "insert" ? t.tones.emerald : entry.action === "delete" ? t.tones.rose : t.tones.blue
 
   return (
     <View style={styles.entry}>
@@ -653,11 +551,12 @@ function Entry({ entry, isLast }: { entry: HistoryEntry; isLast: boolean }) {
         <View style={[styles.entryWell, { backgroundColor: tone.bg }]}>
           <Icon name={meta?.icon || "edit"} size={15} color={tone.fg} variant="Bulk" />
         </View>
-        {!isLast && <View style={[styles.line, { backgroundColor: t.border }]} />}
       </View>
       <View style={styles.entryBody}>
         <Text style={[textVariants.small, { color: t.textSecondary }]}>
-          <Text style={{ fontFamily: font.semibold, color: tone.fg }}>{ACTION_VERB[entry.action] || entry.action}</Text>{" "}
+          <Text style={{ fontFamily: font.semibold, color: tone.fg }}>
+            {ACTION_VERB[entry.action] || entry.action}
+          </Text>{" "}
           {kind}
           {label ? (
             <Text style={{ fontFamily: font.semibold, color: t.text }}>
@@ -672,7 +571,12 @@ function Entry({ entry, isLast }: { entry: HistoryEntry; isLast: boolean }) {
           </Text>
         )}
         <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-          {formatDateTime(entry.at)} · {relativeTime(entry.at)}
+          {new Date(entry.at).toLocaleTimeString("en-IN", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          })}{" "}
+          · {relativeTime(entry.at)}
         </Text>
       </View>
     </View>
@@ -763,7 +667,10 @@ function ResetPasswordSheet({
             style={[
               textVariants.small,
               styles.warning,
-              { color: isSelf ? t.dangerText : t.warningText, backgroundColor: isSelf ? t.dangerBg : t.warningBg },
+              {
+                color: isSelf ? t.dangerText : t.warningText,
+                backgroundColor: isSelf ? t.dangerBg : t.warningBg,
+              },
             ]}
           >
             {isSelf
@@ -796,8 +703,19 @@ function ResetPasswordSheet({
             description={`Sent to ${user.email}. Turn off to hand it over in person.`}
           />
           <View style={styles.actions}>
-            <Button label="Cancel" variant="secondary" onPress={onClose} disabled={busy} style={styles.action} />
-            <Button label="Reset password" loading={busy} onPress={() => void submit()} style={styles.action} />
+            <Button
+              label="Cancel"
+              variant="secondary"
+              onPress={onClose}
+              disabled={busy}
+              style={styles.action}
+            />
+            <Button
+              label="Reset password"
+              loading={busy}
+              onPress={() => void submit()}
+              style={styles.action}
+            />
           </View>
         </View>
       )}
@@ -819,11 +737,30 @@ const styles = StyleSheet.create({
   barTitle: { flex: 1, marginHorizontal: 4 },
   band: { height: 2 },
 
-  identity: { alignItems: "center", paddingTop: spacing.xl, paddingBottom: spacing.xl, paddingHorizontal: gutter },
-  liveDot: { position: "absolute", right: 8, bottom: 8, width: 20, height: 20, borderRadius: 10, borderWidth: 3 },
+  identity: {
+    alignItems: "center",
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
+    paddingHorizontal: gutter,
+  },
+  liveDot: {
+    position: "absolute",
+    right: 8,
+    bottom: 8,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 3,
+  },
   name: { marginTop: spacing.md, fontSize: 25, lineHeight: 32, textAlign: "center", fontFamily: font.bold },
   email: { marginTop: 4, fontSize: 15, lineHeight: 20, textAlign: "center", fontFamily: font.regular },
-  pills: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: spacing.sm, marginTop: spacing.md },
+  pills: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
   pill: {
     flexDirection: "row",
     alignItems: "center",
@@ -834,7 +771,12 @@ const styles = StyleSheet.create({
   },
   pillText: { fontSize: 12.5, lineHeight: 16, fontFamily: font.semibold },
 
-  quickRow: { flexDirection: "row", justifyContent: "space-evenly", paddingVertical: spacing.lg, paddingHorizontal: spacing.sm },
+  quickRow: {
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+  },
 
   statRow: { flexDirection: "row", gap: 10, paddingHorizontal: gutter, paddingVertical: spacing.lg },
   stat: { flex: 1, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 6, alignItems: "center" },
@@ -871,7 +813,6 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
     paddingBottom: gutter,
     gap: spacing.sm,
-    borderTopWidth: border.hairline,
   },
   moduleGrid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   moduleChip: {
@@ -884,7 +825,13 @@ const styles = StyleSheet.create({
   },
   moduleText: { fontSize: 13, fontFamily: font.medium },
 
-  focusRow: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, paddingHorizontal: gutter, paddingTop: spacing.sm },
+  focusRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
+    paddingHorizontal: gutter,
+    paddingTop: spacing.sm,
+  },
   focusChip: {
     flexDirection: "row",
     alignItems: "center",

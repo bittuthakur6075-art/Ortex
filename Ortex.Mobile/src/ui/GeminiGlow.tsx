@@ -1,5 +1,5 @@
 import React from "react"
-import { Animated, Easing, PixelRatio, StyleSheet, View, type LayoutChangeEvent } from "react-native"
+import { Animated, Easing, PixelRatio, StyleSheet, type LayoutChangeEvent, View } from "react-native"
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg"
 
 import { useReducedMotion } from "@/ui/motion"
@@ -16,7 +16,8 @@ const SECONDS = 3.6
  * sits on top, inset by `edge`. Holds still under reduce-motion.
  */
 /** Round a size to whole device pixels, so a thin edge is drawn full strength on all four sides. */
-const snap = (v: number) => Math.max(1 / PixelRatio.get(), Math.round(v * PixelRatio.get()) / PixelRatio.get())
+const snap = (v: number) =>
+  Math.max(1 / PixelRatio.get(), Math.round(v * PixelRatio.get()) / PixelRatio.get())
 
 export default function GeminiGlow({
   children,
@@ -53,7 +54,10 @@ export default function GeminiGlow({
   return (
     <View style={{ height }} onLayout={onLayout}>
       {width ? (
-        <View style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]} pointerEvents="none">
+        <View
+          style={[StyleSheet.absoluteFill, { borderRadius: radius, overflow: "hidden" }]}
+          pointerEvents="none"
+        >
           <Animated.View
             style={{
               position: "absolute",

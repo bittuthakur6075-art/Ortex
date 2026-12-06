@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import {
   conversationTitle,
@@ -9,6 +10,8 @@ import {
   tickState,
   type Conversation,
 } from "@/domain/chat"
+import { usePresence } from "@/lib/presence"
+import CountChips from "@/ui/CountChips"
 import { ConversationAvatar, Ticks } from "@/features/chat/chatUi"
 import NewChatSheet from "@/features/chat/NewChatSheet"
 import { reloadInbox, useChatInbox, useMyId } from "@/features/chat/useChat"
@@ -20,16 +23,7 @@ import MainHeader from "@/ui/MainHeader"
 import { SubHeader } from "@/ui/OneUi"
 import { gutter } from "@/theme/tokens"
 import { fontFamily, textVariants } from "@/theme/typography"
-import {
-  AppScreen,
-  EmptyState,
-  Fab,
-  ListRefreshControl,
-  RowRule,
-  RowSeparator,
-  SearchField,
-  SkeletonList,
-} from "@/ui"
+import { AppScreen, EmptyState, Fab, ListRefreshControl, RowRule, RowSeparator, SkeletonList } from "@/ui"
 
 /**
  * Team chat, opened from the app bar's chat button: the console's pages/Chat.jsx
@@ -45,18 +39,22 @@ import {
 
 type Filter = "all" | "unread" | "teams" | "direct"
 
-const ANU_ASKS = ["Aaj kya pending hai?", "Kaun absent hai?", "Is mahine ki sales"]
+const ANU_ASKS = ["What is pending today?", "Who is absent today?", "Sales this month"]
 
 type ChatSection = { key: string; title: string; data: Conversation[] }
 
-export default function ChatScreen({ navigation: nav, route }: StackScreenProps<"Chat"> | TabScreenProps<"ChatTab">) {
+export default function ChatScreen({
+  navigation: nav,
+  route,
+}: StackScreenProps<"Chat"> | TabScreenProps<"ChatTab">) {
   // A stack page from the app bar, or the Staff role's Chat tab (no back arrow).
   const asTab = route.name === "ChatTab"
   const navigation = nav as StackScreenProps<"Chat">["navigation"]
-  const t = useTheme()
   const meId = useMyId()
   const inbox = useChatInbox()
-  const [query, setQuery] = React.useState("")
+  const query = ""
+  // Where the in-list chips end: the offset at which the pinned copy takes over.
+  const [chipsBottom, setChipsBottom] = React.useState(0)
   const [filter, setFilter] = React.useState<Filter>("all")
   const [creating, setCreating] = React.useState(false)
   const [refreshing, setRefreshing] = React.useState(false)
@@ -74,11 +72,11 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
   const anu = inbox.list.find((c) => c.kind === "assistant") || null
   const people = React.useMemo(() => inbox.list.filter((c) => c.kind !== "assistant"), [inbox.list])
   const unreadChats = people.filter((c) => c.unread > 0).length
-  const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "All" },
-    { key: "unread", label: unreadChats ? `Unread ${unreadChats}` : "Unread" },
-    { key: "teams", label: "Teams" },
-    { key: "direct", label: "Direct" },
+  const filters: { key: Filter; label: string; count: number }[] = [
+    { key: "all", label: "All", count: people.length },
+    { key: "unread", label: "Unread", count: unreadChats },
+    { key: "teams", label: "Teams", count: people.filter((c) => c.kind === "team").length },
+    { key: "direct", label: "Direct", count: people.filter((c) => c.kind !== "team").length },
   ]
 
   const sections = React.useMemo(() => {
@@ -108,10 +106,22 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
       title="Chat"
       subtitle={inbox.unread ? `${inbox.unread} unread` : "Your team, and Orty"}
       back={!asTab}
-      bar={asTab ? <MainHeader title="Chat" /> : undefined}
+      headerRule={false}
+      bar={asTab ? <MainHeader title="Chat" search="chats" /> : undefined}
+      stickyKey={filter}
+      stickyThreshold={chipsBottom}
+      stickyQuickReturn
+      stickyBar={<CountChips options={filters} value={filter} onChange={setFilter} />}
       onBack={() => navigation.goBack()}
       inTabs={asTab}
-      overlay={<Fab icon="add" inTabs={asTab} onPress={() => setCreating(true)} accessibilityLabel="New chat or group" />}
+      overlay={
+        <Fab
+          icon="add"
+          inTabs={asTab}
+          onPress={() => setCreating(true)}
+          accessibilityLabel="New chat or group"
+        />
+      }
       sections={{
         sections: inbox.loading && !inbox.list.length ? [] : sections,
         refreshControl: <ListRefreshControl refreshing={refreshing} onRefresh={() => void refresh()} />,
@@ -158,29 +168,8 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
         ),
       }}
     >
-      <View style={styles.tools}>
-        <SearchField value={query} onChangeText={setQuery} placeholder="Search chats and people" />
-      </View>
-      <View style={styles.chips}>
-        {filters.map((f) => {
-          const on = f.key === filter
-          return (
-            <Pressable
-              key={f.key}
-              onPress={() => {
-                feedback.select()
-                setFilter(f.key)
-              }}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              style={[styles.chip, { backgroundColor: on ? t.primary : t.surfaceInset }]}
-            >
-              <Text style={[styles.chipText, { color: on ? t.textOnPrimary : t.textSecondary }]}>
-                {f.label}
-              </Text>
-            </Pressable>
-          )
-        })}
+      <View onLayout={(e) => setChipsBottom(e.nativeEvent.layout.y + e.nativeEvent.layout.height)}>
+        <CountChips options={filters} value={filter} onChange={setFilter} />
       </View>
       {anu && !query ? <AnuPanel conv={anu} meId={meId} onOpen={(ask) => open(anu.id, ask)} /> : null}
       {sections.length ? <RowSeparator /> : null}
@@ -234,7 +223,7 @@ function AnuPanel({
           </Text>
         </View>
       </Pressable>
-      <View style={styles.asks}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.asks}>
         {ANU_ASKS.map((q) => (
           <Pressable
             key={q}
@@ -248,13 +237,14 @@ function AnuPanel({
             <Text style={[textVariants.smallStrong, { color: t.textSecondary }]}>{q}</Text>
           </Pressable>
         ))}
-      </View>
+      </ScrollView>
     </View>
   )
 }
 
 function ChatRow({ conv, meId, onPress }: { conv: Conversation; meId: string | null; onPress: () => void }) {
   const t = useTheme()
+  const presence = usePresence()
   const last = conv.last_message
   const mineLast = Boolean(last && last.sender_id === meId && last.kind === "text" && !last.deleted)
   const unread = conv.unread > 0
@@ -265,7 +255,7 @@ function ChatRow({ conv, meId, onPress }: { conv: Conversation; meId: string | n
       accessibilityLabel={`${conversationTitle(conv, meId)}${unread ? `, ${conv.unread} unread` : ""}`}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
     >
-      <ConversationAvatar conv={conv} meId={meId} />
+      <ConversationAvatar conv={conv} meId={meId} online={presence.online} />
       <View style={styles.rowBody}>
         <View style={styles.rowTop}>
           <Text
@@ -321,13 +311,15 @@ function ChatRow({ conv, meId, onPress }: { conv: Conversation; meId: string | n
 
 const styles = StyleSheet.create({
   // SearchField carries the page gutter itself.
-  tools: { paddingBottom: 10 },
-  chips: { flexDirection: "row", gap: 8, paddingHorizontal: gutter, paddingBottom: 14 },
-  chip: { borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  chipText: { fontFamily: fontFamily.semibold, fontSize: 13.5, lineHeight: 17 },
   anuCard: { paddingBottom: 14, gap: 12 },
   fabClear: { height: 72 },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: gutter, paddingVertical: 12 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    paddingHorizontal: gutter,
+    paddingVertical: 12,
+  },
   rowBody: { flex: 1, minWidth: 0, gap: 3 },
   rowTop: { flexDirection: "row", alignItems: "center", gap: 8 },
   rowBottom: { flexDirection: "row", alignItems: "center", gap: 6 },
@@ -344,6 +336,6 @@ const styles = StyleSheet.create({
   },
   badgeText: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 14 },
   tag: { borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  asks: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: gutter },
+  asks: { flexDirection: "row", gap: 8, paddingHorizontal: gutter },
   ask: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
 })

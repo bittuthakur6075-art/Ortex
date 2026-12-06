@@ -1,12 +1,12 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
-import { APP_VERSION } from "@/constants/app"
 import { KIND_LABEL, RELEASES, type ChangeKind } from "@/constants/whatsNew"
 import { formatDate } from "@/domain/format"
 import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
-import { gutter, radius, spacing } from "@/theme/tokens"
+import { radius, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
 import { AppScreen, Badge, Panel } from "@/ui"
 
@@ -30,36 +30,37 @@ export default function WhatsNewScreen({ navigation }: StackScreenProps<"WhatsNe
 
   return (
     <AppScreen
-      title="What's new"
-      subtitle={`You are on version ${APP_VERSION}`}
+      title="What's New"
       back
       onBack={() => navigation.goBack()}
       inTabs={false}
       contentStyle={styles.content}
     >
       {RELEASES.map((release, i) => (
-        <Panel key={release.id} padded>
-          <View style={styles.head}>
-            <Text style={[textVariants.captionStrong, { color: t.textTertiary }]}>
-              {[release.version && `Version ${release.version}`, formatDate(release.date)].filter(Boolean).join(" · ")}
-            </Text>
-            {i === 0 && <Badge label="Latest" tone="accent" />}
-          </View>
-          <Text style={[textVariants.subtitle, styles.title, { color: t.text }]}>{release.title}</Text>
+        <Panel
+          key={release.id}
+          title={release.version ? `Version ${release.version}` : release.title}
+          meta={formatDate(release.date)}
+          action={i === 0 ? <Badge label="Latest" tone="accent" /> : undefined}
+          padded
+        >
+          {!!release.version && (
+            <Text style={[textVariants.bodyStrong, { color: t.text }]}>{release.title}</Text>
+          )}
           {!!release.summary && (
-            <Text style={[textVariants.small, styles.summary, { color: t.textSecondary }]}>{release.summary}</Text>
+            <Text style={[textVariants.small, styles.summary, { color: t.textSecondary }]}>
+              {release.summary}
+            </Text>
           )}
 
           {release.items.map((item) => (
-            <View key={item.title} style={[styles.item, { borderTopColor: t.divider }]}>
-              <View style={styles.itemHead}>
-                <View style={[styles.kind, { backgroundColor: tone[item.kind].bg }]}>
-                  <Text style={[textVariants.chipText, { color: tone[item.kind].fg }]}>
-                    {KIND_LABEL[item.kind].toUpperCase()}
-                  </Text>
-                </View>
-                <Text style={[textVariants.bodyStrong, styles.itemTitle, { color: t.text }]}>{item.title}</Text>
+            <View key={item.title} style={styles.item}>
+              <View style={[styles.kind, { backgroundColor: tone[item.kind].bg }]}>
+                <Text style={[textVariants.chipText, { color: tone[item.kind].fg }]}>
+                  {KIND_LABEL[item.kind]}
+                </Text>
               </View>
+              <Text style={[textVariants.bodyStrong, { color: t.text }]}>{item.title}</Text>
               <Text style={[textVariants.small, { color: t.textSecondary }]}>{item.detail}</Text>
             </View>
           ))}
@@ -72,21 +73,7 @@ export default function WhatsNewScreen({ navigation }: StackScreenProps<"WhatsNe
 const styles = StyleSheet.create({
   // Panels reach both edges and pad themselves; the page adds no gutter.
   content: { paddingTop: 0, paddingBottom: spacing.xxl },
-  head: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: gutter,
-  },
-  title: { marginTop: spacing.xs },
   summary: { marginTop: spacing.xs },
-  item: {
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    gap: spacing.xs,
-  },
-  itemHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  itemTitle: { flexShrink: 1 },
-  kind: { borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 3 },
+  item: { marginTop: spacing.lg, gap: spacing.xs, alignItems: "flex-start" },
+  kind: { borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 },
 })

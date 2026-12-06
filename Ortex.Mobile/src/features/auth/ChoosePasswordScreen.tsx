@@ -34,7 +34,8 @@ export default function ChoosePasswordScreen() {
   const submit = async () => {
     if (busy) return
     if (!current) return setError("Enter the password you were given")
-    if (next.length < MIN_LENGTH) return setError(`Your new password must be at least ${MIN_LENGTH} characters`)
+    if (next.length < MIN_LENGTH)
+      return setError(`Your new password must be at least ${MIN_LENGTH} characters`)
     if (next === current) return setError("Choose a different password from the one you were given")
     if (next !== confirm) return setError("The two new passwords do not match")
     setError(null)
@@ -63,7 +64,10 @@ export default function ChoosePasswordScreen() {
   return (
     <ScrollView
       style={{ backgroundColor: t.background }}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl }]}
+      contentContainerStyle={[
+        styles.content,
+        { paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.xl },
+      ]}
       keyboardShouldPersistTaps="handled"
     >
       <Text style={[textVariants.title, { color: t.text }]}>Choose your own password</Text>

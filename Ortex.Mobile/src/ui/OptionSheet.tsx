@@ -1,9 +1,9 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
-import Icon from "@/ui/Icon"
 import Sheet from "@/ui/Sheet"
 import { font } from "@/theme/typography"
 
@@ -62,7 +62,15 @@ export default function OptionSheet({
             >
               {option}
             </Text>
-            {active && <Icon name="tick" size={20} color={t.primary} variant="Bulk" />}
+            <View
+              style={[
+                styles.radio,
+                { borderColor: active ? t.primary : t.borderStrong },
+                active && { backgroundColor: t.primary },
+              ]}
+            >
+              {active && <View style={styles.radioDot} />}
+            </View>
           </Pressable>
         )
       })}
@@ -76,8 +84,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 4,
+    minHeight: 56,
+    paddingVertical: 12,
+    paddingHorizontal: 0,
   },
-  optionLabel: { fontSize: 15.5 },
+  optionLabel: { fontSize: 17, lineHeight: 24, flex: 1 },
+  radio: {
+    width: 24,
+    height: 24,
+    borderRadius: 999,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radioDot: { width: 8, height: 8, borderRadius: 999, backgroundColor: "#FFFFFF" },
 })

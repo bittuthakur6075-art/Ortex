@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { computeWebTraffic, rangeFor, type RangeKey } from "@/domain/dashboard"
 import { formatNumber } from "@/domain/format"
@@ -93,7 +94,11 @@ export function Tile({
   }
   return (
     <View style={styles.tileSlot}>
-      <PressScale onPress={onPress} accessibilityLabel={a11y} style={[styles.tileInner, { backgroundColor: t.surfaceInset }]}>
+      <PressScale
+        onPress={onPress}
+        accessibilityLabel={a11y}
+        style={[styles.tileInner, { backgroundColor: t.surfaceInset }]}
+      >
         {body}
       </PressScale>
     </View>
@@ -109,7 +114,15 @@ export function TileGrid({ children }: { children: React.ReactNode }) {
  * well over a two-word label. Four fit a 360dp phone in one row. The well
  * springs down under the thumb and the haptic lands with it.
  */
-export function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+export function QuickAction({
+  icon,
+  label,
+  onPress,
+}: {
+  icon: IconName
+  label: string
+  onPress: () => void
+}) {
   const t = useTheme()
   return (
     <View style={styles.quick}>
@@ -173,7 +186,11 @@ export function WebsitePanels({
     <>
       <Panel title="Website" meta={`Last ${r.label}${web.truncated ? " · partial" : ""}`} padded>
         <TileGrid>
-          <Tile label="Visitors" value={formatNumber(w.visitors)} delta={<DeltaText delta={w.visitorsDelta} />} />
+          <Tile
+            label="Visitors"
+            value={formatNumber(w.visitors)}
+            delta={<DeltaText delta={w.visitorsDelta} />}
+          />
           <Tile
             label="Sessions"
             value={formatNumber(w.sessions)}
@@ -183,13 +200,22 @@ export function WebsitePanels({
           <Tile
             label="Opened quote builder"
             value={formatNumber(w.quoteSessions)}
-            aside={<Ring pct={w.sessions ? (w.quoteSessions / w.sessions) * 100 : null} color={t.primary} size={40} stroke={5} />}
+            aside={
+              <Ring
+                pct={w.sessions ? (w.quoteSessions / w.sessions) * 100 : null}
+                color={t.primary}
+                size={40}
+                stroke={5}
+              />
+            }
             note={w.sessions ? `${Math.round((w.quoteSessions / w.sessions) * 100)}% of sessions` : undefined}
           />
         </TileGrid>
         {w.mobileShare !== null && (
           <View style={{ marginTop: spacing.lg }}>
-            <Text style={[textVariants.small, { color: t.textSecondary, marginBottom: spacing.sm }]}>Device</Text>
+            <Text style={[textVariants.small, { color: t.textSecondary, marginBottom: spacing.sm }]}>
+              Device
+            </Text>
             <SplitMeter
               parts={[
                 { label: "Phone or tablet", value: w.mobileShare, color: t.primary },
@@ -252,7 +278,13 @@ const styles = StyleSheet.create({
   },
   // A pressable tile keeps the grid cell on the outer View and scales the card inside it.
   tileSlot: { flexBasis: "46%", flexGrow: 1 },
-  tileInner: { flex: 1, borderRadius: radius.card, paddingHorizontal: spacing.md, paddingVertical: 14, minHeight: 104 },
+  tileInner: {
+    flex: 1,
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 14,
+    minHeight: 104,
+  },
   tileTop: { flexDirection: "row", alignItems: "center" },
   tileAside: { marginLeft: spacing.sm },
   tileChart: { marginTop: spacing.sm },

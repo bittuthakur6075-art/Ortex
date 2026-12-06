@@ -1,5 +1,6 @@
 import React from "react"
-import { Animated, StyleSheet, Text, View } from "react-native"
+import { Animated, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { GestureDetector } from "react-native-gesture-handler"
 import Svg, { Circle, Line, Path } from "react-native-svg"
 
@@ -75,10 +76,12 @@ export function PaceChart({
   const plotH = height - padTop
   const x = (i: number) => (n <= 1 ? width / 2 : (i * width) / (n - 1))
   const y = (v: number) => padTop + (1 - v / max) * (plotH - 2)
-  const path = (vs: number[]) => vs.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")
+  const path = (vs: number[]) =>
+    vs.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ")
 
   const scrub = useScrub<number>({
-    resolve: (p) => (width && n > 1 ? Math.max(0, Math.min(n - 1, Math.round((p.x / width) * (n - 1)))) : null),
+    resolve: (p) =>
+      width && n > 1 ? Math.max(0, Math.min(n - 1, Math.round((p.x / width) * (n - 1)))) : null,
   })
   const at = scrub.active?.key ?? null
   const fresh = !!scrub.active?.fresh
@@ -93,7 +96,9 @@ export function PaceChart({
   const redraw = useRedraw(`${n}:${max}:${endCur}`)
 
   const gap = (a: number, b: number) =>
-    a === b ? "Level with last period" : `${format(Math.abs(a - b))} ${a > b ? "ahead of" : "behind"} last period`
+    a === b
+      ? "Level with last period"
+      : `${format(Math.abs(a - b))} ${a > b ? "ahead of" : "behind"} last period`
 
   const tipIndex = at ?? last
   const tipCur = current[tipIndex] ?? 0
@@ -127,7 +132,9 @@ export function PaceChart({
             style={[styles.plot, { height }]}
             onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
             accessible
-            accessibilityLabel={`${names[0]}: ${format(endCur)}. ${names[1]} at the same point: ${format(endPrev)}.`}
+            accessibilityLabel={`${names[0]}: ${format(endCur)}. ${names[1]} at the same point: ${format(
+              endPrev,
+            )}.`}
           >
             {width > 0 && n > 0 && (
               <Animated.View style={{ opacity: redraw }}>
@@ -135,7 +142,14 @@ export function PaceChart({
                   <Line x1={0} x2={width} y1={padTop} y2={padTop} stroke={t.divider} strokeWidth={1} />
                   <Line x1={0} x2={width} y1={height - 1} y2={height - 1} stroke={t.border} strokeWidth={1} />
                   {previous.length > 0 && (
-                    <Path d={path(previous)} stroke={ghost} strokeWidth={1.5} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                    <Path
+                      d={path(previous)}
+                      stroke={ghost}
+                      strokeWidth={1.5}
+                      fill="none"
+                      strokeLinejoin="round"
+                      strokeLinecap="round"
+                    />
                   )}
                   {current.length > 0 && (
                     <>
@@ -144,10 +158,24 @@ export function PaceChart({
                         fill={color}
                         opacity={0.08}
                       />
-                      <Path d={path(current)} stroke={color} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" />
+                      <Path
+                        d={path(current)}
+                        stroke={color}
+                        strokeWidth={2}
+                        fill="none"
+                        strokeLinejoin="round"
+                        strokeLinecap="round"
+                      />
                     </>
                   )}
-                  <Circle cx={x(last)} cy={y(endCur)} r={4.5} fill={color} stroke={t.surface} strokeWidth={2} />
+                  <Circle
+                    cx={x(last)}
+                    cy={y(endCur)}
+                    r={4.5}
+                    fill={color}
+                    stroke={t.surface}
+                    strokeWidth={2}
+                  />
                 </Svg>
               </Animated.View>
             )}
@@ -157,21 +185,40 @@ export function PaceChart({
                 {/* Scrub marks: a hairline and two dots, gliding natively. */}
                 <Animated.View
                   pointerEvents="none"
-                  style={[styles.crosshair, { height: height - padTop, top: padTop, backgroundColor: t.borderStrong, opacity: scrubbing, transform: [{ translateX: cx }] }]}
-                />
-                <Animated.View
-                  pointerEvents="none"
                   style={[
-                    styles.dot,
-                    styles.dotSmall,
-                    { backgroundColor: ghost, borderColor: t.surface, opacity: scrubbing, transform: [{ translateX: cx }, { translateY: py }] },
+                    styles.crosshair,
+                    {
+                      height: height - padTop,
+                      top: padTop,
+                      backgroundColor: t.borderStrong,
+                      opacity: scrubbing,
+                      transform: [{ translateX: cx }],
+                    },
                   ]}
                 />
                 <Animated.View
                   pointerEvents="none"
                   style={[
                     styles.dot,
-                    { backgroundColor: color, borderColor: t.surface, opacity: scrubbing, transform: [{ translateX: cx }, { translateY: cy }] },
+                    styles.dotSmall,
+                    {
+                      backgroundColor: ghost,
+                      borderColor: t.surface,
+                      opacity: scrubbing,
+                      transform: [{ translateX: cx }, { translateY: py }],
+                    },
+                  ]}
+                />
+                <Animated.View
+                  pointerEvents="none"
+                  style={[
+                    styles.dot,
+                    {
+                      backgroundColor: color,
+                      borderColor: t.surface,
+                      opacity: scrubbing,
+                      transform: [{ translateX: cx }, { translateY: cy }],
+                    },
                   ]}
                 />
               </>
@@ -184,12 +231,18 @@ export function PaceChart({
                   StyleSheet.absoluteFill,
                   {
                     backgroundColor: t.surface,
-                    transform: [{ translateX: reveal.interpolate({ inputRange: [0, 1], outputRange: [0, width + 12] }) }],
+                    transform: [
+                      {
+                        translateX: reveal.interpolate({ inputRange: [0, 1], outputRange: [0, width + 12] }),
+                      },
+                    ],
                   },
                 ]}
               />
             )}
-            <Text style={[textVariants.microLabel, styles.maxLabel, { color: t.textTertiary }]}>{format(max)}</Text>
+            <Text style={[textVariants.microLabel, styles.maxLabel, { color: t.textTertiary }]}>
+              {format(max)}
+            </Text>
           </View>
         </GestureDetector>
 
@@ -238,7 +291,17 @@ function LineKey({ color, label, thin }: { color: string; label: string; thin?: 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle)
 
 /** Fills its arc from empty on first show, and eases from the old value to a new one. */
-export function Ring({ pct, color, size = 46, stroke = 6 }: { pct: number | null; color: string; size?: number; stroke?: number }) {
+export function Ring({
+  pct,
+  color,
+  size = 46,
+  stroke = 6,
+}: {
+  pct: number | null
+  color: string
+  size?: number
+  stroke?: number
+}) {
   const t = useTheme()
   const reduce = useReducedMotion()
   const r = (size - stroke) / 2
@@ -252,11 +315,22 @@ export function Ring({ pct, color, size = 46, stroke = 6 }: { pct: number | null
       return
     }
     // SVG props cannot ride the native driver; one short JS-driven arc is cheap.
-    Animated.timing(fill, { toValue: filled, duration: 900, delay: 120, easing: EASE, useNativeDriver: false }).start()
+    Animated.timing(fill, {
+      toValue: filled,
+      duration: 900,
+      delay: 120,
+      easing: EASE,
+      useNativeDriver: false,
+    }).start()
   }, [filled, reduce, fill])
 
   return (
-    <Svg width={size} height={size} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Svg
+      width={size}
+      height={size}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <Circle cx={size / 2} cy={size / 2} r={r} stroke={t.surfaceTrack} strokeWidth={stroke} fill="none" />
       <AnimatedCircle
         cx={size / 2}
@@ -289,7 +363,12 @@ function SpeedSegment({ on, color, order }: { on: boolean; color: string; order:
         style={[
           StyleSheet.absoluteFill,
           styles.speedFill,
-          { backgroundColor: color, opacity: Animated.multiply(lit, enter), transformOrigin: "left", transform: [{ scaleX: enter }] },
+          {
+            backgroundColor: color,
+            opacity: Animated.multiply(lit, enter),
+            transformOrigin: "left",
+            transform: [{ scaleX: enter }],
+          },
         ]}
       />
     </View>
@@ -308,7 +387,14 @@ export function SpeedScale({ step }: { step: number }) {
       </View>
       <View style={styles.speedLabels}>
         {SPEED_LABELS.map((l, i) => (
-          <Text key={l} style={[textVariants.microLabel, styles.speedLabel, { color: i === step ? t.text : t.textTertiary }]}>
+          <Text
+            key={l}
+            style={[
+              textVariants.microLabel,
+              styles.speedLabel,
+              { color: i === step ? t.text : t.textTertiary },
+            ]}
+          >
             {l}
           </Text>
         ))}
@@ -319,7 +405,19 @@ export function SpeedScale({ step }: { step: number }) {
 
 // ---- mini columns -------------------------------------------------------------------
 
-function MiniCol({ v, max, height, color, order }: { v: number; max: number; height: number; color: string; order: number }) {
+function MiniCol({
+  v,
+  max,
+  height,
+  color,
+  order,
+}: {
+  v: number
+  max: number
+  height: number
+  color: string
+  order: number
+}) {
   const scale = useMorph(v / max, order)
   return (
     <View style={styles.miniSlot}>
@@ -337,14 +435,33 @@ function MiniCol({ v, max, height, color, order }: { v: number; max: number; hei
   )
 }
 
-export function MiniColumns({ values, color, height = 28 }: { values: number[]; color: string; height?: number }) {
+export function MiniColumns({
+  values,
+  color,
+  height = 28,
+}: {
+  values: number[]
+  color: string
+  height?: number
+}) {
   const t = useTheme()
   const max = Math.max(1, ...values)
   return (
-    <View style={[styles.mini, { height }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={[styles.mini, { height }]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {values.map((v, i) =>
         v ? (
-          <MiniCol key={i} v={v} max={max} height={height} order={i} color={i === values.length - 1 ? color : t.primary20} />
+          <MiniCol
+            key={i}
+            v={v}
+            max={max}
+            height={height}
+            order={i}
+            color={i === values.length - 1 ? color : t.primary20}
+          />
         ) : (
           <View key={i} style={styles.miniSlot}>
             <View style={[styles.miniEmpty, { backgroundColor: t.surfaceTrack }]} />
@@ -367,7 +484,19 @@ export type RankedRow = {
   sub?: string
 }
 
-function RankBar({ fraction, partFraction, color, trackFill, order }: { fraction: number; partFraction?: number; color: string; trackFill: string; order: number }) {
+function RankBar({
+  fraction,
+  partFraction,
+  color,
+  trackFill,
+  order,
+}: {
+  fraction: number
+  partFraction?: number
+  color: string
+  trackFill: string
+  order: number
+}) {
   const scale = useMorph(fraction, order * 2)
   return (
     <Animated.View
@@ -382,7 +511,9 @@ function RankBar({ fraction, partFraction, color, trackFill, order }: { fraction
       ]}
     >
       {partFraction !== undefined && partFraction > 0 && (
-        <View style={[styles.bar, { width: `${Math.min(100, partFraction * 100)}%`, backgroundColor: color }]} />
+        <View
+          style={[styles.bar, { width: `${Math.min(100, partFraction * 100)}%`, backgroundColor: color }]}
+        />
       )}
     </Animated.View>
   )
@@ -422,16 +553,25 @@ export function RankedBars({
               key={r.key}
               style={styles.rankRow}
               accessible
-              accessibilityLabel={`${i + 1}. ${r.label}, ${r.display}${share !== null ? `, ${share}% of total` : ""}${r.sub ? `, ${r.sub}` : ""}`}
+              accessibilityLabel={`${i + 1}. ${r.label}, ${r.display}${
+                share !== null ? `, ${share}% of total` : ""
+              }${r.sub ? `, ${r.sub}` : ""}`}
             >
               <Text style={[textVariants.smallStrong, styles.rank, { color: t.textTertiary }]}>{i + 1}</Text>
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={styles.rankHead}>
-                  <Text style={[textVariants.smallStrong, styles.rankLabel, { color: t.text }]} numberOfLines={1}>
+                  <Text
+                    style={[textVariants.smallStrong, styles.rankLabel, { color: t.text }]}
+                    numberOfLines={1}
+                  >
                     {r.label}
                   </Text>
                   <Text style={[textVariants.smallStrong, { color: t.text }]}>{r.display}</Text>
-                  {share !== null && <Text style={[textVariants.caption, styles.share, { color: t.textTertiary }]}>{share}%</Text>}
+                  {share !== null && (
+                    <Text style={[textVariants.caption, styles.share, { color: t.textTertiary }]}>
+                      {share}%
+                    </Text>
+                  )}
                 </View>
                 <View style={[styles.track, { backgroundColor: t.surfaceTrack }]}>
                   <RankBar
@@ -443,7 +583,10 @@ export function RankedBars({
                   />
                 </View>
                 {r.sub ? (
-                  <Text style={[textVariants.caption, { color: t.textTertiary, marginTop: 4 }]} numberOfLines={1}>
+                  <Text
+                    style={[textVariants.caption, { color: t.textTertiary, marginTop: 4 }]}
+                    numberOfLines={1}
+                  >
                     {r.sub}
                   </Text>
                 ) : null}
@@ -493,7 +636,11 @@ function HeatCell({
   const ring = useFade(selected, 0)
   const lift = useFollow(selected ? 1.08 : 1, false)
   return (
-    <Animated.View accessible accessibilityLabel={label} style={[styles.heatCell, { opacity: appear, transform: [{ scale: lift }] }]}>
+    <Animated.View
+      accessible
+      accessibilityLabel={label}
+      style={[styles.heatCell, { opacity: appear, transform: [{ scale: lift }] }]}
+    >
       <View
         style={[
           StyleSheet.absoluteFill,
@@ -501,7 +648,10 @@ function HeatCell({
           { backgroundColor: lv < 0 ? t.surfaceTrack : color, opacity: lv < 0 ? 1 : HEAT_STEPS[lv] },
         ]}
       />
-      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.heatRing, { borderColor: t.text, opacity: ring }]} />
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, styles.heatRing, { borderColor: t.text, opacity: ring }]}
+      />
       {isPeak ? <Text style={[textVariants.microLabel, { color: t.textOnPrimary }]}>{n}</Text> : null}
     </Animated.View>
   )
@@ -553,7 +703,12 @@ export function HeatGrid({ data, color, unit = "leads" }: { data: Heatmap; color
           <View onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
             {data.cells.map((row, di) => (
               <View key={data.days[di]} style={styles.heatRow}>
-                <Text style={[textVariants.microLabel, { width: HEAT_DAY_W, color: sel?.[0] === di ? t.text : t.textTertiary }]}>
+                <Text
+                  style={[
+                    textVariants.microLabel,
+                    { width: HEAT_DAY_W, color: sel?.[0] === di ? t.text : t.textTertiary },
+                  ]}
+                >
                   {data.days[di]}
                 </Text>
                 {row.map((n, bi) => (
@@ -613,7 +768,9 @@ export function SplitMeter({
   const pct = (v: number) => Math.round((v / total) * 100)
   return (
     <View accessible accessibilityLabel={parts.map((p) => `${p.label} ${pct(p.value)}%`).join(", ")}>
-      <Animated.View style={[styles.split, { opacity: redraw, transformOrigin: "left", transform: [{ scaleX: grow }] }]}>
+      <Animated.View
+        style={[styles.split, { opacity: redraw, transformOrigin: "left", transform: [{ scaleX: grow }] }]}
+      >
         {parts
           .filter((p) => p.value > 0)
           .map((p, i, arr) => (
@@ -636,7 +793,9 @@ export function SplitMeter({
           <View key={p.label} style={styles.keyRow}>
             <View style={[styles.swatch, { backgroundColor: p.color }]} />
             <Text style={[textVariants.caption, { color: t.textSecondary }]}>{p.label}</Text>
-            <Text style={[textVariants.captionStrong, { color: t.text, marginLeft: 6 }]}>{pct(p.value)}%</Text>
+            <Text style={[textVariants.captionStrong, { color: t.text, marginLeft: 6 }]}>
+              {pct(p.value)}%
+            </Text>
           </View>
         ))}
       </View>
@@ -650,7 +809,15 @@ const styles = StyleSheet.create({
   maxLabel: { position: "absolute", right: 0, top: -4 },
   crosshair: { position: "absolute", left: 0, width: 1 },
   // Dots are drawn centred on their translate, so their origin sits at -radius.
-  dot: { position: "absolute", left: -5.5, top: -5.5, width: 11, height: 11, borderRadius: 5.5, borderWidth: 2 },
+  dot: {
+    position: "absolute",
+    left: -5.5,
+    top: -5.5,
+    width: 11,
+    height: 11,
+    borderRadius: 5.5,
+    borderWidth: 2,
+  },
   dotSmall: { left: -4, top: -4, width: 8, height: 8, borderRadius: 4, borderWidth: 1.5 },
   axis: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
   legend: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, marginTop: spacing.sm },

@@ -1,6 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native"
+import { Dimensions, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { type Row, type Work } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
@@ -113,9 +114,7 @@ export default function WorkDetailScreen({ route, navigation }: StackScreenProps
           <View style={styles.chipLine}>
             <View style={[styles.chip, { backgroundColor: t.iconWell }]}>
               <Icon name="catalogue" size={13} color={t.primary} variant="Bulk" />
-              <Text style={[styles.chipText, { color: t.primary }]}>
-                {photo.category || "No category"}
-              </Text>
+              <Text style={[styles.chipText, { color: t.primary }]}>{photo.category || "No category"}</Text>
             </View>
             <View style={[styles.chip, { backgroundColor: hidden ? t.warningBg : t.successBg }]}>
               <Icon

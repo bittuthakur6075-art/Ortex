@@ -40,7 +40,7 @@
 
 import { getSvgPath } from "figma-squircle"
 import React from "react"
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import { StyleSheet, type StyleProp, type ViewStyle, View } from "react-native"
 import { Path, Svg } from "react-native-svg"
 
 /**
@@ -67,6 +67,8 @@ type Props = {
   /** Which corners round; all of them when omitted. A bottom sheet rounds its top
    *  pair only — its bottom edge IS the screen edge. */
   corners?: SquircleCorners
+  /** Each corner's own radius, as top left, top right, bottom right, bottom left. Wins over `radius`. */
+  radii?: [number, number, number, number]
   style?: StyleProp<ViewStyle>
 }
 
@@ -77,6 +79,7 @@ export function SquircleBackground({
   radius = 0,
   smoothing = FIGMA_SMOOTHING_FULL,
   corners,
+  radii,
   style,
 }: Props) {
   // The path is generated from REAL pixel dimensions, so the layer has to be
@@ -97,7 +100,14 @@ export function SquircleBackground({
       height: Math.max(box.height - strokeWidth, 0),
       cornerRadius: radius,
       cornerSmoothing: smoothing,
-      ...(corners
+      ...(radii
+        ? {
+            topLeftCornerRadius: radii[0],
+            topRightCornerRadius: radii[1],
+            bottomRightCornerRadius: radii[2],
+            bottomLeftCornerRadius: radii[3],
+          }
+        : corners
         ? {
             topLeftCornerRadius: corners.topLeft ? radius : 0,
             topRightCornerRadius: corners.topRight ? radius : 0,
@@ -106,7 +116,7 @@ export function SquircleBackground({
           }
         : null),
     })
-  }, [box, radius, smoothing, strokeWidth, corners])
+  }, [box, radius, smoothing, strokeWidth, corners, radii])
 
   return (
     <View
@@ -140,7 +150,14 @@ export function SquircleBackground({
               borderColor: stroke,
               borderWidth: stroke ? strokeWidth : 0,
             },
-            corners
+            radii
+              ? {
+                  borderTopLeftRadius: radii[0],
+                  borderTopRightRadius: radii[1],
+                  borderBottomRightRadius: radii[2],
+                  borderBottomLeftRadius: radii[3],
+                }
+              : corners
               ? {
                   borderTopLeftRadius: corners.topLeft ? radius : 0,
                   borderTopRightRadius: corners.topRight ? radius : 0,

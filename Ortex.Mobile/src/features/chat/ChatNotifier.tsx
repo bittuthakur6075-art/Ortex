@@ -57,14 +57,27 @@ export function ChatNotifier() {
         const senderName =
           m.kind === "bot"
             ? "Orty"
-            : conv.members.find((x) => x.id === m.sender_id)?.name || (m.meta?.sender_name as string | undefined) || "Someone"
+            : conv.members.find((x) => x.id === m.sender_id)?.name ||
+              (m.meta?.sender_name as string | undefined) ||
+              "Someone"
         const title =
           conv.kind === "group" || conv.kind === "team"
             ? `${firstName(senderName)} in ${conversationTitle(conv, me)}`
             : conversationTitle(conv, me)
-        const body = m.body ? oneLine(m.body).slice(0, 240) : isImage(m.attachment) ? "Photo" : m.attachment ? "Sent a file" : "New message"
+        const body = m.body
+          ? oneLine(m.body).slice(0, 240)
+          : isImage(m.attachment)
+          ? "Photo"
+          : m.attachment
+          ? "Sent a file"
+          : "New message"
 
-        await presentChatNotification({ conversationId: m.conversation_id, messageId: m.id, title, body }).catch(() => undefined)
+        await presentChatNotification({
+          conversationId: m.conversation_id,
+          messageId: m.id,
+          title,
+          body,
+        }).catch(() => undefined)
       }),
     [],
   )

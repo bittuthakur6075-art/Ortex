@@ -1,5 +1,7 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
+import { titleCase } from "@/lib/titleCase"
+import { StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, size, spacing, state } from "@/theme/tokens"
@@ -63,7 +65,9 @@ export function Section({ title, action, children, style, bodyStyle }: SectionPr
         {(!!title || !!action) && (
           <View style={styles.head}>
             {title ? (
-              <Text style={{ fontFamily: font.medium, fontSize: 20, lineHeight: 26, color: t.text }}>{title}</Text>
+              <Text style={{ fontFamily: font.medium, fontSize: 20, lineHeight: 26, color: t.text }}>
+                {titleCase(title)}
+              </Text>
             ) : (
               <View />
             )}
@@ -92,6 +96,8 @@ type SectionRowProps = {
   /** A string takes the row title face; a node renders as-is. */
   title: React.ReactNode
   subtitle?: string
+  /** Lines the subtitle may take before it is cut. Default 2. */
+  subtitleLines?: number
   value?: React.ReactNode
   leadingIcon?: IconName
   leadingTone?: SectionRowTone
@@ -99,6 +105,8 @@ type SectionRowProps = {
   leading?: React.ReactNode
   trailing?: React.ReactNode
   onPress?: () => void
+  /** Long press, for copy shortcuts. */
+  onLongPress?: () => void
   danger?: boolean
   /** Defaults to "only when the row opens something". */
   chevron?: boolean
@@ -109,12 +117,14 @@ type SectionRowProps = {
 export function SectionRow({
   title,
   subtitle,
+  subtitleLines = 2,
   value,
   leadingIcon,
   leadingTone = "primary",
   leading,
   trailing,
   onPress,
+  onLongPress,
   danger,
   chevron,
   accessibilityLabel,
@@ -141,22 +151,29 @@ export function SectionRow({
 
   const content = (
     <View style={[styles.row, style]}>
-      {leading ?? (!!leadingIcon && (
-        <View style={[styles.well, { backgroundColor: wells[leadingTone] }]}>
-          <Icon name={leadingIcon} size={19} variant="Bulk" color={inks[leadingTone]} />
-        </View>
-      ))}
+      {leading ??
+        (!!leadingIcon && (
+          <View style={[styles.well, { backgroundColor: wells[leadingTone] }]}>
+            <Icon name={leadingIcon} size={19} variant="Bulk" color={inks[leadingTone]} />
+          </View>
+        ))}
 
       <View style={styles.body}>
         {typeof title === "string" ? (
-          <Text numberOfLines={2} style={[textVariants.bodyStrong, { color: danger ? t.dangerText : t.text }]}>
-            {title}
+          <Text
+            numberOfLines={2}
+            style={[textVariants.bodyStrong, { color: danger ? t.dangerText : t.text }]}
+          >
+            {titleCase(title)}
           </Text>
         ) : (
           title
         )}
         {!!subtitle && (
-          <Text numberOfLines={1} style={[textVariants.small, { color: t.textSecondary, marginTop: 2 }]}>
+          <Text
+            numberOfLines={subtitleLines}
+            style={[textVariants.small, { color: t.textSecondary, marginTop: 2 }]}
+          >
             {subtitle}
           </Text>
         )}
@@ -179,13 +196,15 @@ export function SectionRow({
     </View>
   )
 
-  if (!onPress) return content
+  if (!onPress && !onLongPress) return content
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (typeof title === "string" ? title : undefined)}
       onPress={onPress}
+      onLongPress={onLongPress}
+      delayLongPress={320}
       // Press feedback is a content fade, not a background wash — no ripple and
       // no plane change, so the group keeps reading as one surface.
       style={({ pressed }) => ({ opacity: pressed ? state.pressedOpacity : 1 })}
@@ -209,6 +228,9 @@ export function FactRow({
   addLabel,
   onAdd,
   onEdit,
+  onPress,
+  onLongPress,
+  placeholder = "Not on file",
 }: {
   icon: IconName
   label: string
@@ -221,6 +243,11 @@ export function FactRow({
    * pencil somewhere else.
    */
   onEdit?: () => void
+  /** Opens something from the value (call, mail). Shows a chevron. */
+  onPress?: () => void
+  onLongPress?: () => void
+  /** Shown, muted, when there is no value. */
+  placeholder?: string
 }) {
   const t = useTheme()
 
@@ -245,15 +272,16 @@ export function FactRow({
   return (
     <SectionRow
       leadingIcon={icon}
-      chevron={!!onEdit}
-      onPress={onEdit}
+      chevron={!!(onEdit || onPress)}
+      onPress={onEdit ?? onPress}
+      onLongPress={onLongPress}
       accessibilityLabel={onEdit ? `Edit ${label.toLowerCase()}` : undefined}
       title={column(
         <Text
-          selectable={!onEdit}
+          selectable={!onEdit && !onPress}
           style={[textVariants.listSubtitle, { color: value ? t.textStrong : t.textTertiary }]}
         >
-          {value || "Not on file"}
+          {value || placeholder}
         </Text>,
       )}
     />

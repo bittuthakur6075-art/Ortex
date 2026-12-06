@@ -1,7 +1,4 @@
-import {
-  createBottomTabNavigator,
-  type BottomTabNavigationOptions,
-} from "@react-navigation/bottom-tabs"
+import { createBottomTabNavigator, type BottomTabNavigationOptions } from "@react-navigation/bottom-tabs"
 import { BlurTargetView } from "expo-blur"
 import React from "react"
 
@@ -81,8 +78,12 @@ export default function Tabs() {
         {allowed("Contacts") && (
           <Tab.Screen name="Contacts" component={ContactsScreen} options={{ title: "Customers" }} />
         )}
-        {allowed("TeamTab") && <Tab.Screen name="TeamTab" component={TeamContactsScreen} options={{ title: "Team" }} />}
-        {allowed("ChatTab") && <Tab.Screen name="ChatTab" component={ChatScreen} options={{ title: "Chat" }} />}
+        {allowed("TeamTab") && (
+          <Tab.Screen name="TeamTab" component={TeamContactsScreen} options={{ title: "Team" }} />
+        )}
+        {allowed("ChatTab") && (
+          <Tab.Screen name="ChatTab" component={ChatScreen} options={{ title: "Chat" }} />
+        )}
       </Tab.Navigator>
     </BlurTargetView>
   )

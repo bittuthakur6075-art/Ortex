@@ -1,5 +1,6 @@
 import React from "react"
-import { Modal, StyleSheet, Text, View } from "react-native"
+import { Modal, StyleSheet, Text, useWindowDimensions } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { WebView } from "react-native-webview"
 
@@ -9,7 +10,7 @@ import type { Settings } from "@/domain/settings"
 import { useTheme } from "@/store/ThemeContext"
 import { border, gutter, size as sizes } from "@/theme/tokens"
 import { font } from "@/theme/typography"
-import { IconButton, ScreenLoader } from "@/ui"
+import { Icon, ScreenLoader } from "@/ui"
 
 /**
  * The quotation as the customer will receive it.
@@ -63,6 +64,21 @@ const VIEWER_CSS = `
   }
 `
 
+/**
+ * Fits the A4 sheet to the screen. Android WebView ignores a width viewport for
+ * a page with no responsive rules and shows it at 1:1, so the sheet ran off the
+ * right edge. zoom scales the laid-out sheet itself, and the page margin stays
+ * the app gutter on both sides.
+ */
+function fitCss(screenWidth: number): string {
+  const zoom = Math.max(0.3, (screenWidth - PAGE_MARGIN * 2) / SHEET_WIDTH)
+  return `
+    html, body { margin: 0; width: 100%; overflow-x: hidden; }
+    body { padding: ${PAGE_MARGIN}px ${PAGE_MARGIN}px !important; box-sizing: border-box; }
+    .doc-sheet { zoom: ${zoom}; width: ${SHEET_WIDTH}px; margin: 0 !important; }
+  `
+}
+
 export default function QuotationPreview({
   visible,
   onClose,
@@ -77,6 +93,7 @@ export default function QuotationPreview({
   const t = useTheme()
   const insets = useSafeAreaInsets()
   const [loading, setLoading] = React.useState(true)
+  const { width: screenWidth } = useWindowDimensions()
 
   // Re-armed on every open. Without this the spinner is shown exactly once per
   // mounted screen: the second preview swaps in a new document with the old one
@@ -92,10 +109,12 @@ export default function QuotationPreview({
       visible
         ? quotationHtml(doc, settings).replace(
             "<head>",
-            `<head><meta name="viewport" content="width=${SHEET_WIDTH + PAGE_MARGIN * 2}, initial-scale=1, maximum-scale=4" /><style>${VIEWER_CSS}</style>`,
+            `<head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4" /><style>${VIEWER_CSS}${fitCss(
+              screenWidth,
+            )}</style>`,
           )
         : "",
-    [visible, doc, settings],
+    [visible, doc, settings, screenWidth],
   )
 
   return (
@@ -107,7 +126,17 @@ export default function QuotationPreview({
             { paddingTop: insets.top, height: insets.top + sizes.appBar, borderBottomColor: t.divider },
           ]}
         >
-          <IconButton name="close" onPress={onClose} accessibilityLabel="Close preview" />
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close preview"
+            style={({ pressed }) => [
+              styles.close,
+              { backgroundColor: t.divider, opacity: pressed ? 0.6 : 1 },
+            ]}
+          >
+            <Icon name="close" size={22} color={t.text} />
+          </Pressable>
           <Text numberOfLines={1} style={[styles.title, { color: t.text }]}>
             {doc.number || "Preview"}
           </Text>
@@ -135,18 +164,34 @@ export default function QuotationPreview({
   )
 }
 
-
 const styles = StyleSheet.create({
+  // 38 round on the light well fill: the cross sits inside it.
+  close: {
+    width: 38,
+    height: 38,
+    borderRadius: 999,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   root: { flex: 1 },
   head: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 12,
+    paddingLeft: 16,
+    paddingRight: 12,
     gap: 2,
     borderBottomWidth: border.hairline,
   },
-  title: { flex: 1, marginHorizontal: 6, fontSize: 17, fontFamily: font.semibold },
+  title: { flex: 1, marginLeft: 12, marginRight: 6, fontSize: 17, fontFamily: font.semibold },
   page: { flex: 1 },
   web: { flex: 1, backgroundColor: "transparent" },
-  loading: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" },
+  loading: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
 })

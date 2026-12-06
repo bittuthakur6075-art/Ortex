@@ -1,5 +1,17 @@
+import { titleCase } from "@/lib/titleCase"
+import { SquircleBackground } from "@/ui/Squircle"
 import React, { useEffect, useRef, useState } from "react"
-import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import {
+  Animated,
+  Easing,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native"
 
 import { useTheme } from "@/store/ThemeContext"
 import { spacing } from "@/theme/tokens"
@@ -73,12 +85,8 @@ export default function Dialog({ visible, onClose, title, message, children, act
           <Pressable style={styles.backdropPress} onPress={onClose} accessibilityLabel="Close" />
         </Animated.View>
 
-        <Animated.View
-          style={[
-            styles.card,
-            { backgroundColor: t.surfaceRaised, opacity: progress, transform: [{ scale }] },
-          ]}
-        >
+        <Animated.View style={[styles.card, { opacity: progress, transform: [{ scale }] }]}>
+          <SquircleBackground fill={t.surfaceRaised} radius={28} />
           {!!title && (
             <Text style={[styles.title, { color: t.text }]} accessibilityRole="header">
               {title}
@@ -105,7 +113,7 @@ export default function Dialog({ visible, onClose, title, message, children, act
                 <Text
                   style={[styles.actionLabel, { color: action.tone === "danger" ? t.dangerText : t.primary }]}
                 >
-                  {action.label}
+                  {titleCase(action.label)}
                 </Text>
               </Pressable>
             ))}
@@ -136,7 +144,6 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    borderRadius: 28,
     padding: 22,
   },
   title: {

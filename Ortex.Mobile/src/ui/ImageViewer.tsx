@@ -1,15 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import {
-  Dimensions,
-  Modal,
-  Pressable,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Dimensions, Modal, ScrollView, StatusBar, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { font } from "@/theme/typography"

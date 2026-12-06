@@ -1,15 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import {
-  AccessibilityInfo,
-  Animated,
-  Easing,
-  Pressable,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { AccessibilityInfo, Animated, Easing, StatusBar, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { BRAND, ON_BRAND, ON_BRAND_SOFT } from "@/features/auth/brandField"

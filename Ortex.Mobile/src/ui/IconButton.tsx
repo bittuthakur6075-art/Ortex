@@ -1,5 +1,5 @@
 import React from "react"
-import { Animated, Pressable, StyleSheet, type ViewStyle } from "react-native"
+import { Animated, StyleSheet, type ViewStyle, Pressable } from "react-native"
 
 import { useTheme } from "@/store/ThemeContext"
 import Icon, { type IconName, type IconVariant } from "@/ui/Icon"
@@ -13,6 +13,8 @@ type Props = {
   variant?: IconVariant
   disabled?: boolean
   style?: ViewStyle
+  /** The light round well the header buttons sit on (Home's bell, the search icon). */
+  well?: boolean
   /** Required: an icon alone says nothing to a screen reader. */
   accessibilityLabel: string
 }
@@ -25,6 +27,7 @@ export default function IconButton({
   variant,
   disabled,
   style,
+  well,
   accessibilityLabel,
 }: Props) {
   const t = useTheme()
@@ -39,7 +42,12 @@ export default function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       android_ripple={{ color: t.accentTint, borderless: true, radius: 22 }}
-      style={[styles.button, style, { opacity: disabled ? 0.35 : 1 }]}
+      style={[
+        styles.button,
+        well && { backgroundColor: t.divider, borderRadius: 999 },
+        style,
+        { opacity: disabled ? 0.35 : 1 },
+      ]}
     >
       {/* The glyph sinks inside a still touch box, so the ripple keeps its circle. */}
       <Animated.View style={press.style}>

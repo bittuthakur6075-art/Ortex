@@ -51,7 +51,8 @@ export default function AttendanceHistoryScreen({ navigation }: StackScreenProps
         now={now}
         refreshKey={refreshKey}
         onLoaded={() => setRefreshing(false)}
-        onOpen={(day) => navigation.navigate("AttendanceDay", { day })} />
+        onOpen={(day) => navigation.navigate("AttendanceDay", { day })}
+      />
     </AppScreen>
   )
 }

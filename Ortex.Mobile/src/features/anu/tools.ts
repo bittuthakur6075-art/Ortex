@@ -15,23 +15,32 @@ export const ANU_TOOLS = [
       {
         name: "get_briefing",
         description:
-          "What needs the person's attention today: new website enquiries not yet handled, Orty's customer calls nobody has returned (support complaints flagged), sent quotations expiring within 3 days or already expired, quotations waiting a week for a decision, and the open pipeline value. Use for 'what's pending', 'what should I do today', 'any new leads'.",
+          "What needs the person's attention today: new website enquiries not yet handled, Alisha's customer calls nobody has returned (support complaints flagged), sent quotations expiring within 3 days or already expired, quotations waiting a week for a decision, and the open pipeline value. Use for 'what's pending', 'what should I do today', 'any new leads'.",
       },
       {
         name: "find_customers",
         description:
           "Search customers by name, company, phone number, email or GSTIN. Returns contact details, how many quotations they have, their won value and their last quotation.",
-        parameters: { type: "OBJECT", properties: { query: S("Name, company, phone or email as the person said it") }, required: ["query"] },
+        parameters: {
+          type: "OBJECT",
+          properties: { query: S("Name, company, phone or email as the person said it") },
+          required: ["query"],
+        },
       },
       {
         name: "find_enquiries",
         description:
-          "Search leads: website enquiries AND Orty's recorded customer calls. Filter by words (customer, company, phone, product), by status and by how recent. With no query it lists the most recent. Returns a total and up to 5 results.",
+          "Search leads: website enquiries AND Alisha's recorded customer calls. Filter by words (customer, company, phone, product), by status and by how recent. With no query it lists the most recent. Returns a total and up to 5 results.",
         parameters: {
           type: "OBJECT",
           properties: {
             query: S("Optional words to match, for example 'Sharma' or 'acrylic trophy'"),
-            status: { type: "STRING", format: "enum", enum: ["new", "contacted", "qualified", "quoted", "won", "lost"], description: "Optional status filter" },
+            status: {
+              type: "STRING",
+              format: "enum",
+              enum: ["new", "contacted", "qualified", "quoted", "won", "lost"],
+              description: "Optional status filter",
+            },
             days: { type: "NUMBER", description: "Optional: only leads from the last N days" },
           },
         },
@@ -44,37 +53,72 @@ export const ANU_TOOLS = [
           type: "OBJECT",
           properties: {
             query: S("Optional: quotation number, customer or item"),
-            status: { type: "STRING", format: "enum", enum: ["draft", "sent", "accepted", "rejected", "expired", "invoiced"], description: "Optional status filter" },
+            status: {
+              type: "STRING",
+              format: "enum",
+              enum: ["draft", "sent", "accepted", "rejected", "expired", "invoiced"],
+              description: "Optional status filter",
+            },
           },
         },
       },
       {
         name: "get_quotation",
-        description: "The full detail of one quotation: every line with quantity, rate and GST, the totals and validity. Use after find_quotations when they ask what is in it.",
-        parameters: { type: "OBJECT", properties: { id: S("The quotation id from a previous result") }, required: ["id"] },
+        description:
+          "The full detail of one quotation: every line with quantity, rate and GST, the totals and validity. Use after find_quotations when they ask what is in it.",
+        parameters: {
+          type: "OBJECT",
+          properties: { id: S("The quotation id from a previous result") },
+          required: ["id"],
+        },
       },
       {
         name: "find_products",
         description:
           "Search the Ortex catalogue by name, category, material or SKU. Returns price excluding and including GST, GST rate, minimum order and dispatch days.",
-        parameters: { type: "OBJECT", properties: { query: S("Product words, for example 'satin lanyard' or 'MDF keychain'") }, required: ["query"] },
+        parameters: {
+          type: "OBJECT",
+          properties: { query: S("Product words, for example 'satin lanyard' or 'MDF keychain'") },
+          required: ["query"],
+        },
       },
       {
         name: "sales_summary",
-        description: "Quoted value, won value, win rate, website enquiries and Orty calls over the last N days. Use for 'how are we doing', 'this month's numbers'.",
-        parameters: { type: "OBJECT", properties: { days: { type: "NUMBER", description: "Period length in days, for example 7, 30 or 90" } }, required: ["days"] },
+        description:
+          "Quoted value, won value, win rate, website enquiries and Alisha calls over the last N days. Use for 'how are we doing', 'this month's numbers'.",
+        parameters: {
+          type: "OBJECT",
+          properties: {
+            days: { type: "NUMBER", description: "Period length in days, for example 7, 30 or 90" },
+          },
+          required: ["days"],
+        },
       },
       {
         name: "set_enquiry_status",
         description:
-          "Propose a status change for one enquiry or Orty call. Nothing is saved by this call: it shows Confirm and Cancel on screen, and only the person's tap on Confirm saves it. Read the change back and ask them to tap Confirm.",
+          "Propose a status change for one enquiry or Alisha call. Nothing is saved by this call: it shows Confirm and Cancel on screen, and only the person's tap on Confirm saves it. Read the change back and ask them to tap Confirm.",
         parameters: {
           type: "OBJECT",
           properties: {
             id: S("The enquiry or voice_call id from a previous result"),
-            kind: { type: "STRING", format: "enum", enum: ["enquiry", "voice_call"], description: "The kind given with that result" },
-            status: { type: "STRING", format: "enum", enum: ["new", "contacted", "qualified", "quoted", "won", "lost"], description: "The new status" },
-            confirmed: { type: "BOOLEAN", description: "true if the person has said yes; it does not save anything, the on-screen Confirm does" },
+            kind: {
+              type: "STRING",
+              format: "enum",
+              enum: ["enquiry", "voice_call"],
+              description: "The kind given with that result",
+            },
+            status: {
+              type: "STRING",
+              format: "enum",
+              enum: ["new", "contacted", "qualified", "quoted", "won", "lost"],
+              description: "The new status",
+            },
+            confirmed: {
+              type: "BOOLEAN",
+              description:
+                "true if the person has said yes; it does not save anything, the on-screen Confirm does",
+            },
           },
           required: ["id", "kind", "status", "confirmed"],
         },
@@ -93,22 +137,34 @@ export const ANU_TOOLS = [
               description: "Each item with its quantity",
               items: {
                 type: "OBJECT",
-                properties: { product: S("Product as said, matched to the catalogue"), quantity: S("Quantity in digits") },
+                properties: {
+                  product: S("Product as said, matched to the catalogue"),
+                  quantity: S("Quantity in digits"),
+                },
                 required: ["product"],
               },
             },
-            confirmed: { type: "BOOLEAN", description: "true if the person agreed; it does not open anything, the on-screen Confirm does" },
+            confirmed: {
+              type: "BOOLEAN",
+              description: "true if the person agreed; it does not open anything, the on-screen Confirm does",
+            },
           },
           required: ["items", "confirmed"],
         },
       },
       {
         name: "open_record",
-        description: "Show a record on screen once the call ends: a customer, enquiry, Orty call, quotation or product. Say you are opening it, then call end_call.",
+        description:
+          "Show a record on screen once the call ends: a customer, enquiry, Alisha call, quotation or product. Say you are opening it, then call end_call.",
         parameters: {
           type: "OBJECT",
           properties: {
-            kind: { type: "STRING", format: "enum", enum: ["customer", "enquiry", "voice_call", "quotation", "product"], description: "The kind given with the result" },
+            kind: {
+              type: "STRING",
+              format: "enum",
+              enum: ["customer", "enquiry", "voice_call", "quotation", "product"],
+              description: "The kind given with the result",
+            },
             id: S("The id from a previous result"),
           },
           required: ["kind", "id"],
@@ -116,7 +172,8 @@ export const ANU_TOOLS = [
       },
       {
         name: "end_call",
-        description: "Hang up after a short goodbye, or right after saying you are opening a record or a draft.",
+        description:
+          "Hang up after a short goodbye, or right after saying you are opening a record or a draft.",
       },
     ],
   },

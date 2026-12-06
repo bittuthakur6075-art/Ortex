@@ -23,11 +23,23 @@ export default function OrtyDisc({ size = 40, hole = "#FFFFFF" }: { size?: numbe
   const breathe = React.useRef(new Animated.Value(0)).current
   React.useEffect(() => {
     if (still) return
-    const a = Animated.loop(Animated.timing(spin, { toValue: 1, duration: 8000, easing: Easing.linear, useNativeDriver: true }))
+    const a = Animated.loop(
+      Animated.timing(spin, { toValue: 1, duration: 8000, easing: Easing.linear, useNativeDriver: true }),
+    )
     const b = Animated.loop(
       Animated.sequence([
-        Animated.timing(breathe, { toValue: 1, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(breathe, { toValue: 0, duration: 1800, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breathe, {
+          toValue: 1,
+          duration: 1800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(breathe, {
+          toValue: 0,
+          duration: 1800,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
       ]),
     )
     a.start()
@@ -42,7 +54,11 @@ export default function OrtyDisc({ size = 40, hole = "#FFFFFF" }: { size?: numbe
   const bandScale = breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] })
 
   return (
-    <View style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={{ width: size, height: size }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {/* The ring: the gradient turns, so the light runs round it. */}
       <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ rotate }] }]}>
         <Svg width={size} height={size} viewBox="0 0 100 100">
@@ -68,17 +84,17 @@ export default function OrtyDisc({ size = 40, hole = "#FFFFFF" }: { size?: numbe
         <Svg width={size} height={size} viewBox="0 0 100 100">
           <Defs>
             <LinearGradient id="orty-band" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#2448D8" stopOpacity="0.55" />
-              <Stop offset="1" stopColor="#6A2FD0" stopOpacity="0.55" />
+              <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />
+              <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0.25" />
             </LinearGradient>
           </Defs>
-          <Circle cx="50" cy="50" r="25" fill="url(#orty-band)" />
+          <Circle cx="50" cy="50" r="30" fill="none" stroke="url(#orty-band)" strokeWidth="5" />
         </Svg>
       </Animated.View>
 
       {/* The hole: still, the colour of the surface under the disc. */}
       <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
-        <Circle cx="50" cy="50" r="15" fill={hole} />
+        <Circle cx="50" cy="50" r="17" fill={hole} />
       </Svg>
     </View>
   )

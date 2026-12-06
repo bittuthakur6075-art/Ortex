@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native"
 import React from "react"
-import { Animated, StyleSheet, View } from "react-native"
+import { Animated, StyleSheet } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { useNotifications } from "@/features/notifications/useNotifications"
 import { feedback } from "@/lib/feedback"
@@ -31,7 +32,14 @@ export default function NotificationBell() {
   const reduceMotion = useReducedMotion()
   React.useEffect(() => {
     if (reduceMotion) dot.setValue(unread ? 1 : 0)
-    else Animated.spring(dot, { toValue: unread ? 1 : 0, stiffness: 320, damping: 24, mass: 0.6, useNativeDriver: true }).start()
+    else
+      Animated.spring(dot, {
+        toValue: unread ? 1 : 0,
+        stiffness: 320,
+        damping: 24,
+        mass: 0.6,
+        useNativeDriver: true,
+      }).start()
   }, [unread, dot, reduceMotion])
 
   return (

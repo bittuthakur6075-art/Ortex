@@ -2,11 +2,19 @@ import { CameraView, useCameraPermissions } from "expo-camera"
 import Flash from "iconsax-react-native/dist/esm/Flash"
 import FlashSlash from "iconsax-react-native/dist/esm/FlashSlash"
 import React from "react"
-import { BackHandler, Linking, Pressable, StyleSheet, Text, View, useWindowDimensions } from "react-native"
+import { BackHandler, Linking, StyleSheet, Text, useWindowDimensions } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Path, Rect } from "react-native-svg"
 
-import { canRescan, clockIST, flagWords, isAttendanceCode, resultSentence, type PunchResult } from "@/domain/attendance"
+import {
+  canRescan,
+  clockIST,
+  flagWords,
+  isAttendanceCode,
+  resultSentence,
+  type PunchResult,
+} from "@/domain/attendance"
 import { isNetworkFailure, newPunchId, punch } from "@/lib/attendance"
 import { InfoChip } from "@/features/attendance/attendanceUi"
 import { cancelTodayReminder } from "@/lib/attendanceReminders"
@@ -93,7 +101,8 @@ export default function AttendanceClockScreen({ navigation, route }: StackScreen
         else if (res.status === "flagged") feedback.warn()
         else feedback.error()
         // The punch's own time decides the day, not when the answer arrived.
-        if (res.status === "ok" || res.status === "flagged") void cancelTodayReminder(res.kind || kind, res.at)
+        if (res.status === "ok" || res.status === "flagged")
+          void cancelTodayReminder(res.kind || kind, res.at)
         // Nothing that counts was recorded, so the next attempt is a new punch.
         if (res.status !== "ok" && res.status !== "flagged") {
           punchId.current = newPunchId()
@@ -105,7 +114,9 @@ export default function AttendanceClockScreen({ navigation, route }: StackScreen
         const msg = e instanceof Error ? e.message : ""
         setFailure(
           isNetworkFailure(e)
-            ? `No connection. Your ${kind === "in" ? "clock-in" : "clock-out"} was not saved. Move where there is signal and scan again.`
+            ? `No connection. Your ${
+                kind === "in" ? "clock-in" : "clock-out"
+              } was not saved. Move where there is signal and scan again.`
             : msg || "That did not go through. Try again.",
         )
         sent.current = false
@@ -146,8 +157,16 @@ export default function AttendanceClockScreen({ navigation, route }: StackScreen
   return (
     <View style={[styles.root, { backgroundColor: t.background, paddingTop: insets.top }]}>
       <View style={styles.bar}>
-        <IconButton name="close" onPress={close} accessibilityLabel="Close" disabled={step === "saving"} />
-        <Text style={[textVariants.appBarTitleBack, { color: t.text }]}>{kind === "in" ? "Clock in" : "Clock out"}</Text>
+        <IconButton
+          well
+          name="close"
+          onPress={close}
+          accessibilityLabel="Close"
+          disabled={step === "saving"}
+        />
+        <Text style={[textVariants.appBarTitleBack, { color: t.text }]}>
+          {kind === "in" ? "Clock in" : "Clock out"}
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 
@@ -218,7 +237,8 @@ function ScanStep({
       <View style={[styles.dark, { paddingTop: insets.top + spacing.xxl, paddingHorizontal: gutter }]}>
         <Text style={[textVariants.title, styles.white]}>Camera is off for Ortex</Text>
         <Text style={[textVariants.body, styles.dim]}>
-          The camera reads the code on the office screen. That is how you {kind === "in" ? "clock in" : "clock out"}.
+          The camera reads the code on the office screen. That is how you{" "}
+          {kind === "in" ? "clock in" : "clock out"}.
         </Text>
         <View style={{ height: spacing.lg }} />
         {permission.canAskAgain ? (
@@ -246,7 +266,13 @@ function ScanStep({
       </Svg>
 
       <View style={[styles.scanTop, { paddingTop: insets.top + spacing.sm }]}>
-        <Pressable onPress={onClose} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close" style={styles.round}>
+        <Pressable
+          onPress={onClose}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          style={styles.round}
+        >
           <Icon name="close" size={22} color="#FFFFFF" />
         </Pressable>
         <Pressable
@@ -257,7 +283,11 @@ function ScanStep({
           accessibilityState={{ checked: torch }}
           style={[styles.round, torch && styles.roundOn]}
         >
-          {torch ? <Flash size={22} color="#000000" variant="Bold" /> : <FlashSlash size={22} color="#FFFFFF" />}
+          {torch ? (
+            <Flash size={22} color="#000000" variant="Bold" />
+          ) : (
+            <FlashSlash size={22} color="#FFFFFF" />
+          )}
         </Pressable>
       </View>
 
@@ -305,8 +335,8 @@ function FieldStep({
           <SquircleBackground fill={t.warningBg} radius={radius.card} />
           <Text style={[textVariants.cardTitle, { color: t.warningText }]}>Marking without a code</Text>
           <Text style={[textVariants.small, { color: t.warningText }]}>
-            This is for field work, when you are not at an office screen. It is recorded and an admin checks it. If you
-            are at the office, go back and scan the code instead.
+            This is for field work, when you are not at an office screen. It is recorded and an admin checks
+            it. If you are at the office, go back and scan the code instead.
           </Text>
         </View>
         <TextField
@@ -318,7 +348,11 @@ function FieldStep({
         />
       </View>
       <View style={[styles.footer, { paddingBottom: bottom + spacing.md }]}>
-        <Button label={kind === "in" ? "Clock in without a code" : "Clock out without a code"} fullWidth onPress={onSubmit} />
+        <Button
+          label={kind === "in" ? "Clock in without a code" : "Clock out without a code"}
+          fullWidth
+          onPress={onSubmit}
+        />
         <Button label="Back to the scanner" variant="ghost" fullWidth onPress={onBack} />
       </View>
     </View>
@@ -388,15 +422,21 @@ function ResultStep({
           <Icon name={good ? "tick" : "warning"} size={40} color={ink} variant="Bold" />
         </View>
         <Text style={[textVariants.largeTitle, styles.center, { color: t.text }]}>{title}</Text>
-        {sentence ? <Text style={[textVariants.body, styles.center, { color: t.textSecondary }]}>{sentence}</Text> : null}
+        {sentence ? (
+          <Text style={[textVariants.body, styles.center, { color: t.textSecondary }]}>{sentence}</Text>
+        ) : null}
         {good && result?.at ? (
           <InfoChip icon="clock" tone={ok ? "success" : "warning"}>
-            {`${kind === "in" ? "In" : "Out"} at ${clockIST(result.at)}${result.mode === "field" ? " · Field visit" : result.site ? ` · ${result.site}` : ""}`}
+            {`${kind === "in" ? "In" : "Out"} at ${clockIST(result.at)}${
+              result.mode === "field" ? " · Field visit" : result.site ? ` · ${result.site}` : ""
+            }`}
           </InfoChip>
         ) : null}
         {flagged ? (
           <InfoChip icon="warning" tone="warning">
-            {result?.flags?.length ? `An admin will check: ${flagWords(result.flags).join(", ").toLowerCase()}` : "An admin will check this punch"}
+            {result?.flags?.length
+              ? `An admin will check: ${flagWords(result.flags).join(", ").toLowerCase()}`
+              : "An admin will check this punch"}
           </InfoChip>
         ) : null}
       </View>
@@ -409,10 +449,16 @@ function ResultStep({
                 so a fresh scan leads. It keeps the same punch id, so a punch that
                 did land is not recorded twice. */}
             {failure && scanned ? <Button label="Scan again" fullWidth onPress={onScanAgain} /> : null}
-            {failure && retryOpen ? <Button label="Try again" fullWidth variant={scanned ? "ghost" : "primary"} onPress={onRetry} /> : null}
+            {failure && retryOpen ? (
+              <Button label="Try again" fullWidth variant={scanned ? "ghost" : "primary"} onPress={onRetry} />
+            ) : null}
             {again ? <Button label="Scan again" fullWidth onPress={onScanAgain} /> : null}
             {switchTo ? (
-              <Button label={switchTo === "out" ? "Check out instead" : "Check in instead"} fullWidth onPress={() => onSwitch(switchTo)} />
+              <Button
+                label={switchTo === "out" ? "Check out instead" : "Check in instead"}
+                fullWidth
+                onPress={() => onSwitch(switchTo)}
+              />
             ) : null}
             <Button label="Close" variant="ghost" fullWidth onPress={onDone} />
           </>
@@ -425,7 +471,13 @@ function ResultStep({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
-  bar: { height: 56, flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: gutter - 10 },
+  bar: {
+    height: 56,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: gutter - 10,
+  },
   content: { flex: 1, paddingHorizontal: gutter, paddingTop: spacing.lg, gap: spacing.md },
   card: { padding: spacing.md, gap: spacing.xs },
   footer: { paddingHorizontal: gutter, gap: spacing.xs, paddingTop: spacing.sm },
@@ -433,10 +485,40 @@ const styles = StyleSheet.create({
   white: { color: "#FFFFFF" },
   dim: { color: palette.text5, marginTop: spacing.sm },
   center: { textAlign: "center" },
-  scanTop: { position: "absolute", top: 0, left: 0, right: 0, paddingHorizontal: gutter, flexDirection: "row", justifyContent: "space-between" },
-  round: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.35)" },
+  scanTop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: gutter,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  round: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(0,0,0,0.35)",
+  },
   roundOn: { backgroundColor: "#FFFFFF" },
-  scanBottom: { position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: gutter, gap: spacing.sm, alignItems: "center" },
+  scanBottom: {
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: gutter,
+    gap: spacing.sm,
+    alignItems: "center",
+  },
   resultBox: { alignItems: "center", justifyContent: "center", paddingBottom: spacing.huge },
-  resultIcon: { width: 88, height: 88, borderRadius: 44, alignItems: "center", justifyContent: "center", marginBottom: spacing.sm },
+  resultIcon: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: spacing.sm,
+  },
 })

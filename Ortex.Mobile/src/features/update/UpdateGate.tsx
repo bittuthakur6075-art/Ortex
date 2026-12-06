@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Application from "expo-application"
 import React from "react"
-import { AppState, Modal, Platform, ScrollView, StyleSheet, Text, View } from "react-native"
+import { AppState, Modal, Platform, ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { APP_VERSION } from "@/constants/app"
@@ -94,7 +95,10 @@ export default function UpdateGate({ children }: { children: React.ReactNode }) 
     setOffered(false)
     setScreenOpen(false)
     if (manifest) {
-      void AsyncStorage.setItem(SNOOZE_KEY, JSON.stringify({ version: manifest.version, at: Date.now() })).catch(() => {})
+      void AsyncStorage.setItem(
+        SNOOZE_KEY,
+        JSON.stringify({ version: manifest.version, at: Date.now() }),
+      ).catch(() => {})
     }
   }
 
@@ -115,7 +119,10 @@ export default function UpdateGate({ children }: { children: React.ReactNode }) 
         visible={offered && status === "optional" && !!manifest}
         onClose={snooze}
         title={`Version ${manifest?.version ?? ""} is ready`}
-        message={manifest?.notes || "A newer version of Ortex Sales is available. Updating takes about a minute and keeps you signed in."}
+        message={
+          manifest?.notes ||
+          "A newer version of Ortex Sales is available. Updating takes about a minute and keeps you signed in."
+        }
         actions={[
           { label: "Later", onPress: snooze },
           {
@@ -172,7 +179,11 @@ function UpdateScreen({
     <View
       style={[
         styles.root,
-        { backgroundColor: t.background, paddingTop: insets.top + spacing.xl, paddingBottom: insets.bottom + spacing.lg },
+        {
+          backgroundColor: t.background,
+          paddingTop: insets.top + spacing.xl,
+          paddingBottom: insets.bottom + spacing.lg,
+        },
       ]}
     >
       <ScrollView style={styles.scroll} contentContainerStyle={styles.body}>
@@ -206,8 +217,8 @@ function UpdateScreen({
 
         {phase === "installing" && (
           <Text style={[textVariants.small, styles.center, { color: t.textSecondary }]}>
-            Tap Install on the next screen. If Android says installs from Ortex are blocked, tap
-            Settings there (or the button below), allow it, then come back and tap Update again.
+            Tap Install on the next screen. If Android says installs from Ortex are blocked, tap Settings
+            there (or the button below), allow it, then come back and tap Update again.
           </Text>
         )}
 
@@ -216,7 +227,13 @@ function UpdateScreen({
 
       <View style={styles.actions}>
         <Button
-          label={phase === "installing" || phase === "error" ? "Update again" : size ? `Update now (${size})` : "Update now"}
+          label={
+            phase === "installing" || phase === "error"
+              ? "Update again"
+              : size
+              ? `Update now (${size})`
+              : "Update now"
+          }
           size="lg"
           loading={phase === "downloading"}
           disabled={phase === "downloading"}

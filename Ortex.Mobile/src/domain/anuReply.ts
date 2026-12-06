@@ -17,7 +17,7 @@ export const NOT_ALLOWED = "That is not in your access. An admin can grant it in
 
 export function greetReply(firstName: string) {
   return lines(
-    `Namaste ${firstName || ""}! I'm Alisha. I read the Ortex database and answer straight from it.`.replace(" !", "!"),
+    `Namaste ${firstName || ""}! I'm Orty. I read the Ortex database and answer straight from it.`.replace(" !", "!"),
     "Try:",
     bullets([
       "What needs my attention today?",

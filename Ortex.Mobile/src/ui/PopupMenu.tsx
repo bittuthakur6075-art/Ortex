@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from "react"
-import { Animated, Easing, Modal, Pressable, StyleSheet, Text, View } from "react-native"
+import React from "react"
+import { Pressable, StyleSheet, Text, View } from "react-native"
 
 import { useTheme } from "@/store/ThemeContext"
-import { font } from "@/theme/typography"
+import { fontFamily } from "@/theme/typography"
 import Icon, { type IconName } from "@/ui/Icon"
-import { useReducedMotion } from "@/ui/motion"
+import Sheet from "@/ui/Sheet"
 
 export type MenuItem = {
   key: string
@@ -19,131 +19,57 @@ type Props = {
   visible: boolean
   onClose: () => void
   items: MenuItem[]
-  /** Distance from the top of the screen — usually just under the header. */
+  /** Kept so call sites need no change; the menu is a bottom sheet now and has no anchor. */
   top?: number
+  title?: string
 }
 
 /**
- * Overflow menu anchored to the top-right. It scales out of its anchor corner
- * rather than plain-fading, which is how One UI menus open.
+ * The overflow menu, drawn the Uber Eats way: a bottom sheet with a grabber and
+ * big rows, a 24 icon on the left and a 17 label, no dividers. A destructive row
+ * is red. Sheet owns the motion, the scrim and the safe area.
  */
-export default function PopupMenu({ visible, onClose, items, top = 56 }: Props) {
+export default function PopupMenu({ visible, onClose, items, title }: Props) {
   const t = useTheme()
-  const progress = useRef(new Animated.Value(0)).current
-  const [mounted, setMounted] = useState(visible)
-  const reduce = useReducedMotion()
-
-  useEffect(() => {
-    if (reduce) {
-      progress.setValue(visible ? 1 : 0)
-      setMounted(visible)
-      return
-    }
-    if (visible) {
-      setMounted(true)
-      Animated.spring(progress, {
-        toValue: 1,
-        useNativeDriver: true,
-        damping: 20,
-        stiffness: 300,
-        mass: 0.7,
-      }).start()
-      return
-    }
-
-    Animated.timing(progress, {
-      toValue: 0,
-      duration: 150,
-      easing: Easing.bezier(0.4, 0, 1, 1),
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished) setMounted(false)
-    })
-  }, [visible, progress, reduce])
-
-  if (!mounted) return null
-
-  const scale = progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [0.86, 1],
-  })
-
   return (
-    <Modal visible={mounted} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close menu">
-        <Animated.View
-          style={[
-            styles.menu,
-            {
-              top,
-              backgroundColor: t.surfaceRaised,
-              borderColor: t.border,
-              opacity: progress,
-              // Anchor the growth to the top-right corner.
-              transform: [
-                { translateX: 76 },
-                { translateY: -22 },
-                { scale },
-                { translateX: -76 },
-                { translateY: 22 },
-              ],
-            },
+    <Sheet visible={visible} onClose={onClose} title={title}>
+      {items.map((item) => (
+        <Pressable
+          key={item.key}
+          disabled={item.disabled}
+          accessibilityRole="menuitem"
+          accessibilityState={{ disabled: !!item.disabled }}
+          onPress={() => {
+            onClose()
+            item.onPress()
+          }}
+          style={({ pressed }) => [
+            styles.item,
+            { backgroundColor: pressed ? t.surfaceInset : "transparent", opacity: item.disabled ? 0.35 : 1 },
           ]}
         >
-          {items.map((item) => (
-            <Pressable
-              key={item.key}
-              disabled={item.disabled}
-              accessibilityRole="menuitem"
-              accessibilityState={{ disabled: !!item.disabled }}
-              android_ripple={{ color: t.accentTint }}
-              onPress={() => {
-                onClose()
-                item.onPress()
-              }}
-              style={({ pressed }) => [styles.item, { opacity: item.disabled ? 0.35 : pressed ? 0.6 : 1 }]}
-            >
-              {item.icon && (
-                <View style={styles.icon}>
-                  <Icon name={item.icon} size={18} color={item.destructive ? t.danger : t.textSecondary} />
-                </View>
-              )}
-              <Text style={[styles.label, { color: item.destructive ? t.dangerText : t.text }]}>
-                {item.label}
-              </Text>
-            </Pressable>
-          ))}
-        </Animated.View>
-      </Pressable>
-    </Modal>
+          {item.icon && (
+            <View style={styles.icon}>
+              <Icon name={item.icon} size={24} color={item.destructive ? t.danger : t.text} />
+            </View>
+          )}
+          <Text style={[styles.label, { color: item.destructive ? t.dangerText : t.text }]}>
+            {item.label}
+          </Text>
+        </Pressable>
+      ))}
+    </Sheet>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: "rgba(7,20,55,0.20)",
-  },
-  menu: {
-    position: "absolute",
-    right: 10,
-    minWidth: 214,
-    borderRadius: 16,
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingVertical: 6,
-  },
   item: {
     flexDirection: "row",
     alignItems: "center",
+    minHeight: 56,
+    marginHorizontal: -16,
     paddingHorizontal: 16,
-    paddingVertical: 13,
   },
-  icon: {
-    marginRight: 12,
-    width: 20,
-  },
-  label: {
-    fontSize: 15,
-    fontFamily: font.medium,
-  },
+  icon: { width: 24, marginRight: 16, alignItems: "center" },
+  label: { fontFamily: fontFamily.medium, fontSize: 17, lineHeight: 24 },
 })

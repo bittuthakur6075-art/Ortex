@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native"
+import { StyleSheet, type StyleProp, type ViewStyle } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { useTheme } from "@/store/ThemeContext"
 import { radius, spacing } from "@/theme/tokens"

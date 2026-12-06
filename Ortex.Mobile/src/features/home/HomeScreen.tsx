@@ -182,7 +182,11 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           label: "Leads",
           onPress: () => navigation.navigate("Leads"),
         },
-        { icon: "enquiry" as const, label: "Team Chat", onPress: () => navigation.navigate(tabAllowed(profile, "ChatTab") ? "ChatTab" : "Chat") },
+        {
+          icon: "enquiry" as const,
+          label: "Team Chat",
+          onPress: () => navigation.navigate(tabAllowed(profile, "ChatTab") ? "ChatTab" : "Chat"),
+        },
       ].filter(
         (a): a is { icon: "wallet" | "customer" | "leads" | "enquiry"; label: string; onPress: () => void } =>
           Boolean(a),
@@ -196,7 +200,13 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           bar={
             <View style={styles.header}>
               <View style={styles.headerText}>
-                <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.headerTitle, { color: t.text }]}>
+                <Text
+                  accessibilityRole="header"
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.75}
+                  style={[styles.headerTitle, { color: t.text }]}
+                >
                   {greeting(today)}
                 </Text>
                 <DateWeather date={dateLine} />
@@ -219,7 +229,12 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
             ),
           }}
         >
-          <DataNotice error={pageError} fromCache={fromCache} cachedAt={cachedAt} onRetry={() => void retryAll()} />
+          <DataNotice
+            error={pageError}
+            fromCache={fromCache}
+            cachedAt={cachedAt}
+            onRetry={() => void retryAll()}
+          />
 
           <AskOrtyBar />
 
@@ -365,7 +380,6 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
 
           <QuickActionsCard items={actions} />
 
-
           {staff ? (
             <>
               <RequestsCard onLeave={() => navigation.navigate("Leave")} />
@@ -443,7 +457,15 @@ function DateWeather({ date }: { date: string }) {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 12 },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingLeft: 16,
+    paddingRight: 12,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
   headerText: { flex: 1, minWidth: 0 },
   headerDate: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 19, marginTop: 2 },
   headerTitle: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26 },

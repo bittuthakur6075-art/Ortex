@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
+import { SquircleBackground } from "@/ui/Squircle"
 import Icon from "@/ui/Icon"
 
 type Props = {
@@ -39,7 +40,9 @@ function DataNotice({ error, fromCache, cachedAt, onRetry }: Props) {
   const stale = !!fromCache
   const tint = stale ? t.warningBg : t.dangerBg
   const ink = stale ? t.warningText : t.dangerText
-  const headline = stale ? `Showing saved copy${cachedAt ? ` from ${ago(cachedAt)}` : ""}` : error || "Could not load"
+  const headline = stale
+    ? `Showing saved copy${cachedAt ? ` from ${ago(cachedAt)}` : ""}`
+    : error || "Could not load"
   const detail = stale && error ? error : null
 
   return (
@@ -48,8 +51,9 @@ function DataNotice({ error, fromCache, cachedAt, onRetry }: Props) {
       disabled={!onRetry}
       accessibilityRole={onRetry ? "button" : undefined}
       accessibilityLabel={`${headline}. ${onRetry ? "Tap to retry" : ""}`}
-      style={({ pressed }) => [styles.row, { backgroundColor: tint, opacity: pressed ? 0.85 : 1 }]}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.85 : 1 }]}
     >
+      <SquircleBackground fill={tint} radius={radius.md} />
       <Icon name={stale ? "clock" : "warning"} size={18} color={ink} variant="Bold" />
       <View style={styles.text}>
         <Text style={[textVariants.caption, styles.headline, { color: ink }]}>{headline}</Text>
@@ -91,7 +95,6 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    borderRadius: radius.md,
   },
   text: { flex: 1 },
   headline: { fontFamily: font.medium },

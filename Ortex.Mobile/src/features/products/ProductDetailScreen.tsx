@@ -1,15 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import {
-  Animated,
-  Dimensions,
-  Pressable,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native"
+import { Animated, Dimensions, ScrollView, Share, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { repo } from "@/data/repo"
@@ -211,7 +203,11 @@ export default function ProductDetailScreen({ route, navigation }: StackScreenPr
     { icon: "percent" as const, label: "GST", value: `${gstRate}%` },
     { icon: "product" as const, label: "Min order", value: `${product.moq || 1} ${unit}` },
     product.leadTimeDays
-      ? { icon: "clock" as const, label: "Lead time", value: `${product.leadTimeDays} ${product.leadTimeDays === 1 ? "day" : "days"}` }
+      ? {
+          icon: "clock" as const,
+          label: "Lead time",
+          value: `${product.leadTimeDays} ${product.leadTimeDays === 1 ? "day" : "days"}`,
+        }
       : null,
     product.material ? { icon: "catalogue" as const, label: "Material", value: product.material } : null,
   ].filter(Boolean) as { icon: IconName; label: string; value: string; copyable?: boolean }[]
@@ -567,7 +563,6 @@ function GlassButton({
   )
 }
 
-
 const styles = StyleSheet.create({
   root: { flex: 1 },
   centre: { alignItems: "center", justifyContent: "center" },
@@ -662,5 +657,4 @@ const styles = StyleSheet.create({
   price: { fontSize: 22, lineHeight: 28, fontFamily: font.bold },
   priceUnit: { fontSize: 13, fontFamily: font.medium },
   priceNote: { marginTop: 1, fontSize: 12, fontFamily: font.regular },
-
 })

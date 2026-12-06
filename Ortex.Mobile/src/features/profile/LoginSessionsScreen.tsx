@@ -2,13 +2,14 @@ import React from "react"
 import { StyleSheet, Text, View } from "react-native"
 
 import { describeDevice } from "@/domain/sessions"
-import { formatDateTime, relativeTime } from "@/domain/format"
+import { formatDate, relativeTime } from "@/domain/format"
 import { listSessions, logoutOtherDevices, revokeSession, type LoginSession } from "@/lib/auth"
 import { feedback } from "@/lib/feedback"
 import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
+import EmptyState from "@/ui/EmptyState"
 import { AppScreen, Badge, Button, Dialog, Section, SectionRow, Spinner, useToast } from "@/ui"
 
 /**
@@ -69,13 +70,21 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
   const others = (sessions ?? []).filter((s) => !s.is_current).length
 
   return (
-    <AppScreen title="Login sessions" back onBack={() => navigation.goBack()} inTabs={false} contentStyle={styles.content}>
-      <Text style={[textVariants.body, styles.pageText, { color: t.textSecondary }]}>
-        Devices signed in to your account. Sign out any you do not recognise, then change your password.
-      </Text>
-
+    <AppScreen
+      title="Login sessions"
+      back
+      onBack={() => navigation.goBack()}
+      inTabs={false}
+      contentStyle={styles.content}
+    >
       {error ? (
-        <Text style={[textVariants.body, styles.pageText, { color: t.danger }]}>{error}</Text>
+        <EmptyState
+          icon="warning"
+          title="Could Not Load Sessions"
+          hint={error}
+          actionLabel="Try Again"
+          onAction={() => void load()}
+        />
       ) : !sessions ? (
         <View style={styles.loading}>
           <Spinner />
@@ -85,12 +94,12 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
           {sessions.map((s) => {
             const device = describeDevice(s.user_agent)
             const meta = [
-              s.ip && `IP ${s.ip}`,
-              `Signed in ${formatDateTime(s.created_at)}`,
               s.is_current ? "Active now" : `Last active ${relativeTime(s.last_active)}`,
+              `Signed in ${formatDate(s.created_at)}`,
+              s.ip && `IP ${s.ip}`,
             ]
               .filter(Boolean)
-              .join(" · ")
+              .join("\n")
             return (
               <SectionRow
                 key={s.id}
@@ -103,6 +112,7 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
                   </View>
                 }
                 subtitle={meta}
+                subtitleLines={3}
                 trailing={
                   s.is_current ? undefined : (
                     <Button
@@ -150,7 +160,7 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
-  pageText: { paddingHorizontal: gutter, marginBottom: spacing.md },
+  pageText: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.md },
   loading: { paddingVertical: spacing.xl, alignItems: "center" },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   action: { paddingHorizontal: gutter, marginTop: spacing.lg },

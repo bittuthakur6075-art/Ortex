@@ -24,7 +24,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as ImagePicker from "expo-image-picker"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { supabase } from "@/data/supabase"
 import { canAccess, isAdmin, roleLabel } from "@/domain/modules"
@@ -243,13 +244,11 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon="password"
               title="Change Password"
-              subtitle="Set a new sign-in password"
               onPress={() => navigation.navigate("ChangePassword")}
             />
             <CardRow
               icon="mobile"
               title="Login Sessions"
-              subtitle="Devices signed in to your account"
               onPress={() => navigation.navigate("LoginSessions")}
             />
             {/* Always shown. The gate is `profiles_self_read` (migration 0002):
@@ -257,42 +256,37 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon={admin ? "team" : "access"}
               title={admin ? "Team" : "Your access"}
-              subtitle={admin ? "Who can sign in, and what they reach" : "What your role lets you open"}
               onPress={() => navigation.navigate("Team")}
             />
             {multiCompany ? <CompanyRow /> : null}
           </CardRows>
         </Card>
 
-        {canAccess(profile, "products") && (
+        {(canAccess(profile, "products") || canAccess(profile, "quotations")) && (
           <>
-            <SubHeader title="Catalogue" />
+            <SubHeader title="Work" />
             <Card>
-              <CardRow
-                icon="product"
-                title="Catalogue"
-                subtitle="Products, categories and our work"
-                onPress={() => navigation.navigate("Catalogue")}
-              />
-            </Card>
-          </>
-        )}
-
-        {canAccess(profile, "quotations") && (
-          <>
-            <SubHeader title="Quotations" />
-            <Card>
-              <CardRow
-                icon="quoteDefaults"
-                title="Quotation Defaults"
-                subtitle={
-                  hasDefaults(quoteDefaults)
-                    ? "Your own payment terms, T&C and notes"
-                    : "The company's terms, until you set yours"
-                }
-                trailing={hasDefaults(quoteDefaults) ? <Tag label="Yours" tone="success" /> : undefined}
-                onPress={() => navigation.navigate("QuotationDefaults")}
-              />
+              <CardRows>
+                {canAccess(profile, "products") && (
+                  <CardRow
+                    icon="product"
+                    title="Catalogue"
+                    subtitle="Products, categories and our work"
+                    onPress={() => navigation.navigate("Catalogue")}
+                  />
+                )}
+                {canAccess(profile, "quotations") && (
+                  <CardRow
+                    icon="quoteDefaults"
+                    title="Quotation Defaults"
+                    subtitle={
+                      hasDefaults(quoteDefaults) ? "Your own terms and notes" : "Using the company's terms"
+                    }
+                    trailing={hasDefaults(quoteDefaults) ? <Tag label="Yours" tone="success" /> : undefined}
+                    onPress={() => navigation.navigate("QuotationDefaults")}
+                  />
+                )}
+              </CardRows>
             </Card>
           </>
         )}
@@ -352,9 +346,9 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon="assistant"
               tone="violet"
-              title="Ask Orty How to…"
-              subtitle="Leave kaise apply karun?"
-              onPress={() => navigation.navigate("Alisha", { ask: "Leave kaise apply karun?" })}
+              title="Ask Orty"
+              subtitle="How do I apply for leave?"
+              onPress={() => navigation.navigate("Alisha", { ask: "How do I apply for leave?" })}
             />
             <CardRow
               icon="gift"
@@ -372,13 +366,11 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon="shield"
               title="Privacy Policy"
-              subtitle="What Ortex stores, and why"
               onPress={() => navigation.navigate("Legal", { doc: "privacy" })}
             />
             <CardRow
               icon="quote"
               title="Terms of Service"
-              subtitle="The rules for using this app"
               onPress={() => navigation.navigate("Legal", { doc: "terms" })}
             />
           </CardRows>
@@ -395,7 +387,7 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
         >
           <SquircleBackground fill={t.surfaceRaised} radius={ONE_UI.radius} />
           <Icon name="logout" size={20} color={t.dangerText} variant="Bulk" />
-          <Text style={[styles.signOutText, { color: t.dangerText }]}>Sign out</Text>
+          <Text style={[styles.signOutText, { color: t.dangerText }]}>Sign Out</Text>
         </Pressable>
 
         {/* The foot: which build this is, the first thing asked for when something
@@ -451,12 +443,12 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
       <Dialog
         visible={confirmOut}
         onClose={() => setConfirmOut(false)}
-        title="Sign out?"
+        title="Sign Out?"
         message="You will need your password to get back in."
         actions={[
           { label: "Cancel", onPress: () => setConfirmOut(false) },
           {
-            label: "Sign out",
+            label: "Sign Out",
             tone: "danger",
             onPress: () => {
               setConfirmOut(false)

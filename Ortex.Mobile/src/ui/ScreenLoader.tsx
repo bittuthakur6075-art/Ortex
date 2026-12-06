@@ -67,8 +67,18 @@ export function LoaderBar({ width, tone = "surface" }: BarProps) {
         loop = Animated.loop(
           isReduced
             ? Animated.sequence([
-                Animated.timing(travel, { toValue: 1, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-                Animated.timing(travel, { toValue: 0, duration: 900, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+                Animated.timing(travel, {
+                  toValue: 1,
+                  duration: 900,
+                  easing: Easing.inOut(Easing.quad),
+                  useNativeDriver: true,
+                }),
+                Animated.timing(travel, {
+                  toValue: 0,
+                  duration: 900,
+                  easing: Easing.inOut(Easing.quad),
+                  useNativeDriver: true,
+                }),
               ])
             : Animated.sequence([
                 Animated.timing(travel, {

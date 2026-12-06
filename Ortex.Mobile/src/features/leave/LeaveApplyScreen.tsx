@@ -1,5 +1,6 @@
 import React from "react"
-import { Image, Pressable, StyleSheet, Text, View } from "react-native"
+import { Image, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import {
   balanceAfter,
@@ -116,23 +117,26 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
   const fromHalf: FromHalf = !type?.half_day
     ? "full"
     : isSingle
-      ? single === "afternoon"
-        ? "second"
-        : "full"
-      : startsAfterLunch
-        ? "second"
-        : "full"
+    ? single === "afternoon"
+      ? "second"
+      : "full"
+    : startsAfterLunch
+    ? "second"
+    : "full"
   const toHalf: ToHalf = !type?.half_day
     ? "full"
     : isSingle
-      ? single === "morning"
-        ? "first"
-        : "full"
-      : endsAtLunch
-        ? "first"
-        : "full"
+    ? single === "morning"
+      ? "first"
+      : "full"
+    : endsAtLunch
+    ? "first"
+    : "full"
 
-  const holidayDays = React.useMemo(() => rules.holidays.filter((h) => h.kind !== "optional").map((h) => h.day), [rules])
+  const holidayDays = React.useMemo(
+    () => rules.holidays.filter((h) => h.kind !== "optional").map((h) => h.day),
+    [rules],
+  )
   const holidayName = React.useMemo(() => new Map(rules.holidays.map((h) => [h.day, h.name])), [rules])
   const offSet = React.useMemo(() => new Set(rules.weeklyOff), [rules])
   const isOff = React.useCallback(
@@ -140,8 +144,12 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
     [offSet, holidayDays],
   )
 
-  const days = from && last ? leaveDaysBetween(from, last, fromHalf, toHalf, { ...rules, holidays: holidayDays }) : 0
-  const plainDays = from && last ? leaveDaysBetween(from, last, fromHalf, toHalf, { ...rules, holidays: holidayDays, sandwich: false }) : 0
+  const days =
+    from && last ? leaveDaysBetween(from, last, fromHalf, toHalf, { ...rules, holidays: holidayDays }) : 0
+  const plainDays =
+    from && last
+      ? leaveDaysBetween(from, last, fromHalf, toHalf, { ...rules, holidays: holidayDays, sandwich: false })
+      : 0
 
   // Which off days fall inside the range, for "(Sunday not counted)".
   const offInside = React.useMemo(() => {
@@ -200,16 +208,16 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
   const blocker = !type
     ? "Choose a kind of leave"
     : !from
-      ? "Choose your dates"
-      : days <= 0
-        ? "Those days are all weekly offs or holidays"
-        : overBalance
-          ? `Only ${daysWords(balance!.available)} of ${type.name.toLowerCase()} left`
-          : reason.trim().length < 3
-            ? "Add a reason"
-            : docNeeded && !attachment
-              ? "Attach a certificate"
-              : null
+    ? "Choose your dates"
+    : days <= 0
+    ? "Those days are all weekly offs or holidays"
+    : overBalance
+    ? `Only ${daysWords(balance!.available)} of ${type.name.toLowerCase()} left`
+    : reason.trim().length < 3
+    ? "Add a reason"
+    : docNeeded && !attachment
+    ? "Attach a certificate"
+    : null
 
   const pick = async (source: "camera" | "library") => {
     setPicking(false)
@@ -250,12 +258,14 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
   const summary = !from
     ? ""
     : days <= 0
-      ? "No leave days in that range."
-      : after === null
-        ? `${daysWords(days)} of ${typeWords}. Unpaid, so no balance is used.`
-        : overBalance
-          ? `${daysWords(days)} of ${typeWords}. That is ${daysWords(-after)} more than the ${daysWords(balance!.available)} you have left.`
-          : `${daysWords(days)} of ${typeWords}. ${daysWords(after)} left after this.`
+    ? "No leave days in that range."
+    : after === null
+    ? `${daysWords(days)} of ${typeWords}. Unpaid, so no balance is used.`
+    : overBalance
+    ? `${daysWords(days)} of ${typeWords}. That is ${daysWords(-after)} more than the ${daysWords(
+        balance!.available,
+      )} you have left.`
+    : `${daysWords(days)} of ${typeWords}. ${daysWords(after)} left after this.`
 
   // Leaving a half-filled request asks first (Zoho People does the same); it
   // used to vanish on the back gesture. Found in the 2026-09-19 device test.
@@ -271,7 +281,11 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
   )
 
   return (
-    <AppScreen title="Apply Leave" bar={<MainHeader title="Apply Leave" onBack={() => navigation.goBack()} />} inTabs={false}>
+    <AppScreen
+      title="Apply Leave"
+      bar={<MainHeader title="Apply Leave" onBack={() => navigation.goBack()} />}
+      inTabs={false}
+    >
       <DataNotice error={error} />
       {types === null ? (
         <>
@@ -300,16 +314,24 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                     }}
                     accessibilityRole="radio"
                     accessibilityState={{ selected: active }}
-                    accessibilityLabel={`${ty.name}, ${unpaid ? "unpaid" : b ? `${daysWords(b.available)} available` : "no balance yet"}`}
+                    accessibilityLabel={`${ty.name}, ${
+                      unpaid ? "unpaid" : b ? `${daysWords(b.available)} available` : "no balance yet"
+                    }`}
                     style={[styles.typeRow, { backgroundColor: active ? t.accentTint : "transparent" }]}
                   >
                     <TypeWell code={ty.code} />
                     <View style={styles.typeBody}>
-                      <Text numberOfLines={1} style={[textVariants.listTitle, { color: active ? t.primary : t.text }]}>
+                      <Text
+                        numberOfLines={1}
+                        style={[textVariants.listTitle, { color: active ? t.primary : t.text }]}
+                      >
                         {ty.name}
                       </Text>
                       {rules.length ? (
-                        <Text numberOfLines={1} style={[textVariants.listSubtitle, { color: t.textTertiary, marginTop: 2 }]}>
+                        <Text
+                          numberOfLines={1}
+                          style={[textVariants.listSubtitle, { color: t.textTertiary, marginTop: 2 }]}
+                        >
                           {rules.join(" · ")}
                         </Text>
                       ) : null}
@@ -319,10 +341,17 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                         <Text style={[textVariants.smallStrong, { color: t.textSecondary }]}>Unpaid</Text>
                       ) : b ? (
                         <>
-                          <Text style={[textVariants.listAmount, { color: b.available > 0 ? t.text : t.textTertiary }]}>
+                          <Text
+                            style={[
+                              textVariants.listAmount,
+                              { color: b.available > 0 ? t.text : t.textTertiary },
+                            ]}
+                          >
                             {daysFigure(b.available)}
                           </Text>
-                          <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>{`${dayUnit(b.available)} left`}</Text>
+                          <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>{`${dayUnit(
+                            b.available,
+                          )} left`}</Text>
                         </>
                       ) : (
                         <Text style={[textVariants.caption, { color: t.textTertiary }]}>No balance yet</Text>
@@ -339,7 +368,11 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
 
           <Panel title="Dates" meta={from ? undefined : "Tap the first day, then the last"}>
             <View style={styles.fromTo}>
-              <DateField label="From" value={from ? dayLabel(from) : null} active={!from || (!!from && !!to)} />
+              <DateField
+                label="From"
+                value={from ? dayLabel(from) : null}
+                active={!from || (!!from && !!to)}
+              />
               <Icon name="forward" size={18} color={t.textTertiary} />
               <DateField label="To" value={last ? dayLabel(last) : null} active={!!from && !to} />
             </View>
@@ -377,19 +410,26 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                         onPress={() => tap(cell.day)}
                         accessibilityRole="button"
                         accessibilityState={{ selected }}
-                        accessibilityLabel={`${dayLabel(cell.day)}${hol ? `, ${hol}` : off ? ", weekly off" : ""}${had ? ", you already have leave" : ""}`}
+                        accessibilityLabel={`${dayLabel(cell.day)}${
+                          hol ? `, ${hol}` : off ? ", weekly off" : ""
+                        }${had ? ", you already have leave" : ""}`}
                         style={[
                           styles.cell,
                           {
                             backgroundColor: edge
                               ? t.primary
                               : selected
-                                ? t.primary10
-                                : off && cell.inMonth
-                                  ? t.surfaceInset
-                                  : "transparent",
+                              ? t.primary10
+                              : off && cell.inMonth
+                              ? t.surfaceInset
+                              : "transparent",
                           },
-                          had && !edge && { borderWidth: 1.5, borderStyle: "dashed", borderColor: t.tones.violet.fg },
+                          had &&
+                            !edge && {
+                              borderWidth: 1.5,
+                              borderStyle: "dashed",
+                              borderColor: t.tones.violet.fg,
+                            },
                           cell.day === today && !edge && { borderWidth: 2, borderColor: t.primary },
                           !cell.inMonth && { opacity: 0 },
                           cell.inMonth && cell.day < earliest && { opacity: 0.3 },
@@ -403,7 +443,14 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                         >
                           {cell.date}
                         </Text>
-                        {hol ? <View style={[styles.dot, { backgroundColor: edge ? t.textOnPrimary : t.tones.violet.fg }]} /> : null}
+                        {hol ? (
+                          <View
+                            style={[
+                              styles.dot,
+                              { backgroundColor: edge ? t.textOnPrimary : t.tones.violet.fg },
+                            ]}
+                          />
+                        ) : null}
                       </Pressable>
                     )
                   })}
@@ -433,8 +480,16 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                 </View>
               ) : (
                 <View style={styles.pad}>
-                  <HalfRow label={`Starts after lunch on ${dayLabel(from)}`} value={startsAfterLunch} onChange={setStartsAfterLunch} />
-                  <HalfRow label={`Ends at lunch on ${dayLabel(last!)}`} value={endsAtLunch} onChange={setEndsAtLunch} />
+                  <HalfRow
+                    label={`Starts after lunch on ${dayLabel(from)}`}
+                    value={startsAfterLunch}
+                    onChange={setStartsAfterLunch}
+                  />
+                  <HalfRow
+                    label={`Ends at lunch on ${dayLabel(last!)}`}
+                    value={endsAtLunch}
+                    onChange={setEndsAtLunch}
+                  />
                 </View>
               )}
             </Panel>
@@ -442,7 +497,12 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
 
           {from ? (
             <Panel title="Summary">
-              <View style={[styles.summary, { backgroundColor: overBalance || days <= 0 ? t.dangerBg : t.iconWell }]}>
+              <View
+                style={[
+                  styles.summary,
+                  { backgroundColor: overBalance || days <= 0 ? t.dangerBg : t.iconWell },
+                ]}
+              >
                 <Icon
                   name={overBalance || days <= 0 ? "warning" : "tick"}
                   size={22}
@@ -450,7 +510,12 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                   variant="Bulk"
                 />
                 <View style={styles.summaryBody}>
-                  <Text style={[textVariants.bodyStrong, { color: overBalance || days <= 0 ? t.dangerText : t.primary }]}>
+                  <Text
+                    style={[
+                      textVariants.bodyStrong,
+                      { color: overBalance || days <= 0 ? t.dangerText : t.primary },
+                    ]}
+                  >
                     {summary}
                   </Text>
                   {excludedOff.length ? (
@@ -465,7 +530,9 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                   ) : null}
                 </View>
               </View>
-              {overRun ? <Warn text={`${type!.name} can be at most ${daysWords(type!.max_run!)} in a row.`} /> : null}
+              {overRun ? (
+                <Warn text={`${type!.name} can be at most ${daysWords(type!.max_run!)} in a row.`} />
+              ) : null}
               {noticeShort ? <Warn text={`${type!.name} needs ${type!.notice_days} days' notice.`} /> : null}
             </Panel>
           ) : null}
@@ -481,9 +548,16 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
               />
             </View>
             <View style={styles.pad}>
-              <Text style={[textVariants.small, { color: docNeeded ? t.warningText : t.textSecondary, marginBottom: spacing.sm }]}>
+              <Text
+                style={[
+                  textVariants.small,
+                  { color: docNeeded ? t.warningText : t.textSecondary, marginBottom: spacing.sm },
+                ]}
+              >
                 {docNeeded
-                  ? `A certificate is needed for ${type!.name.toLowerCase()} longer than ${daysWords(type!.doc_after_days!)}.`
+                  ? `A certificate is needed for ${type!.name.toLowerCase()} longer than ${daysWords(
+                      type!.doc_after_days!,
+                    )}.`
                   : "Certificate or document (optional)"}
               </Text>
               {attachment ? (
@@ -493,16 +567,30 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
                   <Button label="Remove" variant="ghost" size="sm" onPress={() => setAttachment(null)} />
                 </View>
               ) : (
-                <Button label="Add a photo" icon="camera" variant="secondary" size="md" onPress={() => setPicking(true)} />
+                <Button
+                  label="Add a photo"
+                  icon="camera"
+                  variant="secondary"
+                  size="md"
+                  onPress={() => setPicking(true)}
+                />
               )}
             </View>
           </Panel>
 
           <View style={styles.submit}>
             {blocker ? (
-              <Text style={[textVariants.small, { color: t.textTertiary, textAlign: "center" }]}>{blocker}</Text>
+              <Text style={[textVariants.small, { color: t.textTertiary, textAlign: "center" }]}>
+                {blocker}
+              </Text>
             ) : null}
-            <Button label="Submit request" fullWidth loading={busy} disabled={!!blocker} onPress={() => void submit()} />
+            <Button
+              label="Submit request"
+              fullWidth
+              loading={busy}
+              disabled={!!blocker}
+              onPress={() => void submit()}
+            />
           </View>
         </>
       )}
@@ -510,7 +598,13 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
       <Sheet visible={picking} onClose={() => setPicking(false)} title="Add a document">
         <View style={styles.sheet}>
           <Button label="Take a photo" icon="camera" fullWidth onPress={() => void pick("camera")} />
-          <Button label="Choose from gallery" icon="image" variant="secondary" fullWidth onPress={() => void pick("library")} />
+          <Button
+            label="Choose from gallery"
+            icon="image"
+            variant="secondary"
+            fullWidth
+            onPress={() => void pick("library")}
+          />
         </View>
       </Sheet>
 
@@ -525,7 +619,9 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
       >
         <View style={styles.sheet}>
           <Text style={[textVariants.body, { color: t.textSecondary }]}>
-            {`${daysWords(done ?? 0)} of ${type?.name.toLowerCase() || "leave"} asked for. You'll be notified when an admin decides.`}
+            {`${daysWords(done ?? 0)} of ${
+              type?.name.toLowerCase() || "leave"
+            } asked for. You'll be notified when an admin decides.`}
           </Text>
           <Button
             label="Done"
@@ -564,9 +660,7 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
 /** "Sunday" · "Sunday and Gandhi Jayanti" · "3 days off" */
 function offWords(days: string[], names: Map<string, string>): string {
   if (days.length > 2) return `${days.length} days off`
-  return days
-    .map((d) => names.get(d) || WEEKDAY_NAMES[new Date(`${d}T00:00:00Z`).getUTCDay()])
-    .join(" and ")
+  return days.map((d) => names.get(d) || WEEKDAY_NAMES[new Date(`${d}T00:00:00Z`).getUTCDay()]).join(" and ")
 }
 
 /** The From / To box above the calendar; `active` marks the one the next tap sets. */
@@ -574,7 +668,10 @@ function DateField({ label, value, active }: { label: string; value: string | nu
   const t = useTheme()
   return (
     <View
-      style={[styles.dateField, { backgroundColor: t.surfaceInset, borderColor: active ? t.primary : "transparent" }]}
+      style={[
+        styles.dateField,
+        { backgroundColor: t.surfaceInset, borderColor: active ? t.primary : "transparent" },
+      ]}
       accessible
       accessibilityLabel={`${label}: ${value ?? "not chosen"}`}
     >
@@ -586,7 +683,15 @@ function DateField({ label, value, active }: { label: string; value: string | nu
   )
 }
 
-function HalfRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+function HalfRow({
+  label,
+  value,
+  onChange,
+}: {
+  label: string
+  value: boolean
+  onChange: (v: boolean) => void
+}) {
   const t = useTheme()
   return (
     <View style={styles.halfRow}>
@@ -612,7 +717,17 @@ function Warn({ text }: { text: string }) {
   )
 }
 
-function KeyItem({ swatch, dot, dashed, label }: { swatch?: string; dot?: string; dashed?: string; label: string }) {
+function KeyItem({
+  swatch,
+  dot,
+  dashed,
+  label,
+}: {
+  swatch?: string
+  dot?: string
+  dashed?: string
+  label: string
+}) {
   const t = useTheme()
   return (
     <View style={styles.keyItem}>
@@ -640,7 +755,14 @@ const styles = StyleSheet.create({
   },
   typeBody: { flex: 1, minWidth: 0 },
   typeRight: { alignItems: "flex-end" },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   radioDot: { width: 10, height: 10, borderRadius: 5 },
   fromTo: {
     flexDirection: "row",
@@ -649,7 +771,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: gutter,
     paddingBottom: spacing.sm,
   },
-  dateField: { flex: 1, borderRadius: radius.card, borderWidth: 1.5, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: 2 },
+  dateField: {
+    flex: 1,
+    borderRadius: radius.card,
+    borderWidth: 1.5,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
   switcher: {
     flexDirection: "row",
     alignItems: "center",
@@ -659,10 +788,23 @@ const styles = StyleSheet.create({
   calendar: { paddingHorizontal: gutter, paddingBottom: spacing.md, gap: 6 },
   weekRow: { flexDirection: "row", gap: 6 },
   dow: { flex: 1, textAlign: "center", fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
-  cell: { flex: 1, aspectRatio: 1, borderRadius: radius.card, alignItems: "center", justifyContent: "center", gap: 2 },
+  cell: {
+    flex: 1,
+    aspectRatio: 1,
+    borderRadius: radius.card,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 2,
+  },
   date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
   dot: { width: 5, height: 5, borderRadius: 3 },
-  key: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, justifyContent: "center", marginTop: spacing.xs },
+  key: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    justifyContent: "center",
+    marginTop: spacing.xs,
+  },
   keyItem: { flexDirection: "row", alignItems: "center", gap: 6 },
   keySwatch: { width: 14, height: 14, borderRadius: 4, alignItems: "center", justifyContent: "center" },
   pad: { paddingHorizontal: gutter, paddingBottom: spacing.md },
@@ -686,7 +828,13 @@ const styles = StyleSheet.create({
     alignItems: "flex-start",
     gap: spacing.sm,
   },
-  attachment: { flexDirection: "row", alignItems: "center", gap: spacing.md, padding: spacing.sm, borderRadius: radius.card },
+  attachment: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    padding: spacing.sm,
+    borderRadius: radius.card,
+  },
   thumb: { width: 56, height: 56, borderRadius: radius.sm },
   submit: { paddingHorizontal: gutter, paddingVertical: spacing.lg, gap: spacing.sm },
   sheet: { gap: spacing.md, paddingBottom: spacing.md },

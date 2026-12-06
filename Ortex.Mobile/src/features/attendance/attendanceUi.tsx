@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { STATUS_LABEL, type DayStatus } from "@/domain/attendance"
 import { dateOf, statusColors, statusHue, weekdayShort } from "@/features/attendance/format"

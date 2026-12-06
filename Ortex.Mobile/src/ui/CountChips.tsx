@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -34,13 +35,23 @@ export default function CountChips<K extends string>({
             }}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
-            // About 33dp tall: the slop takes the touch to 48.
-            hitSlop={{ top: (size.touchMin - 33) / 2, bottom: (size.touchMin - 33) / 2, left: 4, right: 4 }}
+            // 36dp tall: the slop takes the touch to 48.
+            hitSlop={{ top: (size.touchMin - 36) / 2, bottom: (size.touchMin - 36) / 2, left: 4, right: 4 }}
             accessibilityLabel={`${o.label}, ${o.count}`}
             style={[styles.chip, { backgroundColor: on ? t.primary : t.surfaceInset }]}
           >
-            <Text maxFontSizeMultiplier={1.3} style={[styles.label, { color: on ? t.textOnPrimary : t.text }]}>{o.label}</Text>
-            <Text maxFontSizeMultiplier={1.3} style={[styles.count, { color: on ? t.textOnPrimary : t.textTertiary, opacity: on ? 0.8 : 1 }]}>{o.count}</Text>
+            <Text
+              maxFontSizeMultiplier={1.3}
+              style={[styles.label, { color: on ? t.textOnPrimary : t.text }]}
+            >
+              {o.label}
+            </Text>
+            <Text
+              maxFontSizeMultiplier={1.3}
+              style={[styles.count, { color: on ? t.textOnPrimary : t.textTertiary, opacity: on ? 0.8 : 1 }]}
+            >
+              {o.count}
+            </Text>
           </Pressable>
         )
       })}
@@ -50,7 +61,14 @@ export default function CountChips<K extends string>({
 
 const styles = StyleSheet.create({
   row: { gap: 8, paddingHorizontal: gutter, paddingBottom: 14 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    borderRadius: 999,
+    height: 36,
+    paddingHorizontal: 14,
+  },
   label: { fontFamily: fontFamily.semibold, fontSize: 13.5, lineHeight: 17 },
   count: { fontFamily: fontFamily.medium, fontSize: 13.5, lineHeight: 17, fontVariant: ["lining-nums"] },
 })

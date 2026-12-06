@@ -1,14 +1,16 @@
 import { useNavigation } from "@react-navigation/native"
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
-import { clockIST, dayKey } from "@/domain/attendance"
+import { clockIST, dayKey, weeklyOffOf } from "@/domain/attendance"
 import { ActionAdvisory, DayDone } from "@/features/attendance/attendanceUi"
 import { LiveTimer, ShiftBar } from "@/features/attendance/LiveProgress"
 import {
   autoPresentClock,
   istMs,
+  istWeekday,
   progressWords,
   punchWindow,
   punchWindowLabel,
@@ -16,11 +18,7 @@ import {
   shiftMinutes,
   workedMs,
 } from "@/features/attendance/progress"
-import {
-  useAttendanceNotices,
-  useAttendanceToday,
-  useStartClock,
-} from "@/features/attendance/useAttendance"
+import { useAttendanceNotices, useAttendanceToday, useStartClock } from "@/features/attendance/useAttendance"
 import { feedback } from "@/lib/feedback"
 import { shiftClock } from "@/lib/attendance"
 import type { RootStackParamList } from "@/navigation/types"
@@ -51,7 +49,8 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
   const t = useTheme()
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>()
   const startClock = useStartClock()
-  const { settings, settingsLoaded, punches, summary, onDutySince, loading, error, now, countFrom } = useAttendanceToday()
+  const { settings, settingsLoaded, punches, summary, onDutySince, loading, error, now, countFrom } =
+    useAttendanceToday()
   const notices = useAttendanceNotices()
   const { session } = useAuth()
   const [expanded, setExpanded] = React.useState(false)
@@ -92,6 +91,9 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
   const autoRunning = autoDay && auto.running
   const shownMs = autoDay ? auto.ms : worked.ms
   const fraction = shiftMin > 0 ? shownMs / MINUTE / shiftMin : 0
+  // The weekly off (Sunday unless the company sets others). Checking in is still
+  // allowed; until someone does, the card shows the day's status and nothing about a shift.
+  const weekendOff = weeklyOffOf(settings).includes(istWeekday(today))
   const shiftBegun = !!settings.shift?.start && now >= istMs(today, settings.shift.start)
 
   // The state: a pill, the bar's colour, and at most two lines that say the
@@ -132,6 +134,11 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
     ring = t.success
     line1 = shiftStart ? `Starts automatically at ${shiftStart}` : "Marked present for today"
     line2 = null
+  } else if (weekendOff) {
+    pill = { label: "Weekend Off", tone: "neutral" }
+    ring = t.primary
+    line1 = "No shift today. You can still check in."
+    line2 = null
   } else if (now < win.open) {
     pill = { label: `Opens ${clockIST(win.open)}`, tone: "neutral" }
     ring = t.primary
@@ -150,6 +157,9 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
       : "Check in to start your day"
     line2 = noShift
   }
+
+  // A weekly-off day with nothing punched: status only, no shift figures.
+  const bareOff = weekendOff && !loading && !onDutySince && !dayDone && !autoPresent
 
   const open = (fn: () => void) => () => {
     feedback.tap()
@@ -211,23 +221,27 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
       </View>
       <View style={styles.body}>
         <View style={styles.facts}>
-          <View style={styles.timeRow}>
-            <LiveTimer
-              baseMs={shownMs}
-              baseAt={now}
-              running={!!onDutySince || autoRunning}
-              short
-              style={[styles.bigTime, { color: t.text }]}
-            />
-            <Text style={[styles.unit, { color: t.textTertiary }]}>{hours}</Text>
-          </View>
+          {bareOff ? null : (
+            <View style={styles.timeRow}>
+              <LiveTimer
+                baseMs={shownMs}
+                baseAt={now}
+                running={!!onDutySince || autoRunning}
+                short
+                style={[styles.bigTime, { color: t.text }]}
+              />
+              <Text style={[styles.unit, { color: t.textTertiary }]}>{hours}</Text>
+            </View>
+          )}
           <Text style={[styles.line2, { color: t.textSecondary }]} numberOfLines={1}>
             {line2 ? `${line1} · ${line2}` : line1}
           </Text>
         </View>
-        <View style={styles.barBlock}>
-          <ShiftBar fraction={fraction} color={ring} height={6} elapsed={elapsed} />
-        </View>
+        {bareOff ? null : (
+          <View style={styles.barBlock}>
+            <ShiftBar fraction={fraction} color={ring} height={6} elapsed={elapsed} />
+          </View>
+        )}
 
         {/* One problem at a time, each with its fix. */}
         {closingSoon ? (
@@ -280,7 +294,9 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
             style={[styles.footerText, { color: closingSoon ? t.warningText : t.textTertiary }]}
             numberOfLines={1}
           >
-            {onDutySince || dayDone || pill.label === "On duty" ? "" : `Check-in ${clockIST(win.open)} to ${clockIST(win.close)}`}
+            {onDutySince || dayDone || pill.label === "On duty"
+              ? ""
+              : `Check-in ${clockIST(win.open)} to ${clockIST(win.close)}`}
           </Text>
           <Pressable
             hitSlop={8}

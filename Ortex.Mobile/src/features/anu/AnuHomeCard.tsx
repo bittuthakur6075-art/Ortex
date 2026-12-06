@@ -1,6 +1,7 @@
 import { useNavigation } from "@react-navigation/native"
 import React from "react"
-import { Animated, Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { Animated, ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { canAccess, isAdmin } from "@/domain/modules"
 import { feedback } from "@/lib/feedback"
@@ -26,19 +27,59 @@ import { Card } from "@/ui/OneUi"
 type Ask = { label: string; ask: string; icon: IconName; hint: string }
 
 const SALES: Ask[] = [
-  { label: "Aaj kya pending hai?", ask: "Aaj mere liye kya pending hai?", icon: "bell", hint: "what is pending" },
-  { label: "Expire hone wale quotes", ask: "Kaunse quotations jaldi expire hone wale hain?", icon: "quote", hint: "expiring quotes" },
-  { label: "Is mahine ki sales", ask: "Is mahine sales kaisi chal rahi hai?", icon: "insights", hint: "this month" },
+  {
+    label: "What is pending today?",
+    ask: "What is pending for me today?",
+    icon: "bell",
+    hint: "what is pending",
+  },
+  {
+    label: "Quotes expiring soon",
+    ask: "Which quotations are about to expire?",
+    icon: "quote",
+    hint: "expiring quotes",
+  },
+  {
+    label: "Sales this month",
+    ask: "How are sales going this month?",
+    icon: "insights",
+    hint: "this month",
+  },
 ]
 // Without lead or quote access Anu can only search the catalogue and customers,
 // so each of those asks shows only with its module; the help ask always does.
-const HELP: Ask = { label: "Orty kya kar sakti hai?", ask: "Tum mere liye kya kya kar sakti ho?", icon: "assistant", hint: "what I can do" }
-const PRODUCTS: Ask = { label: "Lanyard ka rate", ask: "Satin lanyard ka rate kya hai?", icon: "product", hint: "a lanyard rate" }
-const CUSTOMERS: Ask = { label: "Customer dhoondo", ask: "Mujhe ek customer dhoondna hai", icon: "customer", hint: "a customer" }
+const HELP: Ask = {
+  label: "What can Orty do?",
+  ask: "What can you do for me?",
+  icon: "assistant",
+  hint: "what I can do",
+}
+const PRODUCTS: Ask = {
+  label: "Lanyard rate",
+  ask: "What is the rate of a satin lanyard?",
+  icon: "product",
+  hint: "a lanyard rate",
+}
+const CUSTOMERS: Ask = {
+  label: "Find a customer",
+  ask: "I need to find a customer",
+  icon: "customer",
+  hint: "a customer",
+}
 const ADMIN: Ask[] = [
-  { label: "Aaj kya pending hai?", ask: "Aaj kya pending hai?", icon: "bell", hint: "what is pending" },
-  { label: "Is mahine ki sales", ask: "Is mahine sales kaisi chal rahi hai?", icon: "insights", hint: "this month" },
-  { label: "Expire hone wale quotes", ask: "Kaunse quotations jaldi expire hone wale hain?", icon: "quote", hint: "expiring quotes" },
+  { label: "What is pending today?", ask: "What is pending today?", icon: "bell", hint: "what is pending" },
+  {
+    label: "Sales this month",
+    ask: "How are sales going this month?",
+    icon: "insights",
+    hint: "this month",
+  },
+  {
+    label: "Quotes expiring soon",
+    ask: "Which quotations are about to expire?",
+    icon: "quote",
+    hint: "expiring quotes",
+  },
 ]
 
 /** The questions this person's Orty can answer (their role and modules decide). */
@@ -48,17 +89,22 @@ function useAsks(): Ask[] {
     ? ADMIN
     : canAccess(profile, "quotations") || canAccess(profile, "enquiries") || canAccess(profile, "voice-leads")
     ? SALES
-    : [HELP, ...(canAccess(profile, "products") ? [PRODUCTS] : []), ...(canAccess(profile, "customers") ? [CUSTOMERS] : [])]
+    : [
+        HELP,
+        ...(canAccess(profile, "products") ? [PRODUCTS] : []),
+        ...(canAccess(profile, "customers") ? [CUSTOMERS] : []),
+      ]
 }
 
 /** What the bar's hint line cycles through: what she searches, then what she answers. */
 function useHints(asks: Ask[]): string[] {
   const { profile } = useAuth()
-  const search = isAdmin(profile) || canAccess(profile, "quotations") || canAccess(profile, "enquiries")
-    ? "find a lead"
-    : canAccess(profile, "products") || canAccess(profile, "customers")
-    ? "find a product"
-    : null
+  const search =
+    isAdmin(profile) || canAccess(profile, "quotations") || canAccess(profile, "enquiries")
+      ? "find a lead"
+      : canAccess(profile, "products") || canAccess(profile, "customers")
+      ? "find a product"
+      : null
   return React.useMemo(() => [...(search ? [search] : []), ...asks.map((a) => a.hint)], [search, asks])
 }
 
@@ -91,28 +137,34 @@ export function AskOrtyBar() {
   return (
     <View style={styles.barWrap}>
       <GeminiGlow height={BAR_HEIGHT}>
-      <Pressable
-        onPress={() => {
-          feedback.tap()
-          navigation.navigate("Alisha")
-        }}
-        accessibilityRole="button"
-        accessibilityLabel="Ask Orty"
-        style={({ pressed }) => [styles.bar, { backgroundColor: t.surfaceRaised, opacity: pressed ? 0.85 : 1 }]}
-      >
-        <OrtyDisc size={40} hole={t.surfaceRaised} />
-        <View style={styles.barCopy}>
-          <Text style={[styles.barText, { color: t.text }]} numberOfLines={1}>
-            Ask <Text style={{ color: t.primary }}>Orty</Text>
-          </Text>
-          <Animated.Text style={[styles.barText, styles.barHint, { color: t.text, opacity: fade }]} numberOfLines={1}>
-            {hints[i % hints.length] ?? "anything"}
-          </Animated.Text>
-        </View>
-        <View style={[styles.barMic, { backgroundColor: t.primary }]}>
-          <Icon name="voice" size={20} color="#FFFFFF" variant="Bold" />
-        </View>
-      </Pressable>
+        <Pressable
+          onPress={() => {
+            feedback.tap()
+            navigation.navigate("Alisha")
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Ask Orty"
+          style={({ pressed }) => [
+            styles.bar,
+            { backgroundColor: t.surfaceRaised, opacity: pressed ? 0.85 : 1 },
+          ]}
+        >
+          <OrtyDisc size={40} hole={t.surfaceRaised} />
+          <View style={styles.barCopy}>
+            <Text style={[styles.barText, { color: t.text }]} numberOfLines={1}>
+              Ask <Text style={{ color: t.primary }}>Orty</Text>
+            </Text>
+            <Animated.Text
+              style={[styles.barText, styles.barHint, { color: t.text, opacity: fade }]}
+              numberOfLines={1}
+            >
+              {hints[i % hints.length] ?? "anything"}
+            </Animated.Text>
+          </View>
+          <View style={[styles.barMic, { backgroundColor: t.primary }]}>
+            <Icon name="voice" size={20} color="#FFFFFF" variant="Bold" />
+          </View>
+        </Pressable>
       </GeminiGlow>
     </View>
   )
@@ -138,7 +190,10 @@ export default function AnuHomeCard() {
             onPress={() => open(x.ask)}
             accessibilityRole="button"
             accessibilityLabel={`Ask Orty: ${x.label}`}
-            style={({ pressed }) => [styles.ask, { backgroundColor: t.divider, opacity: pressed ? state.pressedOpacity : 1 }]}
+            style={({ pressed }) => [
+              styles.ask,
+              { backgroundColor: t.divider, opacity: pressed ? state.pressedOpacity : 1 },
+            ]}
           >
             <Text style={[styles.askText, { color: t.text }]}>{x.label}</Text>
           </Pressable>
@@ -156,7 +211,13 @@ const styles = StyleSheet.create({
   barHint: { flex: 1 },
   barMic: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   card: { paddingTop: 14, paddingBottom: 14 },
-  heading: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26, paddingHorizontal: 16, marginBottom: 12 },
+  heading: {
+    fontFamily: fontFamily.medium,
+    fontSize: 20,
+    lineHeight: 26,
+    paddingHorizontal: 16,
+    marginBottom: 12,
+  },
   asks: { gap: 8, paddingHorizontal: 16 },
   ask: { borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10 },
   askText: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 19 },

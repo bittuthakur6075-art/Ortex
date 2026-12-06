@@ -1,5 +1,6 @@
 import React from "react"
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { FlatList, StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { roleLabel } from "@/domain/modules"
 import { PersonFace } from "@/features/chat/chatUi"
@@ -18,7 +19,15 @@ import { Button, Checkbox, SearchField, SegmentedControl, Sheet, Spinner, useToa
 
 type Mode = "direct" | "group"
 
-export default function NewChatSheet({ visible, onClose, onOpened }: { visible: boolean; onClose: () => void; onOpened: (id: string) => void }) {
+export default function NewChatSheet({
+  visible,
+  onClose,
+  onOpened,
+}: {
+  visible: boolean
+  onClose: () => void
+  onOpened: (id: string) => void
+}) {
   const t = useTheme()
   const toast = useToast()
   const [mode, setMode] = React.useState<Mode>("direct")
@@ -111,7 +120,11 @@ export default function NewChatSheet({ visible, onClose, onOpened }: { visible: 
           keyboardShouldPersistTaps="handled"
           nestedScrollEnabled
           initialNumToRender={12}
-          ListEmptyComponent={<Text style={[textVariants.small, styles.empty, { color: t.textTertiary }]}>No colleagues found.</Text>}
+          ListEmptyComponent={
+            <Text style={[textVariants.small, styles.empty, { color: t.textTertiary }]}>
+              No colleagues found.
+            </Text>
+          }
           renderItem={({ item: p }) => {
             const on = picked.includes(p.id)
             const toggle = () => setPicked((list) => (on ? list.filter((x) => x !== p.id) : [...list, p.id]))
@@ -126,11 +139,16 @@ export default function NewChatSheet({ visible, onClose, onOpened }: { visible: 
                 accessibilityRole={mode === "group" ? "checkbox" : "button"}
                 accessibilityState={mode === "group" ? { checked: on, disabled: busy } : { disabled: busy }}
                 accessibilityLabel={`${p.name || "Unnamed"}, ${roleLabel(p.role)}`}
-                style={({ pressed }) => [styles.person, { backgroundColor: pressed ? t.surfacePressed : on ? t.primary10 : "transparent" }]}
+                style={({ pressed }) => [
+                  styles.person,
+                  { backgroundColor: pressed ? t.surfacePressed : on ? t.primary10 : "transparent" },
+                ]}
               >
                 <PersonFace name={p.name || "?"} uri={p.avatar_url || undefined} />
                 <View style={styles.personBody}>
-                  <Text numberOfLines={1} style={[textVariants.listTitle, { color: t.text }]}>{p.name || "Unnamed"}</Text>
+                  <Text numberOfLines={1} style={[textVariants.listTitle, { color: t.text }]}>
+                    {p.name || "Unnamed"}
+                  </Text>
                   <Text style={[textVariants.caption, { color: t.textTertiary }]}>{roleLabel(p.role)}</Text>
                 </View>
                 {mode === "group" ? <Checkbox checked={on} onChange={toggle} disabled={busy} /> : null}
@@ -157,11 +175,24 @@ export default function NewChatSheet({ visible, onClose, onOpened }: { visible: 
 
 const styles = StyleSheet.create({
   body: { paddingHorizontal: gutter, gap: spacing.md, paddingBottom: spacing.sm },
-  input: { height: 48, borderRadius: radius.sm, borderWidth: 1, paddingHorizontal: spacing.md, fontFamily: fontFamily.regular, fontSize: 15 },
+  input: {
+    height: 48,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    fontFamily: fontFamily.regular,
+    fontSize: 15,
+  },
   list: { maxHeight: 380 },
   center: { paddingVertical: spacing.xxl, alignItems: "center" },
   empty: { textAlign: "center", paddingVertical: spacing.xxl },
-  person: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: spacing.sm + 2 },
+  person: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingVertical: spacing.sm + 2,
+  },
   personBody: { flex: 1, minWidth: 0 },
   footer: { paddingHorizontal: gutter, paddingTop: spacing.md },
 })

@@ -64,13 +64,23 @@ export default function CallOutcomeSheet({
     setSaving(true)
     try {
       const at = Date.now()
-      const patch = outcomePatch(lead, { channel, status, lostReason: reason, followUpAt: followAt, note }, me, at, newPunchId)
+      const patch = outcomePatch(
+        lead,
+        { channel, status, lostReason: reason, followUpAt: followAt, note },
+        me,
+        at,
+        newPunchId,
+      )
       const { activity: _activity, ...rest } = patch as Record<string, unknown>
       const moved = "status" in rest
-      const before = rows.map((r) => ({ id: r.id, prev: { ...undoPatch(r), ...(r === lead ? { activity: r.activity || [] } : {}) } }))
+      const before = rows.map((r) => ({
+        id: r.id,
+        prev: { ...undoPatch(r), ...(r === lead ? { activity: r.activity || [] } : {}) },
+      }))
       await repo.update("enquiries", lead.id, patch)
       // The status (and its follow-up) reach every folded row, as the console's.
-      if (moved && rows.length > 1) await Promise.all(rows.slice(1).map((r) => repo.update("enquiries", r.id, rest)))
+      if (moved && rows.length > 1)
+        await Promise.all(rows.slice(1).map((r) => repo.update("enquiries", r.id, rest)))
       feedback.created()
       toast.show({
         message: channel === "call" ? "Call logged" : "Logged",
@@ -109,10 +119,17 @@ export default function CallOutcomeSheet({
       </View>
       {status === "lost" ? (
         <>
-          <Text style={[textVariants.sectionLabel, styles.label, { color: t.textTertiary }]}>WHY WAS IT LOST?</Text>
+          <Text style={[textVariants.sectionLabel, styles.label, { color: t.textTertiary }]}>
+            WHY WAS IT LOST?
+          </Text>
           <View style={styles.chips}>
             {LOST_REASONS.map((r) => (
-              <Chip key={r} label={r} active={reason === r} onPress={() => (feedback.select(), setReason(r))} />
+              <Chip
+                key={r}
+                label={r}
+                active={reason === r}
+                onPress={() => (feedback.select(), setReason(r))}
+              />
             ))}
           </View>
         </>
@@ -120,17 +137,37 @@ export default function CallOutcomeSheet({
 
       <Text style={[textVariants.sectionLabel, styles.label, { color: t.textTertiary }]}>NEXT FOLLOW-UP</Text>
       <View style={styles.chips}>
-        <Chip label="None" active={!picking && !follow} onPress={() => (setPicking(false), setFollow(null))} />
+        <Chip
+          label="None"
+          active={!picking && !follow}
+          onPress={() => (setPicking(false), setFollow(null))}
+        />
         {presets.map((p) => (
-          <Chip key={p.key} label={p.label} active={!picking && follow === p.at} onPress={() => (setPicking(false), setFollow(p.at))} />
+          <Chip
+            key={p.key}
+            label={p.label}
+            active={!picking && follow === p.at}
+            onPress={() => (setPicking(false), setFollow(p.at))}
+          />
         ))}
         <Chip label="Pick a date" active={picking} onPress={() => setPicking(true)} />
       </View>
       {picking ? (
         <View style={styles.stepper}>
-          <IconButton name="minus" onPress={() => setDays((d) => Math.max(1, d - 1))} disabled={days <= 1} accessibilityLabel="A day earlier" />
-          <Text style={[textVariants.bodyStrong, styles.day, { color: t.text }]}>{`${formatDate(dayAt10(days, now))}, 10 am`}</Text>
-          <IconButton name="add" onPress={() => setDays((d) => Math.min(90, d + 1))} accessibilityLabel="A day later" />
+          <IconButton
+            name="minus"
+            onPress={() => setDays((d) => Math.max(1, d - 1))}
+            disabled={days <= 1}
+            accessibilityLabel="A day earlier"
+          />
+          <Text style={[textVariants.bodyStrong, styles.day, { color: t.text }]}>{`${formatDate(
+            dayAt10(days, now),
+          )}, 10 am`}</Text>
+          <IconButton
+            name="add"
+            onPress={() => setDays((d) => Math.min(90, d + 1))}
+            accessibilityLabel="A day later"
+          />
         </View>
       ) : null}
 
@@ -156,6 +193,11 @@ export default function CallOutcomeSheet({
 const styles = StyleSheet.create({
   label: { marginTop: spacing.sm, marginBottom: spacing.sm },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.sm },
-  stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.md },
+  stepper: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: spacing.md,
+  },
   day: { flex: 1, textAlign: "center" },
 })

@@ -1,6 +1,7 @@
 import { usePreventRemove } from "@react-navigation/native"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { repo } from "@/data/repo"
 import { stateLabel } from "@/domain/gstStates"
@@ -121,7 +122,9 @@ export default function ContactEditorScreen({ route, navigation }: StackScreenPr
           <View style={styles.banner}>
             <SquircleBackground fill={t.dangerBg} radius={radius.md} />
             <Icon name="warning" size={18} color={t.dangerText} variant="Bulk" />
-            <Text style={[textVariants.small, styles.bannerText, { color: t.dangerText }]}>{errors.form}</Text>
+            <Text style={[textVariants.small, styles.bannerText, { color: t.dangerText }]}>
+              {errors.form}
+            </Text>
           </View>
         )}
 

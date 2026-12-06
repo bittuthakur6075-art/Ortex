@@ -128,12 +128,20 @@ export const NOTIFICATION_SETTINGS: {
   hint: string
 }[] = [
   { key: "enquiries", label: "New enquiries", hint: "Website forms and the quote calculator" },
-  { key: "voice", label: "Voice calls", hint: "Leads Orty captures on a call" },
+  { key: "voice", label: "Voice calls", hint: "Leads Alisha captures on a call" },
   { key: "stale", label: "Enquiries going cold", hint: "Still new after two days" },
   { key: "quotations", label: "Quotation validity", hint: "Sent quotes about to expire" },
-  { key: "chat", label: "Team chat", hint: "Messages from colleagues, your team channel and Orty. Mute one chat from its page" },
-  { key: "requests", label: "Leave and corrections", hint: "Requests and flagged punches waiting for your decision, and decisions on yours" },
-  { key: "pay", label: "My pay", hint: "Your payslip is ready, your claim was approved or declined" },
+  {
+    key: "chat",
+    label: "Team chat",
+    hint: "Colleagues, team channel and Orty",
+  },
+  {
+    key: "requests",
+    label: "Leave and corrections",
+    hint: "Requests to decide, and replies to yours",
+  },
+  { key: "pay", label: "My pay", hint: "Payslips and pay alerts" },
 ]
 
 /** The scheduled morning notifications, for the settings screen's Daily section. */
@@ -142,12 +150,16 @@ export const DAILY_SETTINGS: {
   label: string
   hint: string
 }[] = [
-  { key: "motivation", label: "Daily motivation", hint: "A short line to start the day, at 9:00 AM" },
-  { key: "insights", label: "Daily insights", hint: "Yesterday's leads and quotes, and today's to-dos, at 9:30 AM" },
+  { key: "motivation", label: "Daily motivation", hint: "A short line at 9:00 AM" },
+  {
+    key: "insights",
+    label: "Daily insights",
+    hint: "Yesterday's numbers and today's to-dos, 9:30 AM",
+  },
   {
     key: "attendance",
     label: "Attendance reminders",
-    hint: "If you have not clocked in after the grace period, and at the end of your shift",
+    hint: "If you have not checked in, and at shift end",
   },
 ]
 
@@ -360,8 +372,8 @@ function voiceNotifications(calls: VoiceCall[], now: number): AppNotification[] 
       title: support
         ? `${call.name} called about a problem`
         : call.flags.urgent
-          ? `${call.name} needs it urgently`
-          : `${call.name} spoke to Orty`,
+        ? `${call.name} needs it urgently`
+        : `${call.name} spoke to Alisha`,
       body: support ? `Support, not a sale. ${detail}` : detail,
       facts: [
         support ? "Support" : null,
@@ -377,8 +389,8 @@ function voiceNotifications(calls: VoiceCall[], now: number): AppNotification[] 
         title: support
           ? `Complaint · ${call.name}`
           : call.flags.urgent
-            ? `Urgent voice lead · ${call.name}`
-            : `Voice lead · ${call.name}`,
+          ? `Urgent voice lead · ${call.name}`
+          : `Voice lead · ${call.name}`,
         body: support ? `Support, not a sale. ${detail}` : detail,
       },
     })
@@ -409,8 +421,8 @@ function quotationNotifications(quotations: Quotation[], now: number): AppNotifi
     const timing = expired
       ? `expired ${plural(-days, "day")} ago`
       : days === 0
-        ? "expires today"
-        : `expires in ${plural(days, "day")}`
+      ? "expires today"
+      : `expires in ${plural(days, "day")}`
 
     const detail = [
       `${formatCurrency(total)} · ${timing}`,

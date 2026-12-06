@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native"
+import { StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { newCustomer, type Customer, type Row } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
@@ -34,7 +35,10 @@ export default function CustomerPickerSheet({
 }) {
   const t = useTheme()
   const { items: all } = useCollection<Customer & Row>("customers", { everyCompany: !!companyId })
-  const items = React.useMemo(() => (companyId ? all.filter((c) => c.companyId === companyId) : all), [all, companyId])
+  const items = React.useMemo(
+    () => (companyId ? all.filter((c) => c.companyId === companyId) : all),
+    [all, companyId],
+  )
   const [query, setQuery] = React.useState("")
 
   const matches = React.useMemo(() => {

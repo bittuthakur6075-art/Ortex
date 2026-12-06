@@ -44,7 +44,8 @@ export default function ChangePasswordScreen({ navigation }: StackScreenProps<"C
 
   const submit = async () => {
     if (!current) return setError("Enter your current password")
-    if (next.length < MIN_LENGTH) return setError(`Your new password must be at least ${MIN_LENGTH} characters`)
+    if (next.length < MIN_LENGTH)
+      return setError(`Your new password must be at least ${MIN_LENGTH} characters`)
     if (next !== confirm) return setError("The two new passwords do not match")
     if (next === current) return setError("That is the password you already have")
 
@@ -79,10 +80,6 @@ export default function ChangePasswordScreen({ navigation }: StackScreenProps<"C
       inTabs={false}
       contentStyle={styles.content}
     >
-      <Text style={[textVariants.body, styles.pageText, { color: t.textSecondary }]}>
-        You will keep using {email || "your account"} to sign in. Only the password changes.
-      </Text>
-
       <Section bodyStyle={styles.form}>
         <TextField
           label="Current password"
@@ -145,6 +142,6 @@ const styles = StyleSheet.create({
   // The fields bring their own bottom margin; the panel only needs its sides.
   form: { paddingHorizontal: gutter, paddingTop: spacing.xs, paddingBottom: 0 },
   // Loose copy on a full-bleed page carries the gutter itself.
-  pageText: { paddingHorizontal: gutter, marginBottom: spacing.lg },
+  pageText: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.lg },
   action: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.md },
 })

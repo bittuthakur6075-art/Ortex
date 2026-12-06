@@ -1,10 +1,10 @@
 import React from "react"
-import { Animated, Pressable, StyleSheet, Text, View } from "react-native"
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
-import { formatCurrency, formatDateTime, formatNumber, relativeTime } from "@/domain/format"
+import { formatCurrency, formatDateTime, formatNumber } from "@/domain/format"
 import {
   enquiryAge,
   isQuoteEnquiry,
@@ -15,28 +15,41 @@ import {
   rfqToQuotationLines,
 } from "@/domain/quoteRfq"
 import type { LeadDoc } from "@/domain/leads"
-import {
-  ENQUIRY_STATUS,
-  LOST_REASONS,
-  QUOTATION_STATUS,
-  newLine,
-  type Enquiry,
-  type Product,
-  type Quotation,
-} from "@/domain/schema"
+import { LOST_REASONS, newLine, type Enquiry, type Product, type Quotation } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
 import { callNumber, copy, email as sendEmail, prettyPhone, whatsapp } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
 import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
-import { border, gutter, radius, spacing } from "@/theme/tokens"
+import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import { Button, Icon, IconButton, OptionSheet, Panel, PanelBand, RecordActivityPanel, DetailSkeleton, SquircleBackground, StatusBadge, useToast } from "@/ui"
-import CompanyChip from "@/ui/CompanyChip"
+import {
+  Button,
+  Icon,
+  IconButton,
+  OptionSheet,
+  Panel,
+  PanelBand,
+  RecordActivityPanel,
+  DetailSkeleton,
+  SquircleBackground,
+  useToast,
+} from "@/ui"
+import MainHeader from "@/ui/MainHeader"
+import { StatRow } from "@/features/home/homeCards"
 import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
 import { useAfterContact, writeLeadStatus } from "@/features/leads/leadWrites"
-import { Advisory, Fact, ItemRow, QuickAction, StatusStepper } from "@/features/leads/leadUi"
+import {
+  Advisory,
+  Fact,
+  FactList,
+  FollowUpLine,
+  ItemRow,
+  QuickAction,
+  QuoteRow,
+  StatusPill,
+} from "@/features/leads/leadUi"
 
 /**
  * One enquiry, read the way a salesperson reads one.
@@ -56,8 +69,6 @@ import { Advisory, Fact, ItemRow, QuickAction, StatusStepper } from "@/features/
  * a stepper, so moving it along never costs a screen.
  */
 
-const COLLAPSE = 72
-
 export default function EnquiryDetailScreen({ route, navigation }: StackScreenProps<"EnquiryDetail">) {
   const t = useTheme()
   const insets = useSafeAreaInsets()
@@ -65,7 +76,6 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
   const { items, loading } = useCollection<Enquiry>("enquiries", { everyCompany: true })
   const { items: products } = useCollection<Product>("products")
   const { items: quotations } = useCollection<Quotation>("quotations", { everyCompany: true })
-  const scrollY = React.useRef(new Animated.Value(0)).current
   const [saving, setSaving] = React.useState(false)
   const [lostOpen, setLostOpen] = React.useState(false)
   const { profile } = useAuth()
@@ -94,9 +104,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
   }, [quotations, enquiry])
 
   if (!enquiry && loading) {
-    return (
-      <DetailSkeleton onBack={() => navigation.goBack()} panels={[4, 3, 3]} />
-    )
+    return <DetailSkeleton onBack={() => navigation.goBack()} panels={[4, 3, 3]} />
   }
 
   if (!enquiry) {
@@ -117,11 +125,6 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
   const mail = enquiry.customer?.email
   const age = enquiryAge(enquiry)
   const message = (enquiry.message || "").trim()
-  const barTitleOpacity = scrollY.interpolate({
-    inputRange: [COLLAPSE * 0.6, COLLAPSE],
-    outputRange: [0, 1],
-    extrapolate: "clamp",
-  })
 
   // Lost asks why first, as the console does.
   const setStatus = async (status: string, lostReason?: string) => {
@@ -162,40 +165,31 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
 
   return (
     <View style={[styles.root, { backgroundColor: t.background }]}>
-      <View style={[styles.bar, { backgroundColor: t.surface, borderBottomColor: t.divider, paddingTop: insets.top }]}>
-        <IconButton name="back" onPress={() => navigation.goBack()} accessibilityLabel="Back" />
-        <Animated.Text
-          numberOfLines={1}
-          style={[styles.barTitle, textVariants.appBarTitleBack, { color: t.text, opacity: barTitleOpacity }]}
-        >
-          {name}
-        </Animated.Text>
-        <IconButton
-          name="star"
-          variant={enquiry.starred ? "Bold" : "Linear"}
-          color={enquiry.starred ? t.warning : t.text}
-          accessibilityLabel={enquiry.starred ? "Unstar enquiry" : "Star enquiry"}
-          onPress={() => void toggleStar()}
+      <View style={{ backgroundColor: t.surface, paddingTop: insets.top }}>
+        <MainHeader
+          title="Lead"
+          onBack={() => navigation.goBack()}
+          right={
+            <IconButton
+              name="star"
+              variant={enquiry.starred ? "Bold" : "Linear"}
+              color={enquiry.starred ? t.warning : t.text}
+              accessibilityLabel={enquiry.starred ? "Unstar enquiry" : "Star enquiry"}
+              onPress={() => void toggleStar()}
+            />
+          }
         />
       </View>
 
-      <Animated.ScrollView
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
-          useNativeDriver: true,
-        })}
-        scrollEventThrottle={16}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 96 }]}
-      >
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}>
         {/* Identity, then the pipeline. Both above the fold: who, and where.
             One block carrying the gutter, as on the quotation page — not five
             loose elements each remembering the inset for themselves. */}
         <View style={styles.pageBlock}>
           <Text style={[styles.name, { color: t.text }]}>{name}</Text>
           <View style={styles.metaLine}>
-            <StatusBadge list={ENQUIRY_STATUS} id={enquiry.status} />
-            <CompanyChip companyId={enquiry.companyId} style={styles.companyChip} />
             <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-              {enquiry.source || "Unknown source"} · {age.label}
+              {enquiry.source || "Unknown source"} · {formatDateTime(enquiry.createdAt)}
             </Text>
           </View>
           {!!enquiry.customer?.company && enquiry.customer.company !== name && (
@@ -204,8 +198,9 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
             </Text>
           )}
 
+          <FollowUpLine followUpAt={enquiry.followUpAt} status={enquiry.status} />
           <View style={styles.stepperWrap}>
-            <StatusStepper status={enquiry.status} onChange={(s) => void setStatus(s)} disabled={saving} />
+            <StatusPill status={enquiry.status} onChange={(s) => void setStatus(s)} disabled={saving} />
           </View>
         </View>
 
@@ -263,24 +258,33 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
               onPress={() => void sendEmail(mail)}
             />
             {/* Quote is the footer's job; this logs a call made from another phone. */}
-            <QuickAction icon="callAdd" label="Log call" tone="primary" onPress={() => outcome.setOpen("call")} />
+            <QuickAction
+              icon="callAdd"
+              label="Log call"
+              tone="primary"
+              onPress={() => outcome.setOpen("call")}
+            />
           </View>
         </Panel>
 
         {/* WHAT THEY ASKED FOR. The website sends items and quantities only, so
             the money here is ours: catalogue rates, and honest about how much of
             the order it could actually price. */}
-        <Panel title="What They Asked For" padded>
+        <Panel title="What They Want">
           {rfq && summary ? (
             <>
-              <View style={styles.totals}>
-                <Total label="Lines" value={String(summary.lines)} />
-                <Total label="Units" value={formatNumber(summary.units)} />
-                <Total
-                  label="At our rates"
-                  value={summary.value ? formatCurrency(summary.value, { compact: true }) : "-"}
+              {summary.lines > 1 && (
+                <StatRow
+                  items={[
+                    { label: "Lines", value: String(summary.lines) },
+                    { label: "Units", value: formatNumber(summary.units) },
+                    {
+                      label: "At Our Rates",
+                      value: summary.value ? formatCurrency(summary.value, { compact: true }) : "-",
+                    },
+                  ]}
                 />
-              </View>
+              )}
               <View style={styles.items}>
                 {rfq.items.map((it, i) => (
                   <ItemRow
@@ -292,24 +296,41 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
                   />
                 ))}
               </View>
-              <Text style={[textVariants.caption, { color: t.textTertiary, marginTop: spacing.sm }]}>
-                {summary.priced === summary.lines
-                  ? "Valued at current catalogue rates, before GST. The website never sends prices."
-                  : `Only ${summary.priced} of ${summary.lines} lines matched a catalogue product, so this value is partial.`}
-              </Text>
+              {summary.priced > 0 && (
+                <Text
+                  style={[textVariants.caption, styles.pad, { color: t.textTertiary, marginTop: spacing.sm }]}
+                >
+                  {summary.priced === summary.lines
+                    ? "At current catalogue rates, before GST."
+                    : `${summary.priced} of ${summary.lines} lines priced from the catalogue.`}
+                </Text>
+              )}
             </>
           ) : message ? (
-            <Text selectable style={[textVariants.body, { color: t.text }]}>
+            <Text selectable style={[textVariants.body, styles.pad, { color: t.text }]}>
               {message}
             </Text>
           ) : (
-            <Text style={[textVariants.body, { color: t.textTertiary }]}>
+            <Text style={[textVariants.body, styles.pad, { color: t.textTertiary }]}>
               No message was sent with this enquiry.
             </Text>
           )}
 
+          <View style={[styles.pad, { marginTop: 4 }]}>
+            <FactList>
+              {!!enquiry.customer?.city && <Fact icon="address" label="City" value={enquiry.customer.city} />}
+              <Fact
+                icon="address"
+                label="Deliver to"
+                value={enquiry.customer?.address}
+                missing="Not captured, ask before quoting freight"
+                important
+              />
+            </FactList>
+          </View>
+
           {!!artwork && !artwork.failed && (
-            <View style={styles.artwork}>
+            <View style={[styles.artwork, styles.padMargin]}>
               <SquircleBackground fill={t.successBg} radius={radius.card} />
               <Icon name="image" size={18} color={t.successText} variant="Bulk" />
               <Text style={[textVariants.smallStrong, { color: t.successText, flex: 1 }]}>
@@ -320,68 +341,59 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
         </Panel>
 
         <Panel title="Contact" padded>
-          <Pressable
-            accessibilityRole="button"
-            onLongPress={phone ? () => void copyPhone(phone) : undefined}
-            delayLongPress={320}
-            disabled={!phone}
-          >
-            <Fact icon="call" label="Phone" value={phone ? prettyPhone(phone) : ""} important />
-          </Pressable>
-          <Fact icon="mail" label="Email" value={mail} />
-          {!!enquiry.altPhone && <Fact icon="call" label="Alternate mobile" value={prettyPhone(enquiry.altPhone)} />}
-          <Fact icon="company" label="Company" value={enquiry.customer?.company} />
-          {!!enquiry.customer?.city && <Fact icon="address" label="City" value={enquiry.customer.city} />}
-          <Fact
-            icon="address"
-            label="Deliver to"
-            value={enquiry.customer?.address}
-            missing="Not captured, ask before quoting freight"
-            important
-          />
-          <Fact icon="gst" label="GSTIN" value={enquiry.customer?.gstin} />
+          <FactList>
+            <Pressable
+              accessibilityRole="button"
+              onLongPress={phone ? () => void copyPhone(phone) : undefined}
+              delayLongPress={320}
+              disabled={!phone}
+            >
+              <Fact icon="call" label="Phone" value={phone ? prettyPhone(phone) : ""} important />
+            </Pressable>
+            {!!mail && <Fact icon="mail" label="Email" value={mail} />}
+            {!!enquiry.altPhone && (
+              <Fact icon="call" label="Alternate mobile" value={prettyPhone(enquiry.altPhone)} />
+            )}
+            {!!enquiry.customer?.gstin && <Fact icon="gst" label="GSTIN" value={enquiry.customer.gstin} />}
+          </FactList>
         </Panel>
 
         <Panel title="Record" padded>
-          <Fact icon="enquiry" label="Source" value={enquiry.source} />
-          <Fact icon="product" label="Interested in" value={enquiry.productInterest} />
-          {!!enquiry.quantity && <Fact icon="catalogue" label="Quantity" value={/^\d+$/.test(enquiry.quantity) ? `${formatNumber(Number(enquiry.quantity))} pcs` : enquiry.quantity} />}
-          {!!enquiry.rate && <Fact icon="money" label="Rate discussed" value={enquiry.rate} />}
-          <Fact icon="clock" label="Received" value={formatDateTime(enquiry.createdAt)} />
-          <Fact icon="customer" label="Owner" value={enquiry.owner} missing="Unassigned" />
-          {!!enquiry.reference && <Fact icon="copy" label="Reference" value={enquiry.reference} />}
-          {/* An RFQ's notes are the machine payload, not something to read. */}
-          {!isQuoteEnquiry(enquiry) && !!enquiry.notes?.trim() && (
-            <Fact icon="edit" label="Internal notes" value={enquiry.notes} />
-          )}
+          <FactList>
+            {!rfq && <Fact icon="product" label="Interested In" value={enquiry.productInterest} />}
+            {!!enquiry.quantity && (
+              <Fact
+                icon="catalogue"
+                label="Quantity"
+                value={
+                  /^\d+$/.test(enquiry.quantity)
+                    ? `${formatNumber(Number(enquiry.quantity))} pcs`
+                    : enquiry.quantity
+                }
+              />
+            )}
+            {!!enquiry.rate && <Fact icon="money" label="Rate discussed" value={enquiry.rate} />}
+            <Fact icon="customer" label="Owner" value={enquiry.owner} missing="Unassigned" />
+            {!!enquiry.reference && <Fact icon="copy" label="Reference" value={enquiry.reference} />}
+            {/* An RFQ's notes are the machine payload, not something to read. */}
+            {!isQuoteEnquiry(enquiry) && !!enquiry.notes?.trim() && (
+              <Fact icon="edit" label="Internal notes" value={enquiry.notes} />
+            )}
+          </FactList>
         </Panel>
 
         {related.length > 0 && (
           <>
-            <Panel title="Quotations">
-              {related.map((q, i) => (
-                <Pressable
-                  accessibilityRole="button"
-                  key={q.id}
-                  onPress={() => navigation.navigate("QuotationDetail", { id: q.id })}
-                  android_ripple={{ color: t.accentTint }}
-                  style={[
-                    styles.quoteRow,
-                    i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.divider },
-                  ]}
-                >
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={[textVariants.bodyStrong, { color: t.text }]}>{q.number}</Text>
-                    <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-                      {relativeTime(q.createdAt)}
-                    </Text>
-                  </View>
-                  <Text style={[textVariants.amount, { color: t.text }]}>
-                    {formatCurrency(q.totals?.grandTotal || 0)}
-                  </Text>
-                  <StatusBadge list={QUOTATION_STATUS} id={q.status} small />
-                </Pressable>
-              ))}
+            <Panel title="Quotations" meta={String(related.length)}>
+              <FactList inset={gutter}>
+                {related.map((q) => (
+                  <QuoteRow
+                    key={q.id}
+                    quote={q}
+                    onPress={() => navigation.navigate("QuotationDetail", { id: q.id })}
+                  />
+                ))}
+              </FactList>
             </Panel>
           </>
         )}
@@ -389,22 +401,19 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
         {/* Who picked this lead up and who moved it along. The website's own
             insert shows as Automation, which is what it was. */}
         <RecordActivityPanel collection="enquiries" record={enquiry} />
-      </Animated.ScrollView>
 
-      <View
-        style={[
-          styles.footer,
-          {
-            backgroundColor: t.surface,
-            borderTopColor: t.border,
-            paddingBottom: insets.bottom + spacing.sm,
-          },
-        ]}
-      >
-        <Button label="Create quotation" icon="quote" onPress={createQuotation} fullWidth />
-      </View>
+        {/* Last, and not sticky: the page reads head, reach out, detail, then quote. */}
+        <View style={styles.cta}>
+          <Button label="Create quotation" icon="quote" onPress={createQuotation} fullWidth />
+        </View>
+      </ScrollView>
 
-      <CallOutcomeSheet channel={outcome.open} rows={[enquiry]} me={profile?.name || ""} onClose={() => outcome.setOpen(null)} />
+      <CallOutcomeSheet
+        channel={outcome.open}
+        rows={[enquiry]}
+        me={profile?.name || ""}
+        onClose={() => outcome.setOpen(null)}
+      />
       <OptionSheet
         visible={lostOpen}
         title="Why was this lead lost?"
@@ -421,35 +430,9 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
   }
 }
 
-function Total({ label, value }: { label: string; value: string }) {
-  const t = useTheme()
-  return (
-    <View style={styles.total}>
-      <SquircleBackground fill={t.surfaceInset} radius={radius.card} />
-      <Text numberOfLines={1} style={[textVariants.factValue, { color: t.text }]}>
-        {value}
-      </Text>
-      <Text style={[textVariants.caption, { color: t.textTertiary }]}>{label}</Text>
-    </View>
-  )
-}
-
-
 const styles = StyleSheet.create({
-  companyChip: { alignSelf: "center" },
   root: { flex: 1 },
   centre: { alignItems: "center", justifyContent: "center" },
-
-  // The page below is white, so the bar needs the divider hairline to have an
-  // edge at all. A header over a grey plane would not draw one.
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 8,
-    paddingBottom: 2,
-    borderBottomWidth: border.hairline,
-  },
-  barTitle: { flex: 1, marginHorizontal: 4 },
 
   // Full bleed: the page is a stack of panels, each drawing its own 2dp band
   // (ui/Panel.tsx). Loose content between them carries the gutter itself.
@@ -457,23 +440,31 @@ const styles = StyleSheet.create({
   // The head block and the advisories are loose content on a full-bleed page,
   // so each carries the gutter itself.
   // The head block carries the gutter; the pieces inside it do not repeat it.
-  pageBlock: { paddingHorizontal: gutter, paddingTop: spacing.md },
-  name: { fontSize: 24, lineHeight: 30, fontFamily: font.bold },
-  metaLine: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
-  stepperWrap: { marginTop: spacing.md, marginBottom: spacing.md },
+  pageBlock: { paddingHorizontal: gutter, paddingVertical: gutter },
+  name: { fontSize: 24, lineHeight: 30, fontFamily: font.semibold },
+  metaLine: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 8,
+    rowGap: 6,
+    marginTop: 8,
+  },
+  stepperWrap: { marginTop: gutter },
 
   // The contact card's own row metrics: 6dp between four 76dp pills, centred.
   quickRow: {
     flexDirection: "row",
-    justifyContent: "center",
-    gap: 6,
+    justifyContent: "space-between",
     paddingHorizontal: gutter,
-    paddingVertical: spacing.md,
+    paddingTop: gutter,
+    paddingBottom: gutter,
   },
+  cta: { paddingHorizontal: gutter, paddingTop: gutter },
 
-  totals: { flexDirection: "row", gap: spacing.sm, marginBottom: spacing.sm },
-  total: { flex: 1, paddingVertical: 12, paddingHorizontal: 12 },
-  items: { marginTop: spacing.xs },
+  pad: { paddingHorizontal: gutter, paddingBottom: gutter },
+  padMargin: { marginHorizontal: gutter, marginBottom: gutter },
+  items: { paddingHorizontal: gutter },
   artwork: {
     flexDirection: "row",
     alignItems: "center",
@@ -488,11 +479,5 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingHorizontal: gutter,
     paddingVertical: 14,
-  },
-
-  footer: {
-    paddingHorizontal: gutter,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
   },
 })

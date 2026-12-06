@@ -1,6 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native"
+import { Dimensions, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { type Category, type Product, type Row } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
@@ -207,8 +208,8 @@ export default function CategoryDetailScreen({ route, navigation }: StackScreenP
         ) : (
           <Panel title="On This Shelf" padded>
             <Text style={[textVariants.body, { color: t.textSecondary }]}>
-              Nothing is filed here yet. A product picks up this category's HSN and GST the moment it is
-              filed on the shelf.
+              Nothing is filed here yet. A product picks up this category's HSN and GST the moment it is filed
+              on the shelf.
             </Text>
             <View style={{ marginTop: spacing.md }}>
               <Button

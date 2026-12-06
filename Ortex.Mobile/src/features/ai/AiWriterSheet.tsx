@@ -54,7 +54,16 @@ type Props = AiFieldConfig & {
   onApply: (text: string) => void
 }
 
-export default function AiWriterSheet({ visible, onClose, current, onApply, purpose, context, format, maxChars }: Props) {
+export default function AiWriterSheet({
+  visible,
+  onClose,
+  current,
+  onApply,
+  purpose,
+  context,
+  format,
+  maxChars,
+}: Props) {
   const t = useTheme()
   const hasText = current.trim().length > 0
   const [mode, setMode] = React.useState<AiWriteMode>(hasText ? "improve" : "write")
@@ -107,7 +116,9 @@ export default function AiWriterSheet({ visible, onClose, current, onApply, purp
 
   return (
     <Sheet visible={visible} onClose={onClose} title="Write with AI">
-      <Text style={[textVariants.small, { color: t.textSecondary, marginBottom: spacing.md }]}>{purpose}</Text>
+      <Text style={[textVariants.small, { color: t.textSecondary, marginBottom: spacing.md }]}>
+        {purpose}
+      </Text>
 
       <View style={styles.chips}>
         {MODES.map((m) => {

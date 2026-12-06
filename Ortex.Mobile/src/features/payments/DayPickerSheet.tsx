@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { monthBounds, monthGrid } from "@/domain/attendance"
 import { dayLabel } from "@/features/attendance/format"
@@ -95,7 +96,9 @@ export default function DayPickerSheet({
                     cell.inMonth && out && { opacity: 0.3 },
                   ]}
                 >
-                  <Text style={[styles.date, { color: selected ? t.textOnPrimary : t.text }]}>{cell.date}</Text>
+                  <Text style={[styles.date, { color: selected ? t.textOnPrimary : t.text }]}>
+                    {cell.date}
+                  </Text>
                 </Pressable>
               )
             })}
@@ -116,6 +119,12 @@ const styles = StyleSheet.create({
   calendar: { paddingBottom: spacing.md, gap: 6 },
   weekRow: { flexDirection: "row", gap: 6 },
   dow: { flex: 1, textAlign: "center", fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
-  cell: { flex: 1, aspectRatio: 1, borderRadius: radius.card, alignItems: "center", justifyContent: "center" },
+  cell: {
+    flex: 1,
+    aspectRatio: 1,
+    borderRadius: radius.card,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
 })

@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native"
+import { StyleSheet, Text, useWindowDimensions } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatCurrency } from "@/domain/format"
@@ -55,6 +56,12 @@ const PERIODS: { key: PaymentPeriod; label: string }[] = [
   { key: "fy", label: "This FY" },
   { key: "all", label: "All" },
 ]
+
+const NET_LABEL: Record<PaymentPeriod, string> = {
+  month: "Net this month",
+  fy: "Net this FY",
+  all: "Net, all time",
+}
 
 /**
  * Payments, for whoever holds the `payments` module (the database's gate, so
@@ -119,6 +126,7 @@ function PaymentsLedger({ navigation }: StackScreenProps<"Payments">) {
     <AppScreen
       title="Payments"
       subtitle="Received and paid out"
+      headerRule={false}
       back
       onBack={() => navigation.goBack()}
       inTabs={false}
@@ -128,7 +136,11 @@ function PaymentsLedger({ navigation }: StackScreenProps<"Payments">) {
           style={[
             styles.footer,
             stacked ? styles.footerStacked : null,
-            { backgroundColor: t.surface, borderTopColor: t.border, paddingBottom: insets.bottom + spacing.sm },
+            {
+              backgroundColor: t.surface,
+              borderTopColor: t.border,
+              paddingBottom: insets.bottom + spacing.sm,
+            },
           ]}
         >
           <View style={stacked ? null : styles.half}>
@@ -182,7 +194,12 @@ function PaymentsLedger({ navigation }: StackScreenProps<"Payments">) {
               <ListRow
                 leading={<MethodWell method={p.method} />}
                 title={p.party || p.customer?.name || "Unnamed"}
-                subtitle={[company.choice === "all" ? company.nameOf(p.companyId) : "", paymentDay(p.date), p.method, p.reference]
+                subtitle={[
+                  company.choice === "all" ? company.nameOf(p.companyId) : "",
+                  paymentDay(p.date),
+                  p.method,
+                  p.reference,
+                ]
                   .filter(Boolean)
                   .join(" · ")}
                 value={`${inflow ? "+" : "−"}${rupees(p.amount)}`}
@@ -236,12 +253,22 @@ function PaymentsLedger({ navigation }: StackScreenProps<"Payments">) {
                 setPeriod(k)
               }}
             />
+            <View style={styles.hero}>
+              <Text style={[textVariants.small, { color: t.textSecondary }]}>{NET_LABEL[period]}</Text>
+              <Text
+                style={[textVariants.statLarge, { color: t.text }]}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                accessibilityLabel={`Net: ${rupees(totals.net)}`}
+              >
+                {rupees(totals.net)}
+              </Text>
+            </View>
             <View style={styles.gap}>
               <StatStrip
                 stats={[
                   { key: "in", label: "Received", value: rupees(totals.inflow) },
                   { key: "out", label: "Paid out", value: rupees(totals.payout) },
-                  { key: "net", label: "Net", value: rupees(totals.net), tone: "accent" },
                 ]}
               />
             </View>
@@ -369,6 +396,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   top: { paddingHorizontal: gutter, paddingVertical: gutter },
   gap: { marginTop: spacing.md },
+  hero: { marginTop: spacing.lg, gap: 2 },
   // SearchField carries its own gutter margin; `top` already pads 16.
   search: { marginHorizontal: -gutter },
   empty: { paddingHorizontal: gutter, paddingVertical: spacing.xl, textAlign: "center" },

@@ -6,22 +6,16 @@ import {
   BackHandler,
   Easing,
   Keyboard,
-  Pressable,
   StyleSheet,
   Text,
-  View,
   type ImageSourcePropType,
 } from "react-native"
+import type { ViewHandle } from "@/ui/SmoothView"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { emailProblem } from "@/features/contacts/validateContact"
-import {
-  finishPasswordReset,
-  sendResetCode,
-  signIn,
-  verifyResetCode,
-  type PasswordReset,
-} from "@/lib/auth"
+import { finishPasswordReset, sendResetCode, signIn, verifyResetCode, type PasswordReset } from "@/lib/auth"
 import { keyboardTopInWindow } from "@/hooks/useKeyboardAwareScroll"
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -110,7 +104,15 @@ const MIN_PASSWORD_LENGTH = 6
  * One endlessly scrolling column: the set rendered REPEATS times and translated
  * by exactly one set-height per cycle, so the wrap is seamless.
  */
-function MarqueeColumn({ images, top, reverse }: { images: ImageSourcePropType[]; top: number; reverse: boolean }) {
+function MarqueeColumn({
+  images,
+  top,
+  reverse,
+}: {
+  images: ImageSourcePropType[]
+  top: number
+  reverse: boolean
+}) {
   const [width, setWidth] = React.useState(0)
   const tile = (width * 4) / 3
   const setHeight = images.length * (tile + COLLAGE_GAP)
@@ -201,7 +203,7 @@ export default function LoginScreen() {
   // KEYBOARD: slide the whole page up exactly far enough that the form ends just
   // above the keyboard — the Lumex approach. A scroll view would let the collage
   // and the form scroll apart; this keeps the page one piece.
-  const formRef = React.useRef<View>(null)
+  const formRef = React.useRef<ViewHandle>(null)
   // The form lands the way a One UI page does (title, fields, button, links, one
   // step apart) on opening and again on each step of the flow, since a step
   // swaps the whole form in place and should read as a new page.
@@ -210,7 +212,12 @@ export default function LoginScreen() {
   const shift = React.useRef(new Animated.Value(0)).current
   React.useEffect(() => {
     const move = (to: number) =>
-      Animated.timing(shift, { toValue: to, duration: 220, easing: Easing.out(Easing.quad), useNativeDriver: true }).start()
+      Animated.timing(shift, {
+        toValue: to,
+        duration: 220,
+        easing: Easing.out(Easing.quad),
+        useNativeDriver: true,
+      }).start()
     const show = Keyboard.addListener("keyboardDidShow", (e) => {
       formRef.current?.measureInWindow((_x, y, _w, h) => {
         const overlap = y + h + spacing.md - keyboardTopInWindow(e)
@@ -281,7 +288,7 @@ export default function LoginScreen() {
   })
 
   const submitResetEmail = async () => {
-    const problem = !email.trim() ? "Enter your email address" : (emailProblem(email) ?? undefined)
+    const problem = !email.trim() ? "Enter your email address" : emailProblem(email) ?? undefined
     setFieldErrors({ email: problem })
     if (problem) {
       feedback.error()
@@ -306,8 +313,8 @@ export default function LoginScreen() {
     const problem = !digits
       ? "Enter the code from your email"
       : digits.length !== OTP_LENGTH
-        ? `The code is ${OTP_LENGTH} digits`
-        : undefined
+      ? `The code is ${OTP_LENGTH} digits`
+      : undefined
     setFieldErrors({ code: problem })
     if (problem) {
       feedback.error()
@@ -331,7 +338,8 @@ export default function LoginScreen() {
 
   const submitNewPassword = async () => {
     const found: { next?: string; confirm?: string } = {}
-    if (nextPassword.length < MIN_PASSWORD_LENGTH) found.next = `Use at least ${MIN_PASSWORD_LENGTH} characters`
+    if (nextPassword.length < MIN_PASSWORD_LENGTH)
+      found.next = `Use at least ${MIN_PASSWORD_LENGTH} characters`
     if (!found.next && confirmPassword !== nextPassword) found.confirm = "The two passwords do not match"
     setFieldErrors(found)
     if (found.next || found.confirm) {
@@ -365,7 +373,10 @@ export default function LoginScreen() {
     toast.show({ message: "Password changed", tone: "success" })
   }
 
-  const copy: Record<Step, { title: React.ReactNode; subtitle: string; action: string; onSubmit: () => void }> = {
+  const copy: Record<
+    Step,
+    { title: React.ReactNode; subtitle: string; action: string; onSubmit: () => void }
+  > = {
     password: {
       title: (
         <>
@@ -456,7 +467,12 @@ export default function LoginScreen() {
         </View>
 
         {/* THE FORM */}
-        <View style={[styles.content, { backgroundColor: c.background, paddingBottom: insets.bottom + spacing.xl }]}>
+        <View
+          style={[
+            styles.content,
+            { backgroundColor: c.background, paddingBottom: insets.bottom + spacing.xl },
+          ]}
+        >
           <Animated.View style={arrive[0]}>
             <Text style={[styles.title, { color: c.text }]}>{screen.title}</Text>
             <Text style={[textVariants.screenSubtitleStrong, styles.subtitle, { color: c.textSecondary }]}>
@@ -502,7 +518,6 @@ export default function LoginScreen() {
                   </View>
                 </>
               )}
-
 
               {step === "reset-email" && emailField}
 
@@ -553,7 +568,13 @@ export default function LoginScreen() {
             </Animated.View>
 
             <Animated.View style={arrive[2]}>
-              <Button label={screen.action} onPress={screen.onSubmit} loading={busy} fullWidth style={styles.submit} />
+              <Button
+                label={screen.action}
+                onPress={screen.onSubmit}
+                loading={busy}
+                fullWidth
+                style={styles.submit}
+              />
             </Animated.View>
           </View>
 

@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, TextInput, View } from "react-native"
+import { StyleSheet, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { useTheme } from "@/store/ThemeContext"
 import { gutter } from "@/theme/tokens"
@@ -7,7 +8,7 @@ import { font } from "@/theme/typography"
 import Icon from "@/ui/Icon"
 
 /**
- * The filled 40px search pill that sits under a ScreenHeader title. Distinct
+ * The filled 46px search pill that sits under a ScreenHeader title. Distinct
  * from TextField on purpose: this is chrome, not a form control, so it has no
  * label, no focus ring and a fully rounded shape.
  */
@@ -21,12 +22,23 @@ export default function SearchField({
   placeholder?: string
 }) {
   const t = useTheme()
+  const [focused, setFocused] = React.useState(false)
   return (
-    <View style={[styles.root, { backgroundColor: t.fieldBg }]}>
-      <Icon name="search" size={18} color={t.textTertiary} />
+    // Resting: the chips' grey fill with no line; active: white with a 1.5 brand border.
+    <View
+      style={[
+        styles.root,
+        focused
+          ? { backgroundColor: t.background, borderColor: t.primary }
+          : { backgroundColor: t.surfaceInset, borderColor: t.surfaceInset },
+      ]}
+    >
+      <Icon name="search" size={20} color={t.textTertiary} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         placeholder={placeholder}
         placeholderTextColor={t.textTertiary}
         autoCorrect={false}
@@ -35,8 +47,13 @@ export default function SearchField({
         style={[styles.input, { color: t.text }]}
       />
       {value.length > 0 && (
-        <Pressable hitSlop={10} onPress={() => onChangeText("")} accessibilityRole="button" accessibilityLabel="Clear search">
-          <Icon name="close" size={18} color={t.textTertiary} variant="Bulk" />
+        <Pressable
+          hitSlop={10}
+          onPress={() => onChangeText("")}
+          accessibilityRole="button"
+          accessibilityLabel="Clear search"
+        >
+          <Icon name="clear" size={20} color={t.text} variant="Bold" />
         </Pressable>
       )}
     </View>
@@ -45,11 +62,12 @@ export default function SearchField({
 
 const styles = StyleSheet.create({
   root: {
+    borderWidth: 1.5,
     flexDirection: "row",
     alignItems: "center",
-    minHeight: 40,
-    borderRadius: 20,
-    paddingHorizontal: 14,
+    height: 46,
+    borderRadius: 23,
+    paddingHorizontal: 16,
     marginHorizontal: gutter,
     marginTop: 12,
   },
@@ -57,7 +75,7 @@ const styles = StyleSheet.create({
     flex: 1,
     marginLeft: 8,
     padding: 0,
-    fontSize: 15,
+    fontSize: 16,
     fontFamily: font.regular,
   },
 })

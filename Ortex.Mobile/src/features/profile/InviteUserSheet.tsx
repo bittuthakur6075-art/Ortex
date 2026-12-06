@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { supabase, errorMessage } from "@/data/supabase"
 import { DEFAULT_ROLE_MODULES, MODULES, ROLE_LABEL, isOwner, isSuperAdmin } from "@/domain/modules"
@@ -46,7 +47,11 @@ const ROLES = [
   { key: "accounts", label: ROLE_LABEL.accounts, description: "Billing and payroll" },
   { key: "staff", label: ROLE_LABEL.staff, description: "Attendance and leave only" },
 ]
-const ADMIN_CHOICE = { key: "admin", label: ROLE_LABEL.admin, description: "Everything except the Super Admin's settings" }
+const ADMIN_CHOICE = {
+  key: "admin",
+  label: ROLE_LABEL.admin,
+  description: "Everything except the Super Admin's settings",
+}
 // Only the Owner makes a Super Admin (migration 0067); the description is the warning.
 const SUPER_ADMIN_CHOICE = {
   key: "super_admin",
@@ -69,8 +74,8 @@ export default function InviteUserSheet({
   const roles = isOwner(profile)
     ? [...ROLES, ADMIN_CHOICE, SUPER_ADMIN_CHOICE]
     : isSuperAdmin(profile)
-      ? [...ROLES, ADMIN_CHOICE]
-      : ROLES
+    ? [...ROLES, ADMIN_CHOICE]
+    : ROLES
 
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
@@ -121,7 +126,9 @@ export default function InviteUserSheet({
           modules: [],
           notify: true,
           moduleLabels:
-            role === "admin" || role === "super_admin" ? ["Every module"] : MODULES.filter((m) => granted.includes(m.key)).map((m) => m.label),
+            role === "admin" || role === "super_admin"
+              ? ["Every module"]
+              : MODULES.filter((m) => granted.includes(m.key)).map((m) => m.label),
         },
       })
       // A function that refuses reports it in the BODY as well as the status, and
@@ -154,8 +161,8 @@ export default function InviteUserSheet({
         <View style={styles.form}>
           <Text style={[styles.doneTitle, { color: t.text }]}>Account created</Text>
           <Text style={[styles.doneBody, { color: t.textSecondary }]}>
-            The welcome email could not be sent from this project, so pass these on yourself. This
-            password is not stored anywhere and will not be shown again.
+            The welcome email could not be sent from this project, so pass these on yourself. This password is
+            not stored anywhere and will not be shown again.
           </Text>
           <View style={[styles.credentials, { backgroundColor: t.surfaceInset }]}>
             <Text style={[styles.credLabel, { color: t.textTertiary }]}>EMAIL</Text>

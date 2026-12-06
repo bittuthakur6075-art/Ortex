@@ -1,6 +1,7 @@
 import { useFocusEffect } from "@react-navigation/native"
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { dayKey } from "@/domain/attendance"
 import { ShiftBar } from "@/features/attendance/LiveProgress"
@@ -131,7 +132,9 @@ export default function TeamAttendanceScreen({ navigation }: StackScreenProps<"T
               <Text accessibilityRole="header" style={[styles.headTitle, { color: t.text }]}>
                 {s.title}
               </Text>
-              <Text style={[textVariants.caption, styles.headMeta, { color: t.textTertiary }]}>{s.data.length}</Text>
+              <Text style={[textVariants.caption, styles.headMeta, { color: t.textTertiary }]}>
+                {s.data.length}
+              </Text>
               {overdue ? (
                 <View style={styles.headTag}>
                   <Tag label={`${overdue} not in`} tone="warning" dot />
@@ -263,7 +266,13 @@ const styles = StyleSheet.create({
   // StatRow carries its own 16 gutter and space below; this gives it the top.
   stats: { paddingTop: gutter },
   // Panel's head: a 20 medium title with its count beside it.
-  head: { flexDirection: "row", alignItems: "baseline", paddingHorizontal: gutter, paddingTop: gutter, paddingBottom: 4 },
+  head: {
+    flexDirection: "row",
+    alignItems: "baseline",
+    paddingHorizontal: gutter,
+    paddingTop: gutter,
+    paddingBottom: 4,
+  },
   headTitle: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   headMeta: { marginLeft: 8 },
   headTag: { marginLeft: "auto", alignSelf: "center" },

@@ -1,5 +1,6 @@
 import React from "react"
-import { Keyboard, Pressable, SectionList, StyleSheet, Text, TextInput, View } from "react-native"
+import { Keyboard, SectionList, StyleSheet, Text, TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatCurrency, relativeTime } from "@/domain/format"
@@ -13,48 +14,74 @@ import {
   type Quotation,
   type Row,
 } from "@/domain/schema"
-import { VOICE_SOURCE } from "@/domain/voice"
+import { VOICE_SOURCE, voiceCallsFrom } from "@/domain/voice"
 import { useCollection } from "@/hooks/useCollection"
+import { ConversationAvatar } from "@/features/chat/chatUi"
+import { useChatInbox, useMyId } from "@/features/chat/useChat"
+import { conversationTitle, searchConversations, type Conversation } from "@/domain/chat"
+import { useKeyboardHeight } from "@/hooks/useKeyboard"
 import { prettyPhone } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
-import type { StackScreenProps } from "@/navigation/types"
+import type { SearchScope, StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, size as sizes, spacing } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
+import { fontFamily, textVariants } from "@/theme/typography"
 import { EmptyState, Icon, ListRow, RowSeparator, StatusBadge } from "@/ui"
 
 /**
- * Global search.
+ * Search, scoped by the page that opened it.
  *
- * One field over everything a salesperson might be holding in their head — a
+ * A page's search icon passes its `scope` (leads, quotations, customers or
+ * products) and only that data is searched, with a placeholder to say so. With no
+ * scope it is the one field over everything a salesperson might be holding in their head — a
  * quotation number, half a company name, the last four digits of a phone. Per-tab
  * search fields could only ever find what you were already looking at, which is
  * the wrong way round: you reach for search precisely when you do not know which
  * list the thing is in.
  *
- * The app bar's search button opens this on every tab, so the gesture is the same
- * wherever you are.
  */
+
+const SCOPE_LABEL: Record<SearchScope, string> = {
+  leads: "leads",
+  quotations: "quotations",
+  customers: "customers",
+  products: "products",
+  chats: "chats and people",
+}
+const SCOPE_HINT: Record<SearchScope, string> = {
+  leads: "A name, a company, what they asked for, or the last digits of a phone number.",
+  quotations: "A quotation number, a company, or the last digits of a phone number.",
+  customers: "A name, a company, an email, a GSTIN, or the last digits of a phone number.",
+  products: "A product name, SKU, category or HSN code.",
+  chats: "A colleague, a team or a group.",
+}
 
 type Hit =
   | { kind: "quotation"; doc: Quotation }
   | { kind: "enquiry"; doc: Enquiry }
   | { kind: "product"; doc: Product }
   | { kind: "customer"; doc: Customer & Row }
+  | { kind: "chat"; doc: Conversation }
 
 const matches = (needle: string, ...haystack: (string | undefined | null)[]) =>
   haystack.filter(Boolean).some((v) => String(v).toLowerCase().includes(needle))
 
-export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Search">) {
+export default function GlobalSearchScreen({ navigation, route }: StackScreenProps<"Search">) {
+  const scope = route.params?.scope
   const c = useTheme()
   const insets = useSafeAreaInsets()
   const [query, setQuery] = React.useState("")
+  const [focused, setFocused] = React.useState(false)
+  // The keyboard covers the bottom of this list, so the empty state centres in what is left.
+  const keyboard = useKeyboardHeight()
   const inputRef = React.useRef<TextInput>(null)
 
   const { items: quotations } = useCollection<Quotation>("quotations")
   const { items: enquiries } = useCollection<Enquiry>("enquiries")
   const { items: products } = useCollection<Product>("products")
   const { items: customers } = useCollection<Customer & Row>("customers")
+  const meId = useMyId()
+  const inbox = useChatInbox()
 
   // Open the keyboard on arrival: the screen exists to be typed into.
   React.useEffect(() => {
@@ -62,8 +89,16 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
     return () => clearTimeout(t)
   }, [])
 
+  // A folded voice call is opened by its call id, not by one capture's row id.
+  const callOfRow = React.useMemo(() => {
+    const m = new Map<string, string>()
+    for (const call of voiceCallsFrom(enquiries)) for (const r of call.rows) m.set(r.id, call.id)
+    return m
+  }, [enquiries])
+
   const sections = React.useMemo(() => {
     const q = query.trim().toLowerCase()
+    const cap = scope ? 40 : 8
     if (q.length < 2) return []
 
     // Digits-only too, so "9876" finds a number stored as "+91 98765 43210".
@@ -80,7 +115,7 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
           matches(q, d.number, d.customer?.name, d.customer?.company, d.customer?.gstin) ||
           phoneHit(d.customer?.phone),
       )
-      .slice(0, 8)
+      .slice(0, cap)
       .map((doc) => ({ kind: "quotation", doc }))
 
     const enquiryHits: Hit[] = enquiries
@@ -89,26 +124,31 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
           matches(q, d.customer?.name, d.customer?.company, d.productInterest, d.message, d.source) ||
           phoneHit(d.customer?.phone),
       )
-      .slice(0, 8)
+      .slice(0, cap)
       .map((doc) => ({ kind: "enquiry", doc }))
 
     const productHits: Hit[] = products
       .filter((d) => matches(q, d.name, d.sku, d.category, d.hsn, d.material))
-      .slice(0, 8)
+      .slice(0, cap)
       .map((doc) => ({ kind: "product", doc }))
 
     const customerHits: Hit[] = customers
       .filter((d) => matches(q, d.name, d.company, d.email, d.gstin) || phoneHit(d.phone))
-      .slice(0, 8)
+      .slice(0, cap)
       .map((doc) => ({ kind: "customer", doc }))
 
+    const chatHits: Hit[] = searchConversations(inbox.list, q, meId)
+      .slice(0, cap)
+      .map((doc) => ({ kind: "chat", doc }))
+
     return [
-      { title: "Quotations", data: quoteHits },
-      { title: "Leads", data: enquiryHits },
-      { title: "Customers", data: customerHits },
-      { title: "Products", data: productHits },
-    ].filter((s) => s.data.length)
-  }, [query, quotations, enquiries, products, customers])
+      { scope: "chats", title: "Chats", data: chatHits },
+      { scope: "quotations", title: "Quotations", data: quoteHits },
+      { scope: "leads", title: "Leads", data: enquiryHits },
+      { scope: "customers", title: "Customers", data: customerHits },
+      { scope: "products", title: "Products", data: productHits },
+    ].filter((s) => s.data.length && (!scope || s.scope === scope))
+  }, [query, quotations, enquiries, products, customers, inbox.list, meId, scope])
 
   const total = sections.reduce((n, s) => n + s.data.length, 0)
 
@@ -116,6 +156,9 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
     feedback.tap()
     Keyboard.dismiss()
     switch (hit.kind) {
+      case "chat":
+        navigation.replace("ChatThread", { id: hit.doc.id })
+        break
       case "quotation":
         navigation.replace("QuotationDetail", { id: hit.doc.id })
         break
@@ -143,16 +186,26 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
           },
         })
         break
-      case "enquiry":
-        navigation.replace("QuotationEditor", {
-          prefill: { customer: hit.doc.customer, enquiryId: hit.doc.id, companyId: hit.doc.companyId },
-        })
+      case "enquiry": {
+        const callId = callOfRow.get(hit.doc.id)
+        if (callId) navigation.replace("VoiceCallDetail", { id: callId })
+        else navigation.replace("EnquiryDetail", { id: hit.doc.id })
         break
+      }
     }
   }
 
   const renderHit = (hit: Hit) => {
     switch (hit.kind) {
+      case "chat":
+        return (
+          <ListRow
+            leading={<ConversationAvatar conv={hit.doc} meId={meId} size={40} />}
+            title={conversationTitle(hit.doc, meId)}
+            subtitle={hit.doc.kind === "direct" ? "Direct" : hit.doc.kind === "team" ? "Team" : "Group"}
+            onPress={() => open(hit)}
+          />
+        )
       case "quotation":
         return (
           <ListRow
@@ -213,13 +266,22 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
           <Icon name="back" size={24} color={c.text} />
         </Pressable>
 
-        <View style={[styles.field, { backgroundColor: c.fieldBg }]}>
-          <Icon name="search" size={18} color={c.textTertiary} />
+        <View
+          style={[
+            styles.field,
+            focused
+              ? { backgroundColor: c.background, borderColor: c.primary }
+              : { backgroundColor: c.surfaceInset, borderColor: c.surfaceInset },
+          ]}
+        >
+          <Icon name="search" size={20} color={c.textTertiary} />
           <TextInput
             ref={inputRef}
             value={query}
             onChangeText={setQuery}
-            placeholder="Quotes, leads, products, customers"
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
+            placeholder={scope ? `Search ${SCOPE_LABEL[scope]}` : "Quotes, leads, products, customers"}
             placeholderTextColor={c.textTertiary}
             autoCorrect={false}
             autoCapitalize="none"
@@ -230,7 +292,7 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
           />
           {query.length > 0 && (
             <Pressable hitSlop={10} onPress={() => setQuery("")} accessibilityLabel="Clear search">
-              <Icon name="close" size={18} color={c.textTertiary} variant="Bulk" />
+              <Icon name="clear" size={20} color={c.text} variant="Bold" />
             </Pressable>
           )}
         </View>
@@ -242,24 +304,32 @@ export default function GlobalSearchScreen({ navigation }: StackScreenProps<"Sea
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         stickySectionHeadersEnabled={false}
-        contentContainerStyle={{ paddingBottom: insets.bottom + spacing.xxl }}
-        renderSectionHeader={({ section }) => (
-          <View style={styles.sectionHead}>
-            <Text style={[textVariants.sectionLabel, { color: c.textTertiary }]}>
-              {section.title.toUpperCase()}
-            </Text>
-          </View>
-        )}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + spacing.xxl }}
+        renderSectionHeader={({ section }) =>
+          scope ? null : (
+            <View style={styles.sectionHead}>
+              <Text style={[styles.sectionTitle, { color: c.text }]}>{section.title}</Text>
+            </View>
+          )
+        }
         ItemSeparatorComponent={RowSeparator}
         renderItem={({ item }) => renderHit(item)}
         ListEmptyComponent={
-          <View style={{ paddingTop: spacing.xxl }}>
+          <View style={{ flex: 1, justifyContent: "center", paddingBottom: keyboard }}>
             <EmptyState
               icon="search"
-              title={query.trim().length < 2 ? "Search everything" : `Nothing matches “${query.trim()}”`}
+              title={
+                query.trim().length < 2
+                  ? scope
+                    ? `Search ${SCOPE_LABEL[scope]}`
+                    : "Search everything"
+                  : `Nothing matches “${query.trim()}”`
+              }
               hint={
                 query.trim().length < 2
-                  ? "A quotation number, a company, or the last digits of a phone number."
+                  ? scope
+                    ? SCOPE_HINT[scope]
+                    : "A quotation number, a company, or the last digits of a phone number."
                   : "Try fewer characters, or a different spelling."
               }
             />
@@ -303,19 +373,21 @@ const styles = StyleSheet.create({
   },
   field: {
     flex: 1,
+    borderWidth: 1.5,
     flexDirection: "row",
     alignItems: "center",
     height: 40,
     borderRadius: 20,
-    paddingHorizontal: 14,
+    paddingHorizontal: 16,
     marginLeft: spacing.xs,
   },
   input: { flex: 1, marginLeft: spacing.sm, padding: 0 },
   sectionHead: {
     paddingHorizontal: gutter,
-    paddingTop: spacing.lg,
+    paddingTop: gutter,
     paddingBottom: spacing.sm,
   },
+  sectionTitle: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   count: {
     borderTopWidth: StyleSheet.hairlineWidth,
     alignItems: "center",

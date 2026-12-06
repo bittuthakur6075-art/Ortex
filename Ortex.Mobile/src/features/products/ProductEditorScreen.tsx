@@ -2,13 +2,22 @@ import { usePreventRemove, type NavigationAction } from "@react-navigation/nativ
 import { Image } from "expo-image"
 import * as ImagePicker from "expo-image-picker"
 import React from "react"
-import { Pressable, ScrollView, StyleSheet, Text, type TextInput, View } from "react-native"
+import { ScrollView, StyleSheet, Text, type TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
 import { canAccess } from "@/domain/modules"
-import { GST_RATES, PRODUCT_CATEGORIES, UNITS, newProduct, type Category, type Product, type Row } from "@/domain/schema"
+import {
+  GST_RATES,
+  PRODUCT_CATEGORIES,
+  UNITS,
+  newProduct,
+  type Category,
+  type Product,
+  type Row,
+} from "@/domain/schema"
 import PhotoStudioSheet from "@/features/ai/PhotoStudioSheet"
 import { useCollection } from "@/hooks/useCollection"
 import { aiProductCopy, isUploadedPhoto } from "@/lib/ai"
@@ -20,7 +29,19 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { border, gutter, radius, size as sizes, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import { Button, Dialog, Icon, IconButton, OptionSheet, Panel, ScreenLoader, Spinner, Switch, TextField, useToast } from "@/ui"
+import {
+  Button,
+  Dialog,
+  Icon,
+  IconButton,
+  OptionSheet,
+  Panel,
+  ScreenLoader,
+  Spinner,
+  Switch,
+  TextField,
+  useToast,
+} from "@/ui"
 import KeyboardAwareScrollView from "@/ui/KeyboardAwareScrollView"
 
 /**
@@ -41,7 +62,6 @@ import KeyboardAwareScrollView from "@/ui/KeyboardAwareScrollView"
  */
 
 type Draft = ReturnType<typeof newProduct>
-
 
 /** Digits in, number out — an empty field is 0, not NaN. */
 
@@ -271,7 +291,9 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
     })
     feedback.created()
     toast.show({
-      message: copy.usedPhoto ? "Written from your photo. Check it before saving" : "Written. Check it before saving",
+      message: copy.usedPhoto
+        ? "Written from your photo. Check it before saving"
+        : "Written. Check it before saving",
       tone: "success",
       onUndo: () => {
         feedback.tap()
@@ -379,9 +401,7 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
       ]}
     >
       <IconButton name="back" onPress={leave} accessibilityLabel="Back" />
-      <Text style={[styles.headTitle, { color: t.text }]}>
-        {editingId ? "Edit product" : "New product"}
-      </Text>
+      <Text style={[styles.headTitle, { color: t.text }]}>{editingId ? "Edit product" : "New product"}</Text>
     </View>
   )
 
@@ -417,7 +437,10 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
             {images.map((uri, index) => (
               <View
                 key={uri}
-                style={[styles.photo, index === 0 && images.length > 1 ? { borderWidth: 2, borderColor: t.primary } : null]}
+                style={[
+                  styles.photo,
+                  index === 0 && images.length > 1 ? { borderWidth: 2, borderColor: t.primary } : null,
+                ]}
               >
                 <Image
                   source={{ uri }}
@@ -495,8 +518,8 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
             </Pressable>
           </ScrollView>
           <Text style={[styles.hint, styles.photoHint, { color: t.textTertiary }]}>
-            The Main photo leads the list, the product page and the website. Tap the star on any photo to make it
-            the main one, or Enhance for an AI studio shot.
+            The Main photo leads the list, the product page and the website. Tap the star on any photo to make
+            it the main one, or Enhance for an AI studio shot.
           </Text>
         </Panel>
 
@@ -515,7 +538,11 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
                 { backgroundColor: t.primary10, opacity: pressed || writingCopy ? 0.7 : 1 },
               ]}
             >
-              {writingCopy ? <Spinner /> : <Icon name="assistant" size={24} color={t.primary} variant="Bulk" />}
+              {writingCopy ? (
+                <Spinner />
+              ) : (
+                <Icon name="assistant" size={24} color={t.primary} variant="Bulk" />
+              )}
               <View style={styles.aiBannerBody}>
                 <Text style={[styles.aiBannerTitle, { color: t.primary }]}>
                   {writingCopy ? "Writing the details" : "Write with AI"}
@@ -537,7 +564,8 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
               submitBehavior="submit"
               onSubmitEditing={() => skuRef.current?.focus()}
               ai={{
-                purpose: "Product title for the catalogue and website, keyword rich, under 60 characters, Title Case",
+                purpose:
+                  "Product title for the catalogue and website, keyword rich, under 60 characters, Title Case",
                 format: "short",
                 maxChars: 60,
                 context: () => ({

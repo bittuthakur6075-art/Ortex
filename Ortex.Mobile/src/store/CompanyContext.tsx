@@ -69,7 +69,8 @@ export const companyNow = () => current
  */
 export function companyNote(value: CompanyValue = current): string {
   if (!value.multi) return ""
-  if (value.choice === "all") return `Across all your companies (${value.companies.map((c) => c.name).join(", ")}).`
+  if (value.choice === "all")
+    return `Across all your companies (${value.companies.map((c) => c.name).join(", ")}).`
   return value.nameOf(value.choice) ? `For ${value.nameOf(value.choice)}.` : ""
 }
 

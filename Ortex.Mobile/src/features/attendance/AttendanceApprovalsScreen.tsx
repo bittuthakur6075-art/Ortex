@@ -1,6 +1,7 @@
 import { useFocusEffect } from "@react-navigation/native"
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { clockIST, daysWords, flagWords, type LeaveBalance } from "@/domain/attendance"
 import { clock12, dayLabel, istHHMM } from "@/features/attendance/format"
@@ -123,14 +124,17 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
     setDecline(null)
     setNote("")
     if (d.kind === "correction") {
-      await act(d.id, () => decideCorrection(d.id, false, reason), `Correction declined. ${d.who} can see why.`)
+      await act(
+        d.id,
+        () => decideCorrection(d.id, false, reason),
+        `Correction declined. ${d.who} can see why.`,
+      )
     } else if (d.kind === "leave") {
       await act(d.id, () => decideLeave(d.id, false, reason), `Leave declined. ${d.who} can see why.`)
     } else {
       await act(d.id, () => reviewPunch(d.id, "rejected", reason), "Punch not accepted.")
     }
   }
-
 
   const loading = corrections === null || punches === null
   const empty = !loading && corrections!.length === 0 && punches!.length === 0 && leave.length === 0
@@ -171,7 +175,11 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           <SkeletonPanel lines={3} block={40} />
         </>
       ) : empty ? (
-        <EmptyState icon="tick" title="Nothing waiting" hint="Leave requests, corrections and flagged punches appear here for a decision." />
+        <EmptyState
+          icon="tick"
+          title="Nothing waiting"
+          hint="Leave requests, corrections and flagged punches appear here for a decision."
+        />
       ) : (
         <>
           <Panel>
@@ -182,7 +190,9 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
                   accessibilityLabel={`${c.label}: ${c.value} waiting`}
                   style={[styles.count, { backgroundColor: c.value ? t.tones[c.tone].bg : t.surfaceInset }]}
                 >
-                  <Text style={[styles.countValue, { color: c.value ? t.tones[c.tone].fg : t.textTertiary }]}>{c.value}</Text>
+                  <Text style={[styles.countValue, { color: c.value ? t.tones[c.tone].fg : t.textTertiary }]}>
+                    {c.value}
+                  </Text>
                   <Text
                     style={[styles.countLabel, { color: c.value ? t.tones[c.tone].fg : t.textTertiary }]}
                     numberOfLines={1}
@@ -202,8 +212,10 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
                 const balanceLine = !b
                   ? ""
                   : b.accrual === "none"
-                    ? "Unpaid leave"
-                    : `${b.name}: ${daysWords(b.available + r.days)} available before this, ${daysWords(b.available)} after`
+                  ? "Unpaid leave"
+                  : `${b.name}: ${daysWords(b.available + r.days)} available before this, ${daysWords(
+                      b.available,
+                    )} after`
                 return (
                   <RequestCard
                     key={r.id}
@@ -225,7 +237,11 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
                     approveLabel="Approve"
                     onReject={() => setDecline({ kind: "leave", id: r.id, who: r.person })}
                     onApprove={() =>
-                      void act(r.id, () => decideLeave(r.id, true), `Approved. ${r.person}'s balance and attendance are updated.`)
+                      void act(
+                        r.id,
+                        () => decideLeave(r.id, true),
+                        `Approved. ${r.person}'s balance and attendance are updated.`,
+                      )
                     }
                   />
                 )
@@ -260,7 +276,11 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
                     approveLabel="Approve"
                     onReject={() => setDecline({ kind: "correction", id: c.id, who: c.person })}
                     onApprove={() =>
-                      void act(c.id, () => decideCorrection(c.id, true), `Approved. ${c.person}'s day is updated.`)
+                      void act(
+                        c.id,
+                        () => decideCorrection(c.id, true),
+                        `Approved. ${c.person}'s day is updated.`,
+                      )
                     }
                   />
                 )
@@ -306,7 +326,10 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           <View style={styles.outRow}>
             <View style={styles.faces}>
               {out.slice(0, 4).map((r, i) => (
-                <View key={r.id} style={[styles.face, i > 0 && styles.faceOverlap, { borderColor: t.surface }]}>
+                <View
+                  key={r.id}
+                  style={[styles.face, i > 0 && styles.faceOverlap, { borderColor: t.surface }]}
+                >
                   <Avatar name={r.person} uri={r.avatarUrl || undefined} size="sm" />
                 </View>
               ))}
@@ -325,14 +348,25 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           setNote("")
         }}
         title={
-          decline?.kind === "punch" ? "Reject this punch" : decline?.kind === "leave" ? "Decline this leave" : "Decline this correction"
+          decline?.kind === "punch"
+            ? "Reject this punch"
+            : decline?.kind === "leave"
+            ? "Decline this leave"
+            : "Decline this correction"
         }
       >
         <View style={styles.sheet}>
           <Text style={[textVariants.small, { color: t.textSecondary }]}>
-            {`Tell ${decline?.who || "them"} why. They see this note on their ${decline?.kind === "leave" ? "request" : "day"}.`}
+            {`Tell ${decline?.who || "them"} why. They see this note on their ${
+              decline?.kind === "leave" ? "request" : "day"
+            }.`}
           </Text>
-          <TextField value={note} onChangeText={setNote} placeholder="For example: the gate register shows 7:10 PM" multiline />
+          <TextField
+            value={note}
+            onChangeText={setNote}
+            placeholder="For example: the gate register shows 7:10 PM"
+            multiline
+          />
           <Button
             label={decline?.kind === "punch" ? "Reject" : "Decline"}
             variant="danger"
@@ -418,7 +452,10 @@ function RequestCard({
       {children}
       {notes.map((n) =>
         n ? (
-          <Text key={n.text} style={[textVariants.caption, { color: n.warn ? t.warningText : t.textTertiary }]}>
+          <Text
+            key={n.text}
+            style={[textVariants.caption, { color: n.warn ? t.warningText : t.textTertiary }]}
+          >
             {n.text}
           </Text>
         ) : null,
@@ -436,7 +473,14 @@ function RequestCard({
             onPress={onReject}
             style={styles.action}
           />
-          <Button label={approveLabel} size="md" icon="tick" loading={busy} onPress={onApprove} style={styles.action} />
+          <Button
+            label={approveLabel}
+            size="md"
+            icon="tick"
+            loading={busy}
+            onPress={onApprove}
+            style={styles.action}
+          />
         </View>
       )}
     </View>
@@ -474,7 +518,13 @@ const styles = StyleSheet.create({
   actions: { flexDirection: "row", gap: spacing.sm, paddingTop: spacing.xs },
   action: { flex: 1 },
   sheet: { gap: spacing.md, paddingBottom: spacing.md },
-  outRow: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingBottom: spacing.md },
+  outRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.md,
+  },
   faces: { flexDirection: "row" },
   face: { borderWidth: 2, borderRadius: 999 },
   faceOverlap: { marginLeft: -10 },

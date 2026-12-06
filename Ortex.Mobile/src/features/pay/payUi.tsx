@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import Svg, { Circle } from "react-native-svg"
 
 import { money } from "@/features/pay/payFormat"
@@ -47,8 +48,14 @@ export function PayHero({
   const t = useTheme()
   return (
     <View style={styles.hero}>
-      {eyebrow ? <Text style={[textVariants.sectionLabel, { color: t.textTertiary }]}>{eyebrow.toUpperCase()}</Text> : null}
-      <Text style={[textVariants.small, { color: t.textSecondary, marginTop: eyebrow ? spacing.sm : 0 }]}>{label}</Text>
+      {eyebrow ? (
+        <Text style={{ fontFamily: font.medium, fontSize: 20, lineHeight: 26, color: t.text }}>
+          {eyebrow}
+        </Text>
+      ) : null}
+      <Text style={[textVariants.small, { color: t.textSecondary, marginTop: eyebrow ? spacing.sm : 0 }]}>
+        {label}
+      </Text>
       <Text
         style={[textVariants.statLarge, { color: t.text }]}
         numberOfLines={1}
@@ -75,30 +82,27 @@ export type PayStat = { key: string; label: string; value: string; tone?: "warni
 export function StatStrip({ stats }: { stats: PayStat[] }) {
   const t = useTheme()
   return (
-    <View style={[styles.strip, { backgroundColor: t.surfaceInset }]}>
+    <View style={styles.strip}>
       {stats.map((s, i) => {
-        const warn = s.tone === "warning"
-        const accent = s.tone === "accent"
+        const ink = s.tone === "warning" ? t.warningText : s.tone === "accent" ? t.primary : t.text
         return (
           <View
             key={s.key}
             style={[
               styles.stripCell,
-              i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.border },
-              warn && { backgroundColor: t.warningBg },
-              accent && { backgroundColor: t.primary10 },
+              i > 0 && {
+                borderLeftWidth: StyleSheet.hairlineWidth,
+                borderLeftColor: t.border,
+                paddingLeft: spacing.md,
+              },
             ]}
             accessible
             accessibilityLabel={`${s.label}: ${s.value}`}
           >
-            <Text style={[textVariants.caption, { color: warn ? t.warningText : accent ? t.primary : t.textTertiary }]} numberOfLines={1}>
-              {s.label}
+            <Text style={[textVariants.tileLabel, { color: t.textSecondary }]} numberOfLines={1}>
+              {s.label.toUpperCase()}
             </Text>
-            <Text
-              style={[textVariants.amount, { color: warn ? t.warningText : accent ? t.primary : t.text }]}
-              numberOfLines={1}
-              adjustsFontSizeToFit
-            >
+            <Text style={[textVariants.amount, { color: ink }]} numberOfLines={1} adjustsFontSizeToFit>
               {s.value}
             </Text>
           </View>
@@ -150,13 +154,19 @@ export function PayTable({
         rows.map((r, i) => (
           <View
             key={r.key}
-            style={[styles.tr, styles.td, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.divider }]}
+            style={[
+              styles.tr,
+              styles.td,
+              i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.divider },
+            ]}
             accessible
             accessibilityLabel={`${r.label}: ${r.values.join(", ")}`}
           >
             <View style={styles.nameCol}>
               <Text style={[textVariants.body, { color: t.textSecondary }]}>{r.label}</Text>
-              {r.note ? <Text style={[textVariants.caption, { color: t.textTertiary }]}>{r.note}</Text> : null}
+              {r.note ? (
+                <Text style={[textVariants.caption, { color: t.textTertiary }]}>{r.note}</Text>
+              ) : null}
             </View>
             {r.values.map((v, j) => (
               <Text key={j} style={[textVariants.body, numStyle, { color: t.text }]} numberOfLines={1}>
@@ -190,10 +200,22 @@ export function PayTable({
  * NET PAY on the brand's tinted well: the figure a payslip exists to state,
  * with the same figure in words under it, as the printed payslip carries it.
  */
-export function NetPayBlock({ label = "Net pay", amount, words }: { label?: string; amount: number; words?: string }) {
+export function NetPayBlock({
+  label = "Net pay",
+  amount,
+  words,
+}: {
+  label?: string
+  amount: number
+  words?: string
+}) {
   const t = useTheme()
   return (
-    <View style={[styles.netBlock, { backgroundColor: t.primary10 }]} accessible accessibilityLabel={`${label}: ${money(amount)}`}>
+    <View
+      style={[styles.netBlock, { backgroundColor: t.primary10 }]}
+      accessible
+      accessibilityLabel={`${label}: ${money(amount)}`}
+    >
       <View style={styles.netHead}>
         <Text style={[textVariants.tileLabel, { color: t.primary, flex: 1 }]}>{label.toUpperCase()}</Text>
         <Text style={[styles.netAmount, { color: t.primary }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -265,11 +287,18 @@ export function PayDonut({
       </View>
       <View style={styles.legend}>
         {slices.map((s) => (
-          <View key={s.key} style={styles.legendRow} accessible accessibilityLabel={`${s.label}: ${money(s.value)}`}>
+          <View
+            key={s.key}
+            style={styles.legendRow}
+            accessible
+            accessibilityLabel={`${s.label}: ${money(s.value)}`}
+          >
             <View style={[styles.swatch, { backgroundColor: s.color }]} />
             <View style={{ flex: 1 }}>
               <Text style={[textVariants.caption, { color: t.textTertiary }]}>{s.label}</Text>
-              <Text style={[textVariants.bodyStrong, styles.tabular, { color: t.text }]}>{money(s.value)}</Text>
+              <Text style={[textVariants.bodyStrong, styles.tabular, { color: t.text }]}>
+                {money(s.value)}
+              </Text>
             </View>
           </View>
         ))}
@@ -396,8 +425,8 @@ const styles = StyleSheet.create({
   hero: { paddingHorizontal: gutter, paddingBottom: gutter, gap: 2 },
   heroBody: { marginTop: spacing.md, gap: spacing.md },
 
-  strip: { flexDirection: "row", borderRadius: radius.card, overflow: "hidden" },
-  stripCell: { flex: 1, paddingHorizontal: spacing.md - 4, paddingVertical: spacing.sm + 2, gap: 2 },
+  strip: { flexDirection: "row" },
+  stripCell: { flex: 1, paddingVertical: spacing.xs, gap: 2 },
 
   table: { paddingHorizontal: gutter, paddingBottom: spacing.md },
   tr: { flexDirection: "row", alignItems: "center", gap: spacing.md },
@@ -409,11 +438,29 @@ const styles = StyleSheet.create({
   numFixed: { width: 104 },
   empty: { paddingVertical: spacing.md },
 
-  netBlock: { marginHorizontal: gutter, marginBottom: gutter, borderRadius: radius.card, padding: spacing.md, gap: spacing.xs },
+  netBlock: {
+    marginHorizontal: gutter,
+    marginBottom: gutter,
+    borderRadius: radius.card,
+    padding: spacing.md,
+    gap: spacing.xs,
+  },
   netHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
-  netAmount: { fontFamily: font.bold, fontSize: 24, lineHeight: 30, fontVariant: ["lining-nums"], flexShrink: 1 },
+  netAmount: {
+    fontFamily: font.bold,
+    fontSize: 24,
+    lineHeight: 30,
+    fontVariant: ["lining-nums"],
+    flexShrink: 1,
+  },
 
-  donutRow: { flexDirection: "row", alignItems: "center", gap: spacing.lg, paddingHorizontal: gutter, paddingBottom: spacing.md },
+  donutRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.lg,
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.md,
+  },
   centre: { alignItems: "center", justifyContent: "center", paddingHorizontal: 22 },
   centreValue: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, fontVariant: ["lining-nums"] },
   legend: { flex: 1, gap: spacing.sm },
@@ -421,7 +468,13 @@ const styles = StyleSheet.create({
   swatch: { width: 10, height: 10, borderRadius: 3, marginTop: 4 },
   swatchInline: { marginTop: 0 },
   tabular: { fontVariant: ["lining-nums"] },
-  bars: { flexDirection: "row", alignItems: "flex-end", gap: spacing.sm, paddingHorizontal: gutter, paddingBottom: gutter },
+  bars: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: spacing.sm,
+    paddingHorizontal: gutter,
+    paddingBottom: gutter,
+  },
   barCol: { flex: 1, alignItems: "center", gap: 4 },
   barValue: { fontFamily: font.medium, fontSize: 10, lineHeight: 13, fontVariant: ["lining-nums"] },
   barTrack: { width: "100%", justifyContent: "flex-end", alignItems: "center" },

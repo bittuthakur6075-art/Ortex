@@ -45,7 +45,8 @@ export default function NotificationPrompt() {
   React.useEffect(() => {
     if (!open) return
     progress.setValue(reduce ? 1 : 0)
-    if (!reduce) Animated.timing(progress, { toValue: 1, duration: 320, easing: EASE, useNativeDriver: true }).start()
+    if (!reduce)
+      Animated.timing(progress, { toValue: 1, duration: 320, easing: EASE, useNativeDriver: true }).start()
   }, [open, progress, reduce])
 
   function answer(allow: boolean) {
@@ -88,7 +89,13 @@ export default function NotificationPrompt() {
           </View>
 
           <Button label="Allow notifications" fullWidth onPress={() => answer(true)} />
-          <Button label="Not now" variant="ghost" fullWidth onPress={() => answer(false)} style={styles.later} />
+          <Button
+            label="Not now"
+            variant="ghost"
+            fullWidth
+            onPress={() => answer(false)}
+            style={styles.later}
+          />
         </Animated.View>
       </View>
     </Modal>
@@ -97,7 +104,14 @@ export default function NotificationPrompt() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 24 },
-  backdrop: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(7,20,55,0.35)" },
+  backdrop: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: "rgba(7,20,55,0.35)",
+  },
   fill: { flex: 1 },
   card: { width: "100%", padding: 24 },
   hero: { alignItems: "center", marginBottom: spacing.md },

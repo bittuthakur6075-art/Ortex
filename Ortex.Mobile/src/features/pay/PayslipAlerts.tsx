@@ -32,15 +32,19 @@ export default function PayslipAlerts() {
     if (!uid || !enabled) return
     const channel = supabase
       .channel(`ortex-payslips-${uid}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "payslips", filter: `user_id=eq.${uid}` }, (e) => {
-        const before = e.old as Row
-        const row = e.new as Row
-        if (!row?.id || row.user_id !== uid || !row.released_at) return
-        // Only the moment of release. The old row carries released_at only under
-        // REPLICA IDENTITY FULL; otherwise the per-run Set below is the guard.
-        if (e.eventType === "UPDATE" && before?.released_at) return
-        void announce(row)
-      })
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "payslips", filter: `user_id=eq.${uid}` },
+        (e) => {
+          const before = e.old as Row
+          const row = e.new as Row
+          if (!row?.id || row.user_id !== uid || !row.released_at) return
+          // Only the moment of release. The old row carries released_at only under
+          // REPLICA IDENTITY FULL; otherwise the per-run Set below is the guard.
+          if (e.eventType === "UPDATE" && before?.released_at) return
+          void announce(row)
+        },
+      )
       .subscribe()
     return () => {
       void supabase.removeChannel(channel)
@@ -60,7 +64,9 @@ async function announce(row: Row) {
   await Notifications.scheduleNotificationAsync({
     identifier: tag,
     content: {
-      title: row.data?.month ? `Your payslip for ${monthLabel(row.data.month)} is ready` : "Your payslip is ready",
+      title: row.data?.month
+        ? `Your payslip for ${monthLabel(row.data.month)} is ready`
+        : "Your payslip is ready",
       body: "Tap to see the breakup or download the PDF.",
       color: "#2F50E4",
       data: { id: tag, targetScreen: "Payslip", targetId: id, phone: "", title: "Payslip", kind: "pay" },

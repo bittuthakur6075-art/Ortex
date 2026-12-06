@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import React from "react"
-import { Animated, PanResponder, Pressable, StyleSheet, Text, View } from "react-native"
+import { Animated, PanResponder, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { callNumber, whatsapp } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
@@ -196,11 +197,19 @@ function ContactRow({
           </View>
 
           <View style={styles.body}>
-            <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: t.text }]}>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={[styles.name, { color: t.text }]}
+            >
               {contact.name}
             </Text>
             {!!contact.secondary && (
-              <Text numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.secondary, { color: t.textTertiary }]}>
+              <Text
+                numberOfLines={1}
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={[styles.secondary, { color: t.textTertiary }]}
+              >
                 {contact.secondary}
               </Text>
             )}
@@ -231,7 +240,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     height: CONTACT_ROW_HEIGHT,
-    paddingHorizontal: gutter,
+    paddingLeft: gutter,
+    // Clear of the A-Z rail on the right edge, so a trailing tag is never under a letter.
+    paddingRight: gutter + 16,
   },
   disc: { borderRadius: 999 },
   check: { marginRight: spacing.sm, marginLeft: -2 },

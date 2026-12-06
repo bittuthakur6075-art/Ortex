@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { formatDate } from "@/domain/format"
@@ -119,25 +120,38 @@ export default function PayslipScreen({ navigation, route }: StackScreenProps<"P
               </View>
               <NetStrip
                 parts={[
-                  { key: "net", label: "Take-home", value: Math.max(0, (d.netPay || 0) - (d.reimbursementTotal || 0)), color: c.net },
+                  {
+                    key: "net",
+                    label: "Take-home",
+                    value: Math.max(0, (d.netPay || 0) - (d.reimbursementTotal || 0)),
+                    color: c.net,
+                  },
                   { key: "ded", label: "Deductions", value: otherDeductionsOf(d), color: c.deductions },
-                  ...(tdsOf(d) > 0 ? [{ key: "tds", label: "Income tax", value: tdsOf(d), color: c.tds }] : []),
+                  ...(tdsOf(d) > 0
+                    ? [{ key: "tds", label: "Income tax", value: tdsOf(d), color: c.tds }]
+                    : []),
                 ]}
               />
               <View style={styles.days}>
                 {d.payType ? (
                   <>
                     <Text style={[textVariants.small, { color: t.textSecondary }]}>
-                      {`${PAY_TYPE_LABEL[d.payType]}${d.rate ? `, ${money(d.rate)} ${d.payType === "daily" ? "a day" : "a month"}` : ""}`}
+                      {`${PAY_TYPE_LABEL[d.payType]}${
+                        d.rate ? `, ${money(d.rate)} ${d.payType === "daily" ? "a day" : "a month"}` : ""
+                      }`}
                     </Text>
                     <Text style={[textVariants.small, { color: t.textFaint }]}>·</Text>
                   </>
                 ) : null}
-                {slipDaysText(d) ? <Text style={[textVariants.small, { color: t.textSecondary }]}>{slipDaysText(d)}</Text> : null}
+                {slipDaysText(d) ? (
+                  <Text style={[textVariants.small, { color: t.textSecondary }]}>{slipDaysText(d)}</Text>
+                ) : null}
                 {d.payType !== "daily" && d.basisDays ? (
                   (d.lopDays || 0) > 0 ? (
                     <View style={[styles.lop, { backgroundColor: t.warningBg }]}>
-                      <Text style={[textVariants.captionStrong, { color: t.warningText }]}>{`LOP days: ${d.lopDays}`}</Text>
+                      <Text
+                        style={[textVariants.captionStrong, { color: t.warningText }]}
+                      >{`LOP days: ${d.lopDays}`}</Text>
                     </View>
                   ) : (
                     <Text style={[textVariants.small, { color: t.textSecondary }]}>LOP days: 0</Text>
@@ -201,8 +215,16 @@ export default function PayslipScreen({ navigation, route }: StackScreenProps<"P
 
             {d.tds && (Number(d.tds.annualTax) > 0 || Number(d.tds.monthly) > 0) ? (
               <Panel title="Income Tax">
-                <FactRow icon="percent" label="Tax regime" value={d.tds.regime === "old" ? "Old regime" : "New regime"} />
-                <FactRow icon="insights" label="Projected tax for the year" value={money(d.tds.annualTax || 0)} />
+                <FactRow
+                  icon="percent"
+                  label="Tax regime"
+                  value={d.tds.regime === "old" ? "Old regime" : "New regime"}
+                />
+                <FactRow
+                  icon="insights"
+                  label="Projected tax for the year"
+                  value={money(d.tds.annualTax || 0)}
+                />
                 {Number(d.tds.taxable) > 0 ? (
                   <FactRow icon="money" label="Projected taxable income" value={money(d.tds.taxable || 0)} />
                 ) : null}
@@ -213,7 +235,9 @@ export default function PayslipScreen({ navigation, route }: StackScreenProps<"P
             {d.employee ? (
               <Panel title="Employee Details">
                 <FactRow icon="profile" label="Name" value={d.employee.name} />
-                {d.employee.employee_code ? <FactRow icon="gst" label="Employee ID" value={d.employee.employee_code} /> : null}
+                {d.employee.employee_code ? (
+                  <FactRow icon="gst" label="Employee ID" value={d.employee.employee_code} />
+                ) : null}
                 {d.employee.designation ? (
                   <FactRow
                     icon="company"
@@ -222,12 +246,16 @@ export default function PayslipScreen({ navigation, route }: StackScreenProps<"P
                   />
                 ) : null}
                 {d.employee.uan ? <FactRow icon="info" label="UAN" value={d.employee.uan} /> : null}
-                {d.employee.pan_last4 ? <FactRow icon="gst" label="PAN" value={`XXXXXX${d.employee.pan_last4}`} /> : null}
+                {d.employee.pan_last4 ? (
+                  <FactRow icon="gst" label="PAN" value={`XXXXXX${d.employee.pan_last4}`} />
+                ) : null}
                 {d.employee.account_last4 ? (
                   <FactRow
                     icon="money"
                     label="Paid into"
-                    value={`${d.employee.bank_name ? `${d.employee.bank_name} ` : ""}XXXX${d.employee.account_last4}`}
+                    value={`${d.employee.bank_name ? `${d.employee.bank_name} ` : ""}XXXX${
+                      d.employee.account_last4
+                    }`}
                   />
                 ) : null}
               </Panel>
@@ -245,7 +273,11 @@ export default function PayslipScreen({ navigation, route }: StackScreenProps<"P
           onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
           style={[
             styles.footer,
-            { backgroundColor: t.surface, borderTopColor: t.border, paddingBottom: insets.bottom + spacing.sm },
+            {
+              backgroundColor: t.surface,
+              borderTopColor: t.border,
+              paddingBottom: insets.bottom + spacing.sm,
+            },
           ]}
         >
           <View style={styles.footerNet}>

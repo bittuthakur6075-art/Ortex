@@ -1,6 +1,7 @@
 import { useIsFocused } from "@react-navigation/native"
 import React from "react"
-import { Animated, Easing, StyleSheet, Text, View } from "react-native"
+import { Animated, Easing, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { clockIST } from "@/domain/attendance"
 import { hms, type Timeline, type WeekColumn } from "@/features/attendance/progress"

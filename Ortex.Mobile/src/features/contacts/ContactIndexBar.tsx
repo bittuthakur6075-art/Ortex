@@ -1,5 +1,6 @@
 import React from "react"
-import { Animated, PanResponder, StyleSheet, Text, View } from "react-native"
+import { Animated, PanResponder, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { FAVOURITES } from "@/features/contacts/directory"
 import { feedback } from "@/lib/feedback"
@@ -156,14 +157,24 @@ export default function ContactIndexBar({
         <Animated.View
           style={[
             styles.track,
-            { top: blockTop - 6, height: letterH * count + 12, backgroundColor: t.surfaceInset, opacity: presence },
+            {
+              top: blockTop - 6,
+              height: letterH * count + 12,
+              backgroundColor: t.surfaceInset,
+              opacity: presence,
+            },
           ]}
         />
         <View style={{ marginTop: blockTop }}>
           {letters.map((letter, i) => (
             <View key={letter} style={[styles.cell, { height: letterH }]}>
               {letter === FAVOURITES ? (
-                <Icon name="star" size={12} color={i === active ? t.primary : t.textTertiary} variant="Bold" />
+                <Icon
+                  name="star"
+                  size={12}
+                  color={i === active ? t.primary : t.textTertiary}
+                  variant="Bold"
+                />
               ) : (
                 <Text
                   style={[

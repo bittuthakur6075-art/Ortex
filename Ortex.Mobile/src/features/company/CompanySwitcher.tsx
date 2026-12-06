@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useCompany } from "@/store/CompanyContext"

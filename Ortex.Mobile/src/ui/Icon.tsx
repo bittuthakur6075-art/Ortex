@@ -1,8 +1,11 @@
 import React from "react"
+import { View } from "react-native"
 
 // Deep imports (not the barrel `iconsax-react-native`) — the barrel re-exports all
 // 995 icons and Metro cannot tree-shake it, which added ~4 MB to the bundle.
 import Add from "iconsax-react-native/dist/esm/Add"
+import CloseCircle from "iconsax-react-native/dist/esm/CloseCircle"
+import Calculator from "iconsax-react-native/dist/esm/Calculator"
 import Bank from "iconsax-react-native/dist/esm/Bank"
 import Card from "iconsax-react-native/dist/esm/Card"
 import CardPos from "iconsax-react-native/dist/esm/CardPos"
@@ -25,7 +28,6 @@ import Camera from "iconsax-react-native/dist/esm/Camera"
 import Call from "iconsax-react-native/dist/esm/Call"
 import Category from "iconsax-react-native/dist/esm/Category"
 import Clock from "iconsax-react-native/dist/esm/Clock"
-import CloseCircle from "iconsax-react-native/dist/esm/CloseCircle"
 import Copy from "iconsax-react-native/dist/esm/Copy"
 import Danger from "iconsax-react-native/dist/esm/Danger"
 import DirectInbox from "iconsax-react-native/dist/esm/DirectInbox"
@@ -111,8 +113,11 @@ const GLYPHS = {
   search: SearchNormal1,
   filter: Filter,
   sort: Sort,
-  close: CloseCircle,
+  // Iconsax has no bare cross: a plus turned 45 degrees (see Icon below).
+  close: Add,
+  clear: CloseCircle,
   add: Add,
+  calculator: Calculator,
   minus: Minus,
   addItem: Additem,
   upload: DocumentUpload,
@@ -218,5 +223,6 @@ type Props = {
 export default function Icon({ name, size = 22, color, variant = "Linear" }: Props) {
   const t = useTheme()
   const Glyph = GLYPHS[name]
-  return <Glyph size={size} color={color ?? t.text} variant={variant} />
+  const glyph = <Glyph size={size} color={color ?? t.text} variant={variant} />
+  return name === "close" ? <View style={{ transform: [{ rotate: "45deg" }] }}>{glyph}</View> : glyph
 }

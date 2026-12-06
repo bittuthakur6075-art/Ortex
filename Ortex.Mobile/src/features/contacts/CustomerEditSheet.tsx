@@ -1,15 +1,12 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
 import { stateLabel } from "@/domain/gstStates"
 import type { CustomerRow } from "@/features/contacts/directory"
-import {
-  normaliseContact,
-  validateContact,
-  type ContactErrors,
-} from "@/features/contacts/validateContact"
+import { normaliseContact, validateContact, type ContactErrors } from "@/features/contacts/validateContact"
 import StatePickerSheet from "@/features/quotations/StatePickerSheet"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
@@ -110,9 +107,7 @@ export default function CustomerEditSheet({
     <>
       <Sheet visible={visible} onClose={onClose} title="Edit customer">
         <View style={styles.form}>
-          {!!errors.form && (
-            <Text style={[textVariants.small, { color: t.dangerText }]}>{errors.form}</Text>
-          )}
+          {!!errors.form && <Text style={[textVariants.small, { color: t.dangerText }]}>{errors.form}</Text>}
           <TextField
             label="Contact Name"
             value={draft.name}

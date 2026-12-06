@@ -200,7 +200,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!userId) return
     const channel = supabase
       .channel("ortex-module-controls")
-      .on("postgres_changes", { event: "*", schema: "public", table: "module_controls" }, () => void loadProfile())
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "module_controls" },
+        () => void loadProfile(),
+      )
       .subscribe()
     return () => {
       void supabase.removeChannel(channel)
@@ -243,7 +247,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       refreshProfile: loadProfile,
       signOut,
     }),
-    [session, profile, profileError, ready, biometricEnabled, biometricReady, setBiometricEnabled, loadProfile, signOut],
+    [
+      session,
+      profile,
+      profileError,
+      ready,
+      biometricEnabled,
+      biometricReady,
+      setBiometricEnabled,
+      loadProfile,
+      signOut,
+    ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

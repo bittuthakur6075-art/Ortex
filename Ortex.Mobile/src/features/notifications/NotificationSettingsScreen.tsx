@@ -28,9 +28,7 @@ import { AppScreen, Panel, Section, SectionRow, Switch, useToast } from "@/ui"
  * classic bug — an in-app switch that is on while the shade stays silent, with
  * nothing on screen to explain it.
  */
-export default function NotificationSettingsScreen({
-  navigation,
-}: StackScreenProps<"NotificationSettings">) {
+export default function NotificationSettingsScreen({ navigation }: StackScreenProps<"NotificationSettings">) {
   const t = useTheme()
   const toast = useToast()
   const { profile } = useAuth()
@@ -72,7 +70,7 @@ export default function NotificationSettingsScreen({
         {granted === false && (
           <SectionRow
             title="Allowed by Android"
-            subtitle="Turned off in system settings. Tap to open them"
+            subtitle="Off in system settings. Tap to fix"
             leadingIcon="warning"
             leadingTone="warning"
             onPress={() => void Linking.openSettings()}
@@ -101,12 +99,15 @@ export default function NotificationSettingsScreen({
         ))}
         <SectionRow
           title="Preview the daily updates"
-          subtitle="See this morning's line and tomorrow's summary now"
+          subtitle="See today's messages now"
           leadingIcon="preview"
           onPress={async () => {
             feedback.tap()
             if (!(await ensurePushPermission())) {
-              toast.show({ message: "Android is blocking notifications. Allow them in Settings", tone: "danger" })
+              toast.show({
+                message: "Android is blocking notifications. Allow them in Settings",
+                tone: "danger",
+              })
               return
             }
             await previewDaily({
@@ -145,7 +146,7 @@ export default function NotificationSettingsScreen({
         ))}
         <SectionRow
           title="Send a test notification"
-          subtitle="Check this phone can actually show one"
+          subtitle="Check alerts reach this phone"
           leadingIcon="send"
           onPress={async () => {
             feedback.tap()
@@ -163,7 +164,7 @@ export default function NotificationSettingsScreen({
         <Section title="Reliability">
           <SectionRow
             title="Keep alerts working in the background"
-            subtitle="Set Ortex to Unrestricted battery use, or Samsung puts it to sleep and leads stop ringing"
+            subtitle="Set battery to Unrestricted so leads keep ringing"
             leadingIcon="settings"
             onPress={() => {
               feedback.tap()
@@ -179,11 +180,11 @@ export default function NotificationSettingsScreen({
 
       <Panel padded>
         <Text style={[textVariants.small, { color: t.textTertiary }]}>
-          While the app is running, alerts are worked out on this phone from what it has loaded.
-          When it is closed, leads, chat, leave and pay alerts come from the Ortex server, and the
-          switches above apply to those too. The daily updates are scheduled on the phone; their
-          figures are the ones the app saw when it last ran.
-          Invoices, payments and the sales pipeline stay in the console and are not announced here.
+          While the app is running, alerts are worked out on this phone from what it has loaded. When it is
+          closed, leads, chat, leave and pay alerts come from the Ortex server, and the switches above apply
+          to those too. The daily updates are scheduled on the phone; their figures are the ones the app saw
+          when it last ran. Invoices, payments and the sales pipeline stay in the console and are not
+          announced here.
         </Text>
       </Panel>
 

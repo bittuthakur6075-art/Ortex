@@ -1,7 +1,7 @@
-import { Image } from "expo-image"
 import React from "react"
-import { StyleSheet, View } from "react-native"
+import { StyleSheet, Text, View } from "react-native"
 
+import { formatCurrency } from "@/domain/format"
 import { canAccess } from "@/domain/modules"
 import { type Category, type Product, type Row, type Work } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
@@ -10,6 +10,7 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
+import { textVariants } from "@/theme/typography"
 import {
   AppScreen,
   DataNotice,
@@ -18,11 +19,14 @@ import {
   Icon,
   ListRefreshControl,
   ListRow,
+  RowRule,
   RowSeparator,
   SegmentedControl,
   SkeletonList,
 } from "@/ui"
 import type { IconName } from "@/ui/Icon"
+import SquircleImage from "@/ui/SquircleImage"
+import { SquircleBackground } from "@/ui/Squircle"
 import LineTabs from "@/ui/LineTabs"
 
 // The catalogue you price from, and the two things behind it.
@@ -85,7 +89,8 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
     () =>
       [...categories.items].sort(
         (a, b) =>
-          (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) || (a.name || "").localeCompare(b.name || ""),
+          (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) ||
+          (a.name || "").localeCompare(b.name || ""),
       ),
     [categories.items],
   )
@@ -111,8 +116,7 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
     navigation.navigate("ProductEditor")
   }
 
-  const addLabel =
-    tab === "categories" ? "New category" : tab === "work" ? "Add work photo" : "New product"
+  const addLabel = tab === "categories" ? "New category" : tab === "work" ? "Add work photo" : "New product"
 
   return (
     <View style={{ flex: 1, backgroundColor: t.background }}>
@@ -127,6 +131,7 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
           collection starts at its first row rather than at Products' offset. */}
       <AppScreen
         title="Catalogue"
+        headerRule={false}
         stickyKey={tab}
         stickyThreshold={segmentsBottom}
         stickyBar={
@@ -138,10 +143,10 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
           loading
             ? "Loading…"
             : tab === "categories"
-              ? `${orderedCategories.length} ${orderedCategories.length === 1 ? "category" : "categories"}`
-              : tab === "work"
-                ? `${orderedWork.length} ${orderedWork.length === 1 ? "photo" : "photos"}`
-                : `${visibleProducts.length} ${visibleProducts.length === 1 ? "product" : "products"}`
+            ? `${orderedCategories.length} ${orderedCategories.length === 1 ? "category" : "categories"}`
+            : tab === "work"
+            ? `${orderedWork.length} ${orderedWork.length === 1 ? "photo" : "photos"}`
+            : `${visibleProducts.length} ${visibleProducts.length === 1 ? "product" : "products"}`
         }
         back
         onBack={() => navigation.goBack()}
@@ -149,7 +154,7 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
           data: loading ? [] : data,
           refreshControl: <ListRefreshControl refreshing={source.refreshing} onRefresh={source.reload} />,
           keyExtractor: (x: unknown) => (x as Row).id,
-          ItemSeparatorComponent: RowSeparator,
+          ItemSeparatorComponent: PhotoRule,
           ListFooterComponent: data.length ? <RowSeparator /> : null,
           // All three segments are photo-led rows, so one placeholder shape
           // serves all three.
@@ -197,8 +202,9 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
                   leading={<Thumb uri={category.image} fallback="catalogue" />}
                   titleLines={1}
                   title={category.name || "Unnamed"}
+                  // GST and HSN are the facts you check; how many products sit on
+                  // the shelf is the figure, so it takes the right-hand column.
                   subtitle={[
-                    `${used} product${used === 1 ? "" : "s"}`,
                     `GST ${category.gstRate ?? 0}%`,
                     category.hsn ? `HSN ${category.hsn}` : null,
                     // Off the website is worth saying in the list: the shelf
@@ -207,6 +213,8 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
                   ]
                     .filter(Boolean)
                     .join(" · ")}
+                  value={String(used)}
+                  chevron={false}
                   // Opens the shelf to READ it. The editor is the pencil on that
                   // page, so seeing what a category holds no longer means
                   // opening a form over it.
@@ -250,9 +258,17 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
                 // and the name column, and a wrapped name breaks that rhythm.
                 titleLines={1}
                 title={p.name || "Untitled product"}
-                subtitle={[p.category || UNCATEGORISED, p.moq ? `MOQ ${p.moq} ${p.unit || "pcs"}` : null]
-                  .filter(Boolean)
-                  .join(" · ")}
+                // The category is what tells three "Pen stand" rows apart, so it
+                // keeps the whole line; the rate and the minimum order sit on the
+                // right, where a price is read.
+                subtitle={p.category || UNCATEGORISED}
+                value={Number(p.basePrice) > 0 ? formatCurrency(p.basePrice) : undefined}
+                valueSub={
+                  p.moq ? (
+                    <Text style={[textVariants.small, { color: t.textTertiary }]}>MOQ {p.moq}</Text>
+                  ) : undefined
+                }
+                chevron={false}
                 onPress={() => {
                   feedback.tap()
                   navigation.navigate("ProductDetail", { id: p.id })
@@ -304,15 +320,18 @@ export default function ProductsScreen({ navigation }: StackScreenProps<"Catalog
  * `catalogue` glyph (every row identical) and work photos were a two-column
  * grid of white tiles on a white page, which had no edge at all.
  */
+/** A hairline that starts under the name, past the 56dp photo, as the other lists' rows do. */
+function PhotoRule() {
+  return <RowRule inset={gutter + 56 + spacing.md} endInset={gutter} />
+}
+
 function Thumb({ uri, fallback }: { uri?: string; fallback: IconName }) {
   const t = useTheme()
+  if (uri) return <SquircleImage uri={uri} size={56} radius={radius.card} />
   return (
-    <View style={[styles.thumb, { backgroundColor: t.surfaceInset }]}>
-      {uri ? (
-        <Image source={{ uri }} style={styles.thumbImage} contentFit="cover" transition={120} accessible={false} />
-      ) : (
-        <Icon name={fallback} size={24} color={t.textTertiary} variant="Bulk" />
-      )}
+    <View style={styles.thumb}>
+      <SquircleBackground fill={t.surfaceInset} radius={radius.card} />
+      <Icon name={fallback} size={24} color={t.textTertiary} variant="Bulk" />
     </View>
   )
 }
@@ -326,11 +345,7 @@ const styles = StyleSheet.create({
   thumb: {
     width: 56,
     height: 56,
-    borderRadius: radius.card,
     alignItems: "center",
     justifyContent: "center",
-    overflow: "hidden",
   },
-  thumbImage: { width: "100%", height: "100%" },
-
 })

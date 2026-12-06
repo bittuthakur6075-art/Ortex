@@ -190,7 +190,11 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
 
           {out.length > 0 && (
             <Panel title="Out This Week" meta={outToday ? `${outToday} out today` : `${out.length}`}>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.team}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.team}
+              >
                 {out.map((r) => {
                   const now = r.from_day <= today
                   return (
@@ -198,14 +202,26 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
                       key={r.user_id}
                       style={styles.person}
                       accessible
-                      accessibilityLabel={`${r.person}, ${now ? `on leave until ${dayLabel(r.to_day)}` : `on leave from ${dayLabel(r.from_day)}`}`}
+                      accessibilityLabel={`${r.person}, ${
+                        now ? `on leave until ${dayLabel(r.to_day)}` : `on leave from ${dayLabel(r.from_day)}`
+                      }`}
                     >
                       <Avatar name={r.person} uri={r.avatarUrl || undefined} size={48} />
-                      <Text numberOfLines={1} style={[textVariants.captionStrong, { color: t.text, marginTop: 6 }]}>
+                      <Text
+                        numberOfLines={1}
+                        style={[textVariants.captionStrong, { color: t.text, marginTop: 6 }]}
+                      >
                         {r.person.split(/\s+/)[0]}
                       </Text>
-                      <Text numberOfLines={1} style={[textVariants.microLabel, { color: now ? t.warningText : t.textTertiary }]}>
-                        {now ? (r.to_day === today ? "Today" : `Till ${dayLabel(r.to_day)}`) : dayLabel(r.from_day)}
+                      <Text
+                        numberOfLines={1}
+                        style={[textVariants.microLabel, { color: now ? t.warningText : t.textTertiary }]}
+                      >
+                        {now
+                          ? r.to_day === today
+                            ? "Today"
+                            : `Till ${dayLabel(r.to_day)}`
+                          : dayLabel(r.from_day)}
                       </Text>
                     </View>
                   )
@@ -272,7 +288,11 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
                           {h.name}
                         </Text>
                         <Text style={[textVariants.listSubtitle, { color: t.textTertiary, marginTop: 4 }]}>
-                          {h.kind === "optional" ? "Optional holiday" : h.kind === "national" ? "National holiday" : "Festival"}
+                          {h.kind === "optional"
+                            ? "Optional holiday"
+                            : h.kind === "national"
+                            ? "National holiday"
+                            : "Festival"}
                         </Text>
                       </View>
                     </View>
@@ -302,12 +322,30 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
 
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: gutter, paddingBottom: spacing.md },
-  rail: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: gutter, paddingBottom: spacing.md, gap: spacing.sm },
-  railSkeleton: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: gutter, paddingBottom: spacing.md, gap: spacing.sm },
+  rail: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  railSkeleton: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.md,
+    gap: spacing.sm,
+  },
   team: { paddingHorizontal: gutter, paddingBottom: spacing.md, gap: spacing.md },
   person: { width: 72, alignItems: "center" },
   switchWrap: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
-  holiday: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: spacing.md },
+  holiday: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingVertical: spacing.md,
+  },
   holidayBody: { flex: 1, minWidth: 0 },
   more: { paddingHorizontal: gutter, paddingBottom: spacing.sm, alignItems: "flex-start" },
 })

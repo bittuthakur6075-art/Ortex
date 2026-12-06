@@ -1,7 +1,7 @@
 import React from "react"
 import { StyleSheet, Text, View } from "react-native"
 
-import { clockIST, dayKey, type DayStatus } from "@/domain/attendance"
+import { clockIST, dayKey, weeklyOffOf, type DayStatus } from "@/domain/attendance"
 import { ActionAdvisory, DayDone } from "@/features/attendance/attendanceUi"
 import { DialHeroSkeleton, WeekSkeleton } from "@/features/attendance/AttendanceSkeletons"
 import CheckButton from "@/features/attendance/CheckButton"
@@ -13,6 +13,7 @@ import {
   autoPresentClock,
   dayTimeline,
   istMs,
+  istWeekday,
   progressWords,
   shiftEnded,
   shiftMinutes,
@@ -79,8 +80,8 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
   const holiday = nextHolidayDay
   const liveMin = Math.round(worked.ms / 60000)
   const week = React.useMemo(
-    () => weekCells(weekColumns(weekDays, liveMin, now), weekDays, holiday),
-    [weekDays, liveMin, now, holiday],
+    () => weekCells(weekColumns(weekDays, liveMin, now), weekDays, holiday, weeklyOffOf(settings)),
+    [weekDays, liveMin, now, holiday, settings],
   )
   const weekStatuses = React.useMemo(() => {
     const seen = new Set<DayStatus>()
@@ -104,10 +105,14 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
   // One check-in and one check-out a day: after the check-out the day is done.
   const dayDone = !onDutySince && !!summary.lastOut
 
+  // The weekly off, with nothing punched: status only, no shift figures (as on Home). Checking in stays open.
+  const weekendOff = weeklyOffOf(settings).includes(istWeekday(today))
   const state = onDutySince
     ? { label: "Checked in", tone: "success" as const }
     : summary.lastOut
     ? { label: "Checked out", tone: "neutral" as const }
+    : weekendOff
+    ? { label: "Weekend Off", tone: "neutral" as const }
     : { label: "Not checked in", tone: "warning" as const }
   // Present by default (0056) with no punch: the day runs by the shift clock, as on Home.
   const auto = autoPresentClock(settings, session?.user?.id, today, holiday === today, now)
@@ -123,6 +128,7 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
       ? { label: "Day complete", tone: "neutral" as const }
       : { label: "Present", tone: "success" as const }
     : null
+  const bareOff = weekendOff && !onDutySince && !dayDone && !autoDay && !summary.firstIn
   const progress = autoDay
     ? auto.started
       ? progressWords(shownMs / 60000, shiftMin, auto.ended)
@@ -186,40 +192,57 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
               <Tag label={(autoState || state).label} tone={(autoState || state).tone} pill />
             </View>
             <View style={styles.body}>
-              <View style={styles.timeRow}>
-                <LiveTimer baseMs={shownMs} baseAt={now} running={running} style={[styles.bigTime, { color: t.text }]} />
-                <Text style={[styles.of, { color: t.textTertiary }]} numberOfLines={1}>
-                  {shift || (settingsLoaded ? "Shift not set" : "")}
+              {bareOff ? (
+                <Text style={[styles.line, { color: t.textSecondary }]}>
+                  No shift today. You can still check in.
                 </Text>
-              </View>
-              <Text style={[styles.line, { color: t.textSecondary }]} numberOfLines={1}>
-                {progress}
-              </Text>
-              <ShiftBar
-                height={6}
-                fraction={shiftMin > 0 ? shownMs / 60000 / shiftMin : 0}
-                color={running || dayDone || autoDay ? t.success : t.primary}
-                elapsed={elapsed}
-              />
-              <View style={styles.stats}>
-                <StatRow
-                  items={[
-                    {
-                      label: "Check-in",
-                      value: summary.firstIn
-                        ? clockIST(summary.firstIn)
-                        : autoDay && auto.started
-                        ? clockIST(auto.from)
-                        : "Not yet",
-                    },
-                    {
-                      label: "Check-out",
-                      value: dayDone ? clockIST(summary.lastOut!) : autoDay && auto.ended ? clockIST(auto.to) : "Not yet",
-                    },
-                    { label: "Where", value: summary.firstIn ? where : autoDay ? "Auto" : "Not yet" },
-                  ]}
-                />
-              </View>
+              ) : (
+                <>
+                  <View style={styles.timeRow}>
+                    <LiveTimer
+                      baseMs={shownMs}
+                      baseAt={now}
+                      running={running}
+                      style={[styles.bigTime, { color: t.text }]}
+                    />
+                    <Text style={[styles.of, { color: t.textTertiary }]} numberOfLines={1}>
+                      {shift || (settingsLoaded ? "Shift not set" : "")}
+                    </Text>
+                  </View>
+                  <Text style={[styles.line, { color: t.textSecondary }]} numberOfLines={1}>
+                    {progress}
+                  </Text>
+                  <ShiftBar
+                    height={6}
+                    fraction={shiftMin > 0 ? shownMs / 60000 / shiftMin : 0}
+                    color={running || dayDone || autoDay ? t.success : t.primary}
+                    elapsed={elapsed}
+                  />
+                  <View style={styles.stats}>
+                    <StatRow
+                      items={[
+                        {
+                          label: "Check-in",
+                          value: summary.firstIn
+                            ? clockIST(summary.firstIn)
+                            : autoDay && auto.started
+                            ? clockIST(auto.from)
+                            : "Not yet",
+                        },
+                        {
+                          label: "Check-out",
+                          value: dayDone
+                            ? clockIST(summary.lastOut!)
+                            : autoDay && auto.ended
+                            ? clockIST(auto.to)
+                            : "Not yet",
+                        },
+                        { label: "Where", value: summary.firstIn ? where : autoDay ? "Auto" : "Not yet" },
+                      ]}
+                    />
+                  </View>
+                </>
+              )}
               {summary.firstIn ? <DayTimelineBar timeline={timeline} /> : null}
               {dayDone ? (
                 <DayDone
@@ -273,7 +296,9 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
                   icon="approvals"
                   title="Approvals"
                   subtitle={notices.pending ? "Waiting for your decision" : "Nothing waiting"}
-                  trailing={notices.pending ? <Tag label={String(notices.pending)} tone="warning" pill /> : undefined}
+                  trailing={
+                    notices.pending ? <Tag label={String(notices.pending)} tone="warning" pill /> : undefined
+                  }
                   onPress={() => navigation.navigate("AttendanceApprovals")}
                 />
               ) : null}
@@ -310,7 +335,13 @@ const styles = StyleSheet.create({
   title: { flex: 1, fontFamily: font.medium, fontSize: 20, lineHeight: 26 },
   body: { paddingHorizontal: gutter, gap: spacing.md },
   timeRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
-  bigTime: { fontFamily: font.semibold, fontSize: 36, lineHeight: 44, letterSpacing: -0.5, fontVariant: ["lining-nums"] },
+  bigTime: {
+    fontFamily: font.semibold,
+    fontSize: 36,
+    lineHeight: 44,
+    letterSpacing: -0.5,
+    fontVariant: ["lining-nums"],
+  },
   of: { flex: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 19 },
   line: { fontFamily: font.regular, fontSize: 15, lineHeight: 20, marginTop: -8 },
   // StatRow carries its own 16 gutter and space below.

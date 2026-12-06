@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { useIsDark, useTheme } from "@/store/ThemeContext"
 import type { Colors } from "@/theme/theme"

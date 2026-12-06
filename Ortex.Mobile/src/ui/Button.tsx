@@ -1,12 +1,7 @@
+import { titleCase } from "@/lib/titleCase"
 import React from "react"
-import {
-  ActivityIndicator,
-  StyleSheet,
-  Text,
-  View,
-  type StyleProp,
-  type ViewStyle,
-} from "react-native"
+import { ActivityIndicator, StyleSheet, Text, type StyleProp, type ViewStyle } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
@@ -171,7 +166,7 @@ export default function Button({
             </View>
           ) : null}
           <Text numberOfLines={1} style={[textStyle, { color: tone.fg }]}>
-            {label}
+            {titleCase(label)}
           </Text>
           {trailingIcon ? (
             <View style={{ marginLeft: spacing.sm }}>

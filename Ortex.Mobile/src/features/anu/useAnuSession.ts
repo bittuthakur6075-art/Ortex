@@ -124,7 +124,8 @@ async function mintToken(): Promise<string> {
 
 type ToolOutcome = { response: Record<string, unknown>; cards?: SurfacedCard[]; stats?: Stat[] }
 
-const firstNameOf = (profile: Profile | null) => (profile?.name || "").trim().split(/\s+/)[0] || "The team member"
+const firstNameOf = (profile: Profile | null) =>
+  (profile?.name || "").trim().split(/\s+/)[0] || "The team member"
 
 export function useAnuSession(profile: Profile | null) {
   const webRef = React.useRef<WebViewHandle>(null)
@@ -179,7 +180,10 @@ export function useAnuSession(profile: Profile | null) {
     partialRef.current = p
     setPartialState(p)
   }
-  const push = React.useCallback((turn: TurnInput) => setTurns((prev) => appendTurn(prev, turn, Date.now())), [])
+  const push = React.useCallback(
+    (turn: TurnInput) => setTurns((prev) => appendTurn(prev, turn, Date.now())),
+    [],
+  )
 
   // The call clock.
   React.useEffect(() => {
@@ -199,7 +203,12 @@ export function useAnuSession(profile: Profile | null) {
   // A call never carries on in the background: leaving the app hangs up.
   React.useEffect(() => {
     const sub = AppState.addEventListener("change", (next) => {
-      if (next === "background" && !askingMic.current && (statusRef.current === "live" || statusRef.current === "connecting")) hangUp()
+      if (
+        next === "background" &&
+        !askingMic.current &&
+        (statusRef.current === "live" || statusRef.current === "connecting")
+      )
+        hangUp()
     })
     return () => sub.remove()
   }, [hangUp])
@@ -227,9 +236,13 @@ export function useAnuSession(profile: Profile | null) {
    * `fromTap` is true only from the on-screen Confirm: a write never runs on the
    * model's say-so. A read served from the cache marks the result `stale`.
    */
-  const runTool = async (name: string, args: Record<string, unknown>, fromTap = false): Promise<ToolOutcome> => {
+  const runTool = async (
+    name: string,
+    args: Record<string, unknown>,
+    fromTap = false,
+  ): Promise<ToolOutcome> => {
     let stale = false
-    const rows = async <T,>(collection: Collection): Promise<T[]> => {
+    const rows = async <T>(collection: Collection): Promise<T[]> => {
       const r = await read<T>(collection)
       stale ||= r.stale
       return r.items
@@ -248,7 +261,8 @@ export function useAnuSession(profile: Profile | null) {
     const now = Date.now()
     switch (name) {
       case "get_briefing": {
-        if (!access.enquiries && !access.voice && !access.quotations) return { response: denied("Leads and quotations") }
+        if (!access.enquiries && !access.voice && !access.quotations)
+          return { response: denied("Leads and quotations") }
         const [enquiries, quotations] = await Promise.all([
           access.enquiries || access.voice ? rows<EnquiryRow>("enquiries") : Promise.resolve([]),
           access.quotations ? rows<QuotationRow>("quotations") : Promise.resolve([]),
@@ -276,7 +290,11 @@ export function useAnuSession(profile: Profile | null) {
         if (!access.enquiries && !access.voice) return { response: denied("Enquiries") }
         const out = findEnquiries(
           await rows<EnquiryRow>("enquiries"),
-          { query: args.query as string, status: args.status as string, days: Number(args.days) || undefined },
+          {
+            query: args.query as string,
+            status: args.status as string,
+            days: Number(args.days) || undefined,
+          },
           access,
           now,
         )
@@ -284,13 +302,19 @@ export function useAnuSession(profile: Profile | null) {
       }
       case "find_quotations": {
         if (!access.quotations) return { response: denied("Quotations") }
-        const out = findQuotations(await rows<QuotationRow>("quotations"), { query: args.query as string, status: args.status as string })
+        const out = findQuotations(await rows<QuotationRow>("quotations"), {
+          query: args.query as string,
+          status: args.status as string,
+        })
         return { response: { ok: true, ...out }, cards: surface(out.results) }
       }
       case "get_quotation": {
         if (!access.quotations) return { response: denied("Quotations") }
         const q = (await rows<QuotationRow>("quotations")).find((x) => x.id === args.id)
-        if (!q) return { response: { ok: false, error: "No quotation with that id. Search again with find_quotations." } }
+        if (!q)
+          return {
+            response: { ok: false, error: "No quotation with that id. Search again with find_quotations." },
+          }
         const detail = quotationDetail(q)
         return { response: { ok: true, ...detail }, cards: surface(detail) }
       }
@@ -310,7 +334,8 @@ export function useAnuSession(profile: Profile | null) {
       }
       case "set_enquiry_status": {
         const kind = String(args.kind)
-        if (kind === "voice_call" ? !access.voice : !access.enquiries) return { response: denied(kind === "voice_call" ? "Voice calls" : "Enquiries") }
+        if (kind === "voice_call" ? !access.voice : !access.enquiries)
+          return { response: denied(kind === "voice_call" ? "Voice calls" : "Enquiries") }
         const statusId = String(args.status)
         const label = ENQUIRY_STATUS.find((s) => s.id === statusId)?.label
         if (!label) return { response: { ok: false, error: "Unknown status." } }
@@ -330,17 +355,28 @@ export function useAnuSession(profile: Profile | null) {
           kind === "voice_call"
             ? (voiceCallsFrom(enquiries).find((c) => c.id === args.id)?.rows || []).map((r) => r.id)
             : enquiries.some((e) => e.id === args.id && e.source !== VOICE_SOURCE)
-              ? [String(args.id)]
-              : []
-        if (!ids.length) return { response: { ok: false, error: "That record was not found. Search again first." } }
+            ? [String(args.id)]
+            : []
+        if (!ids.length)
+          return { response: { ok: false, error: "That record was not found. Search again first." } }
         try {
           // A folded Anu call is several rows; its status is all of them, as on its page.
           await Promise.all(ids.map((rowId) => repo.update("enquiries", rowId, { status: statusId })))
           void loadCollection("enquiries")
           const record = known.current.get(`${kind}:${args.id}`)
-          return { response: { ok: true, saved: `Status is now ${label}.` }, cards: record ? [{ ...record, subtitle: label }] : [] }
+          return {
+            response: { ok: true, saved: `Status is now ${label}.` },
+            cards: record ? [{ ...record, subtitle: label }] : [],
+          }
         } catch (e) {
-          return { response: { ok: false, error: `The change was not saved: ${(e as Error)?.message || "unknown error"}. Tell them it did not go through.` } }
+          return {
+            response: {
+              ok: false,
+              error: `The change was not saved: ${
+                (e as Error)?.message || "unknown error"
+              }. Tell them it did not go through.`,
+            },
+          }
         }
       }
       case "start_quotation": {
@@ -361,7 +397,8 @@ export function useAnuSession(profile: Profile | null) {
           access.products ? rows<ProductRow>("products") : Promise.resolve([] as ProductRow[]),
         ])
         const byId = customers.find((c) => c.id === args.customer_id)
-        const byName = !byId && args.customer_name ? findCustomers(customers, [], String(args.customer_name))[0] : null
+        const byName =
+          !byId && args.customer_name ? findCustomers(customers, [], String(args.customer_name))[0] : null
         const picked = byId || (byName ? customers.find((c) => c.id === byName.id) : null)
         const customer = picked
           ? newCustomer({
@@ -374,18 +411,29 @@ export function useAnuSession(profile: Profile | null) {
               address: picked.address,
             })
           : newCustomer({ name: String(args.customer_name || "") })
-        const { lines, unmatched } = draftLines(products, (args.items as { product: string; quantity?: string }[]) || [])
+        const { lines, unmatched } = draftLines(
+          products,
+          (args.items as { product: string; quantity?: string }[]) || [],
+        )
         // The picked customer's company, else the one being worked in.
-        const companyId = (picked as { companyId?: string } | null)?.companyId || companyNow().defaultCompany || undefined
-        setPending({ name: "QuotationEditor", params: { prefill: { customer, lines, notes: "", companyId } } })
+        const companyId =
+          (picked as { companyId?: string } | null)?.companyId || companyNow().defaultCompany || undefined
+        setPending({
+          name: "QuotationEditor",
+          params: { prefill: { customer, lines, notes: "", companyId } },
+        })
         return {
           response: {
-          ok: true,
-          opening: "a draft quotation",
-          customer: picked ? "matched to the saved customer" : "not a saved customer, entered by name",
-          lines: lines.length,
-          unpriced_items: unmatched.length ? unmatched : undefined,
-          next: `Tell them the draft is opening for them to check${unmatched.length ? `, and that ${unmatched.join(", ")} had no catalogue price so they must add the rate` : ""}. Then call end_call.`,
+            ok: true,
+            opening: "a draft quotation",
+            customer: picked ? "matched to the saved customer" : "not a saved customer, entered by name",
+            lines: lines.length,
+            unpriced_items: unmatched.length ? unmatched : undefined,
+            next: `Tell them the draft is opening for them to check${
+              unmatched.length
+                ? `, and that ${unmatched.join(", ")} had no catalogue price so they must add the rate`
+                : ""
+            }. Then call end_call.`,
           },
         }
       }
@@ -463,7 +511,8 @@ export function useAnuSession(profile: Profile | null) {
         setSpeaking(!!m.speaking)
         if (m.speaking) setThinking(false)
         // The goodbye has finished playing: now it is safe to hang up.
-        if (!m.speaking && endWanted.current) setTimeout(() => endWanted.current && !speakingRef.current && hangUp(), 400)
+        if (!m.speaking && endWanted.current)
+          setTimeout(() => endWanted.current && !speakingRef.current && hangUp(), 400)
         return
       case "caption": {
         const role = m.role as "user" | "anu"
@@ -483,7 +532,11 @@ export function useAnuSession(profile: Profile | null) {
         const args = (m.args as Record<string, unknown>) || {}
         setThinking(true)
         void runTool(name, args)
-          .catch((e): ToolOutcome => ({ response: { ok: false, error: `Lookup failed: ${(e as Error)?.message || "unknown error"}` } }))
+          .catch(
+            (e): ToolOutcome => ({
+              response: { ok: false, error: `Lookup failed: ${(e as Error)?.message || "unknown error"}` },
+            }),
+          )
           .then(({ response, cards, stats }) => {
             const label = activityLabel(name, args)
             if (label) {
@@ -569,8 +622,11 @@ export function useAnuSession(profile: Profile | null) {
             model: LIVE_MODEL,
             generationConfig: {
               responseModalities: ["AUDIO"],
-              // hi-IN, as on the website: the voice that carries Hinglish naturally.
-              speechConfig: { languageCode: "hi-IN", voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } } },
+              // hi-IN, as on the website: it also speaks Indian English well.
+              speechConfig: {
+                languageCode: "hi-IN",
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } },
+              },
             },
             systemInstruction: { parts: [{ text: staffInstruction(profile, new Date(), companyNote()) }] },
             tools: ANU_TOOLS,

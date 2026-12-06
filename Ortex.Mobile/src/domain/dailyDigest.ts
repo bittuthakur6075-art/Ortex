@@ -162,7 +162,7 @@ export function dailyInsight({
   if (seesLeads) {
     parts.push(
       leads.length
-        ? `${plural(leads.length, "new lead")}${voice && web ? ` (${web} website, ${voice} Orty)` : voice ? " from Orty" : ""}`
+        ? `${plural(leads.length, "new lead")}${voice && web ? ` (${web} website, ${voice} Alisha)` : voice ? " from Alisha" : ""}`
         : "no new leads",
     )
   }

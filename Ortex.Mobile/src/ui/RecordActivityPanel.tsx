@@ -7,7 +7,7 @@ import { actorOf, useRecordHistory } from "@/hooks/useRecordHistory"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import Avatar from "@/ui/Avatar"
+import { RowRule } from "@/ui/ListRow"
 import Panel from "@/ui/Panel"
 
 /**
@@ -62,7 +62,21 @@ const FIELD_LABELS: Record<string, string> = {
   validUntil: "Valid until",
 }
 
-const MONEY_KEYS = new Set(["amount", "balance", "cost", "costPrice", "basePrice", "discount", "price", "rate", "total", "subtotal"])
+// Bookkeeping fields the app writes by itself: nothing a person decided.
+const HIDDEN_KEYS = new Set(["statusAt", "updatedAt", "modifiedAt", "call"])
+
+const MONEY_KEYS = new Set([
+  "amount",
+  "balance",
+  "cost",
+  "costPrice",
+  "basePrice",
+  "discount",
+  "price",
+  "rate",
+  "total",
+  "subtotal",
+])
 
 function labelFor(key: string): string {
   if (FIELD_LABELS[key]) return FIELD_LABELS[key]
@@ -84,9 +98,15 @@ function valueText(key: string, value: unknown): string {
     const name = (v.name || v.company || v.title) as string | undefined
     return name ? String(name) : "details"
   }
-  const s = String(value)
+  const s = key === "status" ? String(value).charAt(0).toUpperCase() + String(value).slice(1) : String(value)
   if (s === "…") return "(too long to record)"
   return s.length > 80 ? `${s.slice(0, 80)}…` : s
+}
+
+/** The stamp, and how long ago only while that reads as a duration (an old date would repeat itself). */
+function agoText(ts: string | undefined): string {
+  const rel = relativeTime(ts)
+  return /ago|now/.test(rel) ? `${formatDateTime(ts)} · ${rel}` : formatDateTime(ts)
 }
 
 const ACTION_VERB: Record<HistoryEntry["action"], string> = {
@@ -95,54 +115,53 @@ const ACTION_VERB: Record<HistoryEntry["action"], string> = {
   delete: "Deleted",
 }
 
-function Person({ name, avatarUrl, known }: { name: string; avatarUrl: string; known: boolean }) {
+/** One line: a plain name, dimmed when the actor is not a known person. */
+function Who({ name, known }: { name: string; known: boolean }) {
   const t = useTheme()
   return (
-    <View style={styles.person}>
-      <Avatar name={name} uri={avatarUrl || undefined} size={28} />
-      <Text style={[styles.personName, { color: known ? t.text : t.textTertiary, fontFamily: known ? font.medium : font.regular }]}>
-        {name}
-      </Text>
-    </View>
+    <Text style={{ color: known ? t.text : t.textTertiary, fontFamily: known ? font.medium : font.regular }}>
+      {name}
+    </Text>
   )
 }
 
-function Entry({ entry, directory, isLast }: { entry: HistoryEntry; directory: StaffDirectory; isLast: boolean }) {
+/** The changed fields a person can see: bookkeeping keys and no-op rewrites left out. */
+function visibleKeys(entry: HistoryEntry): string[] {
+  if (entry.action !== "update") return []
+  return Object.keys(entry.changes || {}).filter(
+    (k) => !HIDDEN_KEYS.has(k) && valueText(k, entry.changes[k]?.from) !== valueText(k, entry.changes[k]?.to),
+  )
+}
+
+function Entry({ entry, directory }: { entry: HistoryEntry; directory: StaffDirectory }) {
   const t = useTheme()
   // A null actor inside a history entry is not a gap: it is the service role,
   // which has no auth.uid() — the website's own lead insert, the telecaller
   // sweep, the Tally connector.
   const actor = actorOf(entry.actor, directory, "Automation")
-  const keys = entry.action === "update" ? Object.keys(entry.changes || {}) : []
+  // A field whose before and after print the same ("details" to "details", a
+  // name rewritten as itself) changed nothing a person can see: leave it out.
+  const keys = visibleKeys(entry)
 
   return (
     <View style={styles.entry}>
-      <View style={styles.rail}>
-        <View style={[styles.dot, { backgroundColor: t.textTertiary }]} />
-        {/* The rail joins this entry to the next, so the last one has none. */}
-        {!isLast && <View style={[styles.line, { backgroundColor: t.border }]} />}
-      </View>
-
-      <View style={styles.entryBody}>
-        <View style={styles.entryHead}>
-          <Text style={[styles.verb, { color: t.text }]}>{ACTION_VERB[entry.action] || entry.action}</Text>
-          <Text style={[styles.by, { color: t.textTertiary }]}>by</Text>
-          <Person name={actor.name} avatarUrl={actor.avatarUrl} known={actor.known} />
-        </View>
-        <Text style={[styles.when, { color: t.textTertiary }]}>
-          {formatDateTime(entry.at)} · {relativeTime(entry.at)}
+      <Text style={[textVariants.body, { color: t.textSecondary }]}>
+        <Text style={{ fontFamily: font.semibold, color: t.text }}>
+          {ACTION_VERB[entry.action] || entry.action}
         </Text>
-
-        {keys.map((k) => (
-          <Text key={k} style={[styles.change, { color: t.textSecondary }]}>
-            <Text style={{ fontFamily: font.medium, color: t.text }}>{labelFor(k)}</Text>
-            {"  "}
-            <Text style={styles.strike}>{valueText(k, entry.changes[k]?.from)}</Text>
-            {" → "}
-            <Text style={{ color: t.text }}>{valueText(k, entry.changes[k]?.to)}</Text>
-          </Text>
-        ))}
-      </View>
+        {" by "}
+        <Who name={actor.name} known={actor.known} />
+      </Text>
+      <Text style={[textVariants.small, { color: t.textTertiary }]}>{agoText(entry.at)}</Text>
+      {keys.map((k) => (
+        <Text key={k} style={[textVariants.small, { color: t.textSecondary }]}>
+          <Text style={{ fontFamily: font.medium, color: t.text }}>{labelFor(k)}</Text>
+          {"  "}
+          <Text style={styles.strike}>{valueText(k, entry.changes[k]?.from)}</Text>
+          {" → "}
+          <Text style={{ color: t.text }}>{valueText(k, entry.changes[k]?.to)}</Text>
+        </Text>
+      ))}
     </View>
   )
 }
@@ -156,7 +175,13 @@ export default function RecordActivityPanel({
   bare = false,
 }: {
   collection: Collection
-  record: { id?: string; createdAt?: string; updatedAt?: string; createdBy?: string | null; updatedBy?: string | null } | null
+  record: {
+    id?: string
+    createdAt?: string
+    updatedAt?: string
+    createdBy?: string | null
+    updatedBy?: string | null
+  } | null
   title?: string
   /**
    * Drop the Panel shell for a screen that owns its own section rhythm — the
@@ -186,53 +211,62 @@ export default function RecordActivityPanel({
   const useLog = !!lastLogged && (!rowEdited || lastLogged.at > (record.updatedAt ?? ""))
   const edited = rowEdited || !!lastLogged
   const editedAt = useLog ? lastLogged!.at : record.updatedAt
-  const editor = actorOf(useLog ? lastLogged!.actor : record.updatedBy, directory, useLog ? "Automation" : "Not recorded")
-  const visible = expanded ? entries : entries.slice(0, INITIAL_VISIBLE)
+  const editor = actorOf(
+    useLog ? lastLogged!.actor : record.updatedBy,
+    directory,
+    useLog ? "Automation" : "Not recorded",
+  )
+  // An edit that changed nothing visible (the website re-saving a lead) is not
+  // history anyone can act on, so it is not listed.
+  const shown = entries.filter((e) => e.action !== "update" || visibleKeys(e).length > 0)
+  const visible = expanded ? shown : shown.slice(0, INITIAL_VISIBLE)
 
   const body = (
     <>
-      <View style={styles.facts}>
-        <View style={styles.fact}>
-          <Text style={[styles.factLabel, { color: t.textTertiary }]}>CREATED</Text>
-          <Person name={creator.name} avatarUrl={creator.avatarUrl} known={creator.known} />
-          {!!record.createdAt && (
-            <Text style={[styles.factWhen, { color: t.textTertiary }]}>{formatDateTime(record.createdAt)}</Text>
-          )}
-        </View>
-        <View style={styles.fact}>
-          <Text style={[styles.factLabel, { color: t.textTertiary }]}>LAST MODIFIED</Text>
-          {edited ? (
-            <>
-              <Person name={editor.name} avatarUrl={editor.avatarUrl} known={editor.known} />
-              <Text style={[styles.factWhen, { color: t.textTertiary }]}>
-                {formatDateTime(editedAt)} · {relativeTime(editedAt)}
-              </Text>
-            </>
-          ) : (
-            <Text style={[styles.factWhen, { color: t.textSecondary }]}>Never edited since it was created</Text>
-          )}
-        </View>
-      </View>
-
       {loading ? (
-        <Text style={[styles.note, { color: t.textTertiary }]}>Loading history…</Text>
+        <Text style={[textVariants.small, { color: t.textTertiary }]}>Loading history…</Text>
       ) : entries.length === 0 ? (
-        // Two different nothings, and the difference matters: a record made
-        // before the audit trail existed has no history and never will, which
-        // is not the same as one nobody has touched.
-        <Text style={[styles.note, { color: t.textTertiary }]}>
-          No change history. Records created before the audit trail was switched on carry none, and it cannot be
-          reconstructed. Every edit from now on is logged here.
-        </Text>
+        // A record made before the audit trail existed has no log and never
+        // will, so say who made it and who last touched it from the row itself.
+        <View style={styles.entries}>
+          <View style={styles.entry}>
+            <Text style={[textVariants.body, { color: t.textSecondary }]}>
+              <Text style={{ fontFamily: font.semibold, color: t.text }}>Created</Text>
+              {" by "}
+              <Who name={creator.name} known={creator.known} />
+            </Text>
+            {!!record.createdAt && (
+              <Text style={[textVariants.small, { color: t.textTertiary }]}>
+                {formatDateTime(record.createdAt)}
+              </Text>
+            )}
+          </View>
+          {edited && (
+            <>
+              <RowRule inset={0} />
+              <View style={styles.entry}>
+                <Text style={[textVariants.body, { color: t.textSecondary }]}>
+                  <Text style={{ fontFamily: font.semibold, color: t.text }}>Edited</Text>
+                  {" by "}
+                  <Who name={editor.name} known={editor.known} />
+                </Text>
+                <Text style={[textVariants.small, { color: t.textTertiary }]}>{agoText(editedAt)}</Text>
+              </View>
+            </>
+          )}
+        </View>
       ) : (
-        <View style={styles.timeline}>
+        <View style={styles.entries}>
           {visible.map((e, i) => (
-            <Entry key={e.id} entry={e} directory={directory} isLast={i === visible.length - 1} />
+            <React.Fragment key={e.id}>
+              {i > 0 && <RowRule inset={0} />}
+              <Entry entry={e} directory={directory} />
+            </React.Fragment>
           ))}
-          {entries.length > INITIAL_VISIBLE && (
+          {shown.length > INITIAL_VISIBLE && (
             <Pressable onPress={() => setExpanded((v) => !v)} hitSlop={8}>
               <Text style={[styles.more, { color: t.primary }]}>
-                {expanded ? "Show less" : `Show all ${entries.length} changes`}
+                {expanded ? "Show less" : `Show all ${shown.length} changes`}
               </Text>
             </Pressable>
           )}
@@ -251,26 +285,9 @@ export default function RecordActivityPanel({
 }
 
 const styles = StyleSheet.create({
-  bare: { paddingHorizontal: gutter, paddingTop: spacing.md },
-  facts: { gap: spacing.md, paddingBottom: spacing.md },
-  fact: { gap: spacing.xs },
-  factLabel: { ...textVariants.fieldLabel },
-  factWhen: { ...textVariants.caption },
-  person: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  personName: { fontSize: 14, lineHeight: 20 },
-  note: { ...textVariants.caption, lineHeight: 18 },
-  timeline: { gap: 0 },
-  entry: { flexDirection: "row", gap: spacing.sm },
-  rail: { width: 8, alignItems: "center", paddingTop: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  line: { width: 1, flex: 1, marginTop: 2 },
-  entryBody: { flex: 1, paddingBottom: spacing.md, gap: 2 },
-  entryHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm, flexWrap: "wrap" },
-  verb: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
-  by: { ...textVariants.caption },
-  when: { ...textVariants.caption },
-  change: { fontSize: 13, lineHeight: 19, fontFamily: font.regular },
+  bare: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
+  entries: { gap: 0 },
+  entry: { paddingVertical: 12, gap: 2 },
   strike: { textDecorationLine: "line-through" },
   more: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, paddingTop: spacing.xs },
 })
-

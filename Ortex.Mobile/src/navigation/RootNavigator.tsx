@@ -1,8 +1,5 @@
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native"
-import {
-  createNativeStackNavigator,
-  type NativeStackNavigationOptions,
-} from "@react-navigation/native-stack"
+import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import React from "react"
 import { Modal } from "react-native"
 
@@ -39,6 +36,7 @@ import { NotificationEngine } from "@/features/notifications/useNotificationEngi
 import GlobalSearchScreen from "@/features/search/GlobalSearchScreen"
 import AnuScreen from "@/features/anu/AnuScreen"
 import { ChatNotifier } from "@/features/chat/ChatNotifier"
+import { PresenceTracker } from "@/features/chat/PresenceTracker"
 import ChatScreen from "@/features/chat/ChatScreen"
 import ChatThreadScreen from "@/features/chat/ChatThreadScreen"
 import AttendanceApprovalsScreen from "@/features/attendance/AttendanceApprovalsScreen"
@@ -75,23 +73,19 @@ import { useIsDark, useTheme } from "@/store/ThemeContext"
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
 
-/** The Profile hub's inner pages: a near-full bottom sheet with a grabber. */
-const SHEET: NativeStackNavigationOptions = {
-  presentation: "formSheet",
-  sheetAllowedDetents: [0.94],
-  sheetCornerRadius: 28,
-  sheetGrabberVisible: true,
-  // A sheet slides up; the stack's shared parallax push would fight it.
-  animation: "slide_from_bottom",
-}
-
 export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const t = useTheme()
   const isDark = useIsDark()
   const { session, profile, profileError, ready, biometricEnabled, biometricReady } = useAuth()
   // Both readiness flags: the lock arms once, and arming it before the stored
   // preference has been read would arm it as "off" on every launch.
-  const { locked, prompting, error: lockError, method: lockMethod, unlock } = useAppLock(biometricEnabled && !!session, ready && biometricReady)
+  const {
+    locked,
+    prompting,
+    error: lockError,
+    method: lockMethod,
+    unlock,
+  } = useAppLock(biometricEnabled && !!session, ready && biometricReady)
 
   const navTheme = {
     ...(isDark ? DarkTheme : DefaultTheme),
@@ -120,7 +114,12 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     <>
       {renderApp()}
       <Modal visible={locked} animationType="none" statusBarTranslucent onRequestClose={() => {}}>
-        <LockScreen prompting={prompting} error={lockError} method={lockMethod} onUnlock={() => void unlock()} />
+        <LockScreen
+          prompting={prompting}
+          error={lockError}
+          method={lockMethod}
+          onUnlock={() => void unlock()}
+        />
       </Modal>
     </>
   )
@@ -131,7 +130,11 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     // now would briefly show a tabless shell. If it FAILED to arrive and there is
     // no saved copy either, say so rather than spin forever.
     if (!profile) {
-      return profileError ? <AccountUnavailableView reason="offline" /> : <SplashView message="Loading your account" />
+      return profileError ? (
+        <AccountUnavailableView reason="offline" />
+      ) : (
+        <SplashView message="Loading your account" />
+      )
     }
     // An Admin chose this person's password (0088): they pick their own first.
     if (profile.must_change_password) return <ChoosePasswordScreen />
@@ -153,6 +156,7 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <PayslipAlerts />
         {/* Team chat messages to the shade, the moment they arrive (renders nothing). */}
         <ChatNotifier />
+        <PresenceTracker />
         <Stack.Navigator
           screenOptions={{
             headerShown: false,
@@ -184,35 +188,33 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="WorkDetail" component={WorkDetailScreen} />
           <Stack.Screen name="WorkEditor" component={WorkEditorScreen} />
           <Stack.Screen name="Notifications" component={NotificationsScreen} />
-          <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} options={SHEET} />
+          <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
           <Stack.Screen name="Search" component={GlobalSearchScreen} />
           {/* Anu takes the whole screen and rises from the bottom, like a call. */}
           <Stack.Screen
             name="Alisha"
             component={AnuScreen}
-            options={{ presentation: "fullScreenModal", animation: "slide_from_bottom", gestureEnabled: false }}
+            options={{
+              presentation: "fullScreenModal",
+              animation: "slide_from_bottom",
+              gestureEnabled: false,
+            }}
           />
           <Stack.Screen name="Insights" component={InsightsScreen} />
           <Stack.Screen name="Profile" component={ProfileScreen} />
-          {/* The Profile hub's inner pages come up as SHEETS, not pushes. Each is a
-              short errand off a settings menu — read a fact, flip a switch, sign a
-              password change — and a sheet says "you are still on Profile, this
-              closes" where a full push says "you have gone somewhere". `formSheet`
-              is a real bottom sheet on Android too since react-native-screens 4;
-              the grabber and the near-full detent come from there, not from a
-              hand-rolled panel. */}
-          <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} options={SHEET} />
+          {/* Pushed pages: anything with its own header, a list, a form or text you read down. Bottom sheets are only for short single-task pickers and confirmations (photo, edit one field, invite, reset password, company). */}
+          <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} />
           {/* Team and a user's page are the exception: a searchable roster and a
               record with a timeline are places you work in, not errands, so they
               are full-screen pushes. */}
           <Stack.Screen name="Team" component={TeamScreen} />
           <Stack.Screen name="UserDetail" component={UserDetailScreen} />
-          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} options={SHEET} />
-          <Stack.Screen name="LoginSessions" component={LoginSessionsScreen} options={SHEET} />
+          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+          <Stack.Screen name="LoginSessions" component={LoginSessionsScreen} />
           {/* A full page, not a sheet: three long text fields and a keyboard need
               the whole screen. */}
           <Stack.Screen name="QuotationDefaults" component={QuotationDefaultsScreen} />
-          <Stack.Screen name="Legal" component={LegalScreen} options={SHEET} />
+          <Stack.Screen name="Legal" component={LegalScreen} />
           {/* A page you read down, several releases long: a push, not a sheet. */}
           <Stack.Screen name="WhatsNew" component={WhatsNewScreen} />
           {/* Attendance. Clocking in rises from the bottom and takes the whole
@@ -242,7 +244,11 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen
             name="AttendanceClock"
             component={AttendanceClockScreen}
-            options={{ presentation: "fullScreenModal", animation: "slide_from_bottom", gestureEnabled: false }}
+            options={{
+              presentation: "fullScreenModal",
+              animation: "slide_from_bottom",
+              gestureEnabled: false,
+            }}
           />
         </Stack.Navigator>
       </NavigationContainer>

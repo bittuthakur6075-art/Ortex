@@ -1,12 +1,16 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
-import { ENQUIRY_STATUS } from "@/domain/schema"
+import { formatCurrency, formatDateTime } from "@/domain/format"
+import { dayMonth } from "@/domain/leads"
+import { followUpDue } from "@/domain/lists"
+import { ENQUIRY_STATUS, QUOTATION_STATUS, type Quotation } from "@/domain/schema"
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
-import { Icon } from "@/ui"
+import { Icon, OptionSheet, RowRule, StatusBadge } from "@/ui"
 import ActionButton, { type ActionTone } from "@/ui/ActionButton"
 import { SquircleBackground } from "@/ui/Squircle"
 import type { IconName } from "@/ui/Icon"
@@ -28,7 +32,18 @@ export type AdvisoryTone = "danger" | "warning" | "info" | "success"
  * support before any sales follow-up" tells you what to do about it, which is
  * the difference between a flag and advice.
  */
-export function Advisory({ tone, icon, children }: { tone: AdvisoryTone; icon: IconName; children: string }) {
+export function Advisory({
+  tone,
+  icon,
+  children,
+  flush,
+}: {
+  tone: AdvisoryTone
+  icon: IconName
+  children: string
+  /** Inside a padded panel, which already carries the gutter. */
+  flush?: boolean
+}) {
   const t = useTheme()
   const fills: Record<AdvisoryTone, string> = {
     danger: t.dangerBg,
@@ -45,7 +60,7 @@ export function Advisory({ tone, icon, children }: { tone: AdvisoryTone; icon: I
     success: t.successText,
   }
   return (
-    <View style={styles.advisory}>
+    <View style={[styles.advisory, flush && styles.advisoryFlush]}>
       <SquircleBackground fill={fills[tone]} radius={radius.card} />
       <Icon name={icon} size={18} color={inks[tone]} variant="Bulk" />
       <Text style={[textVariants.small, styles.advisoryText, { color: inks[tone] }]}>{children}</Text>
@@ -54,12 +69,12 @@ export function Advisory({ tone, icon, children }: { tone: AdvisoryTone; icon: I
 }
 
 /**
- * The pipeline as one row of taps, ported from the console's
- * `EnquiryStatusStepper`: new → contacted → qualified → quoted, then won or
- * lost. Every step writes straight back, so moving a lead along is a tap rather
- * than a form.
+ * Where this lead is in the pipeline, as ONE dropdown pill in the status's own
+ * colour with a chevron: new, contacted, qualified, quoted, won or lost. Tapping
+ * it opens the list and the pick writes straight back, so moving a lead along is
+ * two taps rather than a form. Ported from the console's EnquiryStatusStepper.
  */
-export function StatusStepper({
+export function StatusPill({
   status,
   onChange,
   disabled,
@@ -69,38 +84,41 @@ export function StatusStepper({
   disabled?: boolean
 }) {
   const t = useTheme()
-  const currentIndex = ENQUIRY_STATUS.findIndex((s) => s.id === status)
-  const closed = status === "won" || status === "lost"
-
+  const [open, setOpen] = React.useState(false)
+  const current = ENQUIRY_STATUS.find((x) => x.id === status) ?? ENQUIRY_STATUS[0]
+  const { fg, bg } = t.tones[current.tone]
   return (
-    <View style={styles.stepper} accessibilityRole="tablist">
-      {ENQUIRY_STATUS.map((s, i) => {
-        const active = s.id === status
-        // "lost" never counts as progress towards "won", so only mark earlier
-        // steps done while the lead is still on the happy path.
-        const done = !active && currentIndex > i && !(closed && s.id === "won")
-        const bg = active ? t.primary : done ? t.successBg : t.surfaceInset
-        const fg = active ? t.textOnPrimary : done ? t.success : t.textSecondary
-        return (
-          <Pressable
-            key={s.id}
-            disabled={disabled || active}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={`${s.label}${active ? ", current status" : ""}`}
-            hitSlop={{ top: 6, bottom: 6 }}
-            onPress={() => {
-              feedback.select()
-              onChange(s.id)
-            }}
-            style={({ pressed }) => [styles.step, { backgroundColor: bg, opacity: pressed ? 0.7 : 1 }]}
-          >
-            {done && <Icon name="tick" size={14} color={fg} variant="Bulk" />}
-            <Text style={[styles.stepLabel, { color: fg }]}>{s.label}</Text>
-          </Pressable>
-        )
-      })}
-    </View>
+    <>
+      <Pressable
+        disabled={disabled}
+        accessibilityRole="button"
+        accessibilityLabel={`Status: ${current.label}. Change status`}
+        hitSlop={{ top: 6, bottom: 6 }}
+        onPress={() => {
+          feedback.tap()
+          setOpen(true)
+        }}
+        style={({ pressed }) => [
+          styles.statusPill,
+          { backgroundColor: bg, opacity: pressed || disabled ? 0.7 : 1 },
+        ]}
+      >
+        <Text style={[styles.statusLabel, { color: fg }]}>{current.label}</Text>
+        <Icon name="down" size={16} color={fg} />
+      </Pressable>
+      <OptionSheet
+        visible={open}
+        title="Move this lead to"
+        options={ENQUIRY_STATUS.map((x) => x.label)}
+        value={current.label}
+        onClose={() => setOpen(false)}
+        onPick={(label) => {
+          setOpen(false)
+          const next = ENQUIRY_STATUS.find((x) => x.label === label)
+          if (next && next.id !== status) onChange(next.id)
+        }}
+      />
+    </>
   )
 }
 
@@ -125,6 +143,80 @@ export function QuickAction(props: {
   return <ActionButton {...props} />
 }
 
+/**
+ * When the next call is due: the one fact a salesperson needs under a lead's
+ * name that the list shows but the page did not. Nothing for a closed lead.
+ */
+export function FollowUpLine({ followUpAt, status }: { followUpAt?: string | null; status: string }) {
+  const t = useTheme()
+  if (status === "won" || status === "lost") return null
+  const due = followUpDue({ followUpAt })
+  const text =
+    due === null
+      ? "No follow-up set"
+      : due
+      ? `Follow-up overdue, ${dayMonth(followUpAt!)}`
+      : `Follow-up ${dayMonth(followUpAt!)}`
+  const ink = due ? t.warningText : t.textTertiary
+  return (
+    <View style={styles.followUp}>
+      <Icon name="clock" size={16} color={ink} variant="Bold" />
+      <Text style={[textVariants.smallStrong, { color: ink }]}>{text}</Text>
+    </View>
+  )
+}
+
+/**
+ * A list of facts or rows with a 1px rule between them, inset to the text
+ * (Uber Eats' detail rows). Falsy children are skipped, so callers keep their
+ * conditionals.
+ */
+export function FactList({
+  children,
+  inset = 36,
+  endInset = 0,
+}: {
+  children: React.ReactNode
+  inset?: number
+  /** Right margin of the rules, for a list whose rows carry their own gutter. */
+  endInset?: number
+}) {
+  const rows = React.Children.toArray(children)
+  return (
+    <>
+      {rows.map((row, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && <RowRule inset={inset} endInset={endInset} />}
+          {row}
+        </React.Fragment>
+      ))}
+    </>
+  )
+}
+
+/** A quotation already raised for this person: number and age, amount and status. */
+export function QuoteRow({ quote, onPress }: { quote: Quotation; onPress: () => void }) {
+  const t = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => [styles.quoteRow, { opacity: pressed ? 0.6 : 1 }]}
+    >
+      <View style={styles.quoteBody}>
+        <Text style={[textVariants.listTitle, { color: t.text }]}>{quote.number}</Text>
+        <Text style={[textVariants.small, { color: t.textTertiary }]}>{formatDateTime(quote.createdAt)}</Text>
+      </View>
+      <View style={styles.quoteEnd}>
+        <Text style={[textVariants.listTitle, { color: t.text }]}>
+          {formatCurrency(quote.totals?.grandTotal || 0)}
+        </Text>
+        <StatusBadge list={QUOTATION_STATUS} id={quote.status} small />
+      </View>
+    </Pressable>
+  )
+}
+
 /** An uppercase heading over a group. */
 export function GroupLabel({ children }: { children: string }) {
   const t = useTheme()
@@ -147,7 +239,7 @@ export function Fact({
   missing = "Not captured",
   important,
 }: {
-  icon: IconName
+  icon?: IconName
   label: string
   value?: string
   missing?: string
@@ -158,12 +250,12 @@ export function Fact({
   const ink = has ? t.text : important ? t.warningText : t.textTertiary
   return (
     <View style={styles.fact}>
-      <Icon name={icon} size={18} color={t.textTertiary} variant="Bulk" />
+      {!!icon && <Icon name={icon} size={20} color={t.text} variant="Linear" />}
       <View style={styles.factBody}>
-        <Text style={[textVariants.caption, { color: t.textTertiary }]}>{label}</Text>
-        <Text selectable={has} style={[textVariants.bodyStrong, { color: ink }]}>
+        <Text selectable={has} style={[styles.factValue, { color: ink }]}>
           {has ? value : missing}
         </Text>
+        <Text style={[textVariants.small, { color: t.textTertiary }]}>{label}</Text>
       </View>
     </View>
   )
@@ -194,9 +286,11 @@ export function ItemRow({
       ]}
     >
       <View style={styles.itemBody}>
-        <Text style={[textVariants.bodyStrong, { color: t.text }]}>{product}</Text>
+        <Text style={[textVariants.bodyStrong, { color: t.text, lineHeight: 20 }]}>{product}</Text>
         {!!note && (
-          <Text style={[textVariants.caption, { color: t.textTertiary, marginTop: 2 }]}>{note}</Text>
+          <Text style={[textVariants.small, { color: t.textTertiary, lineHeight: 18, marginTop: 4 }]}>
+            {note}
+          </Text>
         )}
       </View>
       <Text
@@ -220,25 +314,37 @@ const styles = StyleSheet.create({
     marginHorizontal: gutter,
     marginBottom: spacing.sm,
   },
+  advisoryFlush: { marginHorizontal: 0 },
   advisoryText: { flex: 1 },
-
-  stepper: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
-  step: {
+  quoteRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 5,
-    // 36 tall with 6 of slop above and below: a 48dp target in a wrapping row.
+    gap: 16,
+    paddingHorizontal: gutter,
+    paddingVertical: 14,
+  },
+  quoteBody: { flex: 1, minWidth: 0 },
+  quoteEnd: { alignItems: "flex-end", gap: 4 },
+  followUp: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 8 },
+
+  statusPill: {
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
     height: 36,
-    paddingHorizontal: 13,
+    paddingLeft: 14,
+    paddingRight: 10,
     borderRadius: radius.pill,
   },
-  stepLabel: { fontSize: 13, fontFamily: font.medium },
+  statusLabel: { fontFamily: font.semibold, fontSize: 14, lineHeight: 20 },
 
   groupLabel: { marginBottom: spacing.sm, marginLeft: spacing.xs },
 
-  fact: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 9 },
+  fact: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 12 },
+  factValue: { fontFamily: font.medium, fontSize: 15, lineHeight: 22 },
   factBody: { flex: 1, minWidth: 0 },
 
-  item: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 12 },
+  item: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 12 },
   itemBody: { flex: 1, minWidth: 0 },
 })

@@ -104,11 +104,23 @@ export function DayRowsSkeleton({ count = 5 }: { count?: number }) {
 
 const styles = StyleSheet.create({
   band: { height: 2 },
-  hero: { paddingHorizontal: gutter, paddingTop: gutter, paddingBottom: gutter, gap: spacing.md, alignItems: "center" },
+  hero: {
+    paddingHorizontal: gutter,
+    paddingTop: gutter,
+    paddingBottom: gutter,
+    gap: spacing.md,
+    alignItems: "center",
+  },
   chips: { flexDirection: "row", justifyContent: "space-between", alignSelf: "stretch" },
   panel: { paddingHorizontal: gutter, paddingTop: gutter, paddingBottom: gutter },
   week: { flexDirection: "row" },
   col: { flex: 1, alignItems: "center", gap: 8 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: 10 },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingVertical: 10,
+  },
 })

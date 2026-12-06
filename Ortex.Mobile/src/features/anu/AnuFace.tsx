@@ -1,12 +1,13 @@
 import React from "react"
-import { AccessibilityInfo, Animated, Easing, Image, StyleSheet, View } from "react-native"
+import { AccessibilityInfo, Animated, Easing, StyleSheet } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import type { AnuStatus } from "@/features/anu/useAnuSession"
+import OrtyDisc from "@/ui/OrtyDisc"
 import { useTheme } from "@/store/ThemeContext"
 
 /**
- * Anu's face: assets/anu.jpg, the portrait photo the owner chose (2026-09-13),
- * cropped square to the face. Inside three flat rings that answer the
+ * Orty's face: the same turning disc as Home's ask bar (`ui/OrtyDisc`), inside three flat rings that answer the
  * conversation.
  *
  * On a voice call the only proof the line is open is something reacting to
@@ -18,8 +19,6 @@ import { useTheme } from "@/store/ThemeContext"
  * design rules. Every transform and opacity runs on the native driver; the
  * levels themselves are glided there by useAnuSession.
  */
-
-const PHOTO = require("../../../assets/anu.jpg")
 
 export default function AnuFace({
   size,
@@ -50,8 +49,18 @@ export default function AnuFace({
     }
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(breath, { toValue: 1, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(breath, { toValue: 0, duration: 1400, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breath, {
+          toValue: 1,
+          duration: 1400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
+        Animated.timing(breath, {
+          toValue: 0,
+          duration: 1400,
+          easing: Easing.inOut(Easing.sin),
+          useNativeDriver: true,
+        }),
       ]),
     )
     loop.start()
@@ -59,7 +68,7 @@ export default function AnuFace({
   }, [status, reduced, breath])
 
   const level = speaking ? outLevel : micLevel
-  const tint = status === "error" ? t.danger : speaking ? t.primary : status === "live" ? t.primary : t.textTertiary
+  const tint = status === "error" ? t.danger : t.primary
   const ringBase = status === "error" ? t.dangerBg : t.primary10
 
   const ring = (index: number) => {
@@ -71,7 +80,7 @@ export default function AnuFace({
     )
     const opacity = level.interpolate({
       inputRange: [0, 1],
-      outputRange: [0.55 - index * 0.16, 1 - index * 0.2],
+      outputRange: [0.34 - index * 0.1, 0.9 - index * 0.2],
       extrapolate: "clamp",
     })
     return (
@@ -86,7 +95,7 @@ export default function AnuFace({
             borderRadius: d / 2,
             backgroundColor: index === 0 ? ringBase : "transparent",
             borderColor: tint,
-            borderWidth: index === 0 ? 0 : 1.5,
+            borderWidth: index === 0 ? 0 : 1,
             opacity,
             transform: [{ scale }],
           },
@@ -98,11 +107,13 @@ export default function AnuFace({
   const box = size * 1.9
 
   return (
-    <View style={[styles.box, { width: box, height: box }]} accessibilityLabel="Orty" accessibilityRole="image">
+    <View
+      style={[styles.box, { width: box, height: box }]}
+      accessibilityLabel="Orty"
+      accessibilityRole="image"
+    >
       {[2, 1, 0].map(ring)}
-      <View style={[styles.photoFrame, { width: size, height: size, borderRadius: size / 2, borderColor: t.surface }]}>
-        <Image source={PHOTO} style={{ width: size, height: size }} resizeMode="cover" />
-      </View>
+      <OrtyDisc size={size} hole={t.background} />
     </View>
   )
 }
@@ -110,5 +121,4 @@ export default function AnuFace({
 const styles = StyleSheet.create({
   box: { alignItems: "center", justifyContent: "center" },
   ring: { position: "absolute" },
-  photoFrame: { overflow: "hidden", borderWidth: 3 },
 })

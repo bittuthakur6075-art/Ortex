@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { LEDGER_REASON_LABEL } from "@/domain/attendance"
 import { TypeWell } from "@/features/leave/leaveUi"
@@ -25,7 +26,12 @@ import {
 } from "@/ui"
 import MainHeader from "@/ui/MainHeader"
 
-const WHEN = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
+const WHEN = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Kolkata",
+})
 
 const fmt = (n: number) => (Number.isInteger(n) ? `${n}` : n.toFixed(2).replace(/0$/, ""))
 
@@ -82,7 +88,9 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
   const credited = round((rows || []).filter((r) => r.delta > 0).reduce((s, r) => s + r.delta, 0))
   const availed = round(-(rows || []).filter((r) => r.reason === "taken").reduce((s, r) => s + r.delta, 0))
   const lapsed = round(-(rows || []).filter((r) => r.reason === "lapse").reduce((s, r) => s + r.delta, 0))
-  const shown = (rows || []).filter((r) => (filter === "in" ? r.delta > 0 : filter === "out" ? r.delta < 0 : true))
+  const shown = (rows || []).filter((r) =>
+    filter === "in" ? r.delta > 0 : filter === "out" ? r.delta < 0 : true,
+  )
   const name = route.params.name || route.params.code
 
   return (
@@ -139,7 +147,9 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
                   <Text style={[textVariants.tileLabel, { color: t.textTertiary }]}>BALANCE</Text>
                   <Text style={[textVariants.stat, { color: t.text }]}>
                     {fmt(balance)}
-                    <Text style={[textVariants.small, { color: t.textTertiary }]}>{balance === 1 || balance === 0.5 ? " day" : " days"}</Text>
+                    <Text style={[textVariants.small, { color: t.textTertiary }]}>
+                      {balance === 1 || balance === 0.5 ? " day" : " days"}
+                    </Text>
                   </Text>
                 </View>
               </View>
@@ -190,8 +200,13 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
                           <Icon name={look.icon} size={18} color={tone.fg} variant="Bulk" />
                         </View>
                         <View style={{ flex: 1, minWidth: 0 }}>
-                          <Text style={[textVariants.listTitle, { color: t.text }]}>{LEDGER_REASON_LABEL[r.reason] || r.reason}</Text>
-                          <Text style={[textVariants.listSubtitle, { color: t.textTertiary, marginTop: 2 }]} numberOfLines={2}>
+                          <Text style={[textVariants.listTitle, { color: t.text }]}>
+                            {LEDGER_REASON_LABEL[r.reason] || r.reason}
+                          </Text>
+                          <Text
+                            style={[textVariants.listSubtitle, { color: t.textTertiary, marginTop: 2 }]}
+                            numberOfLines={2}
+                          >
                             {[r.note, WHEN.format(new Date(r.at))].filter(Boolean).join(" · ")}
                           </Text>
                         </View>
@@ -199,7 +214,9 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
                           <Text style={[styles.delta, { color: plus ? t.successText : t.dangerText }]}>
                             {`${plus ? "+" : "−"}${fmt(Math.abs(r.delta))}`}
                           </Text>
-                          <Text style={[textVariants.caption, { color: t.textTertiary }]}>{`Balance ${fmt(r.after)}`}</Text>
+                          <Text style={[textVariants.caption, { color: t.textTertiary }]}>{`Balance ${fmt(
+                            r.after,
+                          )}`}</Text>
                         </View>
                       </View>
                     </React.Fragment>
@@ -217,7 +234,11 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
 function Stat({ label, value }: { label: string; value: number }) {
   const t = useTheme()
   return (
-    <View style={[styles.stat, { backgroundColor: t.surfaceInset }]} accessible accessibilityLabel={`${label}: ${fmt(value)} days`}>
+    <View
+      style={[styles.stat, { backgroundColor: t.surfaceInset }]}
+      accessible
+      accessibilityLabel={`${label}: ${fmt(value)} days`}
+    >
       <Text style={[textVariants.tileLabel, { color: t.textTertiary }]}>{label.toUpperCase()}</Text>
       <Text style={[styles.statValue, { color: t.text }]}>{fmt(value)}</Text>
     </View>
@@ -228,11 +249,23 @@ const styles = StyleSheet.create({
   hero: { paddingHorizontal: gutter, paddingTop: spacing.md, paddingBottom: spacing.lg, gap: spacing.md },
   heroHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   stats: { flexDirection: "row", gap: spacing.sm },
-  stat: { flex: 1, borderRadius: radius.card, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: 2 },
+  stat: {
+    flex: 1,
+    borderRadius: radius.card,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
   statValue: { fontFamily: font.bold, fontSize: 18, lineHeight: 24, fontVariant: ["lining-nums"] },
   switchWrap: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: gutter, paddingVertical: spacing.md },
-  row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: spacing.md },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.md,
+    paddingHorizontal: gutter,
+    paddingVertical: spacing.md,
+  },
   well: { width: 38, height: 38, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   right: { alignItems: "flex-end", gap: 2 },
   delta: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, fontVariant: ["lining-nums"] },

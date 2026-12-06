@@ -1,5 +1,6 @@
 import React from "react"
-import { Pressable, StyleSheet, Text, type TextInput, View } from "react-native"
+import { StyleSheet, Text, type TextInput } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 import * as ImagePicker from "expo-image-picker"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -58,7 +59,6 @@ const MAX_AGE_DAYS = 365
 // A save with no answer by then is reported, not left spinning.
 const SAVE_TIMEOUT_MS = 20000
 const TIMED_OUT = "timed-out"
-
 
 type Ask = { title: string; message: string; ok: string; resolve: (yes: boolean) => void }
 
@@ -286,12 +286,12 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
   const settingsBlocker = editing
     ? null
     : company.multi && !companyId
-      ? "Choose the company first."
-      : settingsLoading
-      ? "Loading the company settings."
-      : settingsError
-        ? `${settingsError}. The payment number needs them; try again.`
-        : null
+    ? "Choose the company first."
+    : settingsLoading
+    ? "Loading the company settings."
+    : settingsError
+    ? `${settingsError}. The payment number needs them; try again.`
+    : null
   const blocker = paymentBlocker(d) || settingsBlocker
   const shownBlocker = touched || settingsError ? blocker : null
   // The payment being edited is never its own duplicate.
@@ -411,13 +411,18 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
 
   const dayWords =
     d.date === today ? "Today" : d.date === shiftDay(today, -1) ? "Yesterday" : dayLabel(d.date)
-  const what = value ? ` ${formatCurrency(value).replace(/\.00$/, "")} ${payout ? "paid out" : "received"}` : ""
+  const what = value
+    ? ` ${formatCurrency(value).replace(/\.00$/, "")} ${payout ? "paid out" : "received"}`
+    : ""
   const saveLabel = `${editing ? "Update" : "Save"}${what}`
 
   return (
     <AppScreen
-      title={editing ? (payout ? "Edit payout" : "Edit payment") : payout ? "Record payout" : "Record payment"}
+      title={
+        editing ? (payout ? "Edit payout" : "Edit payment") : payout ? "Record payout" : "Record payment"
+      }
       subtitle={editing ? `${editing.number}, the number stays the same` : undefined}
+      headerRule={false}
       back
       onBack={() => navigation.goBack()}
       inTabs={false}
@@ -426,7 +431,11 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
           onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
           style={[
             styles.footer,
-            { backgroundColor: t.surface, borderTopColor: t.border, paddingBottom: insets.bottom + spacing.sm },
+            {
+              backgroundColor: t.surface,
+              borderTopColor: t.border,
+              paddingBottom: insets.bottom + spacing.sm,
+            },
           ]}
         >
           {shownBlocker ? (
@@ -704,11 +713,7 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
       {/* Room for the sticky footer, measured. */}
       <View style={{ height: footerH + spacing.lg }} />
 
-      <Sheet
-        visible={scanSheetOpen}
-        onClose={() => setScanSheetOpen(false)}
-        title="Scan payment screenshot"
-      >
+      <Sheet visible={scanSheetOpen} onClose={() => setScanSheetOpen(false)} title="Scan payment screenshot">
         <View style={styles.sheetPad}>
           <Button
             label="Choose from Photos / Gallery"
