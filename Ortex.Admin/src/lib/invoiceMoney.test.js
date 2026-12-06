@@ -55,7 +55,7 @@ describe("amountInWords", () => {
     expect(amountInWords(1200)).toBe("Rupees One Thousand Two Hundred Only")
     expect(amountInWords(1200.5)).toBe("Rupees One Thousand Two Hundred and Fifty Paise Only")
     expect(amountInWords(0.07)).toBe("Rupees Zero and Seven Paise Only")
-    expect(amountInWords(1234567890)).toBe("Rupees One Hundred Twenty Three Crore Forty Five Lakh Sixty Seven Thousand Eight Hundred Ninety Only")
+    expect(amountInWords(1234567890)).toBe("Rupees One Hundred Twenty-Three Crore Forty-Five Lakh Sixty-Seven Thousand Eight Hundred Ninety Only")
     expect(amountInWords(1e12)).not.toMatch(/undefined/)
   })
 })

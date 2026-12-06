@@ -9,7 +9,10 @@ import { computeDocument } from "./pricing"
 import { round2 } from "./format"
 import { stateNameToCode, GST_STATES } from "./gstStates"
 import { nationalDigits } from "./validateCustomer"
-import { GST_RATES, newProduct } from "../data/domain/schema"
+import { GST_RATES, LEGACY_GST_RATES, newProduct } from "../data/domain/schema"
+
+// Every rate a voucher can carry: the current slabs and the two that ended in 2025.
+const KNOWN_RATES = [...LEGACY_GST_RATES, ...GST_RATES].sort((a, b) => a - b)
 import { sameCustomer, paymentDateIso } from "../data/domain/domain"
 
 // ---- reading the file -------------------------------------------------------------
@@ -141,7 +144,7 @@ function gstRateIn(el) {
   return direct > 0 ? direct : null
 }
 
-const snapRate = (r) => GST_RATES.reduce((best, x) => (Math.abs(x - r) < Math.abs(best - r) ? x : best), GST_RATES[0])
+const snapRate = (r) => KNOWN_RATES.reduce((best, x) => (Math.abs(x - r) < Math.abs(best - r) ? x : best), KNOWN_RATES[0])
 const gstinState = (g) => (/^\d{2}/.test(g) && GST_STATES[g.slice(0, 2)] ? g.slice(0, 2) : "")
 
 function addressOf(el) {
@@ -432,7 +435,7 @@ function stockMaster(s, today) {
     sku: deep(s, "PARTNUMBER", "PARTNO") || alias,
     group: val(s, "PARENT"),
     hsn: deep(s, "HSNCODE", "HSN"),
-    gstRate: rate != null && GST_RATES.includes(rate) ? rate : null,
+    gstRate: rate != null && KNOWN_RATES.includes(rate) ? rate : null,
     unit: lower(val(s, "BASEUNITS")) || "pcs",
     basePrice: round2(Math.abs(price) || 0),
     description: deep(s, "DESCRIPTION"),

@@ -45,8 +45,14 @@ export const GST_STATES: Record<string, string> = {
   "97": "Other Territory",
 }
 
+// Retired codes: 25 (Daman & Diu) merged into 26 in 2020, and 28 is Andhra Pradesh from before
+// Telangana split off (now 37). They still RESOLVE, but are not offered for a new choice.
+// MIRROR of Ortex.Admin/src/lib/gstStates.js.
+export const RETIRED_STATE_CODES = ["25", "28"]
+
 /** Ordered list for the state picker sheet. */
 export const GST_STATE_OPTIONS = Object.entries(GST_STATES)
+  .filter(([code]) => !RETIRED_STATE_CODES.includes(code))
   .map(([code, name]) => ({ code, name }))
   .sort((a, b) => a.name.localeCompare(b.name))
 

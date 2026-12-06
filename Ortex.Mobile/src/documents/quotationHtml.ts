@@ -1,4 +1,4 @@
-import { amountInWords, daysUntil, formatCurrency, formatDate } from "@/domain/format"
+import { amountInWords, formatCurrency, formatDate } from "@/domain/format"
 import { taxRows } from "@/domain/pricing"
 import { dispatchBlock, registeredLines } from "@/domain/address"
 import { stateLabel } from "@/domain/gstStates"
@@ -38,7 +38,7 @@ const esc = (v: unknown): string =>
 function party(p: Customer | null | undefined, placeholder = false): string {
   if (!p || (!p.name && !p.company)) return placeholder ? "<div>-</div>" : ""
   return [
-    `<div>${esc(p.name || p.company)}</div>`,
+    `<div class="doc-party-name">${esc(p.name || p.company)}</div>`,
     p.company && p.name ? `<div>${esc(p.company)}</div>` : "",
     p.address ? `<div>${esc(p.address)}</div>` : "",
     p.email ? `<div>${esc(p.email)}</div>` : "",
@@ -47,6 +47,19 @@ function party(p: Customer | null | undefined, placeholder = false): string {
     p.stateCode ? `<div>State: ${esc(stateLabel(p.stateCode))}</div>` : "",
   ]
     .filter(Boolean)
+    .join("")
+}
+
+// Numbered terms hang: a wrapped line sits under the text, not under the number.
+function termsHtml(terms: string): string {
+  return String(terms)
+    .split("\n")
+    .map((raw) => {
+      const m = raw.match(/^\s*(\d+[.)])\s+(.*)$/)
+      return m
+        ? `<p class="doc-term"><span class="doc-term-no">${esc(m[1])}</span><span class="doc-term-text">${esc(m[2])}</span></p>`
+        : `<p>${esc(raw)}</p>`
+    })
     .join("")
 }
 
@@ -69,9 +82,9 @@ function bankBox(c: Settings["company"]): string {
     ["UPI ID", c.upi],
   ]
     .filter(([, v]) => v)
-    .map(([k, v]) => `<dt>${esc(k)}:</dt><dd>${esc(v)}</dd>`)
+    .map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`)
     .join("")
-  return `<div class="doc-bank"><h4>To Pay</h4><dl>${rows}</dl></div>`
+  return `<div class="doc-bank"><h4>Payment details</h4><dl>${rows}</dl></div>`
 }
 
 /**
@@ -97,38 +110,33 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   const c = settings.company
   const t = doc.totals || ({} as Quotation["totals"])
   const lines = doc.lines || []
-  const psState = doc.shipTo?.stateCode || doc.customer?.stateCode
   const cancelled = doc.status === "cancelled"
   const hsnCodes = [...new Set(lines.map((l) => l.hsn).filter(Boolean))]
   const number = doc.number || "Draft"
 
 
-  // NO DATE HERE. The meta block above already prints Date of issue and Valid
-  // until as their own labelled rows, and repeating one of them beside the
-  // amount made the sheet answer the same question twice. What the line adds
-  // that the rows cannot is the STANDING — expired, cancelled — so that is all
-  // it keeps.
+  // No date and no "expired": the meta block above prints Date of issue and Valid
+  // until, and a printed document states what it quoted, not today's standing
+  // (owner's decision 2026-12-06). Only "cancelled" is kept.
   const headline = (() => {
     const total = formatCurrency(t.grandTotal || 0)
     if (cancelled) return `${total} cancelled`
-    const d = doc.validUntil ? daysUntil(doc.validUntil) : null
-    return d != null && d < 0 ? `${total} quoted, now expired` : `${total} quoted`
+    return `${total} quoted`
   })()
 
   // Meta block: label / value pairs, lead row semibold, matching DocumentSheet.
   const meta: { k: string; v: string; strong?: boolean }[] = [
-    { k: "Quotation number", v: number, strong: true },
+    { k: "Proforma invoice number", v: number, strong: true },
     { k: "Date of issue", v: formatDate(doc.issueDate) },
     { k: "Valid until", v: doc.validUntil ? formatDate(doc.validUntil) : "-" },
-    { k: "Place of supply", v: psState ? stateLabel(psState) : "-" },
-    { k: "GSTIN", v: c.gstin || "-" },
+    // No Place of supply or GSTIN row: the seller block below prints the GSTIN and the
+    // buyer block their state. MIRROR of the console's DocumentSheet.
   ]
   // WHO QUOTED IT, as a labelled row with the rest of the facts rather than a
   // sentence in the footer: it is a fact about the document, the same kind of
   // thing as the place of supply, and a reader looking for "who do I ring" scans
   // this block, not the small print under the totals.
-  if (doc.showSeller && doc.sellerName) meta.push({ k: "Seller Name", v: doc.sellerName })
-  if (doc.paymentTerms) meta.push({ k: "Payment terms", v: doc.paymentTerms })
+  if (doc.showSeller && doc.sellerName) meta.push({ k: "Seller name", v: doc.sellerName })
 
   // The registered address (else the old single string). A dispatch address is
   // stacked under it in the same column, so the parties row keeps its two or
@@ -158,7 +166,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
               <div class="doc-item-name">${esc(line.description || "Item")}</div>
               ${detail ? `<div class="doc-item-detail">${esc(detail)}</div>` : ""}
             </td>
-            <td>${esc(line.quantity)}${line.unit ? ` ${esc(line.unit)}` : ""}</td>
+            <td>${esc(line.quantity)}${line.unit ? ` ${esc(Number(line.quantity) === 1 && line.unit === "pcs" ? "pc" : line.unit)}` : ""}</td>
             <td>${esc(formatCurrency(line.rate))}</td>
             <td>${esc(line.gstRate)}%</td>
             <td>${esc(formatCurrency(cl.taxable))}</td>
@@ -169,7 +177,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
       // defensive branch for Tally-imported records.
       `<tr>
         <td>
-          <div class="doc-item-name">Quotation (aggregate)</div>
+          <div class="doc-item-name">Proforma Invoice (aggregate)</div>
           <div class="doc-item-detail">Document without itemised lines</div>
         </td>
         <td>-</td><td>-</td><td>-</td>
@@ -223,23 +231,35 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
 
   /* Masthead: title bottom-aligned left, 24pt-high brand mark top-right. */
   .doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24pt; }
+  .doc-head-center { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+  .doc-head-center .doc-title { grid-column: 2; align-self: start; text-align: center; }
+  .doc-head-center .doc-brand { grid-column: 3; justify-self: end; }
   .doc-title { align-self: flex-end; font-size: 18pt; font-weight: 600; line-height: 1.2; text-transform: uppercase; }
   .doc-brand { display: flex; align-items: center; gap: 8pt; flex: none; max-width: 60%; }
   .doc-logo { height: 24pt; width: auto; max-width: 160pt; object-fit: contain; flex: none; }
 
   /* Meta: 85pt label column, value takes the rest. */
-  .doc-keys { margin-top: 17pt; display: grid; grid-template-columns: 85pt 1fr; font-size: 9pt; font-weight: 500; max-width: 340pt; }
-  .doc-keys .strong { font-weight: 600; }
+  .doc-keys { margin-top: 17pt; display: grid; grid-template-columns: 118pt 1fr; font-size: 9pt; font-weight: 400; max-width: 340pt; }
+  .doc-keys .v { font-weight: 600; }
 
   /* Parties: supplier left, buyer right (20pt gutter); names semibold. */
   .doc-parties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20pt; row-gap: 12pt; margin-top: 17.5pt; }
-  .doc-parties.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .doc-parties.three { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
   .doc-party { font-size: 9pt; line-height: 1.5; }
   .doc-party-label, .doc-party-name { font-weight: 600; }
+  /* The issuing company's name is the largest thing in its block (the buyer's stays body size). */
+  .doc-foot-name { margin-top: auto; padding-top: 10pt; padding-bottom: 5pt; font-size: 7.5pt; font-weight: 600; line-height: 1.5; }
+  .doc-foot-name + .doc-foot { margin-top: 0; }
+  .doc-party:first-child > .doc-party-name { font-size: 12pt; line-height: 1.3; margin-bottom: 2pt; }
+  .doc-sheet .doc-words { margin: 6pt 0; padding: 5pt 10pt; background: #F4F6FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-words b { font-weight: 600; }
+  .doc-sheet .doc-declaration { margin-top: 6pt; margin-bottom: 6pt; }
   .doc-party-sub { margin-top: 6pt; }
 
   /* Headline: the amount, stated once at reading size. */
   .doc-headline { margin-top: 24.5pt; font-size: 13.5pt; font-weight: 600; line-height: 1.5; }
+  .doc-headline-sub { margin-top: 2pt; font-size: 9pt; }
+  .doc-headline-sub b { font-weight: 600; }
 
   /* Line table: 7.5pt head, one 0.75pt black rule, unruled rows. */
   .doc-table { width: 100%; border-collapse: collapse; margin-top: 26.5pt; table-layout: fixed; }
@@ -267,9 +287,12 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-notes p { white-space: pre-wrap; }
 
   /* Terms left, the To Pay box right, tinted so the payee is found at a glance. */
+  .doc-term { display: flex; gap: 5pt; }
+  .doc-term-no { flex: none; min-width: 11pt; }
+  .doc-term-text { flex: 1; min-width: 0; }
   .doc-terms-row { display: flex; align-items: flex-start; gap: 20pt; }
   .doc-terms { flex: 1; min-width: 0; }
-  .doc-bank { width: 220pt; flex: none; margin-top: 11.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .doc-bank { width: 220pt; flex: none; margin-top: 3.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc-bank h4 { margin-top: 0; margin-bottom: 5pt; font-size: 9pt; font-weight: 600; }
   .doc-bank dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 8pt; row-gap: 1.5pt; }
   .doc-bank dt { font-weight: 400; font-size: 7.5pt; line-height: 13.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -281,8 +304,8 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
 </head>
 <body>
   <div class="doc-sheet">
-    <div class="doc-head">
-      <div class="doc-title">Quotation</div>
+    <div class="doc-head doc-head-center">
+      <div class="doc-title">Proforma Invoice</div>
       <div class="doc-brand">
         <img class="doc-logo" src="${mastheadLogo(doc, c, logo)}" alt="${esc(c.name)}" />
       </div>
@@ -301,6 +324,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
 
     <div class="doc-parties${doc.shipTo ? " three" : ""}">
       <div class="doc-party">
+        <div class="doc-party-label">From</div>
         <div class="doc-party-name">${esc(c.name)}</div>
         ${supplierAddress}
         ${c.email ? `<div>${esc(c.email)}</div>` : ""}
@@ -310,7 +334,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
         ${dispatchHtml}
       </div>
       <div class="doc-party">
-        <div class="doc-party-label">Quotation for</div>
+        <div class="doc-party-label">Bill to</div>
         ${party(doc.customer, true)}
       </div>
       ${
@@ -321,6 +345,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
     </div>
 
     <div class="doc-headline">${esc(headline)}</div>
+    ${doc.paymentTerms ? `<div class="doc-headline-sub">Payment terms: <b>${esc(doc.paymentTerms)}</b></div>` : ""}
 
     <table class="doc-table">
       <colgroup>
@@ -348,17 +373,19 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
 
     <div class="doc-notes">
       ${hsnCodes.length ? `<p>HSN/SAC: ${esc(hsnCodes.join(", "))}</p>` : ""}
-      <p>Amount in words: ${esc(amountInWords(t.grandTotal || 0))}</p>
+      <p class="doc-words">Amount in words: <b>${esc(amountInWords(t.grandTotal || 0))}</b></p>
+      <p class="doc-declaration">This is a proforma invoice, not a tax invoice. No input tax credit can be claimed on it. A tax invoice is issued at dispatch.</p>
       ${
         doc.terms || c.bankName
           ? `<div class="doc-terms-row"><div class="doc-terms">${
-              doc.terms ? `<h4>Terms and conditions</h4><p>${esc(doc.terms)}</p>` : ""
+              doc.terms ? `<h4>Terms and conditions</h4>${termsHtml(doc.terms)}` : ""
             }</div>${c.bankName ? bankBox(c) : ""}</div>`
           : ""
       }
       ${doc.notes ? `<h4>Notes</h4><p>${esc(doc.notes)}</p>` : ""}
     </div>
 
+    ${c.name ? `<div class="doc-foot-name">${esc(c.name)}</div>` : ""}
     <div class="doc-foot">
       <span>${esc(settings.documents?.quotationFooter || "")}</span>
       <span>Page 1 of 1</span>

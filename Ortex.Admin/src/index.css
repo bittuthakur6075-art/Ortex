@@ -643,22 +643,34 @@ input[type="search"]::-webkit-search-decoration {
 
 /* Masthead: title bottom-aligned left, 24pt-high brand mark top-right. */
 .doc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24pt; }
+/* The quotation (a proforma invoice) carries its title centred at the very top, the logo at the right. */
+.doc-head-center { display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; }
+.doc-head-center .doc-title { grid-column: 2; align-self: start; text-align: center; }
+.doc-head-center .doc-brand { grid-column: 3; justify-self: end; }
 .doc-title { align-self: flex-end; font-size: 18pt; font-weight: 600; line-height: 1.2; letter-spacing: 0; text-transform: uppercase; color: var(--ink); }
 .doc-logo { height: 24pt; width: auto; max-width: 140pt; object-fit: contain; flex: none; }
 /* The issuing company (0075): logo with its full name under it, right-aligned. */
 .doc-brand { display: flex; flex-direction: column; align-items: flex-end; gap: 3pt; flex: none; max-width: 200pt; }
 
 /* Meta: 85pt label column, value takes the rest; lead row semibold, rest medium. */
-.doc-keys { margin-top: 17pt; display: grid; grid-template-columns: 85pt 1fr; column-gap: 0; row-gap: 0; font-size: 9pt; font-weight: 500; max-width: 340pt; }
+.doc-keys { margin-top: 17pt; display: grid; grid-template-columns: 118pt 1fr; column-gap: 0; row-gap: 0; font-size: 9pt; font-weight: 400; max-width: 340pt; }
 .doc-keys .k, .doc-keys .v { color: var(--ink); }
 .doc-keys .v.strong { font-weight: 600; }
-.doc-keys .k.strong { font-weight: 600; }
+.doc-keys .k.strong { font-weight: 400; }
+.doc-keys .v { font-weight: 600; }
 
 /* Parties: supplier left, buyer right (20pt gutter); names semibold. */
 .doc-parties { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20pt; row-gap: 12pt; margin-top: 17.5pt; }
-.doc-parties.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.doc-parties.three { grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr)); }
 .doc-party { font-size: 9pt; color: var(--ink); line-height: 1.5; }
 .doc-party-label, .doc-party-name { font-weight: 600; }
+/* The issuing company's name is the largest thing in its block (the buyer's stays body size). */
+.doc-foot-name { margin-top: auto; padding-top: 10pt; padding-bottom: 5pt; font-size: 7.5pt; font-weight: 600; line-height: 1.5; color: var(--ink); }
+.doc-foot-name + .doc-foot { margin-top: 0; }
+.doc-party:first-child > .doc-party-name { font-size: 12pt; line-height: 1.3; margin-bottom: 2pt; }
+.doc-sheet .doc-words { margin: 6pt 0; padding: 5pt 10pt; background: #F4F6FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc-words b { font-weight: 600; }
+.doc-sheet .doc-declaration { margin-top: 6pt; margin-bottom: 6pt; }
 .doc-party-sub { margin-top: 6pt; }
 
 /* Headline: the amount, stated once at reading size. */
@@ -682,8 +694,6 @@ input[type="search"]::-webkit-search-decoration {
 
 /* Totals: right half (266pt), each row carries a hairline above it. */
 .doc-after { display: flex; justify-content: flex-end; margin-top: 16.5pt; }
-.doc-words { flex: 1; min-width: 0; font-size: 9pt; color: var(--ink); }
-.doc-words b { display: block; font-weight: 600; }
 .doc-totals { width: 266pt; flex: none; }
 .doc-total-row { display: flex; justify-content: space-between; gap: 12pt; padding: 1.8pt 0 3.7pt; font-size: 9pt; line-height: 1.5; color: var(--ink); border-top: 0.75pt solid var(--rule); }
 .doc-total-row span:first-child { width: 150pt; flex: none; }
@@ -697,11 +707,14 @@ input[type="search"]::-webkit-search-decoration {
 .doc-notes .ref { margin-top: 11.5pt; font-size: 7.5pt; }
 /* The supplier's signature on a tax invoice (GST Rule 46): right, with room to sign above the rule. */
 .doc-sign { margin-top: 18pt; margin-left: auto; width: 180pt; text-align: right; font-weight: 600; }
-.doc-sign-line { margin-top: 30pt; padding-top: 3pt; border-top: 0.75pt solid var(--rule); font-size: 7.5pt; font-weight: 400; }
+.doc-sheet .doc-sign-line { margin-top: 30pt; padding-top: 3pt; border-top: 0.75pt solid var(--rule-ink); font-size: 7.5pt; font-weight: 400; }
 /* Terms left, bank details right in a tinted box so the payee is found at a glance. */
+.doc-term { display: flex; gap: 5pt; }
+.doc-term-no { flex: none; min-width: 11pt; }
+.doc-term-text { flex: 1; min-width: 0; }
 .doc-terms-row { display: flex; align-items: flex-start; gap: 20pt; }
 .doc-terms { flex: 1; min-width: 0; }
-.doc-bank { width: 220pt; flex: none; margin-top: 11.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.doc-bank { width: 220pt; flex: none; margin-top: 3.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .doc-bank h4 { margin-top: 0; margin-bottom: 5pt; font-size: 9pt; font-weight: 600; }
 .doc-bank dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 8pt; row-gap: 1.5pt; }
 .doc-bank dt { font-weight: 400; font-size: 7.5pt; line-height: 13.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -713,7 +726,8 @@ input[type="search"]::-webkit-search-decoration {
 @media (max-width: 860px) {
   .doc-scroll { padding: 0; }
   .doc-sheet { width: 100%; min-height: 0; margin: 0; box-shadow: none; }
-  .doc-foot { margin-top: 48px; }
+  .doc-foot, .doc-foot-name { margin-top: 48px; }
+  .doc-foot-name + .doc-foot { margin-top: 0; }
 }
 @media (max-width: 640px) {
   .doc-sheet { padding: 18pt; }

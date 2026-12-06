@@ -7,8 +7,8 @@ import { validateDocument } from "../lib/validateDocument"
 // (Field's prop, or the control itself); `onBlurCapture` goes on the editor's
 // root, beside `ref={rootRef}`. `reveal()` shows everything and moves focus to
 // the first problem in screen order.
-export default function useDocumentValidation(doc, { kind, products, companyRequired }) {
-  const result = useMemo(() => validateDocument(doc, { kind, products, companyRequired }), [doc, kind, products, companyRequired])
+export default function useDocumentValidation(doc, { kind, products, companyRequired, companyGstin }) {
+  const result = useMemo(() => validateDocument(doc, { kind, products, companyRequired, companyGstin }), [doc, kind, products, companyRequired, companyGstin])
   const [touched, setTouched] = useState(() => new Set())
   const [submitted, setSubmitted] = useState(false)
   const [focusTick, setFocusTick] = useState(0)

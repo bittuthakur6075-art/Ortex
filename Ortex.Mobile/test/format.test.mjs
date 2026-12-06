@@ -67,7 +67,7 @@ test("amount in words uses Indian scale", () => {
   assert.equal(amountInWords(0), "Rupees Zero Only")
   assert.equal(amountInWords(1200), "Rupees One Thousand Two Hundred Only")
   assert.equal(amountInWords(100000), "Rupees One Lakh Only")
-  assert.equal(amountInWords(12345678), "Rupees One Crore Twenty Three Lakh Forty Five Thousand Six Hundred Seventy Eight Only")
+  assert.equal(amountInWords(12345678), "Rupees One Crore Twenty-Three Lakh Forty-Five Thousand Six Hundred Seventy-Eight Only")
 })
 
 test("initials fall back rather than crash on a blank name", () => {

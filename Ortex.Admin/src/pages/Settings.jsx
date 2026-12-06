@@ -25,7 +25,7 @@ import { hasSupabase } from "../data/store/supabaseClient"
 import { useSettings, useCollections, useCollection } from "../hooks/useCollection"
 import { loadDemoData, countDemoData, removeDemoData } from "../data/seed/seed"
 import { GST_RATES } from "../data/domain/schema"
-import { GST_STATES, stateLabel } from "../lib/gstStates"
+import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
@@ -499,7 +499,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             <Row label="State" hint="Place of business: sets local or interstate GST" error={problems.stateCode}>
               <Select value={String(c.stateCode || "").padStart(2, "0")} onChange={(e) => set("company", "stateCode", e.target.value)}>
                 <option value="00">Choose a state</option>
-                {Object.entries(GST_STATES).map(([code, name]) => (
+                {selectableStates(c.stateCode).map(([code, name]) => (
                   <option key={code} value={code}>
                     {code} · {name}
                   </option>
@@ -654,7 +654,7 @@ function AddressFields({ value, onChange, defaultState, withLabel = false }) {
       <Field label="State" className="sm:col-span-2">
         <Select value={String(a.stateCode || defaultState || "").padStart(2, "0")} onChange={(e) => put("stateCode", e.target.value === "00" ? "" : e.target.value)}>
           <option value="00">Choose a state</option>
-          {Object.entries(GST_STATES).map(([code, name]) => (
+          {selectableStates(a.stateCode || defaultState).map(([code, name]) => (
             <option key={code} value={code}>
               {code} · {name}
             </option>
@@ -968,7 +968,7 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
           <Input value={draft.documents.quotationFooter} onChange={(e) => set("documents", "quotationFooter", e.target.value)} />
         </Row>
       </Group>
-      <Group title="Invoice terms" description="Pre-filled on every new invoice, including one made from a quotation; each one can be edited. The invoice always prints Tax Invoice, Reverse charge and a signature block, as GST Rule 46 asks.">
+      <Group title="Invoice terms" description="Pre-filled on every new invoice, including one made from a quotation; each one can be edited. The invoice always prints Tax Invoice and a signature block, as GST Rule 46 asks.">
         <Row label="Terms and conditions" hint="One term per line">
           <Textarea
             ai={{

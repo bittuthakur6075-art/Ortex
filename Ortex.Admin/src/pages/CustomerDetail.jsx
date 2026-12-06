@@ -30,7 +30,7 @@ import { stateLabel } from "../lib/gstStates"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
 import { EditorHeader, Tiles, Tile, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
 import { Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
-import { GST_STATES } from "../lib/gstStates"
+import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
 
@@ -234,7 +234,7 @@ export default function CustomerDetail() {
                   placeholder="Choose a state"
                 >
                   <option value="">Not set</option>
-                  {Object.entries(GST_STATES).map(([c, name]) => (
+                  {selectableStates(form.stateCode).map(([c, name]) => (
                     <option key={c} value={c} data-search={c}>
                       {c} · {name}
                     </option>

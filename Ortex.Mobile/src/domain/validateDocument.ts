@@ -9,12 +9,12 @@
 // "validityDays", "dueDate", "total", ... in the order the editors show them,
 // so the first error is the first field on screen.
 //
-// opts: { kind: "quotation" | "invoice", products, companyRequired, now }
+// opts: { kind: "quotation" | "invoice", products, companyRequired, companyGstin, now }
 
 import { isValidPincode } from "@/domain/address"
 import { GST_STATES } from "@/domain/gstStates"
 import { computeDocument } from "@/domain/pricing"
-import { GST_RATES, type Customer, type Line } from "@/domain/schema"
+import { GST_RATES, LEGACY_GST_RATES, type Customer, type Line } from "@/domain/schema"
 
 export type Party = Partial<Customer>
 export type DocumentDraft = {
@@ -38,6 +38,8 @@ export type ValidateOptions = {
   kind?: "quotation" | "invoice"
   products?: { id: string; moq?: number | null }[]
   companyRequired?: boolean
+  /** The GSTIN of the company issuing the document; undefined = not known, no check. */
+  companyGstin?: string
   now?: number
 }
 
@@ -173,6 +175,16 @@ function addressRules(address: unknown, path: string, required: string, errors: 
   else if (a.length < 10) warnings[path] = "This address looks too short to deliver to"
 }
 
+// "xxxxxxxxxx", "aaaa", "asdf", "test": typed to get past a form, not a name.
+const junkName = (v: string) => {
+  const letters = String(v).toLowerCase().replace(/[^\p{L}]/gu, "")
+  return (
+    /(\p{L})\1{3,}/u.test(letters) ||
+    (letters.length > 3 && new Set(letters).size === 1) ||
+    /^(test|testing|asdf|asdfgh|qwerty|qwe|abc|abcd|xyz|demo|dummy|fake|sample|none|nil|name|user)$/.test(letters)
+  )
+}
+
 const onlyDigits = (v: string): boolean => /^[\d\s.+-]+$/.test(v)
 
 // ---- the party (bill to, ship to) ------------------------------------------
@@ -183,6 +195,7 @@ function partyRules(c: Party, prefix: string, isShipTo: boolean, errors: Problem
   const company = str(c.company)
   if (!isShipTo && !name && !company) errors[p("name")] = "Enter the customer's name, or their company"
   if (name && onlyDigits(name)) errors[p("name")] = "A name cannot be only numbers"
+  else if (name && junkName(name)) errors[p("name")] = "That does not look like a real name"
   if (company && onlyDigits(company)) errors[p("company")] = "A company name cannot be only numbers"
 
   const phoneError = indianPhoneProblem(c.phone)
@@ -242,7 +255,8 @@ function lineRules(lines: Partial<Line>[], kind: string, products: ValidateOptio
     const disc = Number(l.discountPercent) || 0
     if (disc < 0 || disc > 100) errors[p("discountPercent")] = "Discount must be between 0 and 100%"
 
-    if (!GST_RATES.includes(Number(l.gstRate))) errors[p("gstRate")] = `GST must be one of ${GST_RATES.join(", ")}%`
+    if (LEGACY_GST_RATES.includes(Number(l.gstRate))) warnings[p("gstRate")] = `${Number(l.gstRate)}% GST ended on 22 September 2025. Check the rate for this item`
+    else if (!GST_RATES.includes(Number(l.gstRate))) errors[p("gstRate")] = `GST must be one of ${GST_RATES.join(", ")}%`
 
     const hsn = str(l.hsn)
     if (hsn && !/^(\d{4}|\d{6}|\d{8})$/.test(hsn)) errors[p("hsn")] = "HSN or SAC is 4, 6 or 8 digits"
@@ -260,7 +274,7 @@ const LIMITS = { paymentTerms: 200, notes: 1000, terms: 3000 }
 
 export function validateDocument(
   doc: DocumentDraft | null | undefined,
-  { kind = "quotation", products = [], companyRequired = false, now = Date.now() }: ValidateOptions = {},
+  { kind = "quotation", products = [], companyRequired = false, companyGstin, now = Date.now() }: ValidateOptions = {},
 ): { errors: Problems; warnings: Problems } {
   const errors: Problems = {}
   const warnings: Problems = {}
@@ -295,6 +309,27 @@ export function validateDocument(
   // not built here, so its missing lines are not a mistake to fix.
   const imported = !!d.tally && !lines.length
   if (!imported) lineRules(lines, kind, products, errors, warnings)
+  // A business with no GSTIN is not registered for GST and cannot charge it. Only when the caller
+  // says which GSTIN issues the document (undefined = unknown, no check): the rate is an error on
+  // every line that charges tax, with the way out in the words.
+  if (companyGstin !== undefined && !str(companyGstin)) {
+    lines.forEach((l, i) => {
+      if (Number(l.gstRate) > 0 && !errors[`lines.${i}.gstRate`]) {
+        errors[`lines.${i}.gstRate`] = "This company has no GSTIN, so it cannot charge GST. Set 0%, or add the GSTIN in Settings if it is registered"
+      }
+    })
+  }
+
+  // GST Rule 46: a buyer with no GSTIN on an invoice of Rs 50,000 or more is named with
+  // an address (and state). Below that an address is optional.
+  const grand = Number((d as { totals?: { grandTotal?: number } }).totals?.grandTotal)
+  if (kind === "invoice" && !str(d.customer?.gstin) && grand >= 50000 && !str(d.customer?.address) && !errors["customer.address"]) {
+    errors["customer.address"] = "An invoice of ₹50,000 or more needs the buyer's address when they have no GSTIN"
+  }
+  // A seller with no GSTIN is not registered: the document is a Bill of Supply, not a tax invoice.
+  if (kind === "invoice" && companyGstin !== undefined && !str(companyGstin) && lines.length && !errors["lines.0.gstRate"]) {
+    warnings["lines.0.gstRate"] = "This company has no GSTIN. Without one the document is a Bill of Supply, not a tax invoice"
+  }
 
   const extra = Number(d.extraDiscountPercent) || 0
   if (extra < 0 || extra > 100) errors.extraDiscountPercent = "Discount must be between 0 and 100%"

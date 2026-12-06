@@ -1,6 +1,6 @@
 import { Fragment, useState } from "react"
 import { AlertTriangle, Package, Plus, Save, Search, Trash2 } from "../ui/Icons"
-import { newLine, GST_RATES } from "../../data/domain/schema"
+import { newLine, GST_RATES, LEGACY_GST_RATES } from "../../data/domain/schema"
 import { computeDocument } from "../../lib/pricing"
 import { formatCurrency, round2 } from "../../lib/format"
 import { Badge, Button, Input, Select } from "../ui/Ui"
@@ -304,7 +304,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           aria-label={`GST, line ${i + 1}`}
                           className={cn(cellInput, "px-2 text-right tabular")}
                         >
-                          {GST_RATES.map((r) => (
+                          {[...GST_RATES, ...(LEGACY_GST_RATES.includes(Number(line.gstRate)) ? [Number(line.gstRate)] : [])].map((r) => (
                             <option key={r} value={r}>
                               {r}%
                             </option>

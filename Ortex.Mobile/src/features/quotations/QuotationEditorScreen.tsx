@@ -271,8 +271,14 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
   const { items: products } = useCollection<Product>("products")
   const check = React.useMemo(
     () =>
-      validateDocument(draft, { kind: "quotation", products, companyRequired: company.multi && !editingId }),
-    [draft, products, company.multi, editingId],
+      validateDocument(draft, {
+        kind: "quotation",
+        products,
+        companyRequired: company.multi && !editingId,
+        // Not while the company's settings are still loading: an unknown GSTIN is not a blank one.
+        companyGstin: settingsLoading ? undefined : settings.company.gstin ?? "",
+      }),
+    [draft, products, company.multi, editingId, settingsLoading, settings.company.gstin],
   )
   const [touched, setTouched] = React.useState<Record<string, boolean>>({})
   const [tried, setTried] = React.useState(false)

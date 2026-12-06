@@ -93,7 +93,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   const settled = isEdit && isSettled(balance)
   const hasPayments = paid > 0
   // Field rules (lib/validateDocument.js): errors block Save, warnings are said.
-  const v = useDocumentValidation(liveDoc, { kind: "invoice", products, companyRequired: !isEdit && companiesOn })
+  const v = useDocumentValidation(liveDoc, { kind: "invoice", products, companyRequired: !isEdit && companiesOn, companyGstin: settings.company?.gstin ?? "" })
   const shipShown = Object.keys(v.shown).some((k) => k.startsWith("shipTo."))
 
   const save = async () => {

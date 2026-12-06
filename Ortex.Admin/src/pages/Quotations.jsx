@@ -342,7 +342,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   const checks = useMemo(() => quoteChecks(liveDoc, settings), [liveDoc, settings])
   // Field rules (lib/validateDocument.js): errors block Save, warnings are said.
   const { on: companiesOn } = useCompany()
-  const v = useDocumentValidation(liveDoc, { kind: "quotation", products, companyRequired: !isEdit && companiesOn })
+  const v = useDocumentValidation(liveDoc, { kind: "quotation", products, companyRequired: !isEdit && companiesOn, companyGstin: settings.company?.gstin ?? "" })
   const shownUnder = (prefix) => Object.keys(v.shown).some((k) => k.startsWith(prefix))
   // Show every problem and open the folded parts that hold one.
   const revealAll = () => {

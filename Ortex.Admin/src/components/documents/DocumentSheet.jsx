@@ -1,6 +1,6 @@
 import { Fragment, forwardRef } from "react"
 import { taxRows } from "../../lib/pricing"
-import { formatCurrency, formatDate, amountInWords, daysUntil } from "../../lib/format"
+import { formatCurrency, formatDate, amountInWords } from "../../lib/format"
 import { stateLabel } from "../../lib/gstStates"
 import { dispatchBlock, registeredLines } from "../../lib/address"
 import CompanyMark from "./CompanyMark"
@@ -20,7 +20,6 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
   const lines = doc.lines || []
   const isInvoice = type === "invoice"
   const docs = settings.documents || {}
-  const psState = doc.shipTo?.stateCode || doc.customer?.stateCode
   // The live status and paid amount when the caller derived them from the
   // payments (useInvoiceList's _status / _paid), else what is stored.
   const status = doc._status ?? doc.status
@@ -43,12 +42,10 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
     const total = formatCurrency(t.grandTotal || 0)
     if (cancelled) return `${total} cancelled`
     if (!isInvoice) {
-      // NO DATE HERE. The meta block above already prints Date of issue and
-      // Valid until as their own labelled rows, and repeating one beside the
-      // amount made the sheet answer the same question twice. What this line
-      // adds that those rows cannot is the STANDING, so that is all it keeps.
-      const d = doc.validUntil ? daysUntil(doc.validUntil) : null
-      return d != null && d < 0 ? `${total} quoted, now expired` : `${total} quoted`
+      // No date and no "expired" here: the meta block above prints Date of issue
+      // and Valid until, and a printed document states what it quoted, not today's
+      // standing (owner's decision 2026-12-06).
+      return `${total} quoted`
     }
     // paidAt is written by migration 0066 when the last payment settles it;
     // without it the date is left out rather than guessed.
@@ -60,9 +57,9 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
   return (
     <div ref={ref} className={`doc-sheet print-area ${className}`}>
       {/* Masthead: document title left (bottom-aligned), brand mark right (24pt) */}
-      <div className="doc-head">
+      <div className="doc-head doc-head-center">
         {/* GST Rule 46 asks for the words "Tax Invoice" on the invoice itself. */}
-        <div className="doc-title">{isInvoice ? "Tax Invoice" : "Quotation"}</div>
+        <div className="doc-title">{isInvoice ? "Tax Invoice" : "Proforma Invoice"}</div>
         {/* The issuing company: its logo, and its full name under it. */}
         <div className="doc-brand">
           <CompanyMark companyId={doc.companyId} company={c} className="doc-logo" />
@@ -72,7 +69,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
 
       {/* Meta: label / value stack. Lead row semibold, the rest medium. */}
       <div className="doc-keys">
-        <span className="k strong">{isInvoice ? "Invoice number" : "Quotation number"}</span>
+        <span className="k strong">{isInvoice ? "Invoice number" : "Proforma invoice number"}</span>
         <span className="v strong">{number}</span>
         <span className="k">Date of issue</span>
         <span className="v">{formatDate(doc.issueDate)}</span>
@@ -89,21 +86,12 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
         )}
         {doc.quotationNumber && (
           <>
-            <span className="k">Against quotation</span>
+            <span className="k">Against proforma invoice</span>
             <span className="v">{doc.quotationNumber}</span>
           </>
         )}
-        <span className="k">Place of supply</span>
-        <span className="v">{psState ? stateLabel(psState) : "-"}</span>
-        <span className="k">GSTIN</span>
-        <span className="v">{c.gstin || "-"}</span>
-        {/* Rule 46(p): whether tax is payable on reverse charge. Ortex's own supplies never are. */}
-        {isInvoice && (
-          <>
-            <span className="k">Reverse charge</span>
-            <span className="v">No</span>
-          </>
-        )}
+        {/* No GSTIN or Place of supply row on either document: the seller block prints the
+            GSTIN, and the Bill to and Ship to blocks print the state (owner's decision 2026-12-06). */}
         {/* WHO QUOTED IT, as a labelled row with the rest of the facts rather
             than a sentence in the footer: it is the same kind of thing as the
             place of supply, and a reader looking for "who do I ring" scans this
@@ -111,14 +99,8 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
             Ortex.Mobile/src/documents/quotationHtml.ts. */}
         {!isInvoice && doc.showSeller && doc.sellerName && (
           <>
-            <span className="k">Seller Name</span>
+            <span className="k">Seller name</span>
             <span className="v">{doc.sellerName}</span>
-          </>
-        )}
-        {doc.paymentTerms && (
-          <>
-            <span className="k">Payment terms</span>
-            <span className="v">{doc.paymentTerms}</span>
           </>
         )}
       </div>
@@ -126,6 +108,8 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
       {/* Parties: supplier left, buyer right. Both required on a tax invoice. */}
       <div className={`doc-parties${doc.shipTo ? " three" : ""}`}>
         <div className="doc-party">
+          {/* Labelled like the buyer blocks, so the three columns start on one line. */}
+          <div className="doc-party-label">From</div>
           <div className="doc-party-name">{c.name}</div>
           {supplierAddress.map((line, i) => (
             <div key={i}>{line}</div>
@@ -145,7 +129,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
           )}
         </div>
         <div className="doc-party">
-          <div className="doc-party-label">{isInvoice ? "Bill to" : "Quotation for"}</div>
+          <div className="doc-party-label">Bill to</div>
           <Party party={doc.customer} placeholder />
         </div>
         {doc.shipTo && (
@@ -158,6 +142,12 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
 
       {/* Headline: the amount, stated once at reading size. */}
       <div className="doc-headline">{headline}</div>
+      {/* The terms belong with the amount they apply to, not with the document facts. */}
+      {doc.paymentTerms && (
+        <div className="doc-headline-sub">
+          Payment terms: <b>{doc.paymentTerms}</b>
+        </div>
+      )}
 
       {/* Line table: Description / Qty / Unit price / Tax / Amount */}
       <table className="doc-table">
@@ -181,7 +171,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
           {lines.length === 0 && (
             <tr>
               <td>
-                <div className="doc-item-name">{isInvoice ? "Tax Invoice" : "Quotation"} (aggregate)</div>
+                <div className="doc-item-name">{isInvoice ? "Tax Invoice" : "Proforma Invoice"} (aggregate)</div>
                 <div className="doc-item-detail">Imported document without itemised lines</div>
               </td>
               <td>-</td>
@@ -201,7 +191,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
                 </td>
                 <td>
                   {line.quantity}
-                  {line.unit ? ` ${line.unit}` : ""}
+                  {line.unit ? ` ${unitFor(line.quantity, line.unit)}` : ""}
                 </td>
                 <td>{formatCurrency(line.rate)}</td>
                 <td>{line.gstRate}%</td>
@@ -235,21 +225,25 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
       {/* Notes: HSN/SAC, the document's own declaration, then its text. */}
       <div className="doc-notes">
         {hsnCodes.length > 0 && <p>HSN/SAC: {hsnCodes.join(", ")}</p>}
-        <p>Amount in words: {amountInWords(t.grandTotal || 0)}</p>
+        <p className="doc-words">
+          Amount in words: <b>{amountInWords(t.grandTotal || 0)}</b>
+        </p>
+        {/* A proforma invoice is not a tax invoice: it says so, so nobody books or claims credit on it. MIRRORED in the phone's quotationHtml.ts. */}
+        {!isInvoice && <p className="doc-declaration">This is a proforma invoice, not a tax invoice. No input tax credit can be claimed on it. A tax invoice is issued at dispatch.</p>}
         {(doc.terms || c.bankName) && (
           <div className="doc-terms-row">
             <div className="doc-terms">
               {doc.terms && (
                 <>
                   <h4>Terms and conditions</h4>
-                  <p>{doc.terms}</p>
+                  <Terms text={doc.terms} />
                 </>
               )}
             </div>
             {/* On quotations too: a quote asking for an advance says how to pay it. */}
             {c.bankName && (
               <div className="doc-bank">
-                <h4>To Pay</h4>
+                <h4>Payment details</h4>
                 <dl>
                   {[
                     ["Bank name", c.bankName],
@@ -261,7 +255,7 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
                     .filter(([, v]) => v)
                     .map(([k, v]) => (
                       <Fragment key={k}>
-                        <dt>{k}:</dt>
+                        <dt>{k}</dt>
                         <dd>{v}</dd>
                       </Fragment>
                     ))}
@@ -286,6 +280,8 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
         )}
       </div>
 
+      {/* The issuing company's name sits above the rule, the footer line below it. */}
+      {c.name && <div className="doc-foot-name">{c.name}</div>}
       <div className="doc-foot">
         <span>{(isInvoice ? docs.invoiceFooter : docs.quotationFooter) || ""}</span>
         <span>Page 1 of 1</span>
@@ -296,13 +292,33 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
 
 export default DocumentSheet
 
+// Numbered terms hang: a wrapped line sits under the text, not under the number.
+function Terms({ text }) {
+  return String(text)
+    .split("\n")
+    .map((raw, i) => {
+      const m = raw.match(/^\s*(\d+[.)])\s+(.*)$/)
+      return m ? (
+        <p key={i} className="doc-term">
+          <span className="doc-term-no">{m[1]}</span>
+          <span className="doc-term-text">{m[2]}</span>
+        </p>
+      ) : (
+        <p key={i}>{raw}</p>
+      )
+    })
+}
+
+// "1 pc", not "1 pcs".
+const unitFor = (qty, unit) => (Number(qty) === 1 && unit === "pcs" ? "pc" : unit)
+
 function Party({ party, placeholder }) {
   if (!party || (!party.name && !party.company)) {
     return placeholder ? <div>-</div> : null
   }
   return (
     <>
-      <div>{party.name || party.company}</div>
+      <div className="doc-party-name">{party.name || party.company}</div>
       {party.company && party.name && <div>{party.company}</div>}
       {party.address && <div>{party.address}</div>}
       {party.email && <div>{party.email}</div>}

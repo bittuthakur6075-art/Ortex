@@ -114,6 +114,32 @@ describe("customer", () => {
     expect(run(withCustomer({ name: "12345" })).errors["customer.name"]).toMatch(/only numbers/)
     expect(run(withCustomer({ company: "4567" })).errors["customer.company"]).toMatch(/only numbers/)
   })
+  test("a keyboard-mash or placeholder name is refused, real names pass", () => {
+    for (const bad of ["xxxxxxxxxx", "aaaa", "test", "asdf"]) {
+      expect(run(withCustomer({ name: bad })).errors["customer.name"]).toMatch(/real name/)
+    }
+    for (const ok of ["Ritesh Mittal", "Lynn", "Anna", "Aaron", "Ali"]) {
+      expect(run(withCustomer({ name: ok })).errors["customer.name"]).toBeUndefined()
+    }
+  })
+  test("a company with no GSTIN cannot charge GST, and an unknown one is not checked", () => {
+    const withGst = good()
+    expect(validateDocument(withGst, { kind: "quotation", now: NOW, companyGstin: "" }).errors["lines.0.gstRate"]).toMatch(/no GSTIN/)
+    expect(validateDocument(withGst, { kind: "quotation", now: NOW, companyGstin: "07AADCO6923A1ZR" }).errors["lines.0.gstRate"]).toBeUndefined()
+    expect(validateDocument(withGst, { kind: "quotation", now: NOW }).errors["lines.0.gstRate"]).toBeUndefined()
+    const nil = { ...withGst, lines: withGst.lines.map((l) => ({ ...l, gstRate: 0 })) }
+    expect(validateDocument(nil, { kind: "quotation", now: NOW, companyGstin: "" }).errors["lines.0.gstRate"]).toBeUndefined()
+  })
+  test("an invoice of 50,000 or more to a buyer with no GSTIN needs their address; a seller with no GSTIN is warned", () => {
+    const buyer = { name: "Ravi Kumar", phone: "9811122233", stateCode: "07", gstin: "", address: "" }
+    const big = { ...good(), customer: buyer, totals: { grandTotal: 60000 } }
+    expect(validateDocument(big, { kind: "invoice", now: NOW }).errors["customer.address"]).toMatch(/50,000/)
+    expect(validateDocument({ ...big, totals: { grandTotal: 49999 } }, { kind: "invoice", now: NOW }).errors["customer.address"]).toBeUndefined()
+    expect(validateDocument(big, { kind: "quotation", now: NOW }).errors["customer.address"]).toBeUndefined()
+    const nil = { ...good(), lines: good().lines.map((l) => ({ ...l, gstRate: 0 })) }
+    expect(validateDocument(nil, { kind: "invoice", now: NOW, companyGstin: "" }).warnings["lines.0.gstRate"]).toMatch(/Bill of Supply/)
+    expect(validateDocument(nil, { kind: "invoice", now: NOW, companyGstin: "07AADCO6923A1ZR" }).warnings["lines.0.gstRate"]).toBeUndefined()
+  })
   test("a GSTIN must agree with the customer's state", () => {
     expect(run(withCustomer({ stateCode: "27" })).errors["customer.stateCode"]).toMatch(/registered in Delhi/)
     expect(run(withCustomer({ stateCode: "" })).errors["customer.stateCode"]).toMatch(/needs its state/)
@@ -183,7 +209,10 @@ describe("lines", () => {
     expect(run(good({ extraDiscountPercent: 101 })).errors.extraDiscountPercent).toMatch(/between 0 and 100/)
   })
   test("GST rate from the console's list", () => {
-    expect(run(withLine({ gstRate: 15 })).errors["lines.0.gstRate"]).toMatch(/GST must be one of 0, 5, 12, 18, 28/)
+    expect(run(withLine({ gstRate: 15 })).errors["lines.0.gstRate"]).toMatch(/GST must be one of 0, 5, 18, 40/)
+    // The slabs that ended in September 2025 still open (old documents), with a warning, never an error.
+    expect(run(withLine({ gstRate: 12 })).errors["lines.0.gstRate"]).toBeUndefined()
+    expect(run(withLine({ gstRate: 28 })).warnings["lines.0.gstRate"]).toMatch(/ended on 22 September 2025/)
     expect(run(withLine({ gstRate: 0 })).errors).toEqual({})
   })
   test("HSN or SAC is 4, 6 or 8 digits; missing on a tax invoice is a warning", () => {

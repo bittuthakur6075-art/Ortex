@@ -1,8 +1,6 @@
 import { Input, Field, Select } from "../ui/Ui"
 import { cleanPhoneInput } from "../../lib/validateCustomer"
-import { GST_STATES } from "../../lib/gstStates"
-
-const STATE_OPTIONS = Object.entries(GST_STATES)
+import { GST_STATES, selectableStates } from "../../lib/gstStates"
 
 // Reusable customer detail grid used by the quotation and invoice editors.
 // `value` is a customer object; `onChange` receives the full updated object.
@@ -116,7 +114,7 @@ export default function CustomerFields({ value, onChange, customers, errors = {}
         <Field label="State (place of supply)" hint="Decides CGST + SGST or IGST" required {...at("stateCode")}>
           <Select searchable searchPlaceholder="Search states" value={code} onChange={(e) => set("stateCode", e.target.value)} placeholder="Choose a state">
             <option value="">Not set</option>
-            {STATE_OPTIONS.map(([c, name]) => (
+            {selectableStates(code).map(([c, name]) => (
               <option key={c} value={c} data-search={c}>
                 {c} · {name}
               </option>

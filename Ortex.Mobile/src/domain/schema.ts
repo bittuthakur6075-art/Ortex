@@ -48,7 +48,14 @@ export const PRODUCT_CATEGORIES = [
 
 export const UNITS = ["pcs", "set", "box", "sqft", "kg", "roll"]
 
-export const GST_RATES = [0, 5, 12, 18, 28]
+// GST rates offered for a NEW choice. India's September 2025 reform (in force from 22 September
+// 2025) replaced the 5/12/18/28 slabs with 5% and 18%, plus 40% on sin and luxury goods; 0% stays
+// for exempt and nil-rated supplies. Production held no product, quotation line or invoice line at
+// 12% or 28% when this changed (2026-12-06).
+export const GST_RATES = [0, 5, 18, 40]
+// The two slabs that ended. Old documents, Tally imports and stored products may still carry them:
+// they are accepted, printed and recalculated as they were, never offered for a new line.
+export const LEGACY_GST_RATES = [12, 28]
 
 export const LEAD_SOURCES = [
   "Website contact form",

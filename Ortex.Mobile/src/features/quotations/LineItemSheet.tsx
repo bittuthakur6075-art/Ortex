@@ -4,7 +4,7 @@ import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothVie
 
 import { formatCurrency } from "@/domain/format"
 import { computeLine } from "@/domain/pricing"
-import { GST_RATES, newLine, type Line, type Product } from "@/domain/schema"
+import { GST_RATES, LEGACY_GST_RATES, newLine, type Line, type Product } from "@/domain/schema"
 import { errorsUnder, validateDocument } from "@/domain/validateDocument"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
@@ -231,7 +231,7 @@ export default function LineItemSheet({
 
           <Text style={[styles.fieldLabel, { color: t.textSecondary, marginTop: 4 }]}>GST Rate</Text>
           <View style={styles.chips}>
-            {GST_RATES.map((r) => (
+            {[...GST_RATES, ...(LEGACY_GST_RATES.includes(Number(draft.gstRate)) ? [Number(draft.gstRate)] : [])].map((r) => (
               <Chip
                 key={r}
                 label={`${r}%`}

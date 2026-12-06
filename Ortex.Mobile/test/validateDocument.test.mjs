@@ -52,10 +52,20 @@ const CASES = [
   { ...good, validityDays: 120 },
   { ...good, dueDate: new Date(NOW - 3 * DAY).toISOString() },
   { ...good, paymentTerms: "x".repeat(201), notes: "x".repeat(1001), terms: "x".repeat(3001) },
+  { ...good, customer: { ...customer, name: "xxxxxxxxxx" } },
+  { ...good, customer: { ...customer, name: "Lynn" } },
+  { ...good, lines: [{ ...good.lines[0], gstRate: 12 }] },
+  { ...good, lines: [{ ...good.lines[0], gstRate: 15 }] },
+  { ...good, customer: { ...customer, gstin: "", address: "" }, totals: { grandTotal: 60000 } },
+  { ...good, customer: { ...customer, gstin: "", address: "" }, totals: { grandTotal: 49999 } },
+  { ...good, lines: [{ ...good.lines[0], gstRate: 0 }] },
 ]
 const OPTS = [
   { kind: "quotation", now: NOW, products: [{ id: "p1", moq: 500 }], companyRequired: true },
   { kind: "invoice", now: NOW, products: [], companyRequired: false },
+  { kind: "quotation", now: NOW, products: [], companyGstin: "" },
+  { kind: "quotation", now: NOW, products: [], companyGstin: "07AADCO6923A1ZR" },
+  { kind: "invoice", now: NOW, products: [], companyGstin: "" },
 ]
 
 test("validateDocument: identical errors and warnings on every case", () => {
