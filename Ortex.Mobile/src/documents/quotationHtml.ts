@@ -115,13 +115,12 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   const number = doc.number || "Draft"
 
 
-  // No date and no "expired": the meta block above prints Date of issue and Valid
-  // until, and a printed document states what it quoted, not today's standing
-  // (owner's decision 2026-12-06). Only "cancelled" is kept.
+  // A proforma invoice prints no "quoted" headline (owner's decision 2026-12-06): the
+  // totals block carries the amount. Only a cancelled one is flagged here.
   const headline = (() => {
     const total = formatCurrency(t.grandTotal || 0)
     if (cancelled) return `${total} cancelled`
-    return `${total} quoted`
+    return ""
   })()
 
   // Meta block: label / value pairs, lead row semibold, matching DocumentSheet.
@@ -248,7 +247,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-party { font-size: 9pt; line-height: 1.5; }
   .doc-party-label, .doc-party-name { font-weight: 600; }
   /* The issuing company's name is the largest thing in its block (the buyer's stays body size). */
-  .doc-foot-name { margin-top: auto; padding-top: 10pt; padding-bottom: 5pt; font-size: 7.5pt; font-weight: 600; line-height: 1.5; }
+  .doc-foot-name { margin-top: auto; padding-top: 14pt; padding-bottom: 8pt; text-align: center; font-size: 15pt; font-weight: 600; line-height: 1.4; }
   .doc-foot-name + .doc-foot { margin-top: 0; }
   .doc-party:first-child > .doc-party-name { font-size: 12pt; line-height: 1.3; margin-bottom: 2pt; }
   .doc-sheet .doc-words { margin: 6pt 0; padding: 5pt 10pt; background: #F4F6FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -260,6 +259,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-headline { margin-top: 24.5pt; font-size: 13.5pt; font-weight: 600; line-height: 1.5; }
   .doc-headline-sub { margin-top: 2pt; font-size: 9pt; }
   .doc-headline-sub b { font-weight: 600; }
+  .doc-headline-sub.alone { margin-top: 24.5pt; }
 
   /* Line table: 7.5pt head, one 0.75pt black rule, unruled rows. */
   .doc-table { width: 100%; border-collapse: collapse; margin-top: 26.5pt; table-layout: fixed; }
@@ -285,6 +285,8 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-notes { margin-top: 25pt; padding-bottom: 14pt; font-size: 9pt; }
   .doc-notes h4 { font-size: 9pt; font-weight: 600; margin-top: 11.5pt; }
   .doc-notes p { white-space: pre-wrap; }
+  .doc-sign { margin-top: 18pt; margin-left: auto; width: 180pt; text-align: right; font-weight: 600; }
+  .doc-sheet .doc-sign-line { margin-top: 30pt; padding-top: 3pt; border-top: 0.75pt solid var(--rule-ink); font-size: 7.5pt; font-weight: 400; }
 
   /* Terms left, the To Pay box right, tinted so the payee is found at a glance. */
   .doc-term { display: flex; gap: 5pt; }
@@ -344,8 +346,8 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
       }
     </div>
 
-    <div class="doc-headline">${esc(headline)}</div>
-    ${doc.paymentTerms ? `<div class="doc-headline-sub">Payment terms: <b>${esc(doc.paymentTerms)}</b></div>` : ""}
+    ${headline ? `<div class="doc-headline">${esc(headline)}</div>` : ""}
+    ${doc.paymentTerms ? `<div class="doc-headline-sub${headline ? "" : " alone"}">Payment terms: <b>${esc(doc.paymentTerms)}</b></div>` : ""}
 
     <table class="doc-table">
       <colgroup>
@@ -383,6 +385,10 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
           : ""
       }
       ${doc.notes ? `<h4>Notes</h4><p>${esc(doc.notes)}</p>` : ""}
+      <div class="doc-sign">
+        <p>For ${esc(c.name)}</p>
+        <p class="doc-sign-line">Authorised signatory</p>
+      </div>
     </div>
 
     ${c.name ? `<div class="doc-foot-name">${esc(c.name)}</div>` : ""}

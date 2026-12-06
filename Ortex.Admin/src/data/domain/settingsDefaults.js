@@ -45,7 +45,7 @@ export const DEFAULT_SETTINGS = {
   documents: {
     // An invoice is final and states the GST charged, so the quotation's conditions do not belong on it.
     invoiceTerms: "1. Payment is due by the due date on this invoice. Please quote the invoice number with your payment.\n2. Any shortage or damage must be reported within 7 days of delivery.\n3. Goods once sold will not be taken back.\n4. Subject to Delhi jurisdiction. E&OE.",
-    quotationFooter: "Thank you for your enquiry. This is a computer-generated proforma invoice and needs no signature.",
+    quotationFooter: "Thank you for your enquiry.",
     invoiceFooter: "Thank you for your business.",
     receiptFooter: "Thank you for your payment. This is a computer-generated receipt.",
   },

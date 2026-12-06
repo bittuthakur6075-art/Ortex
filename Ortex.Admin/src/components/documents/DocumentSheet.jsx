@@ -38,21 +38,10 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
   const structured = !!c.registeredAddress && supplierAddress.length > 0
   const dispatch = dispatchBlock(c)
 
-  const headline = (() => {
-    const total = formatCurrency(t.grandTotal || 0)
-    if (cancelled) return `${total} cancelled`
-    if (!isInvoice) {
-      // No date and no "expired" here: the meta block above prints Date of issue
-      // and Valid until, and a printed document states what it quoted, not today's
-      // standing (owner's decision 2026-12-06).
-      return `${total} quoted`
-    }
-    // paidAt is written by migration 0066 when the last payment settles it;
-    // without it the date is left out rather than guessed.
-    if (paid) return doc.paidAt ? `${total} paid on ${formatDate(doc.paidAt)}` : `${total} paid`
-    if (amountPaid > 0) return `${formatCurrency(balance)} due, ${formatCurrency(amountPaid)} received`
-    return `${total} ${status === "overdue" ? "overdue" : "due"}${doc.dueDate ? ` by ${formatDate(doc.dueDate)}` : ""}`
-  })()
+  // No amount headline on either document (owner's decision 2026-12-06): the totals block
+  // carries the amount, and an invoice's due or paid figure is its last totals row. Only a
+  // cancelled document is flagged here.
+  const headline = cancelled ? `${formatCurrency(t.grandTotal || 0)} cancelled` : ""
 
   return (
     <div ref={ref} className={`doc-sheet print-area ${className}`}>
@@ -141,10 +130,10 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
       </div>
 
       {/* Headline: the amount, stated once at reading size. */}
-      <div className="doc-headline">{headline}</div>
+      {headline && <div className="doc-headline">{headline}</div>}
       {/* The terms belong with the amount they apply to, not with the document facts. */}
       {doc.paymentTerms && (
-        <div className="doc-headline-sub">
+        <div className={`doc-headline-sub${headline ? "" : " alone"}`}>
           Payment terms: <b>{doc.paymentTerms}</b>
         </div>
       )}
@@ -271,13 +260,11 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
           </>
         )}
         {isInvoice && doc.tally?.voucherNumber && <p className="ref">Tally voucher: {doc.tally.voucherNumber}</p>}
-        {/* Rule 46(q): the supplier's signature. */}
-        {isInvoice && (
-          <div className="doc-sign">
-            <p>For {c.name}</p>
-            <p className="doc-sign-line">Authorised signatory</p>
-          </div>
-        )}
+        {/* The supplier's signature (GST Rule 46 on a tax invoice, the same block on a proforma invoice). MIRRORED in the phone's quotationHtml.ts. */}
+        <div className="doc-sign">
+          <p>For {c.name}</p>
+          <p className="doc-sign-line">Authorised signatory</p>
+        </div>
       </div>
 
       {/* The issuing company's name sits above the rule, the footer line below it. */}
