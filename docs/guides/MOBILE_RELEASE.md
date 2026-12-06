@@ -55,16 +55,17 @@ npm install
 npm run release:setup                   # ONLY after the keystore is in place
 npm version patch                       # or minor/major. This is the one version.
 # then add a release at the top of src/constants/whatsNew.ts
-npm run release:android -- --required   # omit --required to merely offer the update
+npm run release:android                 # forced by default; add --optional to merely offer the update
 ```
 
 `npm version` moves `package.json` alone; `android/app/build.gradle` reads it for
 `versionName` and derives `versionCode` as major x 10000 + minor x 100 + patch,
 so 1.3.3 becomes 10303. Minor and patch must stay under 100.
 
-`--required` writes `minVersion` into the manifest, so a phone below that version
-can only see the update screen until it updates. Without it the phone offers the
-update once a day and the rep can dismiss it.
+Every release is forced (owner's decision 2026-12-06): the script writes `minVersion`
+into the manifest, so a phone below that version can only see the update screen
+until it updates. `--optional` leaves `minVersion` alone, and the phone merely
+offers the update once a day, which the rep can dismiss.
 
 The script then:
 

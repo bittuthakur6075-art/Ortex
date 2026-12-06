@@ -8,12 +8,27 @@ export function nameError(raw) {
   const name = String(raw || "").trim()
   if (!name) return "Name is required"
   if ((name.match(/\p{L}/gu) || []).length < 2 || /[0-9]/.test(name)) return "Please enter your full name"
+  // Keyboard mashing is not a name: "xxxxxxxxxx", "aaaa", "asdf", "test".
+  const letters = name.toLowerCase().replace(/[^\p{L}]/gu, "")
+  if (/(\p{L})\1{3,}/u.test(letters) || (letters.length > 3 && new Set(letters).size === 1)) return "Please enter your full name"
+  if (PLACEHOLDER_NAME.test(letters)) return "Please enter your full name"
   return ""
 }
+
+const PLACEHOLDER_NAME = /^(test|testing|asdf|asdfgh|qwerty|qwe|abc|abcd|xyz|demo|dummy|fake|sample|none|nil|name|user)$/
+const PLACEHOLDER_EMAIL = /^(test|testing|abc|abcd|xyz|xyx|xxx|asdf|qwerty|demo|dummy|fake|sample|none|noemail|mail|email|user|name)$/
 
 export function emailError(raw) {
   const email = String(raw || "").trim()
   const ok = /^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(email) && !email.includes("..")
+  if (ok) {
+    // A placeholder address: xyz@, test@, abc@, aaaa@, or a throwaway example domain.
+    const [local, host] = email.toLowerCase().split("@")
+    const bare = local.replace(/[^a-z]/g, "")
+    if (PLACEHOLDER_EMAIL.test(bare) || /(.)\1{3,}/.test(bare) || /^(example|test|mailinator|yopmail)\./.test(host)) {
+      return "Please enter your real email address"
+    }
+  }
   return ok ? "" : "Please enter a valid email address"
 }
 

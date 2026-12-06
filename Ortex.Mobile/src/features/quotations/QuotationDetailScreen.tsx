@@ -241,7 +241,7 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
     <View style={[styles.root, { backgroundColor: t.surface }]}>
       <View style={{ backgroundColor: t.surface, paddingTop: insets.top }}>
         <MainHeader
-          title="Quotation"
+          title="Quotation Details"
           onBack={() => navigation.goBack()}
           right={
             <>

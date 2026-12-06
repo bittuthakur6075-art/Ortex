@@ -157,8 +157,16 @@ const CLOSED_LEAD = new Set(["won", "lost", "quoted"])
  * invoices swapped for the signals a field rep can actually act on from here.
  */
 export function attentionItems(
-  { enquiries = [], quotations = [], now = Date.now() }: { enquiries?: Enquiry[]; quotations?: Quotation[]; now?: number },
-  access: { enquiries: boolean; voice: boolean; quotations: boolean } = { enquiries: true, voice: true, quotations: true },
+  {
+    enquiries = [],
+    quotations = [],
+    now = Date.now(),
+  }: { enquiries?: Enquiry[]; quotations?: Quotation[]; now?: number },
+  access: { enquiries: boolean; voice: boolean; quotations: boolean } = {
+    enquiries: true,
+    voice: true,
+    quotations: true,
+  },
 ): AttentionItem[] {
   const out: AttentionItem[] = []
 
@@ -208,7 +216,8 @@ export function attentionItems(
         tone: age > DAY ? "amber" : "primary",
         icon: "enquiry",
         title: partyName(e.customer),
-        detail: age > DAY ? `Waiting ${ageWords(age, true)} for a first reply` : `New enquiry ${ageWords(age)}`,
+        detail:
+          age > DAY ? `Waiting ${ageWords(age, true)} for a first reply` : `New enquiry ${ageWords(age)}`,
         ask: askOf(e.productInterest || e.items?.[0]?.product, e.quantity || e.items?.[0]?.quantity),
         phone: e.customer?.phone || "",
         target: { screen: "EnquiryDetail", id: e.id },
@@ -283,7 +292,14 @@ function ageWords(age: number, bare = false): string {
 
 // ---- the period dashboard ---------------------------------------------------
 
-export type TrendBucket = { from: number; to: number; label: string; web: number; voice: number; quoted: number }
+export type TrendBucket = {
+  from: number
+  to: number
+  label: string
+  web: number
+  voice: number
+  quoted: number
+}
 export type Share = { label: string; count: number; value: number }
 
 export type Dashboard = {
@@ -366,7 +382,11 @@ export function computeDashboard({
   const rate = (list: Quotation[]) => {
     const decided = list.filter((q) => DECIDED.has(q.status))
     const won = decided.filter((q) => WON.has(q.status))
-    return { pct: decided.length ? Math.round((won.length / decided.length) * 100) : null, decided: decided.length, won: won.length }
+    return {
+      pct: decided.length ? Math.round((won.length / decided.length) * 100) : null,
+      decided: decided.length,
+      won: won.length,
+    }
   }
   const rNow = rate(qNow)
   const rPrev = rate(qPrev)
@@ -473,7 +493,10 @@ export function computeDashboard({
   const prodMap = new Map<string, { name: string; value: number; quantity: number; quotes: Set<string> }>()
   for (const q of qNow) {
     ;(q.lines || []).forEach((line, i) => {
-      const name = String(line.description || "").split("\n")[0].trim() || "Unnamed item"
+      const name =
+        String(line.description || "")
+          .split("\n")[0]
+          .trim() || "Unnamed item"
       const key = line.productId || name.toLowerCase()
       const lineValue =
         Number(q.totals?.lines?.[i]?.taxable) || (Number(line.quantity) || 0) * (Number(line.rate) || 0)
@@ -509,7 +532,9 @@ export function computeDashboard({
     const reason = q.lostReason || "No reason recorded"
     lostMap.set(reason, (lostMap.get(reason) || 0) + 1)
   }
-  const lostReasons = [...lostMap.entries()].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count)
+  const lostReasons = [...lostMap.entries()]
+    .map(([reason, count]) => ({ reason, count }))
+    .sort((a, b) => b.count - a.count)
 
   // ---- pacing: running quoted total per day, this window vs the last
   const runningTotal = (list: Quotation[], start: number) => {
@@ -538,8 +563,18 @@ export function computeDashboard({
       prev: inPrev.length,
       delta: delta(inWindow.length, inPrev.length),
     },
-    quoted: { count: qNow.length, value: quotedValue, prevValue: prevQuotedValue, delta: delta(quotedValue, prevQuotedValue) },
-    won: { count: wonNow.length, value: wonValue, prevValue: prevWonValue, delta: delta(wonValue, prevWonValue) },
+    quoted: {
+      count: qNow.length,
+      value: quotedValue,
+      prevValue: prevQuotedValue,
+      delta: delta(quotedValue, prevQuotedValue),
+    },
+    won: {
+      count: wonNow.length,
+      value: wonValue,
+      prevValue: prevWonValue,
+      delta: delta(wonValue, prevWonValue),
+    },
     invoiced: { count: invoicedNow.length, value: sum(invoicedNow.map(value)) },
     winRate: { pct: rNow.pct, prevPct: rPrev.pct, decided: rNow.decided, won: rNow.won },
     avgQuote: { value: avg, prev: prevAvg, delta: delta(avg, prevAvg) },
@@ -754,9 +789,7 @@ export function computeWebTraffic({
   const views = cur.filter((a) => !/search/i.test(a.activityType || ""))
   const topPages = tally(views.map((a) => a.productName || a.page || a.pageUrl || "Unknown page"))
 
-  const searches = cur
-    .map((a) => (a.searchQuery || "").trim().toLowerCase())
-    .filter(Boolean)
+  const searches = cur.map((a) => (a.searchQuery || "").trim().toLowerCase()).filter(Boolean)
   const topSearches = tally(searches)
   const hay = products.map((p) => `${p.name || ""} ${p.material || ""} ${p.category || ""}`.toLowerCase())
   const demandGaps = tally(searches.filter((q) => !hay.some((h) => h.includes(q))))
@@ -774,7 +807,9 @@ export function computeWebTraffic({
       sessions: uniq(cur.filter((a) => within(a.at, start, end)).map((a) => a.sessionId)),
     })
     const shift = r.days * DAY
-    trendPrevious.push(uniq(prev.filter((a) => within(a.at, start - shift, end - shift)).map((a) => a.sessionId)))
+    trendPrevious.push(
+      uniq(prev.filter((a) => within(a.at, start - shift, end - shift)).map((a) => a.sessionId)),
+    )
   }
 
   return {
@@ -794,5 +829,54 @@ export function computeWebTraffic({
     demandGaps,
     cities,
     channels,
+  }
+}
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+]
+
+export type MonthSales = {
+  label: string
+  from: number
+  to: number
+  quoted: number
+  won: number
+  invoiced: number
+}
+
+/**
+ * The calendar month so far, for the admin Sales card on Home: quotations
+ * issued since the 1st (drafts left out), and of those the ones now won and
+ * now invoiced. The same vocabulary as `computeDashboard`, on a month instead
+ * of a rolling window, because a month is how the owner reads sales.
+ */
+export function monthSales(quotations: Quotation[] = [], now = Date.now()): MonthSales {
+  const start = new Date(now)
+  start.setHours(0, 0, 0, 0)
+  start.setDate(1)
+  const end = new Date(start)
+  end.setMonth(end.getMonth() + 1)
+  const from = start.getTime()
+  const to = end.getTime()
+  const inMonth = quotations.filter((q) => q.status !== "draft" && within(quoteDate(q), from, to))
+  return {
+    label: MONTH_NAMES[start.getMonth()],
+    from,
+    to,
+    quoted: sum(inMonth.map(value)),
+    won: sum(inMonth.filter((q) => WON.has(q.status)).map(value)),
+    invoiced: sum(inMonth.filter((q) => q.status === "invoiced").map(value)),
   }
 }

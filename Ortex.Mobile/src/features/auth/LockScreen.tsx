@@ -15,17 +15,15 @@ import { OrtexWordmark } from "@/ui/OrtexLogo"
 /**
  * Shown instead of the app while the biometric lock is engaged.
  *
- * THE DESIGN, from the unlock screens on Mobbin (PayPal, Google Photos, Apple
- * Photos' hidden album): a lock screen is not a warning, it is a doorway, and the
- * good ones are built as one.
+ * THE DESIGN (redesigned 2026-12-06): a lock screen is not a warning, it is a
+ * doorway, and it has ONE thing to do.
  *
- *   - It says WHOSE app this is. PayPal leads with the account's face and email,
- *     so the person holding the phone knows at a glance they are opening their
- *     own session rather than a colleague's handset. Ortex phones get handed
- *     around a sales floor; that glance matters.
- *   - The one action is PINNED TO THE BOTTOM, full width, where a thumb already
- *     is (Google Photos' "Open with Face ID"), and it names the sensor it wakes.
- *   - There is a way out that is not the sensor (PayPal's "Try another way"). A
+ *   - It says WHOSE app this is, top left: face, name, email. Ortex phones get
+ *     handed around a sales floor; that glance matters.
+ *   - The one action is the sensor itself: a big round fingerprint target low on
+ *     the screen, where a thumb already is, with the status in one plain line
+ *     under it. No pill, no second button, no badge.
+ *   - There is a way out that is not the sensor ("Not you? Sign out"). A
  *     phone whose fingerprint has stopped reading would otherwise strand a rep
  *     behind their own lock; signing out and back in with the password is the
  *     honest escape, and it is confirmed because it costs a password.
@@ -98,7 +96,9 @@ export default function LockScreen({
     ? method === "face"
       ? "Look at your phone to unlock"
       : "Touch the fingerprint sensor"
-    : "Ortex Sales is locked"
+    : method === "face"
+    ? "Tap to unlock with your face"
+    : "Tap to unlock with your fingerprint"
 
   const [confirmOut, setConfirmOut] = React.useState(false)
 
@@ -109,37 +109,21 @@ export default function LockScreen({
       <StatusBar barStyle="light-content" backgroundColor={BRAND} />
 
       <View style={styles.top}>
-        <OrtexWordmark height={22} color={ON_BRAND} />
+        <OrtexWordmark height={20} color={ON_BRAND} />
       </View>
 
-      <Animated.View style={[styles.center, { opacity: enter, transform: [{ translateY: rise }] }]}>
-        <View style={styles.avatarWrap}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.pulse,
-              {
-                opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
-                transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.45] }) }],
-              },
-            ]}
-          />
-          <View style={styles.avatar}>
-            {profile?.avatar_url ? (
-              <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} contentFit="cover" />
-            ) : monogram ? (
-              <Text style={styles.initials}>{monogram}</Text>
-            ) : (
-              <Icon name="lock" size={36} color={ON_BRAND} variant="Bulk" />
-            )}
-          </View>
-          {/* The lock rides on the avatar like a badge on a contact card: the
-              face says whose, the badge says why you cannot go in yet. */}
-          <View style={styles.badge}>
-            <Icon name="lock" size={14} color={BRAND} variant="Bold" />
-          </View>
+      {/* Whose phone this is, top left: the face, the name, the email. A handset
+          that is passed round a sales floor says whose session it is opening. */}
+      <Animated.View style={[styles.who, { opacity: enter, transform: [{ translateY: rise }] }]}>
+        <View style={styles.avatar}>
+          {profile?.avatar_url ? (
+            <Image source={{ uri: profile.avatar_url }} style={styles.avatarImage} contentFit="cover" />
+          ) : monogram ? (
+            <Text style={styles.initials}>{monogram}</Text>
+          ) : (
+            <Icon name="lock" size={26} color={ON_BRAND} variant="Bulk" />
+          )}
         </View>
-
         <Text style={styles.title} accessibilityRole="header">
           {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
         </Text>
@@ -148,26 +132,42 @@ export default function LockScreen({
             {profile.email}
           </Text>
         ) : null}
+      </Animated.View>
 
-        <View style={[styles.status, error ? styles.statusError : null]} accessibilityLiveRegion="polite">
-          {error ? <Icon name="warning" size={14} color={ON_BRAND} variant="Bold" /> : null}
+      {/* The one action IS the sensor: a big round target low on the screen, where
+          the thumb already is, with a ring that pulses while the system prompt is up. */}
+      <Animated.View style={[styles.center, { opacity: enter }]}>
+        <View style={styles.touchWrap}>
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.pulse,
+              {
+                opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0] }),
+                transform: [{ scale: ring.interpolate({ inputRange: [0, 1], outputRange: [1, 1.5] }) }],
+              },
+            ]}
+          />
+          <Pressable
+            onPress={onUnlock}
+            disabled={prompting}
+            accessibilityRole="button"
+            accessibilityLabel={error ? "Try again" : `Unlock with ${sensor}`}
+            accessibilityState={{ disabled: prompting }}
+            style={({ pressed }) => [styles.touch, { opacity: prompting ? 0.8 : pressed ? 0.85 : 1 }]}
+          >
+            <Icon name="fingerprint" size={56} color={BRAND} variant="Bold" />
+          </Pressable>
+        </View>
+
+        <View style={styles.status} accessibilityLiveRegion="polite">
+          {error ? <Icon name="warning" size={16} color={ON_BRAND} variant="Bold" /> : null}
           <Text style={styles.statusText}>{status}</Text>
         </View>
+        {error ? <Text style={styles.statusHint}>Tap the fingerprint to try again</Text> : null}
       </Animated.View>
 
       <Animated.View style={[styles.actions, { opacity: enter }]}>
-        <Pressable
-          onPress={onUnlock}
-          disabled={prompting}
-          accessibilityRole="button"
-          accessibilityLabel={`Unlock with ${sensor}`}
-          accessibilityState={{ disabled: prompting }}
-          style={({ pressed }) => [styles.primary, { opacity: prompting ? 0.72 : pressed ? 0.88 : 1 }]}
-        >
-          <Icon name="fingerprint" size={22} color={BRAND} variant="Bulk" />
-          <Text style={styles.primaryText}>{error ? "Try again" : `Unlock with ${sensor}`}</Text>
-        </Pressable>
-
         <Pressable
           onPress={() => setConfirmOut(true)}
           accessibilityRole="button"
@@ -209,7 +209,8 @@ function initials(name?: string) {
     .join("")
 }
 
-const AVATAR = 96
+const AVATAR = 64
+const TOUCH = 116
 
 const styles = StyleSheet.create({
   root: {
@@ -218,26 +219,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   top: {
-    alignItems: "center",
+    alignItems: "flex-start",
     paddingTop: spacing.lg,
   },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  avatarWrap: {
-    width: AVATAR,
-    height: AVATAR,
-    marginBottom: spacing.xl,
-  },
-  pulse: {
-    position: "absolute",
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
-    borderWidth: 2,
-    borderColor: ON_BRAND,
+  who: {
+    marginTop: spacing.xxl,
+    alignItems: "flex-start",
   },
   avatar: {
     width: AVATAR,
@@ -247,36 +234,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: "rgba(255,255,255,0.16)",
-    borderWidth: 2,
-    borderColor: "rgba(255,255,255,0.5)",
+    marginBottom: spacing.lg,
   },
   avatarImage: { width: "100%", height: "100%" },
   initials: {
     fontFamily: font.display,
-    fontSize: 34,
+    fontSize: 24,
     color: ON_BRAND,
     includeFontPadding: false,
   },
-  badge: {
-    position: "absolute",
-    right: 0,
-    bottom: 0,
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: ON_BRAND,
-    borderWidth: 3,
-    borderColor: BRAND,
-  },
   title: {
     fontFamily: font.display,
-    fontSize: 28,
-    lineHeight: 34,
+    fontSize: 30,
+    lineHeight: 36,
     letterSpacing: -0.3,
     color: ON_BRAND,
-    textAlign: "center",
   },
   email: {
     marginTop: spacing.xs,
@@ -285,44 +257,57 @@ const styles = StyleSheet.create({
     lineHeight: 21,
     color: ON_BRAND_SOFT,
   },
+  center: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  touchWrap: {
+    width: TOUCH,
+    height: TOUCH,
+    marginBottom: spacing.xl,
+  },
+  pulse: {
+    position: "absolute",
+    width: TOUCH,
+    height: TOUCH,
+    borderRadius: TOUCH / 2,
+    borderWidth: 2,
+    borderColor: ON_BRAND,
+  },
+  touch: {
+    width: TOUCH,
+    height: TOUCH,
+    borderRadius: TOUCH / 2,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: ON_BRAND,
+  },
   status: {
-    marginTop: spacing.xl,
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 999,
-    backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  statusError: {
-    backgroundColor: "rgba(232,38,70,0.9)",
   },
   statusText: {
     fontFamily: font.medium,
+    fontSize: 16,
+    lineHeight: 22,
+    color: ON_BRAND,
+    textAlign: "center",
+  },
+  statusHint: {
+    marginTop: spacing.xs,
+    fontFamily: font.regular,
     fontSize: 13,
     lineHeight: 18,
-    color: ON_BRAND,
+    color: ON_BRAND_SOFT,
   },
   actions: {
-    gap: spacing.sm,
-  },
-  primary: {
-    height: 54,
-    borderRadius: 18,
-    flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    gap: 10,
-    backgroundColor: ON_BRAND,
-  },
-  primaryText: {
-    fontFamily: font.semibold,
-    fontSize: 16,
-    color: BRAND,
   },
   secondary: {
     height: 44,
+    paddingHorizontal: spacing.lg,
     alignItems: "center",
     justifyContent: "center",
   },

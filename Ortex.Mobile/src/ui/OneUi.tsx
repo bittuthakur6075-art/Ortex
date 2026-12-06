@@ -84,8 +84,11 @@ export function SubHeader({
   right,
   flush,
   titleStyle,
+  note,
 }: {
   title: string
+  /** A muted aside after the title, printed as written: "(30 days)". */
+  note?: string
   action?: string
   onAction?: () => void
   /** A count or tag on the right ("• 3"). */
@@ -100,6 +103,7 @@ export function SubHeader({
     <View style={[styles.sub, flush && styles.subFlush]}>
       <Text accessibilityRole="header" style={[styles.subText, { color: t.text }, titleStyle]}>
         {titleCase(title)}
+        {note ? <Text style={[styles.subNote, { color: t.textTertiary }]}> {note}</Text> : null}
       </Text>
       {action && onAction ? (
         <Pressable
@@ -137,7 +141,10 @@ export function Well({
   // glyph. Only warning and danger keep their own tint, because they mean something.
   const alert = tone === "warning" || tone === "danger"
   const bg = alert ? tint.bg : t.primary10
-  const fg = alert ? tint.fg : t.primary
+  // A glyph takes the bare tone, not the darker *Text one (theme.ts: text on a
+  // tinted well uses *Text, a glyph uses the bare name): the amber reads as amber,
+  // not the muddy brown it is as words.
+  const fg = alert ? tint.solid : t.primary
   return (
     <View style={[styles.well, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
       <Icon name={icon} size={Math.round(size / 2)} color={fg} variant="Bold" />
@@ -211,7 +218,9 @@ export function CardRow({
   const tint = useOneTone()
   const showChevron = chevron ?? Boolean(onPress)
   const body = (
-    <View style={styles.row}>
+    // Three lines (title, what it is about, detail): the icon sits level with the
+    // TITLE, not floating at the middle of the block. One or two lines stay centred.
+    <View style={[styles.row, meta ? styles.rowTop : null]}>
       {leading ?? (icon ? <Well icon={icon} tone={tone} /> : null)}
       <View style={styles.rowBody}>
         <Text numberOfLines={1} style={[styles.rowTitle, { color: danger ? t.dangerText : t.text }]}>
@@ -239,8 +248,18 @@ export function CardRow({
           </Text>
         ) : null}
       </View>
-      {trailing}
-      {showChevron ? <Icon name="forward" size={18} color={t.textHint} /> : null}
+      {meta && (trailing || showChevron) ? (
+        // Level with the middle of the block, not dragged up to the title.
+        <View style={styles.rowEnd}>
+          {trailing}
+          {showChevron ? <Icon name="forward" size={18} color={t.textHint} /> : null}
+        </View>
+      ) : (
+        <>
+          {trailing}
+          {showChevron ? <Icon name="forward" size={18} color={t.textHint} /> : null}
+        </>
+      )}
     </View>
   )
   if (!onPress) return body
@@ -288,6 +307,7 @@ export function CardRows({ children }: { children: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  subNote: { fontFamily: fontFamily.regular, fontSize: 15 },
   card: {
     paddingVertical: 6,
     borderBottomWidth: 3,
@@ -330,6 +350,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: ONE_UI.rowX,
     paddingVertical: 14,
   },
+  rowTop: { alignItems: "flex-start" },
+  rowEnd: { alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8 },
   rowBody: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { fontFamily: fontFamily.medium, fontSize: 16, lineHeight: 21 },
   rowSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19 },

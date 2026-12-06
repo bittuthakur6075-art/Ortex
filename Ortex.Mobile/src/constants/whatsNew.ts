@@ -29,6 +29,50 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.12.0",
+    version: "1.12.0",
+    date: "2026-12-06",
+    title: "Cleaner Home, unlock screen and share the app",
+    summary: "Sales for the month, a simpler check-in slider and a redesigned unlock screen.",
+    items: [
+      {
+        kind: "new",
+        title: "Daily team update as a report",
+        detail: "Orty's daily update in Team chat now shows tiles, bars and a small chart instead of a block of text.",
+      },
+      {
+        kind: "new",
+        title: "Share the app",
+        detail: "Profile has a Share the App row to send the download link on WhatsApp or any other app.",
+      },
+      {
+        kind: "improved",
+        title: "Sales for this month",
+        detail: "The Sales card on Home shows the current month: quoted, won and invoiced.",
+      },
+      {
+        kind: "improved",
+        title: "Compact check-in slider",
+        detail: "The slider is smaller and cleaner, scrolling the page no longer moves it, and it always starts at the left when you come back.",
+      },
+      {
+        kind: "improved",
+        title: "New unlock screen",
+        detail: "Your name and email at the top, one big fingerprint button to unlock.",
+      },
+      {
+        kind: "improved",
+        title: "Square scanner frame",
+        detail: "The office code scanner frame is square and lines up with the camera.",
+      },
+      {
+        kind: "improved",
+        title: "Lead Details and Quotation Details",
+        detail: "The lead and quotation pages now carry those titles, and the To Do icons are level with the name.",
+      },
+    ],
+  },
+  {
     id: "1.11.0",
     version: "1.11.0",
     date: "2026-10-04",

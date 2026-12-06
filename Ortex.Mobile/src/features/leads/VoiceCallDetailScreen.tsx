@@ -129,7 +129,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
   return (
     <View style={[styles.root, { backgroundColor: t.background }]}>
       <View style={{ backgroundColor: t.surface, paddingTop: insets.top }}>
-        <MainHeader title="Voice Lead" onBack={() => navigation.goBack()} />
+        <MainHeader title="Lead Details" onBack={() => navigation.goBack()} />
       </View>
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}>

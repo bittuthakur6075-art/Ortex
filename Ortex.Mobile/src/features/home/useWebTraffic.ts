@@ -71,7 +71,12 @@ export function useWebTraffic(range: RangeKey, enabled: boolean) {
     truncated: boolean
   }>(() => {
     const hit = cache.get(days)
-    return { rows: hit?.rows || [], loading: enabled && !hit, error: null, truncated: hit?.truncated || false }
+    return {
+      rows: hit?.rows || [],
+      loading: enabled && !hit,
+      error: null,
+      truncated: hit?.truncated || false,
+    }
   })
 
   const load = React.useCallback(

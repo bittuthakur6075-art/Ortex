@@ -1,6 +1,6 @@
 import React from "react"
 
-import { attentionItems, computeDashboard, type RangeKey } from "@/domain/dashboard"
+import { attentionItems, computeDashboard, type RangeKey, monthSales } from "@/domain/dashboard"
 import { canAccess, isAdmin } from "@/domain/modules"
 import type { Enquiry, Quotation } from "@/domain/schema"
 import { VOICE_SOURCE } from "@/domain/voice"
@@ -57,6 +57,8 @@ export function useDashboard(range: RangeKey, { withWeb = false }: { withWeb?: b
     () => computeDashboard({ enquiries: visibleEnquiries, quotations: visibleQuotes, range, now }),
     [visibleEnquiries, visibleQuotes, range, now],
   )
+  // The admin Sales card reads the calendar month, not the rolling window.
+  const month = React.useMemo(() => monthSales(visibleQuotes, now), [visibleQuotes, now])
   const attention = React.useMemo(
     () =>
       attentionItems(
@@ -79,6 +81,7 @@ export function useDashboard(range: RangeKey, { withWeb = false }: { withWeb?: b
 
   return {
     d,
+    month,
     attention,
     now,
     web,

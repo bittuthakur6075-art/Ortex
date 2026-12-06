@@ -56,7 +56,10 @@ export { DURATION, EASE, SPRING, useReducedMotion }
  * 0 → 1, native, ONCE when the component first shows. Later data changes are
  * the job of `useMorph`, never a replay from zero.
  */
-export function useEntrance({ duration: ms = DURATION.enter, delay = 0 }: { duration?: number; delay?: number } = {}) {
+export function useEntrance({
+  duration: ms = DURATION.enter,
+  delay = 0,
+}: { duration?: number; delay?: number } = {}) {
   const reduce = useReducedMotion()
   const progress = React.useRef(new Animated.Value(reduce ? 1 : 0)).current
   React.useEffect(() => {
@@ -64,7 +67,13 @@ export function useEntrance({ duration: ms = DURATION.enter, delay = 0 }: { dura
       progress.setValue(1)
       return
     }
-    const anim = Animated.timing(progress, { toValue: 1, duration: ms, delay, easing: EASE, useNativeDriver: true })
+    const anim = Animated.timing(progress, {
+      toValue: 1,
+      duration: ms,
+      delay,
+      easing: EASE,
+      useNativeDriver: true,
+    })
     anim.start()
     return () => anim.stop()
     // Deliberately once: see the doc comment.
@@ -149,7 +158,12 @@ export function useMorph(fraction: number, order = 0) {
 export function useFade(on: boolean, dimmed = 0.3) {
   const v = React.useRef(new Animated.Value(on ? 1 : dimmed)).current
   React.useEffect(() => {
-    Animated.timing(v, { toValue: on ? 1 : dimmed, duration: DURATION.fade, easing: EASE, useNativeDriver: true }).start()
+    Animated.timing(v, {
+      toValue: on ? 1 : dimmed,
+      duration: DURATION.fade,
+      easing: EASE,
+      useNativeDriver: true,
+    }).start()
   }, [on, dimmed, v])
   return v
 }

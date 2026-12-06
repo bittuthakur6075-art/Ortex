@@ -99,8 +99,20 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   const [range, setRange] = React.useState<RangeKey>("30d")
   // The control follows the thumb at once; the page recomputes on the next frame.
   const shownRange = React.useDeferredValue(range)
-  const { d, attention, now, access, profile, loading, refreshing, error, fromCache, cachedAt, reload } =
-    useDashboard(shownRange)
+  const {
+    d,
+    month,
+    attention,
+    now,
+    access,
+    profile,
+    loading,
+    refreshing,
+    error,
+    fromCache,
+    cachedAt,
+    reload,
+  } = useDashboard(shownRange)
   const notices = useAttendanceNotices()
   const r = rangeFor(shownRange)
 
@@ -241,12 +253,13 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           {/* The business in numbers, first: the owner's question on opening the app. */}
           {staff || loading ? null : admin ? (
             <Card>
-              <SubHeader title="Sales" action="Insights" onAction={openInsights} />
+              {/* The calendar month so far (monthSales), named so nobody reads it as all time. */}
+              <SubHeader title="Sales" note={`(${month.label})`} action="Insights" onAction={openInsights} />
               <StatRow
                 items={[
-                  { label: "Quoted", value: money(d.quoted.value) },
-                  { label: "Won", value: money(d.won.value) },
-                  { label: "Invoiced", value: money(d.invoiced.value) },
+                  { label: "Quoted", value: money(month.quoted) },
+                  { label: "Won", value: money(month.won) },
+                  { label: "Invoiced", value: money(month.invoiced) },
                 ]}
               />
             </Card>

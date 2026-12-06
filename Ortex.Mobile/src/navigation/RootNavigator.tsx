@@ -86,10 +86,10 @@ const Deferred = {
   QuotationEditor: deferred(QuotationEditorScreen, {
     title: (p) => (p?.id ? "Edit quotation" : "New quotation"),
   }),
-  QuotationDetail: deferred(QuotationDetailScreen, { title: "Quotation" }),
+  QuotationDetail: deferred(QuotationDetailScreen, { title: "Quotation Details" }),
   CustomerDetail: deferred(CustomerDetailScreen, {}),
-  EnquiryDetail: deferred(EnquiryDetailScreen, {}),
-  VoiceCallDetail: deferred(VoiceCallDetailScreen, {}),
+  EnquiryDetail: deferred(EnquiryDetailScreen, { title: "Lead Details" }),
+  VoiceCallDetail: deferred(VoiceCallDetailScreen, { title: "Lead Details" }),
   ContactEditor: deferred(ContactEditorScreen, {}),
   ProductDetail: deferred(ProductDetailScreen, { kind: "hero" }),
   ProductEditor: deferred(ProductEditorScreen, { title: (p) => (p?.id ? "Edit product" : "New product") }),

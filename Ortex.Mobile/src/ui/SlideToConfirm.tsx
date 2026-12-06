@@ -1,3 +1,4 @@
+import { useIsFocused } from "@react-navigation/native"
 import React from "react"
 import { Animated, PanResponder, StyleSheet, Text } from "react-native"
 import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
@@ -16,13 +17,18 @@ import { SPRING, useReducedMotion } from "@/ui/motion"
  * make.
  *
  * Past 85% of the track it confirms, with a haptic; anything short springs back.
+ * A touch only becomes a slide when it moves mostly SIDEWAYS, so scrolling the
+ * page with a thumb that crosses the track still scrolls the page. After a
+ * confirm the thumb waits at the end while the scanner opens, and goes home as
+ * soon as this screen is left or returned to, so it never comes back stuck.
  * The thumb moves on the native driver. Under the OS reduce-motion setting (and
  * for anyone who cannot drag) it becomes press-and-hold for 600 ms instead,
  * with the track filling as the hold counts down.
  */
 
-const THUMB = 52
-const PAD = 4
+// Compact: a 44 thumb in a 50 track (it was 52 in 60), the label a size down.
+const THUMB = 44
+const PAD = 3
 const HOLD_MS = 600
 
 type Tone = "primary" | "danger"
@@ -64,16 +70,22 @@ export default function SlideToConfirm({
     Animated.spring(x, { toValue: 0, ...SPRING.soft, useNativeDriver: true }).start()
   }, [x])
 
-  // Coming back to the screen after the flow: the thumb starts home again.
+  // Coming back to the screen after the flow: the thumb starts home again. It
+  // also goes home the moment the screen is left (the scanner opens over it),
+  // so the first frame on return already shows it at the start.
+  const focused = useIsFocused()
   React.useEffect(() => {
     if (!disabled) reset()
-  }, [disabled, reset, label])
+  }, [disabled, reset, label, focused])
 
   const responder = React.useMemo(
     () =>
       PanResponder.create({
-        onStartShouldSetPanResponder: () => !disabled,
-        onMoveShouldSetPanResponder: (_, g) => !disabled && Math.abs(g.dx) > 4,
+        // Not on touch-down: a vertical scroll that starts on the thumb must
+        // reach the page. It is claimed once the finger is clearly going sideways.
+        onStartShouldSetPanResponder: () => false,
+        onMoveShouldSetPanResponder: (_, g) =>
+          !disabled && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => feedback.tap(),
         onPanResponderMove: (_, g) => {
@@ -174,6 +186,7 @@ export default function SlideToConfirm({
       <Animated.Text
         style={[
           textVariants.button,
+          styles.labelText,
           styles.label,
           { color: disabled ? t.textTertiary : ink, opacity: reduced ? 1 : labelOpacity },
         ]}
@@ -189,7 +202,7 @@ export default function SlideToConfirm({
           disabled={disabled}
           style={[styles.thumb, { backgroundColor: disabled ? t.textTertiary : fill }]}
         >
-          <Icon name={icon} size={24} color={t.textOnPrimary} />
+          <Icon name={icon} size={20} color={t.textOnPrimary} />
         </Pressable>
       ) : (
         <Animated.View
@@ -199,7 +212,7 @@ export default function SlideToConfirm({
             { backgroundColor: disabled ? t.textTertiary : fill, transform: [{ translateX: x }] },
           ]}
         >
-          <Icon name={icon} size={24} color={t.textOnPrimary} />
+          <Icon name={icon} size={20} color={t.textOnPrimary} />
         </Animated.View>
       )}
       {disabled ? <Text style={styles.hidden}>{label}</Text> : null}
@@ -235,5 +248,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  labelText: { fontSize: 15, lineHeight: 20 },
   hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },
 })

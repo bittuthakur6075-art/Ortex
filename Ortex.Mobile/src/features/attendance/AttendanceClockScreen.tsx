@@ -262,7 +262,9 @@ function ScanStep({
       />
       <Svg width={width} height={height} style={StyleSheet.absoluteFill} pointerEvents="none">
         <Path d={hole} fill="#000000" opacity={0.62} fillRule="evenodd" />
-        <Rect x={x} y={y} width={box} height={box} rx={20} fill="none" stroke="#FFFFFF" strokeWidth={3} />
+        {/* Square, no radius: the window punched out above is square, and a rounded
+            frame over it left the camera showing past the corners. */}
+        <Rect x={x} y={y} width={box} height={box} fill="none" stroke="#FFFFFF" strokeWidth={3} />
       </Svg>
 
       <View style={[styles.scanTop, { paddingTop: insets.top + spacing.sm }]}>

@@ -73,13 +73,22 @@ test("period KPIs use the console's definitions and compare with the previous wi
   const d = computeDashboard({
     range: "7d",
     now: NOW,
-    enquiries: [enquiry({ id: "a", createdAt: ago(1) }), enquiry({ id: "b", createdAt: ago(3) }), enquiry({ id: "old", createdAt: ago(10) })],
+    enquiries: [
+      enquiry({ id: "a", createdAt: ago(1) }),
+      enquiry({ id: "b", createdAt: ago(3) }),
+      enquiry({ id: "old", createdAt: ago(10) }),
+    ],
     quotations: [
       quote({ id: "won", status: "accepted", issueDate: ago(1), totals: { grandTotal: 10000, lines: [] } }),
       quote({ id: "lost", status: "rejected", lostReason: "Price too high", issueDate: ago(2) }),
       quote({ id: "sent", status: "sent", issueDate: ago(3) }),
       quote({ id: "draft", status: "draft", issueDate: ago(1) }),
-      quote({ id: "prevWon", status: "invoiced", issueDate: ago(9), totals: { grandTotal: 5000, lines: [] } }),
+      quote({
+        id: "prevWon",
+        status: "invoiced",
+        issueDate: ago(9),
+        totals: { grandTotal: 5000, lines: [] },
+      }),
     ],
   })
   assert.equal(d.leads.total, 2)
@@ -94,8 +103,14 @@ test("period KPIs use the console's definitions and compare with the previous wi
   assert.equal(d.winRate.pct, 50)
   assert.deepEqual(d.lostReasons, [{ reason: "Price too high", count: 1 }])
   assert.equal(d.trend.length, 7)
-  assert.equal(d.trend.reduce((s, b) => s + b.web + b.voice, 0), 2)
-  assert.deepEqual(d.funnel.map((f) => f.count), [2, 3, 1])
+  assert.equal(
+    d.trend.reduce((s, b) => s + b.web + b.voice, 0),
+    2,
+  )
+  assert.deepEqual(
+    d.funnel.map((f) => f.count),
+    [2, 3, 1],
+  )
   // The draft IS in the status mix: unsent drafts are what that bar reveals.
   assert.ok(d.statusMix.some((s) => s.id === "draft"))
 })
@@ -178,12 +193,25 @@ test("needs-attention: support first, then waiting leads and expiring quotes; ac
   assert.equal(items.find((i) => i.id === "support-sup").phone, "9000000001")
   assert.equal(items.find((i) => i.id === "enq-waiting").phone, "9876543210")
 
-  const quotesOnly = attentionItems({ enquiries, quotations, now: NOW }, { enquiries: false, voice: false, quotations: true })
+  const quotesOnly = attentionItems(
+    { enquiries, quotations, now: NOW },
+    { enquiries: false, voice: false, quotations: true },
+  )
   assert.ok(quotesOnly.every((i) => i.target.screen === "QuotationDetail"))
 })
 
 test("website traffic: visitors, sessions, intent, gaps and places", () => {
-  const row = (over) => ({ at: ago(1), userId: "u1", sessionId: "s1", activityType: "Home page visit", page: "Home", referrer: "Direct", device: "Mobile", city: "Jaipur", ...over })
+  const row = (over) => ({
+    at: ago(1),
+    userId: "u1",
+    sessionId: "s1",
+    activityType: "Home page visit",
+    page: "Home",
+    referrer: "Direct",
+    device: "Mobile",
+    city: "Jaipur",
+    ...over,
+  })
   const w = computeWebTraffic({
     range: "7d",
     now: NOW,
@@ -192,8 +220,21 @@ test("website traffic: visitors, sessions, intent, gaps and places", () => {
       row({}),
       row({ page: "Quote builder", pageUrl: "/quote" }),
       row({ activityType: "Product search", searchQuery: "Lanyard", page: "Products" }),
-      row({ userId: "u2", sessionId: "s2", device: "Desktop", city: "Not collected", referrer: "https://www.google.com/search" }),
-      row({ userId: "u2", sessionId: "s2", activityType: "Product search", searchQuery: "mdf", device: "Desktop", city: "Not collected" }),
+      row({
+        userId: "u2",
+        sessionId: "s2",
+        device: "Desktop",
+        city: "Not collected",
+        referrer: "https://www.google.com/search",
+      }),
+      row({
+        userId: "u2",
+        sessionId: "s2",
+        activityType: "Product search",
+        searchQuery: "mdf",
+        device: "Desktop",
+        city: "Not collected",
+      }),
       row({ userId: "u3", sessionId: "s3", at: ago(9) }),
     ],
   })
@@ -265,4 +306,24 @@ test("channelOf buckets referrers the way the console does", () => {
   assert.equal(channelOf("https://www.instagram.com/x"), "Social")
   assert.equal(channelOf("https://dir.indiamart.com/"), "Marketplace")
   assert.equal(channelOf("https://example.org/page"), "example.org")
+})
+
+test("monthSales counts the calendar month so far, drafts left out", async () => {
+  const { monthSales } = await loadTs("domain/dashboard.ts")
+  const now = new Date(2026, 11, 6, 19, 0).getTime()
+  const q = (status, issueDate, grandTotal) => ({ status, issueDate, totals: { grandTotal } })
+  const m = monthSales(
+    [
+      q("sent", new Date(2026, 11, 1, 10).toISOString(), 1000),
+      q("accepted", new Date(2026, 11, 3).toISOString(), 2000),
+      q("invoiced", new Date(2026, 11, 5).toISOString(), 4000),
+      q("draft", new Date(2026, 11, 5).toISOString(), 8000),
+      q("invoiced", new Date(2026, 10, 30, 23).toISOString(), 16000),
+    ],
+    now,
+  )
+  assert.equal(m.label, "December")
+  assert.equal(m.quoted, 7000)
+  assert.equal(m.won, 6000)
+  assert.equal(m.invoiced, 4000)
 })

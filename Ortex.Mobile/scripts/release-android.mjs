@@ -3,8 +3,8 @@
  * Build, sign and publish the Android app to the team's phones.
  *
  *   npm version minor                          # first: every release needs a higher version
- *   npm run release:android                    # phones are OFFERED the update
- *   npm run release:android -- --required      # phones must update before they can be used
+ *   npm run release:android                    # phones MUST update before they can be used (the default)
+ *   npm run release:android -- --optional      # only OFFER the update, once a day (owner: forced is the rule)
  *   npm run release:android -- --notes "Anu can now take typed questions."
  *   npm run release:android -- --skip-build    # publish the APK already built
  *
@@ -224,7 +224,10 @@ if (current?.version && compare(version, current.version) <= 0 && !flag("republi
   )
 }
 
-const required = flag("required")
+// Forced by default (owner's decision 2026-12-06): every release raises minVersion, so a
+// phone on an older build sees only the update screen. --optional merely offers it.
+// --required is still accepted and means the same as the default.
+const required = !flag("optional") || flag("required")
 const minVersion = required ? version : current?.minVersion || "0.0.0"
 
 // ---- 4. upload ------------------------------------------------------------------------

@@ -14,8 +14,8 @@ npm run format     # prettier
 npm run icons      # regenerate launcher icons from assets/app-icon-1000.png
 npm version minor  # bump the ONE version (package.json)
 npm run release:setup                  # once per PC: signing key + service key
-npm run release:android                # build + publish; phones are offered the update
-npm run release:android -- --required  # phones must update before use
+npm run release:android                # build + publish; phones MUST update before use (default since 2026-12-06)
+npm run release:android -- --optional  # only offer the update, once a day
 ```
 
 ## Versions, releases and signing (`docs/guides/MOBILE_RELEASE.md`)

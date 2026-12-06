@@ -167,7 +167,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
     <View style={[styles.root, { backgroundColor: t.background }]}>
       <View style={{ backgroundColor: t.surface, paddingTop: insets.top }}>
         <MainHeader
-          title="Lead"
+          title="Lead Details"
           onBack={() => navigation.goBack()}
           right={
             <IconButton
