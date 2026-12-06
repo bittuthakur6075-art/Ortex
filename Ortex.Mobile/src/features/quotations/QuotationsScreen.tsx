@@ -5,15 +5,14 @@ import { formatCurrency, formatNumber, shortAge } from "@/domain/format"
 import { quoteDaysLeft, quoteSections, quoteSummary, statusCounts, isExpiring, type ListSection } from "@/domain/lists"
 import { QUOTATION_STATUS, type Quotation } from "@/domain/schema"
 import { SECTION_TITLE } from "@/features/attendance/format"
-import ChatButton from "@/features/chat/ChatButton"
-import NotificationBell from "@/features/notifications/NotificationBell"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
 import type { TabScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
+import MainHeader from "@/ui/MainHeader"
 import CompanyChip from "@/ui/CompanyChip"
 import { fontFamily } from "@/theme/typography"
-import { AppScreen, Avatar, DataNotice, EmptyState, Fab, IconButton, ListRefreshControl, ProfileAvatarButton, RowRule, RowSeparator, SkeletonList, StatusBadge } from "@/ui"
+import { AppScreen, Avatar, DataNotice, EmptyState, Fab, ListRefreshControl, RowRule, RowSeparator, SkeletonList, StatusBadge } from "@/ui"
 import CountChips from "@/ui/CountChips"
 import { SubHeader, Tag } from "@/ui/OneUi"
 import { gutter } from "@/theme/tokens"
@@ -63,15 +62,8 @@ export default function QuotationsScreen({ navigation }: TabScreenProps<"Quotes"
     <AppScreen
       title="Quotations"
       subtitle={loading ? "Loading…" : `${items.length} ${items.length === 1 ? "quote" : "quotes"} · ${compact(summary.openValue)} open`}
-      headerLeft={<ProfileAvatarButton />}
-      headerRight={
-        <>
-          <IconButton name="search" onPress={() => navigation.navigate("Search")} accessibilityLabel="Search everything" />
-          <ChatButton />
-          <NotificationBell />
-        </>
-      }
-      overlay={<Fab label="New quotation" icon="add" accessibilityLabel="New quotation" onPress={() => navigation.navigate("QuotationEditor")} />}
+      bar={<MainHeader title="Quotations" />}
+      overlay={<Fab icon="add" accessibilityLabel="New quotation" onPress={() => navigation.navigate("QuotationEditor")} />}
       sections={{
         sections: loading ? [] : sections,
         refreshControl: <ListRefreshControl refreshing={refreshing} onRefresh={reload} />,
@@ -158,7 +150,7 @@ const styles = StyleSheet.create({
   body: { flex: 1, minWidth: 0, gap: 4 },
   line: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { flex: 1, fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20 },
-  amount: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  amount: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   meta: { flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 17 },
   metaStrong: { fontFamily: fontFamily.semibold },
 })

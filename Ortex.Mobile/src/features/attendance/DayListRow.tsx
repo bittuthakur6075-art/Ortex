@@ -120,15 +120,15 @@ export default function DayListRow({
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: 12 },
   date: { width: 40, alignItems: "center" },
-  dateNum: { fontFamily: font.bold, fontSize: 20, lineHeight: 24, fontVariant: ["tabular-nums"] },
+  dateNum: { fontFamily: font.bold, fontSize: 20, lineHeight: 24, fontVariant: ["lining-nums"] },
   dateDow: { fontFamily: font.semibold, fontSize: 10, lineHeight: 13, letterSpacing: 0.4 },
   middle: { flex: 1, minWidth: 0 },
   timeline: { gap: 6 },
   track: { height: 8, borderRadius: 4, overflow: "hidden", position: "relative" },
   ends: { flexDirection: "row", justifyContent: "space-between", gap: spacing.xs },
-  time: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, fontVariant: ["tabular-nums"] },
+  time: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, fontVariant: ["lining-nums"] },
   band: { flexDirection: "row", alignItems: "center", gap: 8, height: 34, borderRadius: 10, paddingHorizontal: 12 },
   bandDot: { width: 7, height: 7, borderRadius: 3.5 },
   value: { width: 56, alignItems: "flex-end" },
-  hours: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  hours: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
 })

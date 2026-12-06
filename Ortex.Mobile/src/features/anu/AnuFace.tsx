@@ -98,7 +98,7 @@ export default function AnuFace({
   const box = size * 1.9
 
   return (
-    <View style={[styles.box, { width: box, height: box }]} accessibilityLabel="Alisha" accessibilityRole="image">
+    <View style={[styles.box, { width: box, height: box }]} accessibilityLabel="Orty" accessibilityRole="image">
       {[2, 1, 0].map(ring)}
       <View style={[styles.photoFrame, { width: size, height: size, borderRadius: size / 2, borderColor: t.surface }]}>
         <Image source={PHOTO} style={{ width: size, height: size }} resizeMode="cover" />

@@ -18,6 +18,7 @@ import { useTheme } from "@/store/ThemeContext"
 import { border, gutter, size as sizes, spacing } from "@/theme/tokens"
 import { fontFamily, textVariants } from "@/theme/typography"
 import Icon from "@/ui/Icon"
+import MainHeader from "@/ui/MainHeader"
 import { TAB_BAR_HEIGHT } from "@/ui/Fab"
 import { arrivalStyle, useArrival } from "@/ui/motion"
 
@@ -137,6 +138,12 @@ type Props = {
   subtitleStrong?: boolean
   /** Beside the large title, on its right (Home's weather). */
   titleRight?: React.ReactNode
+  /**
+   * Replaces the app bar AND the large title with one pinned header of the
+   * screen's own (Home: date, greeting, notifications pill, avatar). It does not
+   * collapse on scroll.
+   */
+  bar?: React.ReactNode
   /** Beside the scrolled bar's title, 8 to its right (Home's weather, compact). */
   barTitleRight?: React.ReactNode
 }
@@ -165,10 +172,16 @@ export default function AppScreen({
   barTitle,
   subtitleStrong,
   titleRight,
+  bar: barProp,
   barTitleRight,
 }: Props) {
   const c = useTheme()
-  const ground = inset ? c.surfaceInset : c.background
+  // Every pushed page (a back arrow, no header of its own) gets the one pinned
+  // header: arrow, 18 semibold title, bottom rule, its right slot. No large title
+  // and no subtitle.
+  const bar = barProp ?? (back && onBack ? <MainHeader title={barTitle ?? title} onBack={onBack} right={headerRight} /> : undefined)
+  // Uber: the page is always white; sections are parted by the 8dp grey band.
+  const ground = c.background
   const insets = useSafeAreaInsets()
   const scrollY = React.useRef(new Animated.Value(0)).current
   const keyboardAware = useKeyboardAwareScroll<ScrollView>()
@@ -363,7 +376,7 @@ export default function AppScreen({
     </View>
   )
 
-  const largeTitle = (
+  const largeTitle = bar ? null : (
     <Animated.View
       style={{
         paddingHorizontal: gutter,
@@ -429,7 +442,7 @@ export default function AppScreen({
       {/* Only the status bar and the app bar are white; everything under them is
           the page ground, so no white band can show between the bar and an
           inset page's grey canvas. */}
-      <View style={{ paddingTop: insets.top, backgroundColor: c.appBar }}>{appBar}</View>
+      <View style={{ paddingTop: insets.top, backgroundColor: c.appBar }}>{bar ?? appBar}</View>
       {/* A list arrives through this wrapper, never through its own style: on
           Android a refreshControl takes the list's style onto its native
           SwipeRefreshLayout, where the native driver never reaches, so the

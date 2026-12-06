@@ -4,11 +4,9 @@ import { StyleSheet, View } from "react-native"
 
 import { canAccess } from "@/domain/modules"
 import { type Category, type Product, type Row, type Work } from "@/domain/schema"
-import ChatButton from "@/features/chat/ChatButton"
-import NotificationBell from "@/features/notifications/NotificationBell"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
-import type { TabScreenProps } from "@/navigation/types"
+import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
@@ -18,10 +16,8 @@ import {
   EmptyState,
   Fab,
   Icon,
-  IconButton,
   ListRefreshControl,
   ListRow,
-  ProfileAvatarButton,
   RowSeparator,
   SegmentedControl,
   SkeletonList,
@@ -47,7 +43,7 @@ const UNCATEGORISED = "Uncategorised"
 
 type Tab = "products" | "categories" | "work"
 
-export default function ProductsScreen({ navigation }: TabScreenProps<"Products">) {
+export default function ProductsScreen({ navigation }: StackScreenProps<"Catalogue">) {
   const t = useTheme()
   const { profile } = useAuth()
   const canCategories = canAccess(profile, "categories")
@@ -147,18 +143,8 @@ export default function ProductsScreen({ navigation }: TabScreenProps<"Products"
                 ? `${orderedWork.length} ${orderedWork.length === 1 ? "photo" : "photos"}`
                 : `${visibleProducts.length} ${visibleProducts.length === 1 ? "product" : "products"}`
         }
-        headerLeft={<ProfileAvatarButton />}
-        headerRight={
-          <>
-            <IconButton
-              name="search"
-              onPress={() => navigation.navigate("Search")}
-              accessibilityLabel="Search everything"
-            />
-            <ChatButton />
-            <NotificationBell />
-          </>
-        }
+        back
+        onBack={() => navigation.goBack()}
         list={{
           data: loading ? [] : data,
           refreshControl: <ListRefreshControl refreshing={source.refreshing} onRefresh={source.reload} />,
@@ -303,7 +289,7 @@ export default function ProductsScreen({ navigation }: TabScreenProps<"Products"
       {/* The console remains the richer editor, but a product missing in front of
           a customer should not wait for someone to reach a desk. The FAB follows
           the segment: on Categories it adds a shelf, on Our work a photo. */}
-      <Fab accessibilityLabel={addLabel} onPress={add} />
+      <Fab inTabs={false} accessibilityLabel={addLabel} onPress={add} />
     </View>
   )
 }

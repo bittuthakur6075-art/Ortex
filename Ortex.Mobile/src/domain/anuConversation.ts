@@ -180,7 +180,7 @@ export function summaryStats(s: Record<string, unknown>): Stat[] {
   if (s.won_value) out.push({ label: "Won", value: String(s.won_value) })
   if (s.win_rate) out.push({ label: "Win rate", value: String(s.win_rate) })
   if (s.website_enquiries !== undefined) out.push({ label: "Enquiries", value: String(s.website_enquiries) })
-  if (s.anu_calls !== undefined) out.push({ label: "Alisha calls", value: String(s.anu_calls) })
+  if (s.anu_calls !== undefined) out.push({ label: "Orty calls", value: String(s.anu_calls) })
   return out.slice(0, 4)
 }
 
@@ -230,8 +230,8 @@ export function forYouRows(c: AttentionCounts): ForYouRow[] {
     c.callsToReturn > 0 && {
       key: "calls",
       tone: "primary",
-      text: `${c.callsToReturn} Alisha ${plural(c.callsToReturn, "call", "calls")} nobody has returned`,
-      ask: "Alisha ki kaunsi calls abhi tak return nahi hui?",
+      text: `${c.callsToReturn} Orty ${plural(c.callsToReturn, "call", "calls")} nobody has returned`,
+      ask: "Orty ki kaunsi calls abhi tak return nahi hui?",
     },
     c.newEnquiries > 0 && {
       key: "enquiries",
@@ -279,7 +279,7 @@ export function pendingActionFor(
       name,
       args,
       title: `Mark as ${label}`,
-      detail: record ? [record.title, record.subtitle].filter(Boolean).join(" · ") : kind === "voice_call" ? "An Alisha call" : "An enquiry",
+      detail: record ? [record.title, record.subtitle].filter(Boolean).join(" · ") : kind === "voice_call" ? "An Orty call" : "An enquiry",
     }
   }
   if (name === "start_quotation") {
@@ -296,7 +296,7 @@ export function pendingActionFor(
 /** The first turn of a session: the question typed or tapped, or a greeting cue. */
 export function openingLine(first: string, question?: string): string {
   const q = String(question || "").trim()
-  return q ? `[${first} opened Alisha and asks (reply in Hinglish):] ${q}` : `[${first} just opened Alisha. Greet them in one short Hinglish line.]`
+  return q ? `[${first} opened Orty and asks (reply in Hinglish):] ${q}` : `[${first} just opened Orty. Greet them in one short Hinglish line.]`
 }
 
 export const confirmedLine = (first: string, response: unknown) =>

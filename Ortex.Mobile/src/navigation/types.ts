@@ -11,7 +11,6 @@ export type TabParamList = {
   Home: undefined
   Quotes: undefined
   Leads: undefined
-  Products: undefined
   Contacts: undefined
   // Staff only (tabAccess.ts): colleagues' contacts, and Team chat as a tab.
   TeamTab: undefined
@@ -33,6 +32,8 @@ export type RootStackParamList = {
   // Team chat (migrations 0045/0046), opened from the app bar: the inbox, then
   // one conversation, direct, group, team or Anu.
   Chat: undefined
+  // The catalogue, opened from Profile (it left the tab bar 2026-12-05).
+  Catalogue: undefined
   ChatThread: { id: string; ask?: string }
   QuotationEditor: { id?: string; prefill?: QuotationPrefill } | undefined
   QuotationDetail: { id: string }

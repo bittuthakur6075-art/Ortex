@@ -280,5 +280,5 @@ const styles = StyleSheet.create({
   weekCol: { flex: 1, alignItems: "center" },
   target: { position: "absolute", left: 0, right: 0, borderTopWidth: 1, borderStyle: "dashed" },
   weekLabels: { flexDirection: "row" },
-  hours: { fontFamily: font.regular, fontSize: 10, lineHeight: 13, fontVariant: ["tabular-nums"] },
+  hours: { fontFamily: font.regular, fontSize: 10, lineHeight: 13, fontVariant: ["lining-nums"] },
 })

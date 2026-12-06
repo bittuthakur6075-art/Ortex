@@ -9,7 +9,6 @@ import ChatScreen from "@/features/chat/ChatScreen"
 import ContactsScreen from "@/features/contacts/ContactsScreen"
 import HomeScreen from "@/features/home/HomeScreen"
 import LeadsScreen from "@/features/leads/LeadsScreen"
-import ProductsScreen from "@/features/products/ProductsScreen"
 import TeamContactsScreen from "@/features/profile/TeamContactsScreen"
 import QuotationsScreen from "@/features/quotations/QuotationsScreen"
 import { blurTargetRef } from "@/navigation/blurTarget"
@@ -75,12 +74,9 @@ export default function Tabs() {
       >
         {/* First, so it is where the app opens: the day's work before any list. */}
         {allowed("Home") && <Tab.Screen name="Home" component={HomeScreen} options={{ title: "Home" }} />}
+        {allowed("Leads") && <Tab.Screen name="Leads" component={LeadsScreen} options={{ title: "Leads" }} />}
         {allowed("Quotes") && (
           <Tab.Screen name="Quotes" component={QuotationsScreen} options={{ title: "Quotes" }} />
-        )}
-        {allowed("Leads") && <Tab.Screen name="Leads" component={LeadsScreen} options={{ title: "Leads" }} />}
-        {allowed("Products") && (
-          <Tab.Screen name="Products" component={ProductsScreen} options={{ title: "Catalogue" }} />
         )}
         {allowed("Contacts") && (
           <Tab.Screen name="Contacts" component={ContactsScreen} options={{ title: "Customers" }} />

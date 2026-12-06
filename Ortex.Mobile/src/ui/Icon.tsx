@@ -17,6 +17,7 @@ import ArrowDown2 from "iconsax-react-native/dist/esm/ArrowDown2"
 import ArrowLeft from "iconsax-react-native/dist/esm/ArrowLeft"
 import ArrowLeft2 from "iconsax-react-native/dist/esm/ArrowLeft2"
 import ArrowRight2 from "iconsax-react-native/dist/esm/ArrowRight2"
+import ArrowUp2 from "iconsax-react-native/dist/esm/ArrowUp2"
 import Box from "iconsax-react-native/dist/esm/Box"
 import Buildings2 from "iconsax-react-native/dist/esm/Buildings2"
 import Calendar from "iconsax-react-native/dist/esm/Calendar"
@@ -87,6 +88,8 @@ import ColorSwatch from "iconsax-react-native/dist/esm/ColorSwatch"
 import Gift from "iconsax-react-native/dist/esm/Gift"
 import PasswordCheck from "iconsax-react-native/dist/esm/PasswordCheck"
 import People from "iconsax-react-native/dist/esm/People"
+import ReceiptText from "iconsax-react-native/dist/esm/ReceiptText"
+import TaskSquare from "iconsax-react-native/dist/esm/TaskSquare"
 import ReceiptEdit from "iconsax-react-native/dist/esm/ReceiptEdit"
 import SecurityUser from "iconsax-react-native/dist/esm/SecurityUser"
 import ShieldSecurity from "iconsax-react-native/dist/esm/ShieldSecurity"
@@ -103,6 +106,7 @@ const GLYPHS = {
   backChevron: ArrowLeft2,
   forward: ArrowRight2,
   down: ArrowDown2,
+  up: ArrowUp2,
   more: More,
   search: SearchNormal1,
   filter: Filter,
@@ -182,6 +186,9 @@ const GLYPHS = {
   userEdit: UserEdit,
   password: PasswordCheck,
   team: People,
+  approvals: TaskSquare,
+  quotes: ReceiptText,
+  staff: Profile2User,
   access: SecurityUser,
   quoteDefaults: ReceiptEdit,
   swatch: ColorSwatch,

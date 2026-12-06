@@ -3,21 +3,21 @@ import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle 
 
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
+import { font, textVariants } from "@/theme/typography"
 
 /**
  * A section of a page.
  *
  * THE APP'S SECTION LANGUAGE, and the only one: a panel is full-bleed — no
  * radius, no border, no shadow — on `surface`, and what separates it from the
- * panel above and below is a literal 2dp band of `colors.border`. The SEPARATION
+ * panel above and below is a literal 3dp band of `surfaceInset`. The SEPARATION
  * is the boundary. A rounded, hairline-bordered card floating on a page of the
  * same colour draws that boundary twice and, at a glance, reads as a stack of
  * lozenges rather than one page of sections.
  *
  * PORTED FROM C:\code\capnix\Capnix.Mobile.Partner AppCard, whose sheet-page form
  * is exactly this: "a FLAT PANEL — full width, no radius, no border, no shadow —
- * separated from the panel above and below by the 2px band".
+ * separated from the panel above and below by the 2px band" (3px since 2026-12-05).
  *
  * Each panel draws its OWN bottom band rather than the screen inserting bands
  * between its children. Capnix tried it the other way first: a screen that maps
@@ -65,9 +65,7 @@ export default function Panel({
         {hasHead && (
           <View style={styles.head}>
             {!!title && (
-              <Text style={[textVariants.sectionLabel, { color: t.textTertiary }, titleStyle]}>
-                {title.toUpperCase()}
-              </Text>
+              <Text style={[styles.title, { color: t.text }, titleStyle]}>{title}</Text>
             )}
             {!!meta && (
               <Text style={[textVariants.caption, styles.meta, { color: t.textTertiary }]}>{meta}</Text>
@@ -88,11 +86,12 @@ export default function Panel({
  */
 export function PanelBand() {
   const t = useTheme()
-  return <View style={[styles.band, { backgroundColor: t.border }]} />
+  return <View style={[styles.band, { backgroundColor: t.surfaceInset }]} />
 }
 
 const styles = StyleSheet.create({
-  band: { height: 2 },
+  band: { height: 3 },
+  title: { fontFamily: font.medium, fontSize: 20, lineHeight: 26 },
   head: {
     flexDirection: "row",
     alignItems: "baseline",

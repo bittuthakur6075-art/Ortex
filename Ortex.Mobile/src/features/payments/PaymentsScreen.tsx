@@ -245,7 +245,7 @@ function PaymentsLedger({ navigation }: StackScreenProps<"Payments">) {
                 ]}
               />
             </View>
-            <View style={styles.gap}>
+            <View style={[styles.gap, styles.search]}>
               <SearchField value={query} onChangeText={setQuery} placeholder="Search name, UTR, number" />
             </View>
           </View>
@@ -369,6 +369,8 @@ function Fact({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   top: { paddingHorizontal: gutter, paddingVertical: gutter },
   gap: { marginTop: spacing.md },
+  // SearchField carries its own gutter margin; `top` already pads 16.
+  search: { marginHorizontal: -gutter },
   empty: { paddingHorizontal: gutter, paddingVertical: spacing.xl, textAlign: "center" },
   well: { alignItems: "center", justifyContent: "center" },
   sheet: { gap: spacing.md, paddingBottom: spacing.md },

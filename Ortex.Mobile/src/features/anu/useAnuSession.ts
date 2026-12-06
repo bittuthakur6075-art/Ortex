@@ -85,10 +85,10 @@ const SILENCE_MS = 550
 const GOODBYE_GRACE_MS = 6000
 
 const ERROR_TEXT: Record<string, string> = {
-  "mic-denied": "Alisha needs the microphone. Allow it for Ortex in your phone's settings, then try again.",
+  "mic-denied": "Orty needs the microphone. Allow it for Ortex in your phone's settings, then try again.",
   "mic-failed": "Could not open the microphone. Another app may be using it.",
-  network: "Could not reach Alisha. Check your connection and try again.",
-  token: "Alisha could not start. Check your connection and try again.",
+  network: "Could not reach Orty. Check your connection and try again.",
+  token: "Orty could not start. Check your connection and try again.",
 }
 
 /** A collection's rows; `stale` when the read failed and the cached copy was served instead. */

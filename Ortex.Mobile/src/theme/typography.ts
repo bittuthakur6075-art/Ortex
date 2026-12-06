@@ -3,48 +3,44 @@ import type { TextStyle } from "react-native"
 /**
  * Typography.
  *
- * PORTED FROM C:\code\capnix\Capnix.Mobile.Partner\src\theme\typography.js — the
- * same two faces and the same named ramp, so no screen ever sets a raw
- * `fontSize`.
+ * One face, Zalando Sans (SIL OFL), in four static weights cut from the Google
+ * Fonts variable file at width 100. Android cannot pick a weight from a variable
+ * font through `fontFamily`, hence the static files in `src/assets/fonts`.
  *
- *   Addington CF — display serif: titles, and every money figure
- *   Inter        — body sans: everything else
- *
- * Custom fonts don't synthesise weights on Android, so every style picks an
+ * Custom fonts do not synthesise weights on Android, so every style picks an
  * explicit family instead of a `fontWeight`.
  *
- * ⚠️ The EXTENSIONS differ, and they must. Addington CF is CFF/PostScript-
- * flavoured OpenType (`.otf`); Inter is TrueType (`.ttf`). Renaming a CFF font to
- * `.ttf` is not a cosmetic mislabel: Android's font loader trusts the extension,
- * and the mismatch kills the process at boot — the splash shows, then the app
- * closes, with no JS error because the failure is native. Do not "tidy" these to
- * a uniform extension.
+ * One exception: Instrument Serif Italic (SIL OFL), used for the "Ask Orty anything" line on
+ * Home's ask bar and nowhere else (`fontFamily.accent`).
+ *
+ * `display` and `displayMedium` are kept as names for the title roles; they are
+ * Zalando Sans Medium and SemiBold now, not a separate serif.
  */
 export const fontFamily = {
-  display: "AddingtonCF-Regular",
-  displayMedium: "AddingtonCF-Medium",
-  regular: "Inter-Regular",
-  medium: "Inter-Medium",
-  semibold: "Inter-SemiBold",
-  bold: "Inter-Bold",
+  display: "ZalandoSans-Medium",
+  displayMedium: "ZalandoSans-SemiBold",
+  regular: "ZalandoSans-Regular",
+  medium: "ZalandoSans-Medium",
+  semibold: "ZalandoSans-SemiBold",
+  bold: "ZalandoSans-Bold",
+  accent: "InstrumentSerif-Italic",
 } as const
 
 /**
  * The font map expo-font loads at boot. Keys are the family names above, so a
  * missing entry fails at load rather than silently falling back to the system
- * face (which on Android is Roboto and reads visibly wrong against Inter).
+ * face (Roboto on Android, which reads visibly wrong against Zalando Sans).
  */
 export const fontAssets = {
-  "AddingtonCF-Regular": require("../assets/fonts/AddingtonCF-Regular.otf"),
-  "AddingtonCF-Medium": require("../assets/fonts/AddingtonCF-Medium.otf"),
-  "Inter-Regular": require("../assets/fonts/Inter-Regular.ttf"),
-  "Inter-Medium": require("../assets/fonts/Inter-Medium.ttf"),
-  "Inter-SemiBold": require("../assets/fonts/Inter-SemiBold.ttf"),
-  "Inter-Bold": require("../assets/fonts/Inter-Bold.ttf"),
+  "ZalandoSans-Regular": require("../assets/fonts/ZalandoSans-Regular.ttf"),
+  "ZalandoSans-Medium": require("../assets/fonts/ZalandoSans-Medium.ttf"),
+  "ZalandoSans-SemiBold": require("../assets/fonts/ZalandoSans-SemiBold.ttf"),
+  "ZalandoSans-Bold": require("../assets/fonts/ZalandoSans-Bold.ttf"),
+  "InstrumentSerif-Italic": require("../assets/fonts/InstrumentSerif-Italic.ttf"),
 }
 
-/** Tabular, lining figures — money in a column has to line up. */
-const LINING_FIGURES: TextStyle["fontVariant"] = ["lining-nums", "tabular-nums"]
+/** Lining figures (Zalando Sans digits are lining and proportional by default). */
+const LINING_FIGURES: TextStyle["fontVariant"] = ["lining-nums"]
 
 export const textVariants = {
   // Display — the brand speaking rather than the product labelling something.
@@ -83,7 +79,7 @@ export const textVariants = {
     fontVariant: LINING_FIGURES,
     textTransform: "capitalize",
   },
-  appBarTitleBack: { fontFamily: fontFamily.medium, fontSize: 18, textTransform: "capitalize" },
+  appBarTitleBack: { fontFamily: fontFamily.semibold, fontSize: 18, textTransform: "capitalize" },
 
   // Section / card headings.
   title: {
@@ -193,7 +189,7 @@ export type TextVariant = keyof typeof textVariants
 
 /**
  * The old kit referred to weights as `font.regular`, `font.semibold`… Kept as an
- * alias onto the Inter family so those call sites keep working; new code should
+ * alias onto the Zalando Sans family so those call sites keep working; new code should
  * reach for a named `textVariants` role instead of a bare family + size.
  */
 export const font = {

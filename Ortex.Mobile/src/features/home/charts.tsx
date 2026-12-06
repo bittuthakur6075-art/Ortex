@@ -7,6 +7,7 @@ import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
 import { spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
+import Icon from "@/ui/Icon"
 
 import { ChartTooltip } from "@/features/home/interaction"
 import { useEntrance, useFade, useMorph, useRedraw, useScrub } from "@/features/home/motion"
@@ -55,7 +56,6 @@ export function DeltaText({
   const good = invert ? delta.dir === "down" : delta.dir === "up"
   const fg = flat ? t.textTertiary : good ? t.successText : t.dangerText
   const bg = flat ? t.mutedBg : good ? t.successBg : t.dangerBg
-  const arrow = flat ? "" : delta.dir === "up" ? "↑ " : "↓ "
   const figure = flat
     ? points
       ? "0 pts"
@@ -79,10 +79,12 @@ export function DeltaText({
         },
       ]}
     >
-      <Text numberOfLines={1} style={[textVariants.captionStrong, { color: fg }]}>
-        {arrow}
-        {figure}
-      </Text>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+        {flat ? null : <Icon name={delta.dir === "up" ? "up" : "down"} size={12} color={fg} />}
+        <Text numberOfLines={1} style={[textVariants.captionStrong, { color: fg }]}>
+          {figure}
+        </Text>
+      </View>
     </Animated.View>
   )
 }

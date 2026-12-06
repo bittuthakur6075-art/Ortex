@@ -96,7 +96,7 @@ test("attentionCounts and forYouRows offer only what is there, most urgent first
 
   const urgent = c.forYouRows({ newEnquiries: 2, callsToReturn: 3, support: 1, expiring: 0, waiting: 0 })
   assert.deepEqual(urgent.map((r) => r.key), ["support", "calls", "enquiries"])
-  assert.equal(urgent[1].text, "3 Alisha calls nobody has returned")
+  assert.equal(urgent[1].text, "3 Orty calls nobody has returned")
 })
 
 test("no on-screen string in the conversation copy carries an em dash", () => {
@@ -109,7 +109,7 @@ test("pendingActionFor names the lead and the items, and ignores reads", () => {
   const p = c.pendingActionFor("set_enquiry_status", { id: "e1", kind: "enquiry", status: "contacted" }, known)
   assert.equal(p.title, "Mark as Contacted")
   assert.equal(p.detail, "Sharma Traders · Lanyards · New")
-  assert.equal(c.pendingActionFor("set_enquiry_status", { id: "zz", kind: "voice_call", status: "won" }, known).detail, "An Alisha call")
+  assert.equal(c.pendingActionFor("set_enquiry_status", { id: "zz", kind: "voice_call", status: "won" }, known).detail, "An Orty call")
   assert.equal(c.pendingActionFor("set_enquiry_status", { id: "e1", kind: "enquiry", status: "bogus" }, known), null)
 
   const q = c.pendingActionFor("start_quotation", { customer_name: "Verma", items: [{ product: "Satin lanyard", quantity: "500" }, { product: "ID card" }] }, known)
@@ -119,7 +119,7 @@ test("pendingActionFor names the lead and the items, and ignores reads", () => {
 })
 
 test("openingLine carries a typed question, or asks for a greeting", () => {
-  assert.match(c.openingLine("Louis", " Pending quotes? "), /Louis opened Alisha and asks.*\] Pending quotes\?$/)
+  assert.match(c.openingLine("Louis", " Pending quotes? "), /Louis opened Orty and asks.*\] Pending quotes\?$/)
   assert.match(c.openingLine("Louis"), /Greet them/)
   assert.match(c.confirmedLine("Louis", { ok: true }), /pressed Confirm.*\{"ok":true\}/)
 })

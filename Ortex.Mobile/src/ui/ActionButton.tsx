@@ -12,10 +12,9 @@ import { usePressMotion } from "@/ui/motion"
  * Print, Preview. One Samsung-Contacts shape for every record page (customer
  * details and quotation details share it), so a rep's thumb learns it once.
  *
- * A solid 76 by 54 stadium in a saturated hue with a white Bold glyph, and the
- * verb under it. The fill is the SATURATED status token (`info`, `success`,
- * `warning`, `danger`), never a tone's `fg`: `fg` is the darkened step made for
- * text on a tinted well, and using it as a fill turns Call and WhatsApp muddy.
+ * The same look as Home's shortcuts: a 76 by 56 stadium in primary 10% with a Bold
+ * primary glyph, and the verb under it. `tone` is kept for the callers but no
+ * longer changes the colour: every record action reads as one family.
  */
 export type ActionTone = StatusTone | "primary"
 
@@ -24,7 +23,7 @@ export default function ActionButton({
   label,
   onPress,
   disabled,
-  tone = "primary",
+  tone: _tone = "primary",
 }: {
   icon: IconName
   label: string
@@ -33,16 +32,6 @@ export default function ActionButton({
   tone?: ActionTone
 }) {
   const t = useTheme()
-  const fill: Record<ActionTone, string> = {
-    primary: t.primary,
-    blue: t.info,
-    cyan: t.info,
-    violet: t.primary,
-    emerald: t.success,
-    amber: t.warning,
-    rose: t.danger,
-    slate: t.muted,
-  }
   const press = usePressMotion({ scale: 0.9, dim: 0.8 })
   return (
     <Pressable
@@ -55,8 +44,8 @@ export default function ActionButton({
       onPressOut={press.onPressOut}
       style={[styles.root, { opacity: disabled ? 0.35 : 1 }]}
     >
-      <Animated.View style={[styles.pill, { backgroundColor: fill[tone] }, press.style]}>
-        <Icon name={icon} size={22} color={t.textOnPrimary} variant="Bold" />
+      <Animated.View style={[styles.pill, { backgroundColor: t.primary10 }, press.style]}>
+        <Icon name={icon} size={24} color={t.primary} variant="Bold" />
       </Animated.View>
       <Text numberOfLines={1} style={[styles.label, { color: t.text }]}>
         {label}
@@ -69,10 +58,10 @@ const styles = StyleSheet.create({
   root: { alignItems: "center", width: 76 },
   pill: {
     width: 76,
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
-  label: { marginTop: 7, fontSize: 12, fontFamily: font.semibold },
+  label: { marginTop: 8, fontSize: 13, lineHeight: 17, fontFamily: font.medium },
 })

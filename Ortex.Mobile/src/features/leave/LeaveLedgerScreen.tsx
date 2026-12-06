@@ -23,6 +23,7 @@ import {
   Skeleton,
   SkeletonList,
 } from "@/ui"
+import MainHeader from "@/ui/MainHeader"
 
 const WHEN = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
 
@@ -87,9 +88,7 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
   return (
     <AppScreen
       title={name}
-      subtitle="Leave history"
-      back
-      onBack={() => navigation.goBack()}
+      bar={<MainHeader title={name} onBack={() => navigation.goBack()} />}
       inTabs={false}
       list={{
         data: [],
@@ -159,7 +158,7 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
               hint="Accruals, grants and leave you take appear here, each with the balance after it."
             />
           ) : (
-            <Panel title="Transactions" meta={`${shown.length}`}>
+            <Panel title="History" meta={`${shown.length}`}>
               <View style={styles.switchWrap}>
                 <SegmentedControl<Filter>
                   options={[
@@ -230,11 +229,11 @@ const styles = StyleSheet.create({
   heroHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   stats: { flexDirection: "row", gap: spacing.sm },
   stat: { flex: 1, borderRadius: radius.card, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, gap: 2 },
-  statValue: { fontFamily: font.bold, fontSize: 18, lineHeight: 24, fontVariant: ["tabular-nums"] },
+  statValue: { fontFamily: font.bold, fontSize: 18, lineHeight: 24, fontVariant: ["lining-nums"] },
   switchWrap: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
   pad: { paddingHorizontal: gutter, paddingVertical: spacing.md },
   row: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: spacing.md },
   well: { width: 38, height: 38, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   right: { alignItems: "flex-end", gap: 2 },
-  delta: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, fontVariant: ["tabular-nums"] },
+  delta: { fontFamily: font.bold, fontSize: 16, lineHeight: 22, fontVariant: ["lining-nums"] },
 })

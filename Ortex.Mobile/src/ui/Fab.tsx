@@ -1,11 +1,10 @@
 import React from "react"
-import { StyleSheet, Text } from "react-native"
+import { StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { useTheme } from "@/store/ThemeContext"
 import { feedback } from "@/lib/feedback"
 import { size, spacing } from "@/theme/tokens"
-import { fontFamily } from "@/theme/typography"
 import Icon, { type IconName } from "@/ui/Icon"
 import { AnimatedPressable, usePressMotion } from "@/ui/motion"
 
@@ -20,14 +19,13 @@ export const TAB_BAR_HEIGHT = size.tabBar
  */
 export default function Fab({
   icon = "add",
-  label,
   onPress,
   onLongPress,
   accessibilityLabel,
   inTabs = true,
 }: {
   icon?: IconName
-  /** Extended FAB: the glyph and a word ("New Quote"). */
+  /** Kept for old callers; the button is icon-only, the word is `accessibilityLabel`. */
   label?: string
   onPress: () => void
   onLongPress?: () => void
@@ -60,7 +58,6 @@ export default function Fab({
       accessibilityLabel={accessibilityLabel}
       style={[
         styles.fab,
-        label ? styles.extended : null,
         {
           backgroundColor: t.primary,
           bottom: insets.bottom + (inTabs ? TAB_BAR_HEIGHT : 0) + spacing.xl,
@@ -68,8 +65,15 @@ export default function Fab({
         press.style,
       ]}
     >
-      <Icon name={icon} size={label ? 22 : 26} color={t.textOnPrimary} variant="Linear" />
-      {label ? <Text style={[styles.label, { color: t.textOnPrimary }]}>{label}</Text> : null}
+      {icon === "add" ? (
+        // A thick plain plus: Iconsax's Bold "Add" is a filled square.
+        <View style={styles.plus}>
+          <View style={[styles.bar, { backgroundColor: t.textOnPrimary }]} />
+          <View style={[styles.bar, styles.barV, { backgroundColor: t.textOnPrimary }]} />
+        </View>
+      ) : (
+        <Icon name={icon} size={26} color={t.textOnPrimary} variant="Bold" />
+      )}
     </AnimatedPressable>
   )
 }
@@ -80,10 +84,11 @@ const styles = StyleSheet.create({
     right: spacing.lg,
     width: 60,
     minHeight: 60,
-    borderRadius: 30,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
   },
-  extended: { width: undefined, height: 52, borderRadius: 26, flexDirection: "row", gap: 8, paddingLeft: 18, paddingRight: 22 },
-  label: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20 },
+  plus: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  bar: { position: "absolute", width: 24, height: 3.5, borderRadius: 999 },
+  barV: { transform: [{ rotate: "90deg" }] },
 })

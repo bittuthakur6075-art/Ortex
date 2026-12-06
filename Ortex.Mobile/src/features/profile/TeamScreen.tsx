@@ -5,6 +5,7 @@ import { repo } from "@/data/repo"
 import { supabase, errorMessage } from "@/data/supabase"
 import { formatDate, relativeTime } from "@/domain/format"
 import { ROLE_ORDER, ROLE_TONE, isAdmin as isAdminRole, isSuperAdmin, roleLabel, type Profile, type Role } from "@/domain/modules"
+import { StatRow } from "@/features/home/homeCards"
 import InviteUserSheet from "@/features/profile/InviteUserSheet"
 import { callNumber } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
@@ -19,20 +20,22 @@ import {
   ChipGroup,
   EmptyState,
   Icon,
-  IconButton,
   ListRefreshControl,
+  RowRule,
   RowSeparator,
   SearchField,
   SkeletonList,
   useToast,
   type ChipOption,
 } from "@/ui"
+import Fab from "@/ui/Fab"
+import MainHeader from "@/ui/MainHeader"
 
 /**
  * Team — who else is on this Ortex account. A full page, the phone's version of
  * the console's /users table.
  *
- *   · a summary strip (people, active, admins, deactivated) that doubles as the
+ *   · Home's stat row (people, active, admins, deactivated) that doubles as the
  *     answer to "is anyone locked out?" before a row is read
  *   · search over name, email and phone, and a filter rail with counts
  *   · one row per person: their own photo (`profiles.avatar_url`, initials when
@@ -159,10 +162,14 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
   const header = loading || failed || roster.length === 0 ? null : (
     <View>
       <View style={styles.stats}>
-        <Stat icon="customer" label="People" value={counts.all} tone="primary" />
-        <Stat icon="tick" label="Active" value={counts.active} tone="success" />
-        <Stat icon="lock" label="Admins" value={counts.admin} tone="primary" />
-        <Stat icon="warning" label="Off" value={counts.off} tone={counts.off ? "danger" : "muted"} />
+        <StatRow
+          items={[
+            { label: "People", value: String(counts.all) },
+            { label: "Active", value: String(counts.active) },
+            { label: "Admins", value: String(counts.admin) },
+            { label: "Off", value: String(counts.off) },
+          ]}
+        />
       </View>
       {onlyMe && (
         <Text style={[textVariants.small, styles.notice, { color: t.warningText, backgroundColor: t.warningBg }]}>
@@ -177,14 +184,10 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
     <>
       <AppScreen
         title="Team"
-        subtitle={loading ? "Loading…" : `${counts.all} ${counts.all === 1 ? "person" : "people"} · ${counts.active} active`}
-        back
-        onBack={() => navigation.goBack()}
+        bar={<MainHeader title="Team" onBack={() => navigation.goBack()} />}
         inTabs={false}
-        headerRight={
-          isAdmin ? (
-            <IconButton name="add" accessibilityLabel="Invite a colleague" onPress={() => setInviting(true)} />
-          ) : undefined
+        overlay={
+          isAdmin ? <Fab inTabs={false} accessibilityLabel="Invite a colleague" onPress={() => setInviting(true)} /> : undefined
         }
         list={{
           data: loading || failed ? [] : shown,
@@ -199,7 +202,7 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
             />
           ),
           ListHeaderComponent: header,
-          ItemSeparatorComponent: RowSeparator,
+          ItemSeparatorComponent: RowRule,
           ListFooterComponent:
             shown.length > 0 ? (
               <View>
@@ -258,33 +261,6 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
 
       <InviteUserSheet visible={inviting} onClose={() => setInviting(false)} onInvited={() => void load()} />
     </>
-  )
-}
-
-function Stat({
-  icon,
-  label,
-  value,
-  tone,
-}: {
-  icon: React.ComponentProps<typeof Icon>["name"]
-  label: string
-  value: number
-  tone: "primary" | "success" | "danger" | "muted"
-}) {
-  const t = useTheme()
-  const ink = { primary: t.primary, success: t.success, danger: t.danger, muted: t.textTertiary }[tone]
-  const well = { primary: t.iconWell, success: t.successBg, danger: t.dangerBg, muted: t.surface }[tone]
-  return (
-    <View style={[styles.stat, { backgroundColor: t.surfaceInset }]}>
-      <View style={[styles.statWell, { backgroundColor: well }]}>
-        <Icon name={icon} size={16} color={ink} variant="Bulk" />
-      </View>
-      <Text style={[styles.statValue, { color: t.text }]}>{value}</Text>
-      <Text style={[textVariants.caption, { color: t.textTertiary }]} numberOfLines={1}>
-        {label}
-      </Text>
-    </View>
   )
 }
 
@@ -389,10 +365,8 @@ function Pill({ label, fg, bg }: { label: string; fg: string; bg: string }) {
 const styles = StyleSheet.create({
   // SearchField carries its own gutter margin.
   tools: { paddingBottom: spacing.sm },
-  stats: { flexDirection: "row", gap: spacing.sm, paddingHorizontal: gutter, paddingVertical: spacing.md },
-  stat: { flex: 1, borderRadius: 16, paddingVertical: spacing.md, paddingHorizontal: spacing.sm, alignItems: "center", gap: 4 },
-  statWell: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-  statValue: { fontSize: 20, lineHeight: 26, fontFamily: font.bold },
+  // StatRow carries its own 16 gutter and space below.
+  stats: { paddingTop: spacing.md },
   notice: { marginHorizontal: gutter, marginBottom: spacing.md, padding: spacing.md, borderRadius: 12 },
   row: {
     flexDirection: "row",
@@ -417,5 +391,5 @@ const styles = StyleSheet.create({
   meta: { flexShrink: 1 },
   pill: { borderRadius: radius.pill, paddingHorizontal: 8, paddingVertical: 3 },
   pillText: { fontSize: 11, lineHeight: 14, fontFamily: font.semibold },
-  footer: { paddingHorizontal: gutter, paddingTop: spacing.md, paddingBottom: spacing.xxl, lineHeight: 18 },
+  footer: { paddingHorizontal: gutter, paddingTop: spacing.md, paddingBottom: 112, lineHeight: 18 },
 })

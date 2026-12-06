@@ -11,6 +11,7 @@ import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
 import { AppScreen, Button, Panel, SquircleBackground, Switch, TextField, useToast } from "@/ui"
+import MainHeader from "@/ui/MainHeader"
 
 const pad = (hhmm: string) => hhmm.padStart(5, "0")
 
@@ -108,12 +109,12 @@ export default function AttendanceCorrectionScreen({ navigation, route }: StackS
   const remaining = left ? Math.max(0, left.cap - left.used) : null
 
   return (
-    <AppScreen title="Request correction" subtitle={dayLabel(day)} back onBack={() => navigation.goBack()} inTabs={false}>
+    <AppScreen title="Correction" bar={<MainHeader title="Correction" onBack={() => navigation.goBack()} />} inTabs={false}>
       <Panel>
         <View style={styles.dayHead}>
           <DateBadge day={day} today={isToday} />
           <View style={{ flex: 1, gap: 6 }}>
-            <Text style={[textVariants.listTitle, { color: t.text }]}>Attendance correction</Text>
+            <Text style={[textVariants.listTitle, { color: t.text }]}>{dayLabel(day)}</Text>
             <Text style={[textVariants.small, { color: t.textSecondary }]}>
               {`Recorded: in ${inAt ? clock12(istHHMM(inAt)) : "none"}, out ${outAt ? clock12(istHHMM(outAt)) : "none"}`}
             </Text>
@@ -153,7 +154,7 @@ export default function AttendanceCorrectionScreen({ navigation, route }: StackS
         </View>
       </Panel>
 
-      <Panel title="What Happened">
+      <Panel title="Reason">
         <View style={styles.body}>
           <TextField
             value={reason}

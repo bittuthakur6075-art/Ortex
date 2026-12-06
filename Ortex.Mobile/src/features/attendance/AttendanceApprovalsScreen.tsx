@@ -3,7 +3,7 @@ import React from "react"
 import { StyleSheet, Text, View } from "react-native"
 
 import { clockIST, daysWords, flagWords, type LeaveBalance } from "@/domain/attendance"
-import { clock12, dayLabel, istHHMM, SECTION_TITLE } from "@/features/attendance/format"
+import { clock12, dayLabel, istHHMM } from "@/features/attendance/format"
 import PunchRow from "@/features/attendance/PunchRow"
 import { leaveDatesWords, todayIST } from "@/features/leave/leaveFormat"
 import { leaveTone } from "@/features/leave/leaveLook"
@@ -22,6 +22,7 @@ import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
+import MainHeader from "@/ui/MainHeader"
 import Icon, { type IconName } from "@/ui/Icon"
 import { SquircleBackground } from "@/ui/Squircle"
 import {
@@ -145,9 +146,7 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
   return (
     <AppScreen
       title="Approvals"
-      subtitle="Leave, corrections and punches to review"
-      back
-      onBack={() => navigation.goBack()}
+      bar={<MainHeader title="Approvals" onBack={() => navigation.goBack()} />}
       inTabs={false}
       list={{
         data: [],
@@ -196,7 +195,7 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           </Panel>
 
           {leave.length > 0 && (
-            <Panel titleStyle={SECTION_TITLE} title="Leave Requests" meta={`${leave.length}`}>
+            <Panel title="Leave Requests" meta={`${leave.length}`}>
               {leave.map((r, i) => {
                 const mine = r.user_id === me
                 const b = (leaveBal[r.user_id] || []).find((x) => x.code === r.type_code)
@@ -235,7 +234,7 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           )}
 
           {corrections!.length > 0 && (
-            <Panel titleStyle={SECTION_TITLE} title="Corrections" meta={`${corrections!.length}`}>
+            <Panel title="Corrections" meta={`${corrections!.length}`}>
               {corrections!.map((c, i) => {
                 const mine = c.user_id === me
                 const times = [
@@ -270,7 +269,7 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
           )}
 
           {punches!.length > 0 && (
-            <Panel titleStyle={SECTION_TITLE} title="Punches to Review" meta={`${punches!.length}`}>
+            <Panel title="Flagged Punches" meta={`${punches!.length}`}>
               {punches!.map((p, i) => {
                 const mine = p.user_id === me
                 return (
@@ -303,7 +302,7 @@ export default function AttendanceApprovalsScreen({ navigation }: StackScreenPro
       )}
 
       {!loading && out.length > 0 && (
-        <Panel titleStyle={SECTION_TITLE} title="Out Today" meta={`${out.length}`}>
+        <Panel title="Out Today" meta={`${out.length}`}>
           <View style={styles.outRow}>
             <View style={styles.faces}>
               {out.slice(0, 4).map((r, i) => (
@@ -455,7 +454,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
-  countValue: { fontFamily: font.semibold, fontSize: 17, lineHeight: 22, fontVariant: ["tabular-nums"] },
+  countValue: { fontFamily: font.semibold, fontSize: 17, lineHeight: 22, fontVariant: ["lining-nums"] },
   countLabel: { flexShrink: 1, fontFamily: font.medium, fontSize: 12.5, lineHeight: 16 },
   card: { paddingHorizontal: gutter, paddingVertical: spacing.md, gap: spacing.sm },
   cardHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },

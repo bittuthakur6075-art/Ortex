@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { relativeTime } from "@/domain/format"
 import type { Enquiry, Quotation } from "@/domain/schema"
-import ChatButton from "@/features/chat/ChatButton"
 import ContactIndexBar from "@/features/contacts/ContactIndexBar"
 import ContactRow, { CONTACT_ROW_HEIGHT } from "@/features/contacts/ContactRow"
 import {
@@ -19,7 +18,6 @@ import {
   type Filter,
   type SortMode,
 } from "@/features/contacts/directory"
-import NotificationBell from "@/features/notifications/NotificationBell"
 import { useCollection } from "@/hooks/useCollection"
 import { prettyPhone } from "@/lib/contact"
 import { setFavourites, useFavourites } from "@/lib/favourites"
@@ -29,6 +27,7 @@ import { useCompany } from "@/store/CompanyContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, size as sizes, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
+import MainHeader from "@/ui/MainHeader"
 import {
   AppScreen,
   DataNotice,
@@ -38,7 +37,6 @@ import {
   Icon,
   IconButton,
   PopupMenu,
-  ProfileAvatarButton,
   SearchField,
   SkeletonList,
   useToast,
@@ -209,11 +207,12 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
       <AppScreen
         title={selecting ? `${selected.size} selected` : "Customers"}
         subtitle={selecting ? undefined : subtitle}
+        bar={selecting ? undefined : <MainHeader title="Customers" />}
         headerLeft={
           selecting ? (
             <IconButton name="close" onPress={endSelecting} accessibilityLabel="Cancel selection" />
           ) : (
-            <ProfileAvatarButton />
+            null
           )
         }
         headerRight={
@@ -229,11 +228,7 @@ export default function ContactsScreen({ navigation }: TabScreenProps<"Contacts"
               }}
             />
           ) : (
-            <>
-              <IconButton name="more" onPress={() => setMenuOpen(true)} accessibilityLabel="More options" />
-              <ChatButton />
-              <NotificationBell />
-            </>
+            null
           )
         }
         listRef={listRef}

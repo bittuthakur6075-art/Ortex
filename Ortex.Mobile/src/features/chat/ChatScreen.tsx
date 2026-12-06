@@ -16,6 +16,7 @@ import { chat } from "@/lib/chat"
 import { feedback } from "@/lib/feedback"
 import type { StackScreenProps, TabScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
+import MainHeader from "@/ui/MainHeader"
 import { SubHeader } from "@/ui/OneUi"
 import { gutter } from "@/theme/tokens"
 import { fontFamily, textVariants } from "@/theme/typography"
@@ -105,8 +106,9 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
   return (
     <AppScreen
       title="Chat"
-      subtitle={inbox.unread ? `${inbox.unread} unread` : "Your team, and Alisha"}
+      subtitle={inbox.unread ? `${inbox.unread} unread` : "Your team, and Orty"}
       back={!asTab}
+      bar={asTab ? <MainHeader title="Chat" /> : undefined}
       onBack={() => navigation.goBack()}
       inTabs={asTab}
       overlay={<Fab icon="add" inTabs={asTab} onPress={() => setCreating(true)} accessibilityLabel="New chat or group" />}
@@ -171,9 +173,9 @@ export default function ChatScreen({ navigation: nav, route }: StackScreenProps<
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
-              style={[styles.chip, { backgroundColor: on ? t.text : t.surfaceInset }]}
+              style={[styles.chip, { backgroundColor: on ? t.primary : t.surfaceInset }]}
             >
-              <Text style={[styles.chipText, { color: on ? t.surfaceRaised : t.textSecondary }]}>
+              <Text style={[styles.chipText, { color: on ? t.textOnPrimary : t.textSecondary }]}>
                 {f.label}
               </Text>
             </Pressable>
@@ -210,13 +212,13 @@ function AnuPanel({
       <Pressable
         onPress={() => onOpen()}
         accessibilityRole="button"
-        accessibilityLabel={`Alisha, your assistant${conv.unread ? `, ${conv.unread} unread` : ""}`}
+        accessibilityLabel={`Orty, your assistant${conv.unread ? `, ${conv.unread} unread` : ""}`}
         style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}
       >
         <ConversationAvatar conv={conv} meId={meId} size={52} />
         <View style={styles.rowBody}>
           <View style={styles.rowTop}>
-            <Text style={[textVariants.listTitle, { color: t.text }]}>Alisha</Text>
+            <Text style={[textVariants.listTitle, { color: t.text }]}>Orty</Text>
             <View style={[styles.tag, { backgroundColor: t.primary10 }]}>
               <Text style={[textVariants.captionStrong, { color: t.primary }]}>Assistant</Text>
             </View>

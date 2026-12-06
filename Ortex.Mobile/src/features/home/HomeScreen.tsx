@@ -2,30 +2,26 @@ import { useFocusEffect } from "@react-navigation/native"
 import React from "react"
 import { StyleSheet, Text, View } from "react-native"
 
-import { delhiWeather, weatherTint, type Weather } from "@/lib/weather"
-import Icon from "@/ui/Icon"
+import { delhiWeather, type Weather } from "@/lib/weather"
 
 import { RANGES, delta, rangeFor, type AttentionItem, type Delta, type RangeKey } from "@/domain/dashboard"
 import { formatCurrency, formatNumber } from "@/domain/format"
 import { canAccess } from "@/domain/modules"
-import AnuHomeCard from "@/features/anu/AnuHomeCard"
+import AnuHomeCard, { AskOrtyBar } from "@/features/anu/AnuHomeCard"
 import AttendanceHomeCard from "@/features/attendance/AttendanceHomeCard"
 import { useAttendanceNotices } from "@/features/attendance/useAttendance"
-import ChatButton from "@/features/chat/ChatButton"
-import NotificationBell from "@/features/notifications/NotificationBell"
 import { feedback } from "@/lib/feedback"
 import { tabAllowed } from "@/navigation/tabAccess"
 import type { TabScreenProps } from "@/navigation/types"
-import { useIsDark, useTheme } from "@/store/ThemeContext"
+import { useTheme } from "@/store/ThemeContext"
 import { gutter } from "@/theme/tokens"
 import { fontFamily } from "@/theme/typography"
 import AppScreen from "@/ui/AppScreen"
-import { CompanyBarButton } from "@/features/company/CompanySwitcher"
 import DataNotice from "@/ui/DataNotice"
-import IconButton from "@/ui/IconButton"
 import ListRefreshControl from "@/ui/ListRefreshControl"
-import { Card, CardRow, CardRows, SubHeader, Tag } from "@/ui/OneUi"
+import { Card, CardRow, CardRows, SubHeader } from "@/ui/OneUi"
 import ProfileAvatarButton from "@/ui/ProfileAvatarButton"
+import NotificationPill from "@/features/notifications/NotificationPill"
 import SegmentedControl from "@/ui/SegmentedControl"
 import { SkeletonPanel } from "@/ui/Skeleton"
 
@@ -41,10 +37,8 @@ import {
   NeedsYouCard,
   PayCard,
   QuickActionsCard,
-  QuotesCard,
   RequestsCard,
-  Widget,
-  WidgetGrid,
+  StatRow,
 } from "@/features/home/homeCards"
 import { HomeCardLoad } from "@/features/home/cardLoad"
 import { useDashboard } from "@/features/home/useDashboard"
@@ -86,7 +80,7 @@ const money = (n: number) => (n ? formatCurrency(n, { compact: true }) : "₹0")
 
 function greeting(now: Date) {
   const h = now.getHours()
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening"
+  return h < 12 ? "Good Morning" : h < 17 ? "Good Afternoon" : "Good Evening"
 }
 
 /** "₹1.2L more than the previous 30 days", the comparison a person reads. */
@@ -136,15 +130,9 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   // The database's gate (Accounts hold it; an Admin can have it switched off).
   const payments = canAccess(profile, "payments")
   const today = new Date(now)
-  const fullName = (profile?.name || "").trim().replace(/\s+/g, " ")
-  // An initial ("S L Thakur") is no name to greet: show the whole name instead.
-  const first = fullName.split(" ")[0]
-  const firstName = first.replace(/\./g, "").length <= 1 ? fullName : first
-  const title = `${greeting(today)}${firstName ? `, ${firstName}` : ""}`
   const dateLine = `${WEEKDAYS[today.getDay()].slice(0, 3)}, ${today.getDate()} ${MONTHS[
     today.getMonth()
   ].slice(0, 3)}`
-  const expiring = attention.filter((i) => i.target.screen === "QuotationDetail").length
 
   const openRecord = (it: AttentionItem) => navigation.navigate(it.target.screen, { id: it.target.id })
   const openInsights = () => navigation.navigate("Insights", { range })
@@ -166,21 +154,23 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
       ]
     : admin
     ? [
-        { icon: "quote" as const, label: "New quotation", onPress: () => navigation.navigate("QuotationEditor") },
+        ...(payments
+          ? [{ icon: "wallet" as const, label: "Payments", onPress: () => navigation.navigate("Payments") }]
+          : []),
         {
-          icon: "tick" as const,
+          icon: "approvals" as const,
           label: "Approvals",
           tone: "violet" as const,
           onPress: () => navigation.navigate("AttendanceApprovals"),
         },
-        { icon: "team" as const, label: "Team", onPress: () => navigation.navigate("Team") },
+        { icon: "staff" as const, label: "Team", onPress: () => navigation.navigate("Team") },
         { icon: "insights" as const, label: "Insights", onPress: openInsights },
       ]
     : [
-        access.quotes && {
-          icon: "quote" as const,
-          label: "New quotation",
-          onPress: () => navigation.navigate("QuotationEditor"),
+        payments && {
+          icon: "wallet" as const,
+          label: "Payments",
+          onPress: () => navigation.navigate("Payments"),
         },
         access.customers && {
           icon: "customer" as const,
@@ -192,9 +182,9 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
           label: "Leads",
           onPress: () => navigation.navigate("Leads"),
         },
-        { icon: "enquiry" as const, label: "Team Chat", onPress: () => navigation.navigate("Chat") },
+        { icon: "enquiry" as const, label: "Team Chat", onPress: () => navigation.navigate(tabAllowed(profile, "ChatTab") ? "ChatTab" : "Chat") },
       ].filter(
-        (a): a is { icon: "quote" | "customer" | "leads" | "enquiry"; label: string; onPress: () => void } =>
+        (a): a is { icon: "wallet" | "customer" | "leads" | "enquiry"; label: string; onPress: () => void } =>
           Boolean(a),
       )
 
@@ -202,29 +192,20 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
     <HomeCardLoad.Provider value={cardLoad}>
       <View style={{ flex: 1, backgroundColor: t.surfaceInset }}>
         <AppScreen
-          title={title}
-          subtitle={dateLine}
-          titleSize={24}
-          titleTop={20}
-          barSubtitle={firstName || dateLine}
-          subtitleStrong
-          barTitle={greeting(today)}
-          titleRight={<WeatherNow />}
-          barTitleRight={<WeatherNow compact />}
-          inset
-          headerLeft={<ProfileAvatarButton />}
-          headerRight={
-            <>
-              <CompanyBarButton />
-              <IconButton
-                name="search"
-                onPress={() => navigation.navigate("Search")}
-                accessibilityLabel="Search everything"
-              />
-              <ChatButton />
-              <NotificationBell />
-            </>
+          title={greeting(today)}
+          bar={
+            <View style={styles.header}>
+              <View style={styles.headerText}>
+                <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.headerTitle, { color: t.text }]}>
+                  {greeting(today)}
+                </Text>
+                <DateWeather date={dateLine} />
+              </View>
+              <NotificationPill />
+              <ProfileAvatarButton />
+            </View>
           }
+          inset
           list={{
             data: [],
             renderItem: () => null,
@@ -240,90 +221,20 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
         >
           <DataNotice error={pageError} fromCache={fromCache} cachedAt={cachedAt} onRetry={() => void retryAll()} />
 
-          {/* The day in words, under the greeting (Figma "Summary" pills). */}
-          {!staff && !loading && (attention.length > 0 || expiring > 0) ? (
-            <View style={styles.summary}>
-              {attention.length ? <Tag label={`${attention.length} need you`} tone="primary" dot /> : null}
-              {expiring ? (
-                <Tag label={`${expiring} quote${expiring === 1 ? "" : "s"} to chase`} tone="warning" dot />
-              ) : null}
-            </View>
-          ) : null}
+          <AskOrtyBar />
 
-          {/* Attendance first for everyone; collapsed to a row once in, except for
-              Staff, whose day is the clock. */}
-          <AttendanceHomeCard collapse={!staff} />
-
-          {admin && canAccess(profile, "attendance-team") ? (
-            <ApprovalsCard onAll={() => navigation.navigate("AttendanceApprovals")} />
-          ) : null}
-
-          {!staff ? (
-            loading ? (
-              <SkeletonPanel lines={3} />
-            ) : (
-              <NeedsYouCard
-                items={attention}
-                limit={admin ? 2 : 4}
-                onOpen={openRecord}
-                onAll={() => navigation.navigate("Leads")}
+          {/* The business in numbers, first: the owner's question on opening the app. */}
+          {staff || loading ? null : admin ? (
+            <Card>
+              <SubHeader title="Sales" action="Insights" onAction={openInsights} />
+              <StatRow
+                items={[
+                  { label: "Quoted", value: money(d.quoted.value) },
+                  { label: "Won", value: money(d.won.value) },
+                  { label: "Invoiced", value: money(d.invoiced.value) },
+                ]}
               />
-            )
-          ) : null}
-
-          <QuickActionsCard items={actions} />
-
-          {!staff && access.quotes ? <QuotesCard onAll={() => navigation.navigate("Quotes")} /> : null}
-
-          {staff ? (
-            <>
-              <RequestsCard onLeave={() => navigation.navigate("Leave")} />
-              <LeaveBalanceGrid onOpen={() => navigation.navigate("Leave")} />
-              <PayCard onOpen={(id) => navigation.navigate("Payslip", { id })} />
-              <ComingUpCard holiday={notices.nextHoliday} />
-            </>
-          ) : loading ? null : admin ? (
-            <>
-              <SubHeader title={`Business, last ${r.label}`} action="Insights" onAction={openInsights} />
-              <WidgetGrid>
-                <Widget
-                  icon="quote"
-                  tone="primary"
-                  label="Quoted"
-                  value={money(d.quoted.value)}
-                  tag={<DeltaTag d={d.quoted.delta} />}
-                  note={`${formatNumber(d.quoted.count)} quotations`}
-                />
-                <Widget
-                  icon="tick"
-                  tone="success"
-                  label="Won"
-                  value={money(d.won.value)}
-                  tag={<DeltaTag d={d.won.delta} />}
-                  note={`${formatNumber(d.won.count)} orders`}
-                />
-                <Widget
-                  icon="leads"
-                  tone="primary"
-                  label="New leads"
-                  value={formatNumber(d.leads.total)}
-                  tag={<DeltaTag d={d.leads.delta} />}
-                  note={`Web ${formatNumber(d.leads.web)} · Alisha ${formatNumber(d.leads.voice)}`}
-                />
-                <Widget
-                  icon="insights"
-                  tone="violet"
-                  label="Win rate"
-                  value={d.winRate.pct === null ? "–" : `${d.winRate.pct}%`}
-                  tag={
-                    d.winRate.pct !== null && d.winRate.prevPct !== null ? (
-                      <DeltaTag points d={delta(d.winRate.pct, d.winRate.prevPct)} />
-                    ) : undefined
-                  }
-                  note={d.winRate.decided ? `${d.winRate.won} of ${d.winRate.decided} decided` : "None decided"}
-                />
-              </WidgetGrid>
-            </>
+            </Card>
           ) : (
             <>
               {/* The month in one card: range, one number said in words, the steps
@@ -419,7 +330,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
                   <CardHead
                     icon="quote"
                     tone="warning"
-                    title="Quotes by Age"
+                    title="Quote Age"
                     action="All"
                     onAction={() => navigation.navigate("Quotes")}
                   />
@@ -432,31 +343,54 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
             </>
           )}
 
+          {/* Attendance, collapsed to a row once in, except for Staff, whose day is the clock. */}
+          <AttendanceHomeCard collapse={!staff} />
+
+          {admin && canAccess(profile, "attendance-team") ? (
+            <ApprovalsCard onAll={() => navigation.navigate("AttendanceApprovals")} />
+          ) : null}
+
+          {!staff ? (
+            loading ? (
+              <SkeletonPanel lines={3} />
+            ) : (
+              <NeedsYouCard
+                items={attention}
+                limit={admin ? 2 : 4}
+                onOpen={openRecord}
+                onAll={() => navigation.navigate("Leads")}
+              />
+            )
+          ) : null}
+
+          <QuickActionsCard items={actions} />
+
+
+          {staff ? (
+            <>
+              <RequestsCard onLeave={() => navigation.navigate("Leave")} />
+              <LeaveBalanceGrid onOpen={() => navigation.navigate("Leave")} />
+              <PayCard onOpen={(id) => navigation.navigate("Payslip", { id })} />
+              <ComingUpCard holiday={notices.nextHoliday} />
+            </>
+          ) : null}
+
           {admin ? (
             <>
-              <SubHeader title="Team and pay" />
+              <SubHeader title="Team" />
               <Card>
                 <CardRows>
                   <CardRow
                     icon="team"
-                    title="Team Attendance"
-                    subtitle="Who is in today, and who is not yet"
+                    title="Attendance"
+                    subtitle="Who is in today"
                     onPress={() => navigation.navigate("TeamAttendance")}
                   />
-                  {payments ? (
-                    <CardRow
-                      icon="wallet"
-                      tone="primary"
-                      title="Payments"
-                      subtitle="Received and paid out, record one"
-                      onPress={() => navigation.navigate("Payments")}
-                    />
-                  ) : null}
                   <CardRow
                     icon="money"
                     tone="success"
-                    title="My Payslips"
-                    subtitle="Payslips, salary and advances"
+                    title="Payslips"
+                    subtitle="Salary and advances"
                     onPress={() => navigation.navigate("Pay")}
                   />
                 </CardRows>
@@ -471,10 +405,12 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
   )
 }
 
-/** One UI Weather's widget in miniature: glyph and temperature, then city and the day's range.
- *  Compact (the scrolled bar): glyph and temperature only. */
-function WeatherNow({ compact = false }: { compact?: boolean }) {
-  const dark = useIsDark()
+/**
+ * The date line under the greeting, with Delhi's temperature after it in the same
+ * type ("Sat, 5 Dec · 20°"). Nothing is shown for the temperature until the
+ * weather has loaded, and a failed fetch simply leaves the date.
+ */
+function DateWeather({ date }: { date: string }) {
   const t = useTheme()
   const [w, setW] = React.useState<Weather | null>(null)
   useFocusEffect(
@@ -490,49 +426,27 @@ function WeatherNow({ compact = false }: { compact?: boolean }) {
       }
     }, []),
   )
-  if (!w) return null
-  const tint = weatherTint(w, dark)
-  if (compact)
-    return (
-      <View
-        style={[styles.weatherTop, styles.weatherPill, { backgroundColor: t.surfaceInset }]}
-        accessibilityLabel={`Delhi, ${w.label}, ${w.temp} degrees`}
-      >
-        <Icon name={w.icon} size={18} color={tint} variant="Bulk" />
-        <Text style={[styles.weatherTempSmall, { color: t.text }]}>{`${w.temp}°`}</Text>
-      </View>
-    )
   return (
-    <View style={styles.weather} accessibilityLabel={`Delhi, ${w.label}, ${w.temp} degrees`}>
-      <View style={styles.weatherTop}>
-        <Icon name={w.icon} size={26} color={tint} variant="Bulk" />
-        <Text style={[styles.weatherTemp, { color: t.text }]}>{`${w.temp}°`}</Text>
-      </View>
-      <Text style={[styles.weatherMeta, { color: t.textSecondary }]} numberOfLines={1}>
-        {`Delhi · ${w.high}° / ${w.low}°`}
-      </Text>
-    </View>
+    <Text
+      style={[styles.headerDate, { color: t.textSecondary }]}
+      accessibilityLabel={w ? `${date}, Delhi, ${w.label}, ${w.temp} degrees` : date}
+    >
+      {date}
+      {w ? (
+        <>
+          {" · "}
+          <Text style={{ color: t.text }}>{`${w.temp}°`}</Text>
+        </>
+      ) : null}
+    </Text>
   )
 }
 
 const styles = StyleSheet.create({
-  weather: { alignItems: "flex-end", gap: 2 },
-  weatherTop: { flexDirection: "row", alignItems: "center", gap: 6 },
-  weatherPill: { paddingVertical: 4, paddingLeft: 8, paddingRight: 10, borderRadius: 999 },
-  weatherTemp: {
-    fontFamily: fontFamily.display,
-    fontSize: 24,
-    lineHeight: 28,
-    fontVariant: ["tabular-nums"],
-  },
-  weatherTempSmall: {
-    fontFamily: fontFamily.semibold,
-    fontSize: 15,
-    lineHeight: 20,
-    fontVariant: ["tabular-nums"],
-  },
-  weatherMeta: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16 },
-  summary: { flexDirection: "row", flexWrap: "wrap", gap: 6, paddingHorizontal: 26, paddingBottom: 14 },
+  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingLeft: 16, paddingRight: 12, paddingTop: 8, paddingBottom: 12 },
+  headerText: { flex: 1, minWidth: 0 },
+  headerDate: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 19, marginTop: 2 },
+  headerTitle: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26 },
   headed: { paddingTop: 18, paddingBottom: 4 },
   seg: { paddingHorizontal: 16, paddingBottom: 14 },
   hero: { paddingHorizontal: gutter, paddingBottom: 6, gap: 4 },

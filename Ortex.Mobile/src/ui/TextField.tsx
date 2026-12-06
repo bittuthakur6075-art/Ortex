@@ -103,7 +103,7 @@ export default function TextField({
   const reportFocus = useReportFocus()
   const isPassword = secureTextEntry && !multiline
 
-  const borderColor = error ? c.danger : focused ? c.fieldBorderFocused : c.border
+  const borderColor = error ? c.danger : focused ? c.fieldBorderFocused : c.fieldBorder
   // The field lifts from its resting plane to a focused one (rest a half-step
   // above the page, focused pure white in light mode) so the active box reads
   // awake. Disabled keeps the muted plane regardless of focus.
@@ -232,7 +232,7 @@ export default function TextField({
               name={revealed ? "hidden" : "preview"}
               size={20}
               color={revealed ? c.primary : c.textTertiary}
-              variant={revealed ? "Bulk" : "Linear"}
+              variant="Bulk"
             />
           </Pressable>
         ) : null}

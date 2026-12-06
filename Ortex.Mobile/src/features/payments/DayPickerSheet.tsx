@@ -117,5 +117,5 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: "row", gap: 6 },
   dow: { flex: 1, textAlign: "center", fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
   cell: { flex: 1, aspectRatio: 1, borderRadius: radius.card, alignItems: "center", justifyContent: "center" },
-  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["tabular-nums"] },
+  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
 })

@@ -3,14 +3,10 @@ import { Pressable, StyleSheet, Text, View } from "react-native"
 
 import type { AttentionItem, Delta } from "@/domain/dashboard"
 import { formatCurrency } from "@/domain/format"
-import { quoteSummary } from "@/domain/lists"
-import type { Quotation } from "@/domain/schema"
 import { dayLabel } from "@/features/attendance/format"
 import { money as payMoney, monthLabel, type Payslip } from "@/features/pay/payFormat"
 import { decideCorrection, pendingCorrections } from "@/lib/attendance"
 import { useCardLoad } from "@/features/home/cardLoad"
-import { useCollection } from "@/hooks/useCollection"
-import { callNumber } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
 import * as leaveLib from "@/lib/leave"
 import { latestPayslip } from "@/lib/pay"
@@ -86,8 +82,6 @@ function MoreLink({ label, onPress }: { label: string; onPress: () => void }) {
 
 /** The head every Home card opens with. */
 export function CardHead({
-  icon,
-  tone,
   title,
   count,
   countTone = "primary",
@@ -105,9 +99,8 @@ export function CardHead({
   const t = useTheme()
   return (
     <View style={styles.head}>
-      {icon ? <Well icon={icon} tone={tone} size={28} /> : null}
       <Text style={[styles.headTitle, { color: t.text }]}>{title}</Text>
-      {count ? <Tag label={String(count)} tone={countTone} /> : null}
+      {count ? <Tag label={String(count)} tone={countTone} pill /> : null}
       <View style={styles.flex} />
       {action && onAction ? (
         <Pressable
@@ -120,58 +113,15 @@ export function CardHead({
           hitSlop={TEXT_LINK_SLOP}
           style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
         >
-          <Text style={[styles.headAction, { color: t.primary }]}>{`${action} ›`}</Text>
+          <View style={styles.headActionRow}>
+            <Text style={[styles.headAction, { color: t.primary }]}>{action}</Text>
+            <Icon name="forward" size={16} color={t.primary} />
+          </View>
         </Pressable>
       ) : null}
     </View>
   )
 }
-
-/**
- * Quotations at a glance (moved here from the Quotations list): the open
- * value, how many lapse within three days, and what was won this month, as
- * compact pills. "All" opens the list.
- */
-export function QuotesCard({ onAll }: { onAll: () => void }) {
-  const t = useTheme()
-  const { items, loading } = useCollection<Quotation>("quotations")
-  // The clock is read when the quotes change, not per render.
-  const [now, setNow] = React.useState(() => Date.now())
-  React.useEffect(() => {
-    setNow(Date.now())
-  }, [items])
-  const s = React.useMemo(() => quoteSummary(items, now), [items, now])
-  if (loading || !items.length) return null
-  const pills = [
-    { label: `Open · ${s.openCount}`, value: money(s.openValue), bg: t.surfaceInset, fg: t.text, sub: t.textSecondary },
-    {
-      label: "Expiring",
-      value: String(s.expiring),
-      bg: s.expiring ? t.warningBg : t.surfaceInset,
-      fg: s.expiring ? t.warningText : t.text,
-      sub: s.expiring ? t.warningText : t.textSecondary,
-    },
-    { label: `Won · ${s.wonCount}`, value: money(s.wonValue), bg: t.successBg, fg: t.successText, sub: t.successText },
-  ]
-  return (
-    <Card style={styles.headed}>
-      <CardHead icon="quote" tone="primary" title="Quotations" action="All" onAction={onAll} />
-      <View style={styles.quotePills}>
-        {pills.map((p) => (
-          <View key={p.label} style={[styles.quotePill, { backgroundColor: p.bg }]} accessibilityLabel={`${p.label}: ${p.value}`}>
-            <Text style={[styles.quoteValue, { color: p.fg }]} numberOfLines={1}>
-              {p.value}
-            </Text>
-            <Text style={[styles.quoteLabel, { color: p.sub }]} numberOfLines={1}>
-              {p.label}
-            </Text>
-          </View>
-        ))}
-      </View>
-    </Card>
-  )
-}
-
 /** A small round pill button (Chase, Quote, Approve). */
 function PillButton({
   label,
@@ -230,35 +180,23 @@ export function NeedsYouCard({
   if (!items.length) {
     return (
       <Card style={styles.headed}>
-        <CardHead title="All Caught Up" />
+        <CardHead title="All Clear" />
         <Text style={[styles.needsSummary, { color: t.textSecondary }]}>
           No lead is waiting and no quote is about to lapse
         </Text>
       </Card>
     )
   }
-  const quotes = items.filter((i) => i.target.screen === "QuotationDetail").length
-  const leads = items.length - quotes
-  const summary = [
-    leads ? `${leads} ${leads === 1 ? "lead" : "leads"} to call` : null,
-    quotes ? `${quotes} ${quotes === 1 ? "quote" : "quotes"} to chase` : null,
-  ]
-    .filter(Boolean)
-    .join(" · ")
   const urgent = items.some((i) => i.tone === "rose")
-  const rest = items.length - limit
   return (
     <Card style={styles.headed}>
       <CardHead
-        icon="bell"
-        tone={urgent ? "danger" : "warning"}
-        title="Needs You Now"
+        title="To Do"
         count={items.length}
         countTone={urgent ? "danger" : "warning"}
         action="All"
         onAction={onAll}
       />
-      <Text style={[styles.needsSummary, { color: t.textSecondary }]}>{summary}</Text>
       <CardRows>
         {items.slice(0, limit).map((it) => (
           <CardRow
@@ -266,26 +204,13 @@ export function NeedsYouCard({
             icon={it.icon}
             tone={ATTENTION_TONE[it.tone]}
             title={it.title}
+            meta={it.ask}
             subtitle={it.amount ? `${it.detail} · ${money(it.amount)}` : it.detail}
-            chevron={!it.phone}
+            chevron
             onPress={() => onOpen(it)}
-            trailing={
-              it.phone ? (
-                <Pressable
-                  onPress={() => void callNumber(it.phone)}
-                  hitSlop={6}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Call ${it.title}`}
-                  style={[styles.call, { backgroundColor: t.successBg }]}
-                >
-                  <Icon name="call" size={20} color={t.successText} variant="Bulk" />
-                </Pressable>
-              ) : undefined
-            }
           />
         ))}
       </CardRows>
-      {rest > 0 ? <MoreLink label={`Show ${rest} more`} onPress={onAll} /> : null}
     </Card>
   )
 }
@@ -311,7 +236,9 @@ export function QuickActionsCard({
             accessibilityLabel={a.label}
             style={({ pressed }) => [styles.quickItem, { opacity: pressed ? 0.6 : 1 }]}
           >
-            <Well icon={a.icon} tone={a.tone || "primary"} size={52} />
+            <View style={[styles.quickWell, { backgroundColor: t.primary10 }]}>
+              <Icon name={a.icon} size={26} color={t.primary} variant="Bold" />
+            </View>
             <Text style={[styles.quickLabel, { color: t.text }]} numberOfLines={2}>
               {a.label}
             </Text>
@@ -330,8 +257,44 @@ export function DeltaTag({ d, points }: { d: Delta | null | undefined; points?: 
     ? `${up ? "+" : ""}${Math.round(d.diff)} pts`
     : d.pct == null
     ? "New"
-    : `${up ? "↑" : "↓"} ${Math.abs(d.pct)}%`
-  return <Tag label={label} tone={up ? "success" : "danger"} />
+    : `${Math.abs(d.pct)}%`
+  return <Tag label={label} tone={up ? "success" : "danger"} icon={d.pct == null || points ? undefined : up ? "up" : "down"} />
+}
+
+/**
+ * The business in ONE row: label and value per column, split by hairlines.
+ * No change figures or notes, so three numbers read at a glance on a phone.
+ */
+export function StatRow({
+  items,
+}: {
+  items: { label: string; value: string }[]
+}) {
+  const t = useTheme()
+  return (
+    <View style={styles.statRow}>
+      {items.map((it, i) => (
+        <View
+          key={it.label}
+          style={[
+            styles.statCell,
+            i === 0 && { paddingLeft: 0 },
+            i === items.length - 1 && { paddingRight: 0 },
+            i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.borderStrong },
+          ]}
+          accessible
+          accessibilityLabel={`${it.label}, ${it.value}`}
+        >
+          <Text numberOfLines={1} style={[styles.statLabel, { color: t.textTertiary }]}>
+            {it.label.toUpperCase()}
+          </Text>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[styles.statValue, { color: t.text }]}>
+            {it.value}
+          </Text>
+        </View>
+      ))}
+    </View>
+  )
 }
 
 /** An inset tile inside a card: UPPERCASE label, 22 value, optional tag and note. */
@@ -646,12 +609,12 @@ export function RequestsCard({ onLeave }: { onLeave: () => void }) {
         })),
     ].slice(0, 3)
   })
-  if (error) return <LoadFailed title="Your requests" onRetry={retry} />
+  if (error) return <LoadFailed title="Requests" onRetry={retry} />
   const rows = data ?? []
   if (!rows.length) return null
   return (
     <>
-      <SubHeader title="Your requests" action="All" onAction={onLeave} />
+      <SubHeader title="Requests" action="All" onAction={onLeave} />
       <Card>
         <CardRows>
           {rows.map((r) => (
@@ -688,12 +651,12 @@ export function LeaveBalanceGrid({ onOpen }: { onOpen: () => void }) {
   const { data, error, retry } = useCardLoad("leave", async () =>
     (await leaveLib.balances()).filter((b) => b.paid).slice(0, 4),
   )
-  if (error) return <LoadFailed title="Leave balance" onRetry={retry} />
+  if (error) return <LoadFailed title="Leave" onRetry={retry} />
   const rows = data ?? []
   if (!rows.length) return null
   return (
     <>
-      <SubHeader title="Leave balance" action="Ledger" onAction={onOpen} />
+      <SubHeader title="Leave" action="Ledger" onAction={onOpen} />
       <WidgetGrid>
         {rows.map((b) => (
           <Widget
@@ -738,7 +701,7 @@ export function ComingUpCard({ holiday }: { holiday: { name: string; day: string
   if (!holiday) return null
   return (
     <>
-      <SubHeader title="Coming up" />
+      <SubHeader title="Coming Up" />
       <Card>
         <CardRow
           icon="calendar"
@@ -752,15 +715,22 @@ export function ComingUpCard({ holiday }: { holiday: { name: string; day: string
 }
 
 const styles = StyleSheet.create({
+  deltaText: { flexDirection: "row", alignItems: "center", gap: 2, minHeight: 16 },
+  deltaLabel: { fontFamily: fontFamily.semibold, fontSize: 12, lineHeight: 16 },
+  statRow: { flexDirection: "row", paddingHorizontal: gutter, paddingTop: 4, paddingBottom: 20 },
+  statCell: { flex: 1, minWidth: 0, gap: 4, paddingHorizontal: 12 },
+  statLabel: { fontFamily: fontFamily.medium, fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
+  statValue: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 26 },
   flex: { flex: 1 },
   headed: { paddingTop: 18 },
   quotePills: { flexDirection: "row", gap: 8, paddingHorizontal: 16, paddingBottom: 16 },
   quotePill: { flex: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 8, alignItems: "flex-start" },
-  quoteValue: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  quoteValue: { fontFamily: fontFamily.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   quoteLabel: { fontFamily: fontFamily.medium, fontSize: 11.5, lineHeight: 15 },
   needsSummary: { fontFamily: fontFamily.regular, fontSize: 13.5, lineHeight: 18, paddingHorizontal: gutter, paddingBottom: 8 },
   head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: gutter, paddingBottom: 8 },
-  headTitle: { fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 22 },
+  headTitle: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
+  headActionRow: { flexDirection: "row", alignItems: "center", gap: 2 },
   headAction: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 18 },
   pill: {
     borderRadius: 999,
@@ -772,9 +742,10 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fontFamily.semibold, fontSize: 13.5, lineHeight: 17 },
   call: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   quick: { paddingVertical: 16 },
-  quickRow: { flexDirection: "row", justifyContent: "space-between", paddingHorizontal: 10 },
-  quickItem: { width: 82, alignItems: "center", gap: 8 },
-  quickLabel: { fontFamily: fontFamily.medium, fontSize: 12.5, lineHeight: 16, textAlign: "center" },
+  quickRow: { flexDirection: "row", gap: 8, paddingHorizontal: 16 },
+  quickItem: { flex: 1, alignItems: "center", gap: 8 },
+  quickWell: { alignSelf: "stretch", height: 56, borderRadius: 999, alignItems: "center", justifyContent: "center" },
+  quickLabel: { fontFamily: fontFamily.medium, fontSize: 13, lineHeight: 17, textAlign: "center" },
   tile: { flex: 1, minWidth: 0, paddingHorizontal: 14, paddingVertical: 12, gap: 5 },
   tileLabel: { fontFamily: fontFamily.semibold, fontSize: 11.5, lineHeight: 14, letterSpacing: 0.5 },
   tileValueRow: { flexDirection: "row", alignItems: "center", gap: 6 },

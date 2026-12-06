@@ -52,5 +52,5 @@ const styles = StyleSheet.create({
   row: { gap: 8, paddingHorizontal: gutter, paddingBottom: 14 },
   chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   label: { fontFamily: fontFamily.semibold, fontSize: 13.5, lineHeight: 17 },
-  count: { fontFamily: fontFamily.medium, fontSize: 13.5, lineHeight: 17, fontVariant: ["tabular-nums"] },
+  count: { fontFamily: fontFamily.medium, fontSize: 13.5, lineHeight: 17, fontVariant: ["lining-nums"] },
 })

@@ -1,8 +1,9 @@
 import AsyncStorage from "@react-native-async-storage/async-storage"
 import * as Notifications from "expo-notifications"
-import { Alert, Platform } from "react-native"
+import { Platform } from "react-native"
 
 import type { AppNotification, NotificationActionId } from "@/domain/notifications"
+import { explainNotifications } from "@/lib/permissionPrompt"
 
 /**
  * The notification shade.
@@ -137,7 +138,7 @@ export async function configurePush(): Promise<void> {
     }).catch(() => {})
     await Notifications.setNotificationChannelAsync(CHANNEL_CHAT, {
       name: "Team chat",
-      description: "Messages from colleagues, team channels and Alisha",
+      description: "Messages from colleagues, team channels and Orty",
       importance: Notifications.AndroidImportance.HIGH,
       enableVibrate: true,
       vibrationPattern: [0, 180, 90, 180],
@@ -196,17 +197,8 @@ export async function askPushPermission(): Promise<boolean> {
     const last = Number(await AsyncStorage.getItem(ASKED_KEY).catch(() => null)) || 0
     if (Date.now() - last < ASK_AGAIN_MS) return false
     await AsyncStorage.setItem(ASKED_KEY, String(Date.now())).catch(() => {})
-    const allow = await new Promise<boolean>((resolve) =>
-      Alert.alert(
-        "Allow notifications?",
-        "Ortex rings this phone for new leads, chat messages, leave decisions and payslips, even when the app is closed.",
-        [
-          { text: "Not now", style: "cancel", onPress: () => resolve(false) },
-          { text: "Allow", onPress: () => resolve(true) },
-        ],
-        { cancelable: true, onDismiss: () => resolve(false) },
-      ),
-    )
+    // The branded sheet (features/notifications/NotificationPrompt), not a native alert.
+    const allow = await explainNotifications()
     return allow ? ensurePushPermission() : false
   } catch {
     return false

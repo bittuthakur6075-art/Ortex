@@ -400,7 +400,7 @@ export default function ChatThreadScreen({ navigation, route }: StackScreenProps
             value={text}
             onChangeText={setText}
             multiline
-            placeholder={isAnu ? "Ask Alisha anything about the business" : "Message"}
+            placeholder={isAnu ? "Ask Orty anything about the business" : "Message"}
             placeholderTextColor={t.textTertiary}
             style={[styles.input, { backgroundColor: t.surfaceRaised, color: t.text }]}
           />
@@ -475,7 +475,7 @@ export default function ChatThreadScreen({ navigation, route }: StackScreenProps
       <Dialog
         visible={confirmClear}
         onClose={() => setConfirmClear(false)}
-        title="Clear your chat with Alisha?"
+        title="Clear your chat with Orty?"
         message="This cannot be undone."
         actions={[
           { label: "Cancel", onPress: () => setConfirmClear(false) },
@@ -536,7 +536,7 @@ function Bubble({
   const isBot = m.kind === "bot"
   const mine = m.sender_id === meId && m.kind === "text"
   const group = isMultiPerson(conv)
-  const sender = isBot ? { name: "Alisha", avatar_url: null } : members.get(m.sender_id || "") || { name: (m.meta?.sender_name as string) || "Former colleague", avatar_url: null }
+  const sender = isBot ? { name: "Orty", avatar_url: null } : members.get(m.sender_id || "") || { name: (m.meta?.sender_name as string) || "Former colleague", avatar_url: null }
   const deleted = Boolean(m.deleted_at)
   const ink = mine ? t.textOnPrimary : t.text
   const soft = mine ? "rgba(255,255,255,0.8)" : t.textTertiary
@@ -545,7 +545,7 @@ function Bubble({
   // One spoken line: who, when, whether it was read, then the words. A bubble
   // with record cards stays open so each card can be reached on its own.
   const said = deleted ? "Message deleted" : [m.attachment ? "Photo" : "", m.body || ""].filter(Boolean).join(". ")
-  const label = [mine ? "You" : isBot ? "Alisha" : firstName(sender.name), clock(m.created_at), mine && !deleted ? TICK_WORD[tickState(m, conv, meId)] : "", said]
+  const label = [mine ? "You" : isBot ? "Orty" : firstName(sender.name), clock(m.created_at), mine && !deleted ? TICK_WORD[tickState(m, conv, meId)] : "", said]
     .filter(Boolean)
     .join(", ")
   const a11yActions = [
@@ -588,7 +588,7 @@ function Bubble({
         {isBot ? <SquircleBackground fill={t.surfaceRaised} stroke={failed ? t.danger : undefined} strokeWidth={failed ? 1.5 : 0} radius={20} /> : null}
         {!mine && group && runStart ? (
           <Text style={[textVariants.caption, { color: t.primary, fontFamily: fontFamily.semibold }]}>
-            {isBot ? "Alisha · automatic update" : firstName(sender.name)}
+            {isBot ? "Orty · automatic update" : firstName(sender.name)}
           </Text>
         ) : null}
         {replied && !deleted ? (
@@ -697,7 +697,7 @@ function AnuWelcome({ name, onAsk, disabled }: { name: string; onAsk: (q: string
   return (
     <View style={styles.welcome}>
       <Image source={require("../../../assets/anu.jpg")} style={styles.welcomeFace} />
-      <Text style={[textVariants.subtitle, { color: t.text, marginTop: spacing.md }]}>Namaste {name}, I'm Alisha</Text>
+      <Text style={[textVariants.subtitle, { color: t.text, marginTop: spacing.md }]}>Namaste {name}, I'm Orty</Text>
       <Text style={[textVariants.small, styles.centerText, { color: t.textSecondary }]}>
         I read the Ortex database and answer straight from it: your to-dos, who is in, your team's update, leads, quotations, customers, products and sales. I can pass a message to another team too.
       </Text>
@@ -718,7 +718,7 @@ function Thinking() {
   return (
     <View style={[styles.bubbleRow, { marginTop: spacing.sm }]}>
       <View style={[styles.bubble, { backgroundColor: t.surfaceRaised }]}>
-        <Text style={[textVariants.small, { color: t.textTertiary }]}>Alisha is looking it up…</Text>
+        <Text style={[textVariants.small, { color: t.textTertiary }]}>Orty is looking it up…</Text>
       </View>
     </View>
   )

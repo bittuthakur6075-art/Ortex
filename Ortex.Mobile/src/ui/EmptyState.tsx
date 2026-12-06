@@ -23,7 +23,9 @@ function EmptyState({ icon, title, hint, actionLabel, onAction }: Props) {
 
   return (
     <View style={styles.box}>
-      <Icon name={icon} size={54} color={t.textTertiary} />
+      <View style={[styles.well, { backgroundColor: t.divider }]}>
+        <Icon name={icon} size={40} color={t.textTertiary} variant="Bulk" />
+      </View>
       <Text style={[styles.title, { color: t.textSecondary }]}>{title}</Text>
       {!!hint && <Text style={[styles.hint, { color: t.textTertiary }]}>{hint}</Text>}
       {!!actionLabel && !!onAction && (
@@ -42,8 +44,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 32,
     paddingVertical: 60,
   },
+  // A grey round well behind a Bulk glyph.
+  well: { width: 88, height: 88, borderRadius: 999, alignItems: "center", justifyContent: "center" },
   title: {
-    marginTop: 14,
+    marginTop: 16,
     fontSize: 16,
     fontFamily: font.semibold,
     textAlign: "center",

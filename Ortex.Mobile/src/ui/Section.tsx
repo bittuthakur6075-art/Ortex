@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, size, spacing, state } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
+import { font, textVariants } from "@/theme/typography"
 import Icon, { type IconName } from "@/ui/Icon"
 
 /**
@@ -21,7 +21,7 @@ import Icon, { type IconName } from "@/ui/Icon"
  *
  * A SECTION IS A PANEL, NOT A CARD (2026-09-06). It is full-bleed — no radius, no
  * border, no shadow — on `surface`, and what separates it from the section above
- * and below is a literal 2dp band of `colors.border`. That is Capnix's sheet-page
+ * and below is a literal 3dp band of `surfaceInset`. That is Capnix's sheet-page
  * language: "a FLAT PANEL … separated from the panel above and below by the 2px
  * band" (AppCard). A rounded, hairline-bordered plane floating on a page of the
  * SAME colour was drawing that boundary twice, and at a glance read as a stack of
@@ -63,9 +63,7 @@ export function Section({ title, action, children, style, bodyStyle }: SectionPr
         {(!!title || !!action) && (
           <View style={styles.head}>
             {title ? (
-              <Text style={[textVariants.sectionLabel, { color: t.textTertiary }]}>
-                {title.toUpperCase()}
-              </Text>
+              <Text style={{ fontFamily: font.medium, fontSize: 20, lineHeight: 26, color: t.text }}>{title}</Text>
             ) : (
               <View />
             )}
@@ -83,7 +81,7 @@ export function Section({ title, action, children, style, bodyStyle }: SectionPr
           ))}
         </View>
       </View>
-      <View style={[styles.band, { backgroundColor: t.border }]} />
+      <View style={[styles.band, { backgroundColor: t.surfaceInset }]} />
     </>
   )
 }
@@ -267,7 +265,7 @@ const styles = StyleSheet.create({
     // No radius, no border: the band below is the boundary.
     overflow: "hidden",
   },
-  band: { height: 2 },
+  band: { height: 3 },
   head: {
     flexDirection: "row",
     alignItems: "center",

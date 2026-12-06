@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   dow: { fontSize: 12, lineHeight: 16 },
   date: { width: DATE, height: DATE, borderRadius: DATE / 2, alignItems: "center", justifyContent: "center" },
   dateCompact: { width: 36, height: 36, borderRadius: 18 },
-  dateText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 18, fontVariant: ["tabular-nums"] },
+  dateText: { fontFamily: font.semibold, fontSize: 14, lineHeight: 18, fontVariant: ["lining-nums"] },
   bar: { width: 20, height: 4, borderRadius: 2 },
-  hours: { fontFamily: font.regular, fontSize: 10, lineHeight: 13, fontVariant: ["tabular-nums"] },
+  hours: { fontFamily: font.regular, fontSize: 10, lineHeight: 13, fontVariant: ["lining-nums"] },
   legend: {
     flexDirection: "row",
     flexWrap: "wrap",

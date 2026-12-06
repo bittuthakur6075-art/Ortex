@@ -16,9 +16,8 @@ import ErrorBoundary from "@/ui/ErrorBoundary"
 function Root() {
   const t = useTheme()
   const isDark = useIsDark()
-  // Addington CF + Inter, the two faces the ramp in theme/typography.ts is built
-  // on. A missing entry fails at load rather than silently falling back to the
-  // system face (Roboto on Android, which reads visibly wrong against Inter).
+  // Zalando Sans, the one face the ramp in theme/typography.ts is built on. A missing entry fails at load rather than silently falling back to the
+  // system face (Roboto on Android, which reads visibly wrong against Zalando Sans).
   const [fontsLoaded, fontError] = useFonts(fontAssets)
 
   // Never let the splash gate hang: if the fonts fail or stall, fall through to

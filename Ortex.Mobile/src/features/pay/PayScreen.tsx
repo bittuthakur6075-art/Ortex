@@ -83,7 +83,7 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
 
   return (
     <AppScreen
-      title="My pay"
+      title="My Pay"
       subtitle="Payslips, salary and advances"
       back
       onBack={() => navigation.goBack()}

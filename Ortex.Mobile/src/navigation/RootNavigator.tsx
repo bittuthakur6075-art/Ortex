@@ -16,6 +16,7 @@ import ContactEditorScreen from "@/features/contacts/ContactEditorScreen"
 import CustomerDetailScreen from "@/features/contacts/CustomerDetailScreen"
 import EnquiryDetailScreen from "@/features/leads/EnquiryDetailScreen"
 import VoiceCallDetailScreen from "@/features/leads/VoiceCallDetailScreen"
+import ProductsScreen from "@/features/products/ProductsScreen"
 import ProductDetailScreen from "@/features/products/ProductDetailScreen"
 import CategoryDetailScreen from "@/features/products/CategoryDetailScreen"
 import CategoryEditorScreen from "@/features/products/CategoryEditorScreen"
@@ -33,6 +34,7 @@ import UserDetailScreen from "@/features/profile/UserDetailScreen"
 import WhatsNewScreen from "@/features/profile/WhatsNewScreen"
 import NotificationSettingsScreen from "@/features/notifications/NotificationSettingsScreen"
 import NotificationsScreen from "@/features/notifications/NotificationsScreen"
+import NotificationPrompt from "@/features/notifications/NotificationPrompt"
 import { NotificationEngine } from "@/features/notifications/useNotificationEngine"
 import GlobalSearchScreen from "@/features/search/GlobalSearchScreen"
 import AnuScreen from "@/features/anu/AnuScreen"
@@ -143,6 +145,7 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             what is new to the notification shade and turns a tap there back into a
             screen. Inside the container so it can navigate. */}
         <NotificationEngine />
+        <NotificationPrompt />
         {/* Attendance's background work: clock-in and clock-out reminders, approval
             alerts. Also render nothing, and live only while someone is signed in. */}
         <AttendanceReminderPlanner />
@@ -166,6 +169,7 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         >
           <Stack.Screen name="Tabs" component={Tabs} />
           <Stack.Screen name="Chat" component={ChatScreen} />
+          <Stack.Screen name="Catalogue" component={ProductsScreen} />
           <Stack.Screen name="ChatThread" component={ChatThreadScreen} />
           <Stack.Screen name="QuotationEditor" component={QuotationEditorScreen} />
           <Stack.Screen name="QuotationDetail" component={QuotationDetailScreen} />

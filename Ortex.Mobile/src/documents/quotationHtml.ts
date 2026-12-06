@@ -192,9 +192,9 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
 <meta charset="utf-8" />
 <title>Quotation ${esc(number)}</title>
 <style>
-  /* Inter, embedded. One variable file covers the 400 and 600 the sheet uses. */
+  /* Zalando Sans, embedded. One variable file covers every weight the sheet uses. */
   @font-face {
-    font-family: "Inter";
+    font-family: "Zalando Sans";
     font-style: normal;
     font-weight: 100 900;
     font-display: block;
@@ -215,7 +215,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
     width: 210mm; min-height: 297mm; margin: 0 auto;
     display: flex; flex-direction: column;
     background: #fff; color: var(--ink); padding: 30pt;
-    font-family: "Inter", -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Zalando Sans", -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 9pt; line-height: 1.5;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
@@ -273,7 +273,7 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-bank h4 { margin-top: 0; margin-bottom: 5pt; font-size: 9pt; font-weight: 600; }
   .doc-bank dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 8pt; row-gap: 1.5pt; }
   .doc-bank dt { font-weight: 400; font-size: 7.5pt; line-height: 13.5pt; letter-spacing: 0.04em; text-transform: uppercase; }
-  .doc-bank dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .doc-bank dd { margin: 0; font-weight: 600; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
 
   /* Footer: hairline, 7.5pt, pinned to the bottom of the sheet. */
   .doc-foot { margin-top: auto; padding-top: 6pt; border-top: 0.75pt solid var(--rule); display: flex; justify-content: space-between; gap: 12pt; font-size: 7.5pt; line-height: 1.5; }

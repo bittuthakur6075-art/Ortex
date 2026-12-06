@@ -17,6 +17,7 @@ import { gutter, radius, size as sizes, spacing, state } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
 import { AnimatedPressable, usePressMotion } from "@/ui/motion"
 import Skeleton from "@/ui/Skeleton"
+import { SquircleBackground } from "@/ui/Squircle"
 
 // The leave screens' shared components. Their colours and glyphs come from
 // leaveLook.ts, so every screen draws a leave type the same way.
@@ -62,13 +63,16 @@ const WEEKDAYS = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"]
  */
 export function DateBadge({ day, code, tone }: { day: string; code?: string; tone?: StatusTone }) {
   const t = useTheme()
-  const c = t.tones[tone ?? (code ? leaveTone(code) : "slate")]
+  // A grey leaf with fully smoothed corners: the month in the leave type's colour
+  // (primary for a holiday), the date in ink, the weekday muted.
+  const month = tone || code ? t.tones[tone ?? leaveTone(code!)].fg : t.primary
   const d = new Date(`${day}T00:00:00Z`)
   return (
-    <View style={[styles.badge, { backgroundColor: c.bg }]} accessible={false}>
-      <Text style={[textVariants.badgeText, { color: c.fg }]}>{MONTHS[d.getUTCMonth()]}</Text>
-      <Text style={[styles.badgeDate, { color: c.fg }]}>{d.getUTCDate()}</Text>
-      <Text style={[textVariants.microLabel, { color: c.fg }]}>{WEEKDAYS[d.getUTCDay()]}</Text>
+    <View style={styles.badge} accessible={false}>
+      <SquircleBackground fill={t.divider} radius={radius.card} />
+      <Text style={[textVariants.badgeText, { color: month }]}>{MONTHS[d.getUTCMonth()]}</Text>
+      <Text style={[styles.badgeDate, { color: t.text }]}>{d.getUTCDate()}</Text>
+      <Text style={[textVariants.microLabel, { color: t.textTertiary }]}>{WEEKDAYS[d.getUTCDay()]}</Text>
     </View>
   )
 }
@@ -200,11 +204,10 @@ const styles = StyleSheet.create({
   badge: {
     width: DATE_BADGE.width,
     height: DATE_BADGE.height,
-    borderRadius: radius.card,
     alignItems: "center",
     justifyContent: "center",
   },
-  badgeDate: { fontFamily: font.bold, fontSize: 19, lineHeight: 22, fontVariant: ["tabular-nums"] },
+  badgeDate: { fontFamily: font.bold, fontSize: 19, lineHeight: 22, fontVariant: ["lining-nums"] },
   wellCode: { fontFamily: font.semibold, letterSpacing: 0.2 },
   tile: {
     flexDirection: "row",
@@ -217,7 +220,7 @@ const styles = StyleSheet.create({
   },
   code: { minWidth: 32, height: 26, borderRadius: 13, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" },
   codeText: { fontFamily: font.semibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.2 },
-  pillValue: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  pillValue: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   pillText: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 16 },
   row: {
     flexDirection: "row",

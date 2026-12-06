@@ -29,7 +29,7 @@ import { AnimatedPressable, usePressMotion } from "@/ui/motion"
  */
 
 export const ROW_PADDING = gutter
-export const ROW_SEPARATOR_HEIGHT = 2
+export const ROW_SEPARATOR_HEIGHT = 3
 
 /** The 1px line BETWEEN rows of one section, indented to the text. */
 export function RowRule({ inset = 72 }: { inset?: number }) {
@@ -39,7 +39,7 @@ export function RowRule({ inset = 72 }: { inset?: number }) {
 
 export function RowSeparator() {
   const c = useTheme()
-  return <View style={{ height: ROW_SEPARATOR_HEIGHT, backgroundColor: c.border }} />
+  return <View style={{ height: ROW_SEPARATOR_HEIGHT, backgroundColor: c.surfaceInset }} />
 }
 
 type Props = {

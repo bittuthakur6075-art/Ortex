@@ -58,7 +58,7 @@ export default function OtpField({
         {Array.from({ length }, (_, i) => {
           const filled = i < digits.length
           const current = focused && i === active
-          const stroke = error ? c.danger : current ? c.fieldBorderFocused : c.border
+          const stroke = error ? c.danger : current ? c.fieldBorderFocused : c.fieldBorder
           const fill = disabled ? c.mutedBg : current ? c.fieldBgFocused : c.fieldBg
           return (
             <View key={i} style={styles.box}>

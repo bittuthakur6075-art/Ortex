@@ -18,7 +18,7 @@ import { SummaryTiles, type SummaryTileData } from "@/features/attendance/attend
 import { DayRowsSkeleton, TilesSkeleton } from "@/features/attendance/AttendanceSkeletons"
 import DayListRow from "@/features/attendance/DayListRow"
 import { daysFromPunches } from "@/features/attendance/days"
-import { dayLabel, hoursShort, SECTION_TITLE, statusColors, statusHue } from "@/features/attendance/format"
+import { dayLabel, hoursShort, statusColors, statusHue } from "@/features/attendance/format"
 import { monthEntries } from "@/features/attendance/month"
 import { istWeekday, shiftMinutes } from "@/features/attendance/progress"
 import { StatusLegend } from "@/features/attendance/WeekStatusStrip"
@@ -356,7 +356,6 @@ export default function MonthAttendance({
           ) : (
             <Panel
               title="Days"
-              titleStyle={SECTION_TITLE}
               meta={entries.length ? `${entries.length}` : undefined}
             >
               {entries.length === 0 ? (
@@ -384,7 +383,7 @@ export default function MonthAttendance({
             </Panel>
           )}
 
-          <Panel title="Summary" titleStyle={SECTION_TITLE} meta={bounds.label}>
+          <Panel title="Summary" meta={bounds.label}>
             <SummaryTiles tiles={tiles} />
             {!!notice && (
               <Text style={[textVariants.caption, styles.notice, { color: t.textTertiary }]}>{notice}</Text>
@@ -428,7 +427,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["tabular-nums"] },
+  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
   code: { fontFamily: font.semibold, fontSize: 9.5, lineHeight: 12, letterSpacing: 0.2 },
   codeSpace: { height: 12 },
   lateDot: { position: "absolute", top: 0, right: 0, width: 9, height: 9, borderRadius: 4.5, borderWidth: 1.5 },

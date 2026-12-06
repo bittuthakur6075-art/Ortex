@@ -264,6 +264,20 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
           </CardRows>
         </Card>
 
+        {canAccess(profile, "products") && (
+          <>
+            <SubHeader title="Catalogue" />
+            <Card>
+              <CardRow
+                icon="product"
+                title="Catalogue"
+                subtitle="Products, categories and our work"
+                onPress={() => navigation.navigate("Catalogue")}
+              />
+            </Card>
+          </>
+        )}
+
         {canAccess(profile, "quotations") && (
           <>
             <SubHeader title="Quotations" />
@@ -338,7 +352,7 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
             <CardRow
               icon="assistant"
               tone="violet"
-              title="Ask Alisha How to…"
+              title="Ask Orty How to…"
               subtitle="Leave kaise apply karun?"
               onPress={() => navigation.navigate("Alisha", { ask: "Leave kaise apply karun?" })}
             />

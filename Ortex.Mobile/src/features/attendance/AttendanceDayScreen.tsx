@@ -37,6 +37,7 @@ import { gutter, radius, spacing } from "@/theme/tokens"
 import { font, textVariants } from "@/theme/typography"
 import { AppScreen, Badge, Button, DataNotice, Panel, ProgressBar, SkeletonPanel, SquircleBackground, useToast } from "@/ui"
 import Icon from "@/ui/Icon"
+import MainHeader from "@/ui/MainHeader"
 
 const TITLE = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" })
 
@@ -133,7 +134,7 @@ export default function AttendanceDayScreen({ navigation, route }: StackScreenPr
   const title = TITLE.format(new Date(`${day}T00:00:00Z`)).replace(",", "")
 
   return (
-    <AppScreen title={title} back onBack={() => navigation.goBack()} inTabs={false}>
+    <AppScreen title={title} bar={<MainHeader title={title} onBack={() => navigation.goBack()} />} inTabs={false}>
       <DataNotice error={error} onRetry={() => void load()} />
       {!summary ? (
         <>
@@ -362,7 +363,7 @@ const styles = StyleSheet.create({
   heroHead: { flexDirection: "row", alignItems: "center", gap: spacing.md },
   heroWords: { flex: 1, gap: 4 },
   hours: { flexDirection: "row", alignItems: "baseline", gap: spacing.sm, flexWrap: "wrap" },
-  hoursFigure: { fontFamily: font.bold, fontSize: 30, lineHeight: 36, fontVariant: ["tabular-nums"] },
+  hoursFigure: { fontFamily: font.bold, fontSize: 30, lineHeight: 36, fontVariant: ["lining-nums"] },
   tiles: { flexDirection: "row", gap: spacing.sm },
   tile: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 },
   tileWell: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },

@@ -105,7 +105,8 @@ export function InfoChip({
 export function DateBadge({ day, today = false }: { day: string; today?: boolean }) {
   const t = useTheme()
   return (
-    <View style={[styles.date, { backgroundColor: today ? t.primary10 : t.surfaceInset }]}>
+    <View style={styles.date}>
+      <SquircleBackground fill={today ? t.primary10 : t.divider} radius={radius.card} />
       <Text style={[styles.dateNum, { color: today ? t.primary : t.text }]}>{dateOf(day)}</Text>
       <Text style={[styles.dateDow, { color: today ? t.primary : t.textTertiary }]}>
         {weekdayShort(day).toUpperCase()}
@@ -282,8 +283,8 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: radius.pill,
   },
-  date: { width: 48, height: 52, borderRadius: radius.card, alignItems: "center", justifyContent: "center" },
-  dateNum: { fontFamily: font.bold, fontSize: 18, lineHeight: 22, fontVariant: ["tabular-nums"] },
+  date: { width: 48, height: 52, alignItems: "center", justifyContent: "center" },
+  dateNum: { fontFamily: font.bold, fontSize: 18, lineHeight: 22, fontVariant: ["lining-nums"] },
   dateDow: { fontFamily: font.semibold, fontSize: 10, lineHeight: 13, letterSpacing: 0.4 },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingHorizontal: gutter, paddingBottom: gutter },
   tile: {
@@ -294,7 +295,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
-  tileValue: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  tileValue: { fontFamily: font.semibold, fontSize: 15, lineHeight: 20, fontVariant: ["lining-nums"] },
   tileDot: { width: 7, height: 7, borderRadius: 3.5 },
   tileText: { fontFamily: font.medium, fontSize: 12.5, lineHeight: 16 },
   advisory: {

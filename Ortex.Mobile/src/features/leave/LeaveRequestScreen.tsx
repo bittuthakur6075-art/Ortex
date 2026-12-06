@@ -27,6 +27,7 @@ import {
   Panel,
   useToast,
 } from "@/ui"
+import MainHeader from "@/ui/MainHeader"
 
 const WHEN = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -112,7 +113,7 @@ export default function LeaveRequestScreen({ navigation, route }: StackScreenPro
   const oneDay = !!req && req.from_day === req.to_day
 
   return (
-    <AppScreen title="Leave request" back onBack={() => navigation.goBack()} inTabs={false}>
+    <AppScreen title="Leave Request" bar={<MainHeader title="Leave Request" onBack={() => navigation.goBack()} />} inTabs={false}>
       <DataNotice error={error} onRetry={() => void load()} />
       {!req ? (
         <Panel padded>

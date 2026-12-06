@@ -4,6 +4,7 @@ import React from "react"
 import MonthAttendance from "@/features/attendance/MonthAttendance"
 import { serverNow } from "@/lib/attendance"
 import type { StackScreenProps } from "@/navigation/types"
+import MainHeader from "@/ui/MainHeader"
 import { AppScreen, ListRefreshControl } from "@/ui"
 
 /**
@@ -29,10 +30,8 @@ export default function AttendanceHistoryScreen({ navigation }: StackScreenProps
 
   return (
     <AppScreen
-      title="My attendance"
-      subtitle="Your days and hours"
-      back
-      onBack={() => navigation.goBack()}
+      title="History"
+      bar={<MainHeader title="History" onBack={() => navigation.goBack()} />}
       inTabs={false}
       list={{
         data: [],

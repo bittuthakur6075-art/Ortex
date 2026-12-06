@@ -60,14 +60,16 @@ export function PersonFace({ name, uri, online, size = 40 }: { name: string; uri
 
 /** One tick sent, two read by everyone, a clock while sending, "!" on failure. */
 export function Ticks({ state, color, readColor }: { state: Tick; color: string; readColor: string }) {
-  const glyph = state === "pending" ? "◷" : state === "failed" ? "!" : state === "read" ? "✓✓" : "✓"
+  const t = useTheme()
+  const name: IconName = state === "pending" ? "clock" : state === "failed" ? "warning" : "tick"
+  const tint = state === "failed" ? t.danger : state === "read" ? readColor : color
   return (
-    <Text
+    <View
+      accessible
       accessibilityLabel={state === "read" ? "Read" : state === "pending" ? "Sending" : state === "failed" ? "Not sent" : "Sent"}
-      style={[styles.ticks, { color: state === "read" ? readColor : color }]}
     >
-      {glyph}
-    </Text>
+      <Icon name={name} size={14} color={tint} variant={state === "read" ? "Bold" : "Linear"} />
+    </View>
   )
 }
 
@@ -87,5 +89,4 @@ const styles = StyleSheet.create({
   },
   aiText: { fontFamily: fontFamily.bold, fontSize: 9, lineHeight: 11 },
   dot: { position: "absolute", right: 0, bottom: 0, width: 12, height: 12, borderRadius: 6, borderWidth: 2 },
-  ticks: { fontFamily: fontFamily.semibold, fontSize: 11, lineHeight: 14, letterSpacing: -2 },
 })

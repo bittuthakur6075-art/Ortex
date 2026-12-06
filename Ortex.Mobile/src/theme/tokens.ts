@@ -5,7 +5,7 @@
  * values are that app's verbatim. It wears a One UI 8.5 shell: One UI's spacing
  * rhythm and bottom-weighted reachable controls, with the product's own brand
  * inside it. Here the brand is Ortex blue and Zalando Sans instead of Capnix's
- * vermilion and Addington/Inter, but every measurement below is Capnix's.
+ * vermilion and Zalando Sans, but every measurement below is Capnix's.
  *
  * Nothing in the app hardcodes a pixel value: every screen and primitive reads
  * from here, so a rhythm change is one edit rather than a sweep.
@@ -33,7 +33,7 @@ export const spacing = {
  * this or derived from it — page margins, panel padding, row padding, the app
  * bar's slots.
  *
- * It was 16 (Capnix's value) until 2026-09-06, when the design moved to 20 for
+ * It is 16 (the Uber grid); it was 20 from 2026-09-06 until the Uber redesign, for
  * every page and every section. Because nothing hardcodes an inset, this single
  * line is the whole change: a screen that looked right before still lines up,
  * because its title, its rows and its fields all read from here.
@@ -45,7 +45,7 @@ export const spacing = {
  * A screen reaching for `spacing.lg` to inset something horizontally is the bug
  * this replaces.
  */
-export const gutter = 20
+export const gutter = 16
 
 /**
  * Containers are rounded, sheets more so, and interactive pills are fully round.
@@ -93,8 +93,8 @@ export const size = {
   field: 48,
   search: 48,
   touchMin: 48,
-  // The floating tab capsule.
-  tabBar: 74,
+  // The flat bottom tab bar (above the safe-area inset).
+  tabBar: 84,
   appBar: 56,
   largeTitle: 116,
   avatar: 40,

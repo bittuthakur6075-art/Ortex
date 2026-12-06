@@ -171,7 +171,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
         )}
         {!call.named && (
           <Advisory tone="info" icon="customer">
-            Alisha never captured a name. Open with the number and the requirement instead, and get the name
+            Orty never captured a name. Open with the number and the requirement instead, and get the name
             early.
           </Advisory>
         )}
@@ -193,7 +193,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
           <Advisory tone="warning" icon="warning">
             {call.itemsList.length
               ? "One or more items have no quantity. Confirm them before quoting. A line without a quantity cannot be priced."
-              : "Alisha never captured what they want. Start the callback by establishing the item and the quantity."}
+              : "Orty never captured what they want. Start the callback by establishing the item and the quantity."}
           </Advisory>
         )}
         {call.callTotal > 1 && (
@@ -287,7 +287,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
         {/* The fold, made visible. Newest first, because the last capture is how
             the call actually ended. */}
         <Panel
-          title="What Alisha Heard"
+          title="What Orty Heard"
           meta={call.captures > 1 ? `${call.captures} updates` : undefined}
           padded
         >
@@ -329,7 +329,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
         <CallRecordings call={call} />
 
         <Panel title="Record" padded>
-          <Fact icon="voice" label="Captured by" value="Alisha, the website voice assistant" />
+          <Fact icon="voice" label="Captured by" value="Orty, the website voice assistant" />
           <Fact icon="clock" label="Call started" value={formatDateTime(call.startedAt)} />
           <Fact icon="clock" label="Last update" value={formatDateTime(call.endedAt)} />
           {!!call.reference && <Fact icon="copy" label="Reference" value={call.reference} />}

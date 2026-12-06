@@ -84,11 +84,11 @@ const SECTION: Record<BoardStatus, BoardKey> = {
   off: "off",
 }
 const TITLE: Record<BoardKey, string> = {
-  notIn: "Not in yet",
-  working: "Working now",
-  done: "Checked out",
-  leave: "On leave",
-  off: "Off today",
+  notIn: "Not In Yet",
+  working: "Working Now",
+  done: "Checked Out",
+  leave: "On Leave",
+  off: "Off Today",
 }
 const ORDER: BoardKey[] = ["notIn", "working", "done", "leave", "off"]
 

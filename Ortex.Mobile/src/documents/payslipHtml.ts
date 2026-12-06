@@ -51,7 +51,7 @@ export function payslipHtml(slip: Payslip, settings: Settings | null): string {
 <title>Payslip ${monthLabel(d.month)}</title>
 <style>
   @font-face {
-    font-family: "Inter";
+    font-family: "Zalando Sans";
     font-style: normal;
     font-weight: 100 900;
     font-display: block;
@@ -60,6 +60,8 @@ export function payslipHtml(slip: Payslip, settings: Settings | null): string {
   @page { size: A4; margin: 0; }
   html, body { margin: 0; padding: 0; }
 ${PAYSLIP_CSS}
+  /* The shared sheet names Inter (the console's face); the phone prints Zalando Sans. */
+  .zp-sheet { font-family: "Zalando Sans", -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 </style>
 </head>
 <body>

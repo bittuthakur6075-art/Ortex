@@ -128,10 +128,10 @@ export const NOTIFICATION_SETTINGS: {
   hint: string
 }[] = [
   { key: "enquiries", label: "New enquiries", hint: "Website forms and the quote calculator" },
-  { key: "voice", label: "Voice calls", hint: "Leads Alisha captures on a call" },
+  { key: "voice", label: "Voice calls", hint: "Leads Orty captures on a call" },
   { key: "stale", label: "Enquiries going cold", hint: "Still new after two days" },
   { key: "quotations", label: "Quotation validity", hint: "Sent quotes about to expire" },
-  { key: "chat", label: "Team chat", hint: "Messages from colleagues, your team channel and Alisha. Mute one chat from its page" },
+  { key: "chat", label: "Team chat", hint: "Messages from colleagues, your team channel and Orty. Mute one chat from its page" },
   { key: "requests", label: "Leave and corrections", hint: "Requests and flagged punches waiting for your decision, and decisions on yours" },
   { key: "pay", label: "My pay", hint: "Your payslip is ready, your claim was approved or declined" },
 ]
@@ -361,7 +361,7 @@ function voiceNotifications(calls: VoiceCall[], now: number): AppNotification[] 
         ? `${call.name} called about a problem`
         : call.flags.urgent
           ? `${call.name} needs it urgently`
-          : `${call.name} spoke to Alisha`,
+          : `${call.name} spoke to Orty`,
       body: support ? `Support, not a sale. ${detail}` : detail,
       facts: [
         support ? "Support" : null,

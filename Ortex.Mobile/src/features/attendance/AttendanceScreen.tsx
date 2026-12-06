@@ -2,11 +2,11 @@ import React from "react"
 import { StyleSheet, Text, View } from "react-native"
 
 import { clockIST, dayKey, type DayStatus } from "@/domain/attendance"
-import { ActionAdvisory, InfoChip, DayDone } from "@/features/attendance/attendanceUi"
+import { ActionAdvisory, DayDone } from "@/features/attendance/attendanceUi"
 import { DialHeroSkeleton, WeekSkeleton } from "@/features/attendance/AttendanceSkeletons"
 import CheckButton from "@/features/attendance/CheckButton"
 import { weekCells } from "@/features/attendance/days"
-import { dayLabel, hoursShort, SECTION_TITLE } from "@/features/attendance/format"
+import { dayLabel, hoursShort } from "@/features/attendance/format"
 import { DayTimelineBar, LiveTimer, ShiftBar } from "@/features/attendance/LiveProgress"
 import MonthAttendance from "@/features/attendance/MonthAttendance"
 import {
@@ -34,10 +34,11 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
-import { font, textVariants } from "@/theme/typography"
+import { font } from "@/theme/typography"
 import { AppScreen, DataNotice, ListRefreshControl } from "@/ui"
-import { SquircleBackground } from "@/ui/Squircle"
-import { CardRow, CardRows, SubHeader, Tag } from "@/ui/OneUi"
+import { Card, CardRow, CardRows, Tag } from "@/ui/OneUi"
+import MainHeader from "@/ui/MainHeader"
+import { StatRow } from "@/features/home/homeCards"
 import Panel from "@/ui/Panel"
 
 const TODAY = new Intl.DateTimeFormat("en-IN", {
@@ -134,8 +135,7 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
     <AppScreen
       title="Attendance"
       subtitle={TODAY.format(new Date(now))}
-      back
-      onBack={() => navigation.goBack()}
+      bar={<MainHeader title="Attendance" onBack={() => navigation.goBack()} />}
       inTabs={false}
       list={{
         data: [],
@@ -179,86 +179,48 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
         </>
       ) : (
         <>
-          <Panel>
-            <View style={styles.hero}>
-              <View style={styles.headRow}>
-                <InfoChip
-                  icon={onDutySince || autoState ? "tick" : "clock"}
-                  tone={(autoState || state).tone}
-                  align="start"
-                >
-                  {(autoState || state).label}
-                </InfoChip>
-                <Text
-                  style={[textVariants.caption, styles.shift, { color: t.textTertiary }]}
-                  numberOfLines={1}
-                >
-                  {shift ? `General shift · ${shift}` : settingsLoaded ? "Shift not set" : ""}
+          {/* Today: state, the running time, the shift bar, in and out, the action. */}
+          <Card style={styles.section}>
+            <View style={styles.head}>
+              <Text style={[styles.title, { color: t.text }]}>Today</Text>
+              <Tag label={(autoState || state).label} tone={(autoState || state).tone} pill />
+            </View>
+            <View style={styles.body}>
+              <View style={styles.timeRow}>
+                <LiveTimer baseMs={shownMs} baseAt={now} running={running} style={[styles.bigTime, { color: t.text }]} />
+                <Text style={[styles.of, { color: t.textTertiary }]} numberOfLines={1}>
+                  {shift || (settingsLoaded ? "Shift not set" : "")}
                 </Text>
               </View>
-
-              <View style={styles.ringWrap}>
-                <LiveTimer
-                  baseMs={shownMs}
-                  baseAt={now}
-                  running={running}
-                  style={[styles.bigTime, { color: t.text }]}
-                />
-                <View style={styles.barWide}>
-                  <ShiftBar
-                    fraction={shiftMin > 0 ? shownMs / 60000 / shiftMin : 0}
-                    color={running || dayDone || autoDay ? t.success : t.primary}
-                    elapsed={elapsed}
-                  />
-                  {settings.shift?.start && settings.shift?.end ? (
-                    <View style={styles.ticks}>
-                      <Text style={[styles.tick, { color: t.textTertiary }]}>
-                        {shiftClock(settings.shift.start)}
-                      </Text>
-                      <Text style={[styles.tick, { color: t.textTertiary }]}>
-                        {shiftClock(settings.shift.end)}
-                      </Text>
-                    </View>
-                  ) : null}
-                </View>
-                <Text style={[textVariants.small, { color: t.textTertiary }]}>{progress}</Text>
-              </View>
-
-              <View style={styles.stamps}>
-                <Stamp
-                  label="Check-in"
-                  value={
-                    summary.firstIn
-                      ? clockIST(summary.firstIn)
-                      : autoDay && auto.started
-                      ? clockIST(auto.from)
-                      : "Not yet"
-                  }
-                  sub={summary.firstIn ? where : autoDay ? "Automatic" : `From ${clockIST(win.open)}`}
-                  dot={summary.firstIn || (autoDay && auto.started) ? t.success : t.textFaint}
-                />
-                <Stamp
-                  label="Check-out"
-                  value={
-                    dayDone
-                      ? clockIST(summary.lastOut!)
-                      : autoDay && auto.ended
-                      ? clockIST(auto.to)
-                      : "Not yet"
-                  }
-                  sub={
-                    dayDone || (autoDay && auto.ended)
-                      ? "Day complete"
-                      : autoDay
-                      ? "At the shift end"
-                      : "Any time before midnight"
-                  }
-                  dot={dayDone || (autoDay && auto.ended) ? t.success : t.textFaint}
+              <Text style={[styles.line, { color: t.textSecondary }]} numberOfLines={1}>
+                {progress}
+              </Text>
+              <ShiftBar
+                height={6}
+                fraction={shiftMin > 0 ? shownMs / 60000 / shiftMin : 0}
+                color={running || dayDone || autoDay ? t.success : t.primary}
+                elapsed={elapsed}
+              />
+              <View style={styles.stats}>
+                <StatRow
+                  items={[
+                    {
+                      label: "Check-in",
+                      value: summary.firstIn
+                        ? clockIST(summary.firstIn)
+                        : autoDay && auto.started
+                        ? clockIST(auto.from)
+                        : "Not yet",
+                    },
+                    {
+                      label: "Check-out",
+                      value: dayDone ? clockIST(summary.lastOut!) : autoDay && auto.ended ? clockIST(auto.to) : "Not yet",
+                    },
+                    { label: "Where", value: summary.firstIn ? where : autoDay ? "Auto" : "Not yet" },
+                  ]}
                 />
               </View>
-
               {summary.firstIn ? <DayTimelineBar timeline={timeline} /> : null}
-
               {dayDone ? (
                 <DayDone
                   inAt={summary.firstIn ? clockIST(summary.firstIn) : null}
@@ -279,20 +241,13 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
                   onPress={() => void startClock(navigation, kind, settings)}
                 />
               )}
-
-              <Text style={[textVariants.caption, styles.center, { color: t.textTertiary }]}>
-                {`Check-in ${clockIST(win.open)} to ${clockIST(
-                  win.close,
-                )} · check-out any time · scan the office QR code`}
+              <Text style={[styles.foot, { color: t.textTertiary }]} numberOfLines={1}>
+                {`Check-in ${clockIST(win.open)} to ${clockIST(win.close)} · scan the office QR`}
               </Text>
             </View>
-          </Panel>
+          </Card>
 
-          <Panel
-            title="This Week"
-            titleStyle={SECTION_TITLE}
-            meta={`${hoursShort(weekMin)} worked · target ${hoursShort(shiftMin)} a day`}
-          >
+          <Panel title="This Week" meta={`${hoursShort(weekMin)} · ${hoursShort(shiftMin)} a day`}>
             <View style={styles.week}>
               <WeekStatusStrip cells={week} onOpen={(day) => navigation.navigate("AttendanceDay", { day })} />
               <StatusLegend statuses={weekStatuses} />
@@ -305,53 +260,43 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
             onOpen={(day) => navigation.navigate("AttendanceDay", { day })}
           />
 
-          <Panel title="More" titleStyle={SECTION_TITLE}>
+          <Panel title="More">
             <CardRows>
               <CardRow
                 icon="calendar"
-                tone="violet"
                 title="Leave"
-                subtitle="Balances, apply, and your requests"
+                subtitle="Balances and requests"
                 onPress={() => navigation.navigate("Leave")}
               />
               {notices.admin ? (
                 <CardRow
-                  icon="tick"
-                  tone={notices.pending ? "warning" : "primary"}
+                  icon="approvals"
                   title="Approvals"
-                  subtitle={
-                    notices.pending
-                      ? "Leave, corrections and punches to review"
-                      : "Nothing waiting for a decision"
-                  }
-                  trailing={
-                    notices.pending ? <Tag label={`${notices.pending} waiting`} tone="primary" /> : undefined
-                  }
+                  subtitle={notices.pending ? "Waiting for your decision" : "Nothing waiting"}
+                  trailing={notices.pending ? <Tag label={String(notices.pending)} tone="warning" pill /> : undefined}
                   onPress={() => navigation.navigate("AttendanceApprovals")}
                 />
               ) : null}
               {notices.admin ? (
                 <CardRow
-                  icon="team"
-                  title="Team Attendance"
-                  subtitle="Who is in today, and who is not yet"
+                  icon="staff"
+                  title="Team"
+                  subtitle="Who is in today"
                   onPress={() => navigation.navigate("TeamAttendance")}
                 />
               ) : null}
             </CardRows>
           </Panel>
 
-          {/* The last section: its own title, no band under it (nothing follows). */}
           {notices.nextHoliday && (
-            <View style={styles.holiday}>
-              <SubHeader flush title="Next Holiday" titleStyle={SECTION_TITLE} />
+            <Panel title="Next Holiday">
               <CardRow
                 icon="calendar"
-                tone="violet"
                 title={notices.nextHoliday.name}
                 subtitle={dayLabel(notices.nextHoliday.day)}
+                chevron={false}
               />
-            </View>
+            </Panel>
           )}
         </>
       )}
@@ -359,45 +304,17 @@ export default function AttendanceScreen({ navigation }: StackScreenProps<"Atten
   )
 }
 
-/** One of the two tiles under the ring: when you checked in, or out, and the fact beside it. */
-function Stamp({ label, value, sub, dot }: { label: string; value: string; sub: string; dot: string }) {
-  const t = useTheme()
-  return (
-    <View style={styles.stamp}>
-      <SquircleBackground fill={t.surfaceInset} radius={18} />
-      <View style={styles.stampHead}>
-        <View style={[styles.dot, { backgroundColor: dot }]} />
-        <Text style={[textVariants.caption, { color: t.textTertiary }]}>{label}</Text>
-      </View>
-      <Text style={[styles.stampValue, { color: t.text }]}>{value}</Text>
-      <Text style={[textVariants.caption, { color: t.textTertiary }]} numberOfLines={1}>
-        {sub}
-      </Text>
-    </View>
-  )
-}
-
 const styles = StyleSheet.create({
-  hero: { paddingHorizontal: gutter, paddingVertical: spacing.lg, gap: spacing.md },
-  headRow: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
-  shift: { flex: 1, textAlign: "right" },
-  bigTime: {
-    fontFamily: font.semibold,
-    fontSize: 40,
-    lineHeight: 48,
-    letterSpacing: -0.5,
-    fontVariant: ["tabular-nums"],
-  },
-  barWide: { alignSelf: "stretch", gap: 6 },
-  ticks: { flexDirection: "row", justifyContent: "space-between" },
-  tick: { fontFamily: font.medium, fontSize: 11, lineHeight: 14, fontVariant: ["tabular-nums"] },
-  ringWrap: { alignItems: "center", gap: spacing.sm, paddingVertical: spacing.xs },
-  stamps: { flexDirection: "row", gap: spacing.sm },
-  stamp: { flex: 1, paddingHorizontal: 14, paddingVertical: 12, gap: 2 },
-  stampHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  stampValue: { fontFamily: font.semibold, fontSize: 20, lineHeight: 26, fontVariant: ["tabular-nums"] },
-  center: { textAlign: "center" },
+  section: { paddingTop: 16, paddingBottom: 16 },
+  head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: gutter, paddingBottom: 12 },
+  title: { flex: 1, fontFamily: font.medium, fontSize: 20, lineHeight: 26 },
+  body: { paddingHorizontal: gutter, gap: spacing.md },
+  timeRow: { flexDirection: "row", alignItems: "baseline", gap: 8 },
+  bigTime: { fontFamily: font.semibold, fontSize: 36, lineHeight: 44, letterSpacing: -0.5, fontVariant: ["lining-nums"] },
+  of: { flex: 1, fontFamily: font.medium, fontSize: 14, lineHeight: 19 },
+  line: { fontFamily: font.regular, fontSize: 15, lineHeight: 20, marginTop: -8 },
+  // StatRow carries its own 16 gutter and space below.
+  stats: { marginHorizontal: -gutter, marginBottom: -12 },
+  foot: { fontFamily: font.regular, fontSize: 13, lineHeight: 17 },
   week: { paddingHorizontal: gutter - 8, paddingBottom: spacing.md },
-  holiday: { paddingTop: spacing.md, paddingBottom: spacing.lg },
 })

@@ -103,7 +103,7 @@ export type Lead = {
   rowIds: string[]
 }
 
-export const VOICE_LABEL = "Alisha voice calls"
+export const VOICE_LABEL = "Orty voice calls"
 
 export function leadsFrom(enquiries: Enquiry[] = []): Lead[] {
   const web: Lead[] = enquiries
@@ -140,6 +140,8 @@ export type AttentionItem = {
   icon: "voice" | "enquiry" | "quote" | "clock"
   title: string
   detail: string
+  /** What they want: a product and its quantity, or a quotation's lines. */
+  ask?: string
   amount?: number
   /** The number to ring straight from the row, or "" when the lead gave none. */
   phone: string
@@ -173,6 +175,7 @@ export function attentionItems(
           icon: "voice",
           title: call.name,
           detail: `Support or complaint on a call ${ageWords(age)}`,
+          ask: askOf(call.productInterest, call.quantity),
           phone: call.customer.phone || "",
           target: { screen: "VoiceCallDetail", id: call.id },
         })
@@ -185,7 +188,8 @@ export function attentionItems(
           title: call.name,
           detail: call.flags.urgent
             ? `Urgent request, called ${ageWords(age)}`
-            : `Called Alisha ${ageWords(age)}, not yet contacted`,
+            : `Called Orty ${ageWords(age)}, not yet contacted`,
+          ask: askOf(call.productInterest, call.quantity),
           phone: call.customer.phone || "",
           target: { screen: "VoiceCallDetail", id: call.id },
         })
@@ -205,6 +209,7 @@ export function attentionItems(
         icon: "enquiry",
         title: partyName(e.customer),
         detail: age > DAY ? `Waiting ${ageWords(age, true)} for a first reply` : `New enquiry ${ageWords(age)}`,
+        ask: askOf(e.productInterest || e.items?.[0]?.product, e.quantity || e.items?.[0]?.quantity),
         phone: e.customer?.phone || "",
         target: { screen: "EnquiryDetail", id: e.id },
       })
@@ -224,6 +229,7 @@ export function attentionItems(
           icon: "clock",
           title: partyName(q.customer),
           detail: `${q.number} expires ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}`,
+          ask: quoteAsk(q),
           amount: value(q),
           phone: q.customer?.phone || "",
           target: { screen: "QuotationDetail", id: q.id },
@@ -236,6 +242,7 @@ export function attentionItems(
           icon: "quote",
           title: partyName(q.customer),
           detail: `${q.number} sent ${Math.floor(sentAgo / DAY)} days ago, no decision yet`,
+          ask: quoteAsk(q),
           amount: value(q),
           phone: q.customer?.phone || "",
           target: { screen: "QuotationDetail", id: q.id },
@@ -245,6 +252,22 @@ export function attentionItems(
   }
 
   return out.sort((a, b) => a.priority - b.priority || (b.amount || 0) - (a.amount || 0))
+}
+
+/** "Lanyards · 5000": the product and how many, whichever the lead gave. */
+function askOf(product?: unknown, quantity?: unknown): string | undefined {
+  const p = String(product ?? "").trim()
+  const q = String(quantity ?? "").trim()
+  if (!p && !q) return undefined
+  return p && q ? `${p} · ${q}` : p || `Qty ${q}`
+}
+
+/** A quotation's first line, with "+ 2 more" when it has others. */
+function quoteAsk(q: Quotation): string | undefined {
+  const lines = (q.lines || []).filter((l) => String(l.description ?? "").trim())
+  if (!lines.length) return undefined
+  const first = String(lines[0].description).trim()
+  return lines.length > 1 ? `${first} + ${lines.length - 1} more` : first
 }
 
 function ageWords(age: number, bare = false): string {
@@ -270,6 +293,8 @@ export type Dashboard = {
   leads: { total: number; web: number; voice: number; prev: number; delta: Delta }
   quoted: { count: number; value: number; prevValue: number; delta: Delta }
   won: { count: number; value: number; prevValue: number; delta: Delta }
+  /** Quotations in the window that became an invoice. */
+  invoiced: { count: number; value: number }
   winRate: { pct: number | null; prevPct: number | null; decided: number; won: number }
   avgQuote: { value: number; prev: number; delta: Delta }
   /** Median hours from a lead arriving to its first quotation. */
@@ -349,6 +374,7 @@ export function computeDashboard({
   const quotedValue = sum(qNow.map(value))
   const prevQuotedValue = sum(qPrev.map(value))
   const wonValue = sum(wonNow.map(value))
+  const invoicedNow = qNow.filter((q) => q.status === "invoiced")
   const prevWonValue = sum(wonPrev.map(value))
   const avg = qNow.length ? round2(quotedValue / qNow.length) : 0
   const prevAvg = qPrev.length ? round2(prevQuotedValue / qPrev.length) : 0
@@ -514,6 +540,7 @@ export function computeDashboard({
     },
     quoted: { count: qNow.length, value: quotedValue, prevValue: prevQuotedValue, delta: delta(quotedValue, prevQuotedValue) },
     won: { count: wonNow.length, value: wonValue, prevValue: prevWonValue, delta: delta(wonValue, prevWonValue) },
+    invoiced: { count: invoicedNow.length, value: sum(invoicedNow.map(value)) },
     winRate: { pct: rNow.pct, prevPct: rPrev.pct, decided: rNow.decided, won: rNow.won },
     avgQuote: { value: avg, prev: prevAvg, delta: delta(avg, prevAvg) },
     timeToQuote: { hours: median(ttqNow), prevHours: median(ttqPrev), samples: ttqNow.length },

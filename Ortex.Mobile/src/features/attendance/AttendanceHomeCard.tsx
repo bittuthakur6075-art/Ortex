@@ -14,23 +14,18 @@ import {
   punchWindowLabel,
   shiftEnded,
   shiftMinutes,
-  weekColumns,
   workedMs,
 } from "@/features/attendance/progress"
-import { weekCells } from "@/features/attendance/days"
-import WeekStatusStrip from "@/features/attendance/WeekStatusStrip"
 import {
   useAttendanceNotices,
   useAttendanceToday,
   useStartClock,
-  useWeekDays,
 } from "@/features/attendance/useAttendance"
 import { feedback } from "@/lib/feedback"
 import { shiftClock } from "@/lib/attendance"
 import type { RootStackParamList } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
-import { spacing } from "@/theme/tokens"
 import { fontFamily, textVariants } from "@/theme/typography"
 import Icon from "@/ui/Icon"
 import { Card, Tag } from "@/ui/OneUi"
@@ -64,16 +59,6 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
   const today = dayKey(now)
   const shiftMin = shiftMinutes(settings, today)
   const worked = workedMs(today, punches, now, countFrom)
-
-  // THIS WEEK, from the same hook as the Attendance page, so the two strips
-  // can never disagree.
-  const { rows: weekDays } = useWeekDays()
-  const nextHolidayDay = notices.nextHoliday?.day
-  const liveMin = Math.round(worked.ms / 60000)
-  const week = React.useMemo(
-    () => weekCells(weekColumns(weekDays, liveMin, now), weekDays, nextHolidayDay),
-    [weekDays, liveMin, now, nextHolidayDay],
-  )
 
   const win = punchWindow(settings, now)
   const kind = onDutySince ? "out" : "in"
@@ -220,9 +205,9 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
   return (
     <Card style={styles.card}>
       <View style={styles.head}>
-        <Text style={[styles.title, { color: t.text }]}>Attendance</Text>
+        <Text style={[styles.title, { color: t.text }]}>Shift</Text>
         <View style={styles.flex} />
-        <Tag label={pill.label} tone={pill.tone === "neutral" ? "neutral" : pill.tone} dot />
+        <Tag label={pill.label} tone={pill.tone === "neutral" ? "neutral" : pill.tone} pill />
       </View>
       <View style={styles.body}>
         <View style={styles.facts}>
@@ -236,30 +221,13 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
             />
             <Text style={[styles.unit, { color: t.textTertiary }]}>{hours}</Text>
           </View>
-          <Text style={[styles.line1, { color: t.text }]} numberOfLines={1}>
-            {line1}
+          <Text style={[styles.line2, { color: t.textSecondary }]} numberOfLines={1}>
+            {line2 ? `${line1} · ${line2}` : line1}
           </Text>
-          {line2 ? (
-            <Text style={[styles.line2, { color: t.textSecondary }]} numberOfLines={1}>
-              {line2}
-            </Text>
-          ) : null}
         </View>
         <View style={styles.barBlock}>
-          <ShiftBar fraction={fraction} color={ring} elapsed={elapsed} />
-          {shiftStart && shiftEnd ? (
-            <View style={styles.ticks}>
-              <Text style={[styles.tick, { color: t.textTertiary }]}>{shiftStart}</Text>
-              <Text style={[styles.tick, { color: t.textTertiary }]}>{shiftEnd}</Text>
-            </View>
-          ) : null}
+          <ShiftBar fraction={fraction} color={ring} height={6} elapsed={elapsed} />
         </View>
-
-        <WeekStatusStrip
-          compact
-          cells={week}
-          onOpen={(day) => navigation.navigate("AttendanceDay", { day })}
-        />
 
         {/* One problem at a time, each with its fix. */}
         {closingSoon ? (
@@ -308,12 +276,11 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
         )}
 
         <View style={styles.footer}>
-          <Icon name="clock" size={16} color={closingSoon ? t.warningText : t.textSecondary} variant="Bulk" />
           <Text
-            style={[styles.footerText, { color: closingSoon ? t.warningText : t.textSecondary }]}
+            style={[styles.footerText, { color: closingSoon ? t.warningText : t.textTertiary }]}
             numberOfLines={1}
           >
-            {`Check-in ${clockIST(win.open)} to ${clockIST(win.close)}`}
+            {onDutySince || dayDone || pill.label === "On duty" ? "" : `Check-in ${clockIST(win.open)} to ${clockIST(win.close)}`}
           </Text>
           <Pressable
             hitSlop={8}
@@ -321,7 +288,10 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
             accessibilityLabel="Attendance history"
             onPress={open(() => navigation.navigate("Attendance"))}
           >
-            <Text style={[textVariants.smallStrong, { color: t.primary }]}>History ›</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+              <Text style={[textVariants.smallStrong, { color: t.primary }]}>History</Text>
+              <Icon name="forward" size={14} color={t.primary} />
+            </View>
           </Pressable>
         </View>
       </View>
@@ -330,34 +300,27 @@ export default function AttendanceHomeCard({ collapse = false }: { collapse?: bo
 }
 
 const styles = StyleSheet.create({
-  card: { paddingTop: 14, paddingBottom: 12, marginTop: spacing.sm },
-  head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, marginBottom: 12 },
-  title: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 20 },
+  card: { paddingTop: 16, paddingBottom: 14 },
+  head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, marginBottom: 10 },
+  title: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   flex: { flex: 1 },
   shift: { flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 17 },
-  body: { paddingHorizontal: 16, gap: 12 },
+  body: { paddingHorizontal: 16, gap: 14 },
   timeRow: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-  bigTime: { fontFamily: fontFamily.semibold, fontSize: 32, lineHeight: 38, letterSpacing: -0.4 },
-  unit: { fontFamily: fontFamily.medium, fontSize: 13.5, lineHeight: 18 },
+  bigTime: { fontFamily: fontFamily.semibold, fontSize: 28, lineHeight: 34, letterSpacing: -0.4 },
+  unit: { fontFamily: fontFamily.medium, fontSize: 14, lineHeight: 19 },
   barBlock: { gap: 6 },
   ticks: { flexDirection: "row", justifyContent: "space-between" },
   tick: { fontFamily: fontFamily.regular, fontSize: 11.5, lineHeight: 14 },
   miniWell: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  miniBar: { paddingHorizontal: 14, paddingTop: 10 },
-  facts: { flex: 1, gap: 3 },
-  line1: { fontFamily: fontFamily.semibold, fontSize: 16, lineHeight: 21 },
-  line2: { fontFamily: fontFamily.regular, fontSize: 13.5, lineHeight: 18 },
+  miniBar: { paddingHorizontal: 16, paddingTop: 10 },
+  facts: { flex: 1, gap: 2 },
+  line1: { fontFamily: fontFamily.medium, fontSize: 15, lineHeight: 20 },
+  line2: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19 },
   footer: { flexDirection: "row", alignItems: "center", gap: 6 },
-  footerText: {
-    flex: 1,
-    fontFamily: fontFamily.medium,
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.4,
-    textTransform: "uppercase",
-  },
-  mini: { paddingVertical: 12, marginTop: spacing.sm },
-  miniRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14 },
+  footerText: { flex: 1, fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 17 },
+  mini: { paddingVertical: 14 },
+  miniRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16 },
   miniTop: { flexDirection: "row", alignItems: "baseline", gap: 6 },
   miniTime: { fontFamily: fontFamily.semibold, fontSize: 20, lineHeight: 24 },
   miniState: { fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 17 },

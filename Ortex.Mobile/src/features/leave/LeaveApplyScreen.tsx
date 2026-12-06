@@ -46,6 +46,7 @@ import {
   TextField,
   useToast,
 } from "@/ui"
+import MainHeader from "@/ui/MainHeader"
 
 const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -270,7 +271,7 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
   )
 
   return (
-    <AppScreen title="Apply leave" back onBack={() => navigation.goBack()} inTabs={false}>
+    <AppScreen title="Apply Leave" bar={<MainHeader title="Apply Leave" onBack={() => navigation.goBack()} />} inTabs={false}>
       <DataNotice error={error} />
       {types === null ? (
         <>
@@ -659,7 +660,7 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: "row", gap: 6 },
   dow: { flex: 1, textAlign: "center", fontFamily: font.medium, fontSize: 11, lineHeight: 16 },
   cell: { flex: 1, aspectRatio: 1, borderRadius: radius.card, alignItems: "center", justifyContent: "center", gap: 2 },
-  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["tabular-nums"] },
+  date: { fontFamily: font.semibold, fontSize: 13, lineHeight: 16, fontVariant: ["lining-nums"] },
   dot: { width: 5, height: 5, borderRadius: 3 },
   key: { flexDirection: "row", flexWrap: "wrap", gap: spacing.md, justifyContent: "center", marginTop: spacing.xs },
   keyItem: { flexDirection: "row", alignItems: "center", gap: 6 },

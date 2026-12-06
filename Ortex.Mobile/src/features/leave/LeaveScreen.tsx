@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { type LeaveBalance, type LeaveRequest } from "@/domain/attendance"
-import { dayLabel, SECTION_TITLE } from "@/features/attendance/format"
+import { dayLabel } from "@/features/attendance/format"
 import { addDays, todayIST } from "@/features/leave/leaveFormat"
 import {
   BalanceTile,
@@ -33,6 +33,8 @@ import {
   SegmentedControl,
   Skeleton,
 } from "@/ui"
+import Fab from "@/ui/Fab"
+import MainHeader from "@/ui/MainHeader"
 
 type Tab = "upcoming" | "history"
 
@@ -43,7 +45,7 @@ const HOLIDAYS_SHOWN = 4
  * Leave, the page (Zoho People's Leave Tracker): a rail of balance tiles, one
  * per leave type, with what is AVAILABLE as the big figure and what is booked
  * under it; who else is out this week; then my requests behind an Upcoming /
- * History switch; then the holidays. "Apply leave" is pinned at the foot, the
+ * History switch; then the holidays. "Apply leave" is a floating + button, the
  * one action this page exists for. A tile opens that type's ledger, because
  * "why is it 4.5?" deserves the history that makes it 4.5.
  */
@@ -59,7 +61,6 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
   const [refreshing, setRefreshing] = React.useState(false)
   const [tab, setTab] = React.useState<Tab>("upcoming")
   const [allHolidays, setAllHolidays] = React.useState(false)
-  const [footerH, setFooterH] = React.useState(0)
 
   const load = React.useCallback(async () => {
     const today = todayIST()
@@ -119,14 +120,12 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
   return (
     <AppScreen
       title="Leave"
-      subtitle="Balances, requests and holidays"
-      back
-      onBack={() => navigation.goBack()}
+      bar={<MainHeader title="Leave" onBack={() => navigation.goBack()} />}
       inTabs={false}
       list={{
         data: [],
         renderItem: () => null,
-        contentContainerStyle: { paddingBottom: footerH + spacing.lg },
+        contentContainerStyle: { paddingBottom: 60 + spacing.xl * 2 + insets.bottom },
         refreshControl: (
           <ListRefreshControl
             refreshing={refreshing}
@@ -138,29 +137,19 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
           />
         ),
       }}
-      overlay={
-        <View
-          onLayout={(e) => setFooterH(e.nativeEvent.layout.height)}
-          style={[
-            styles.footer,
-            { backgroundColor: t.surface, borderTopColor: t.border, paddingBottom: insets.bottom + spacing.sm },
-          ]}
-        >
-          <Button label="Apply leave" icon="add" fullWidth onPress={apply} />
-        </View>
-      }
+      overlay={<Fab inTabs={false} accessibilityLabel="Apply leave" onPress={apply} />}
     >
       <DataNotice error={error} onRetry={() => void load()} />
       {loading ? (
         <>
-          <Panel titleStyle={SECTION_TITLE} title="Leave Balance">
+          <Panel title="Balance">
             <View style={styles.railSkeleton}>
               <BalanceTileSkeleton />
               <BalanceTileSkeleton width={112} />
               <BalanceTileSkeleton width={124} />
             </View>
           </Panel>
-          <Panel titleStyle={SECTION_TITLE} title="My Leave">
+          <Panel title="My Requests">
             <View style={styles.switchWrap}>
               <Skeleton height={44} radius={22} />
             </View>
@@ -174,7 +163,7 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
         </>
       ) : (
         <>
-          <Panel titleStyle={SECTION_TITLE} title="Leave Balance" meta={bal!.length ? "This year" : undefined}>
+          <Panel title="Balance" meta={bal!.length ? "This year" : undefined}>
             {bal!.length === 0 ? (
               <Text style={[textVariants.small, styles.pad, { color: t.textTertiary }]}>
                 No leave types are set up yet.
@@ -200,7 +189,7 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
           </Panel>
 
           {out.length > 0 && (
-            <Panel titleStyle={SECTION_TITLE} title="On Leave This Week" meta={outToday ? `${outToday} out today` : `${out.length}`}>
+            <Panel title="Out This Week" meta={outToday ? `${outToday} out today` : `${out.length}`}>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.team}>
                 {out.map((r) => {
                   const now = r.from_day <= today
@@ -225,7 +214,7 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
             </Panel>
           )}
 
-          <Panel titleStyle={SECTION_TITLE} title="My Leave" meta={requests!.length ? `${requests!.length}` : undefined}>
+          <Panel title="My Requests" meta={requests!.length ? `${requests!.length}` : undefined}>
             <View style={styles.switchWrap}>
               <SegmentedControl<Tab>
                 options={[
@@ -266,7 +255,7 @@ export default function LeaveScreen({ navigation }: StackScreenProps<"Leave">) {
             )}
           </Panel>
 
-          <Panel titleStyle={SECTION_TITLE} title="Holidays" meta={hols.length ? `${hols.length}` : undefined}>
+          <Panel title="Holidays" meta={hols.length ? `${hols.length}` : undefined}>
             {hols.length === 0 ? (
               <Text style={[textVariants.small, styles.pad, { color: t.textTertiary }]}>
                 No holidays in the next year yet. The Super Admin adds them.
@@ -321,13 +310,4 @@ const styles = StyleSheet.create({
   holiday: { flexDirection: "row", alignItems: "center", gap: spacing.md, paddingHorizontal: gutter, paddingVertical: spacing.md },
   holidayBody: { flex: 1, minWidth: 0 },
   more: { paddingHorizontal: gutter, paddingBottom: spacing.sm, alignItems: "flex-start" },
-  footer: {
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: gutter,
-    paddingTop: spacing.sm,
-    borderTopWidth: StyleSheet.hairlineWidth,
-  },
 })

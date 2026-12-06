@@ -5,7 +5,6 @@ import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
 import { fontFamily } from "@/theme/typography"
 import Icon, { type IconName } from "@/ui/Icon"
-import { SquircleBackground } from "@/ui/Squircle"
 
 /**
  * The One UI card vocabulary of the Figma redesign ("Mobile Home v3 · by role",
@@ -18,10 +17,16 @@ import { SquircleBackground } from "@/ui/Squircle"
  *     glyph, 14 to a 16 title over a 13.5 subtitle; rows part on a 1px rule
  *     indented to the text (16 + 38 + 14 = 68).
  *
- * Flat, as every surface in the app: no shadow (owner's rule; only the tab bar).
+ * Flat, as every surface in the app: no shadow (owner's rule).
+ *
+ * UBER LAYOUT, which replaces the grey canvas and floating cards described above:
+ * the page is white; a card is a full-bleed white section closed by an 8dp
+ * light-grey band; a section is named by a 20 semibold heading in the text colour;
+ * a row is 16 in, a 40 round grey well, 16 to a 16 title over a 14 subtitle. A
+ * `tone` card is the one inset tile (radius 12), for a nudge or a warning.
  */
 
-export const ONE_UI = { inset: 12, radius: 20, gap: 12, rowX: 16, well: 38 } as const
+export const ONE_UI = { inset: 16, radius: 12, gap: 12, rowX: 16, well: 40 } as const
 
 export type OneTone = "primary" | "success" | "warning" | "danger" | "neutral" | "violet"
 
@@ -38,7 +43,7 @@ export function useOneTone() {
     }[tone])
 }
 
-/** A white card on the canvas: 12 from the edges, radius 20, 12 below. */
+/** A full-bleed white section closed by the 3dp grey band; a `tone` card is an inset tinted tile. */
 export function Card({
   children,
   style,
@@ -55,15 +60,21 @@ export function Card({
   const t = useTheme()
   const tint = useOneTone()
   return (
-    <View style={[styles.card, padded && styles.padded, style]}>
-      {/* Figma's 100% corner smoothing, drawn: a border radius is only an arc. */}
-      <SquircleBackground fill={tone ? tint(tone).bg : t.surfaceRaised} radius={ONE_UI.radius} />
+    <View
+      style={[
+        tone
+          ? [styles.tile, { backgroundColor: tint(tone).bg }]
+          : [styles.card, { backgroundColor: t.surfaceRaised, borderBottomColor: t.surfaceInset }],
+        padded && styles.padded,
+        style,
+      ]}
+    >
       {children}
     </View>
   )
 }
 
-/** The grey UPPERCASE label above a card, with an optional link on the right. */
+/** The 20 semibold heading above a card, with an optional link on the right. */
 export function SubHeader({
   title,
   action,
@@ -85,8 +96,8 @@ export function SubHeader({
   const t = useTheme()
   return (
     <View style={[styles.sub, flush && styles.subFlush]}>
-      <Text accessibilityRole="header" style={[styles.subText, { color: t.textTertiary }, titleStyle]}>
-        {title.toUpperCase()}
+      <Text accessibilityRole="header" style={[styles.subText, { color: t.text }, titleStyle]}>
+        {title}
       </Text>
       {action && onAction ? (
         <Pressable
@@ -108,7 +119,7 @@ export function SubHeader({
   )
 }
 
-/** A 38 round tinted well with its Bulk glyph. */
+/** A 40 round well with its Bulk glyph: grey for the brand tone (Uber's icon well), tinted for status tones. */
 export function Well({
   icon,
   tone = "primary",
@@ -118,23 +129,44 @@ export function Well({
   tone?: OneTone
   size?: number
 }) {
+  const t = useTheme()
   const tint = useOneTone()(tone)
+  // One look everywhere, as on Home's shortcuts: primary 10% well, bold primary
+  // glyph. Only warning and danger keep their own tint, because they mean something.
+  const alert = tone === "warning" || tone === "danger"
+  const bg = alert ? tint.bg : t.primary10
+  const fg = alert ? tint.fg : t.primary
   return (
-    <View
-      style={[styles.well, { width: size, height: size, borderRadius: size / 2, backgroundColor: tint.bg }]}
-    >
-      <Icon name={icon} size={Math.round(size / 2)} color={tint.fg} variant="Bulk" />
+    <View style={[styles.well, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
+      <Icon name={icon} size={Math.round(size / 2)} color={fg} variant="Bold" />
     </View>
   )
 }
 
 /** A small rounded tag: "On", "New", "Pending". */
-export function Tag({ label, tone = "neutral", dot }: { label: string; tone?: OneTone; dot?: boolean }) {
+export function Tag({
+  label,
+  tone = "neutral",
+  dot,
+  icon,
+  pill,
+}: {
+  label: string
+  tone?: OneTone
+  dot?: boolean
+  /** A status pill: 12 uppercase words, fully rounded. */
+  pill?: boolean
+  /** A small Iconsax glyph before the words (a rise or fall arrow). */
+  icon?: IconName
+}) {
   const tint = useOneTone()(tone)
   return (
-    <View style={[styles.tag, { backgroundColor: tint.bg }]}>
+    <View style={[styles.tag, pill && styles.tagPill, { backgroundColor: tint.bg }]}>
       {dot ? <View style={[styles.tagDot, { backgroundColor: tint.solid }]} /> : null}
-      <Text maxFontSizeMultiplier={1.3} style={[styles.tagText, { color: tint.fg }]}>{label}</Text>
+      {icon ? <Icon name={icon} size={12} color={tint.fg} /> : null}
+      <Text maxFontSizeMultiplier={1.3} style={[styles.tagText, pill && styles.tagTextPill, { color: tint.fg }]}>
+        {pill ? label.toUpperCase() : label}
+      </Text>
     </View>
   )
 }
@@ -145,6 +177,7 @@ export function CardRow({
   tone = "primary",
   leading,
   title,
+  meta,
   subtitle,
   subtitleTone,
   trailing,
@@ -158,6 +191,8 @@ export function CardRow({
   /** In place of the well: an avatar, Anu's face. */
   leading?: React.ReactNode
   title: string
+  /** What the row is about, between the title and the subtitle (a product and its quantity). */
+  meta?: string
   subtitle?: string
   /** A subtitle that is a warning ("Phone number missing"). */
   subtitleTone?: OneTone
@@ -177,6 +212,11 @@ export function CardRow({
         <Text numberOfLines={1} style={[styles.rowTitle, { color: danger ? t.dangerText : t.text }]}>
           {title}
         </Text>
+        {meta ? (
+          <Text numberOfLines={1} style={[styles.rowSub, { color: t.textSecondary, fontFamily: fontFamily.medium }]}>
+            {meta}
+          </Text>
+        ) : null}
         {subtitle ? (
           <Text
             numberOfLines={1}
@@ -217,7 +257,7 @@ function tagLabel(node: React.ReactNode): string | undefined {
 }
 
 /** The 1px rule between two rows, indented to the text. */
-export function CardDivider({ inset = ONE_UI.rowX + ONE_UI.well + 14 }: { inset?: number }) {
+export function CardDivider({ inset = ONE_UI.rowX + ONE_UI.well + 16 }: { inset?: number }) {
   const t = useTheme()
   return <View style={[styles.divider, { marginLeft: inset, backgroundColor: t.border }]} />
 }
@@ -239,37 +279,45 @@ export function CardRows({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   card: {
+    paddingVertical: 6,
+    borderBottomWidth: 3,
+  },
+  tile: {
     marginHorizontal: ONE_UI.inset,
+    marginTop: 8,
     marginBottom: ONE_UI.gap,
     paddingVertical: 6,
+    borderRadius: ONE_UI.radius,
   },
   padded: { padding: 16 },
-  sub: { flexDirection: "row", alignItems: "center", paddingHorizontal: 28, paddingTop: 8, paddingBottom: 8 },
-  subFlush: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
-  subText: { flex: 1, fontFamily: fontFamily.semibold, fontSize: 13, lineHeight: 16, letterSpacing: 0.7 },
+  sub: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
+  subFlush: { paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
+  subText: { flex: 1, fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   subAction: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 18 },
   well: { alignItems: "center", justifyContent: "center" },
   tag: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    borderRadius: 999,
+    borderRadius: 8,
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
+  tagPill: { borderRadius: 999 },
+  tagTextPill: { fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
   tagDot: { width: 7, height: 7, borderRadius: 4 },
   tagText: { fontFamily: fontFamily.semibold, fontSize: 12.5, lineHeight: 16 },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 16,
     paddingHorizontal: ONE_UI.rowX,
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   rowBody: { flex: 1, minWidth: 0, gap: 2 },
   rowTitle: { fontFamily: fontFamily.medium, fontSize: 16, lineHeight: 21 },
-  rowSub: { fontFamily: fontFamily.regular, fontSize: 13.5, lineHeight: 18 },
-  divider: { height: 1, marginRight: ONE_UI.rowX },
+  rowSub: { fontFamily: fontFamily.regular, fontSize: 14, lineHeight: 19 },
+  divider: { height: StyleSheet.hairlineWidth },
 })
 
 /**
@@ -309,10 +357,10 @@ export function CardPanel({
 }
 
 const panelStyles = StyleSheet.create({
-  card: { paddingTop: 16, paddingBottom: 16 },
-  head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 18, marginBottom: 12 },
-  title: { fontFamily: fontFamily.semibold, fontSize: 17, lineHeight: 22 },
+  card: { paddingTop: 20, paddingBottom: 20 },
+  head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, marginBottom: 12 },
+  title: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   meta: { fontFamily: fontFamily.regular, fontSize: 13.5, lineHeight: 18 },
   flex: { flex: 1 },
-  padded: { paddingHorizontal: 18 },
+  padded: { paddingHorizontal: 16 },
 })

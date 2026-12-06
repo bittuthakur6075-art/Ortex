@@ -369,7 +369,7 @@ export default function LoginScreen() {
     password: {
       title: (
         <>
-          Welcome to <Text style={{ color: c.primary, fontFamily: font.bold }}>Ortex</Text>
+          Welcome to <Text style={{ color: c.primary, fontFamily: font.semibold }}>Ortex</Text>
         </>
       ),
       subtitle: "Sign in with your Ortex console account.",
@@ -459,7 +459,7 @@ export default function LoginScreen() {
         <View style={[styles.content, { backgroundColor: c.background, paddingBottom: insets.bottom + spacing.xl }]}>
           <Animated.View style={arrive[0]}>
             <Text style={[styles.title, { color: c.text }]}>{screen.title}</Text>
-            <Text style={[textVariants.screenSubtitle, styles.subtitle, { color: c.textSecondary }]}>
+            <Text style={[textVariants.screenSubtitleStrong, styles.subtitle, { color: c.textSecondary }]}>
               {screen.subtitle}
             </Text>
           </Animated.View>

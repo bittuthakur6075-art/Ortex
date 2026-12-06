@@ -99,5 +99,5 @@ export function hoursShort(minutes: number): string {
   return r ? `${h}h ${r}m` : `${h}h`
 }
 
-/** Section titles on the Attendance and Team pages: 14 / 500. */
-export const SECTION_TITLE = { fontFamily: font.medium, fontSize: 14, lineHeight: 18, letterSpacing: 0.3 } as const
+/** Section titles on list pages (Attendance, Team, Quotations, Leads): 20 / 500, as on Home. */
+export const SECTION_TITLE = { fontFamily: font.medium, fontSize: 20, lineHeight: 26 } as const

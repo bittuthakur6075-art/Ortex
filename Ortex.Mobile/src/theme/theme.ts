@@ -30,7 +30,7 @@ const brand = {
 /** Raw ramp, for the few places that need a fixed colour (the splash, the logo). */
 export const palette = {
   ...brand,
-  heading: "#071437",
+  heading: "#010101",
   text1: "#252F4A",
   text2: "#4B5675",
   text3: "#78829D",
@@ -85,6 +85,8 @@ export type Colors = {
   fieldBg: string
   fieldBgFocused: string
   fieldBorderFocused: string
+  /** Input border at rest and once filled: palette text5 in light mode. */
+  fieldBorder: string
   fieldCursor: string
   // semantic
   //
@@ -166,7 +168,7 @@ export const lightColors: Colors = {
   surfacePressed: "#EBEDF3",
   surfaceTrack: "#F4F6F8",
 
-  text: "#071437",
+  text: "#010101",
   textStrong: "#252F4A",
   textSecondary: "#4B5675",
   // Captions, hints, placeholders, panel titles and list subtitles — a large
@@ -196,7 +198,8 @@ export const lightColors: Colors = {
 
   fieldBg: "#F9FBFC",
   fieldBgFocused: "#FFFFFF",
-  fieldBorderFocused: brand.primary30,
+  fieldBorderFocused: brand.primary50,
+  fieldBorder: palette.text5,
   fieldCursor: "#056EE9",
 
   success: "#04B440",
@@ -220,8 +223,8 @@ export const lightColors: Colors = {
   tabBarBorder: "#EBEDF3",
   appBar: "#FFFFFF",
   scrim: "rgba(0,0,0,0.45)",
-  toastBg: "#071437",
-  // Tinted with the heading navy, never pure black, so it reads as depth on the
+  toastBg: "#010101",
+  // Tinted with the heading colour, so it reads as depth on the
   // brand ground rather than dirt.
   barShadow:
     "0px 1px 2px rgba(7, 20, 55, 0.04), 0px 3px 6px rgba(7, 20, 55, 0.04), 0px 8px 16px rgba(7, 20, 55, 0.06), 0px 18px 36px rgba(7, 20, 55, 0.08)",
@@ -248,7 +251,7 @@ export const darkColors: Colors = {
   textTertiary: "#8A8A8A",
   textFaint: "#757575",
   textHint: "#545454",
-  textInverse: "#071437",
+  textInverse: "#010101",
   textOnPrimary: "#FFFFFF",
 
   // One notch lighter than the light-mode brand, for legibility on black.
@@ -269,7 +272,8 @@ export const darkColors: Colors = {
 
   fieldBg: "#101010",
   fieldBgFocused: "#1F1F1F",
-  fieldBorderFocused: "rgba(76,134,245,0.5)",
+  fieldBorderFocused: "#4C86F5",
+  fieldBorder: "#545454",
   fieldCursor: "#6BAEFF",
 
   // On dark the saturated hues already clear AA on their own wells, so text and

@@ -54,10 +54,10 @@ export default function ProfileAvatarButton({ bordered = false }: { bordered?: b
         // A flush 2dp surface-coloured edge, for a bar that is not plain white.
         // Off by default: on a white bar a white border is invisible pixels.
         <View style={{ borderWidth: 2, borderColor: t.surface, borderRadius: radius.pill }}>
-          <Avatar uri={profile?.avatar_url ?? undefined} name={name} size={36} />
+          <Avatar uri={profile?.avatar_url ?? undefined} name={name} size={40} />
         </View>
       ) : (
-        <Avatar uri={profile?.avatar_url ?? undefined} name={name} size={36} />
+        <Avatar uri={profile?.avatar_url ?? undefined} name={name} size={40} />
       )}
     </Pressable>
   )

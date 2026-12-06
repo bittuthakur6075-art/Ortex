@@ -1,9 +1,11 @@
 import React from "react"
 import { Animated, PanResponder, StyleSheet, Text, View } from "react-native"
 
+import { FAVOURITES } from "@/features/contacts/directory"
 import { feedback } from "@/lib/feedback"
 import { useTheme } from "@/store/ThemeContext"
 import { font } from "@/theme/typography"
+import Icon from "@/ui/Icon"
 import { SPRING, useReducedMotion } from "@/ui/motion"
 
 /**
@@ -133,7 +135,11 @@ export default function ContactIndexBar({
           },
         ]}
       >
-        <Text style={[styles.bubbleText, { color: t.textOnPrimary }]}>{letters[shown] ?? ""}</Text>
+        {letters[shown] === FAVOURITES ? (
+          <Icon name="star" size={22} color={t.textOnPrimary} variant="Bold" />
+        ) : (
+          <Text style={[styles.bubbleText, { color: t.textOnPrimary }]}>{letters[shown] ?? ""}</Text>
+        )}
       </Animated.View>
 
       <View
@@ -156,15 +162,19 @@ export default function ContactIndexBar({
         <View style={{ marginTop: blockTop }}>
           {letters.map((letter, i) => (
             <View key={letter} style={[styles.cell, { height: letterH }]}>
-              <Text
-                style={[
-                  styles.letter,
-                  { color: i === active ? t.primary : t.textTertiary },
-                  i === active && styles.letterActive,
-                ]}
-              >
-                {letter}
-              </Text>
+              {letter === FAVOURITES ? (
+                <Icon name="star" size={12} color={i === active ? t.primary : t.textTertiary} variant="Bold" />
+              ) : (
+                <Text
+                  style={[
+                    styles.letter,
+                    { color: i === active ? t.primary : t.textTertiary },
+                    i === active && styles.letterActive,
+                  ]}
+                >
+                  {letter}
+                </Text>
+              )}
             </View>
           ))}
         </View>
