@@ -845,8 +845,8 @@ await scenario("Payments second pass (0066 a-j)", async () => {
   for (const t of ["payments", "invoices", "customers", "quotations"]) {
     like(`g: anon cannot select ${t}`, await err("anon", `select count(*) from ${t}`), /permission denied/)
   }
-  await run("anon", "insert into enquiries (doc) values ($1)", [J({ status: "new", message: "hi", customer: { name: "Anon QA", email: "anon-qa@test.local", phone: "9876500011" } })])
-  eq("g: the website's anon enquiry still saves and makes its customer", await val(null, "select count(*)::int from customers where doc ->> 'email' = 'anon-qa@test.local'"), 1)
+  await run("anon", "insert into enquiries (doc) values ($1)", [J({ status: "new", message: "hi", customer: { name: "Anon QA", email: "anon-qa@qacorp.in", phone: "9876500011" } })])
+  eq("g: the website's anon enquiry still saves and makes its customer", await val(null, "select count(*)::int from customers where doc ->> 'email' = 'anon-qa@qacorp.in'"), 1)
 
   // h. helpers
   like("h: anon cannot call safe_num", await err("anon", "select safe_num('1')"), /permission denied/)
