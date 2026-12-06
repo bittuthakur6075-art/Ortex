@@ -11,7 +11,7 @@ import { useProfile } from "../hooks/useProfile"
 import { repo } from "../data/store/repository"
 import { ENQUIRY_STATUS, PRODUCT_CATEGORIES, newEnquiry } from "../data/domain/schema"
 import { isAdmin } from "../lib/roles"
-import { formatDateTime } from "../lib/format"
+import { formatDateTime, formatReceived } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { cn } from "../lib/cn"
 import { LEAD_GROUPS, dueLabel, rupees } from "../lib/salesWork"
@@ -576,6 +576,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
   const status = ENQUIRY_STATUS.find((s) => s.id === (e.status || "new"))
   const received = new Date(e.createdAt || e.submittedAt || now)
   const days = Math.floor((now - received) / 86400000)
+  const when = formatReceived(e.createdAt || e.submittedAt)
   return (
     <tr id={`lead-${l.id}`} className="v2-row" data-selected={checked} aria-current={active || undefined} onClick={onOpen}>
       <td className="relative" style={{ paddingLeft: 16 }} onClick={(ev) => ev.stopPropagation()}>
@@ -654,7 +655,8 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         )}
       </td>
       <td className="whitespace-nowrap text-muted-foreground">
-        <span title={received.toLocaleString("en-IN")}>{days < 1 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? `${days}d ago` : received.toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(received.getFullYear() !== new Date(now).getFullYear() && { year: "2-digit" }) })}</span>
+        <div className="font-medium text-foreground tabular" title={received.toLocaleString("en-IN")}>{when.date}</div>
+        <div className="mt-px text-xs text-muted-foreground tabular">{[when.time, days < 1 ? "today" : days === 1 ? "yesterday" : days < 7 ? `${days}d ago` : ""].filter(Boolean).join(" · ")}</div>
       </td>
       <td style={{ paddingRight: 16 }} onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-end gap-1">

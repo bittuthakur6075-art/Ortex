@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
+import { formatReceived } from "../lib/format"
 import {
   Inbox, ArrowLeft, PhoneOutgoing, MessageCircle, Mail, FileText, MoreHorizontal, Clock, UserCheck, Trash2, ImageIcon, ShieldCheck, Mic, Globe, ArrowRight, Calendar, Pencil, CheckCircle2, AlertTriangle,
 } from "../components/ui/Icons"
@@ -30,8 +31,7 @@ import { friendlyError } from "../lib/friendlyError"
 
 const TRACK = ["new", "contacted", "qualified", "quoted", "won"]
 const dayMonth = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-const stamp = (ts) =>
-  new Date(ts).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/am|pm/i, (m) => m.toLowerCase())
+const stamp = (ts) => formatReceived(ts).full
 
 // One lead on its own page (Figma "V2 · Lead detail"): the header says who and
 // where it stands, the next action is said once with the buttons to do it, the

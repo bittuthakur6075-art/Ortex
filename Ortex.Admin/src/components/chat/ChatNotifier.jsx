@@ -31,7 +31,7 @@ export default function ChatNotifier() {
     if (!conv) { await reloadInbox(); conv = getInbox().find((c) => c.id === m.conversation_id) }
     if (!conv || conv.muted) return
 
-    const sender = m.kind === "bot" ? { name: "Alisha" } : conv.members?.find((x) => x.id === m.sender_id) || { name: m.meta?.sender_name }
+    const sender = m.kind === "bot" ? { name: "Orty" } : conv.members?.find((x) => x.id === m.sender_id) || { name: m.meta?.sender_name }
     const title = conv.kind === "group" || conv.kind === "team" ? `${firstName(sender?.name)} in ${conversationTitle(conv, me)}` : conversationTitle(conv, me)
     const body = m.body ? oneLine(m.body).slice(0, 140) : m.attachment ? "Sent a file" : ""
     const go = () => navigate(`/chat?c=${m.conversation_id}`)

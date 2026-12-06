@@ -39,12 +39,12 @@ export const HELP = [
     steps: ["Open Users and press Add user: set their email, a starting password and their role. They can be emailed their sign-in details.", "A role decides their pages; extra pages can be ticked for one person.", "Deactivating a user signs them out everywhere."] },
   { id: "chat", module: "chat", path: "/chat", title: "Use Team chat",
     steps: ["Open Team chat in the sidebar. Press the pencil to message a colleague or make a group.", "Enter sends, Shift and Enter adds a new line. Attach photos and files with the paperclip.", "Two blue ticks mean everyone in the chat has read it. Point at a message (on a phone the buttons are always shown) to reply to it; your own can also be edited for 15 minutes or deleted for everyone.", "Chats are private to their members; admins cannot read them."] },
-  { id: "teams", module: "chat", path: "/chat", title: "Team channels and Alisha's updates",
+  { id: "teams", module: "chat", path: "/chat", title: "Team channels and Orty's updates",
     steps: ["Every team has a channel in Team chat (Sales team, Accounts team, Staff, Management, Everyone). You are added to your team automatically; admins are in all of them.", "Alisha posts each team's daily update in the morning and the attendance status after check-in time and again in the evening.", "To reach another team, ask Alisha: tell accounts that INV-12 is paid. She shows it to you first and sends it when you press Send. Only admins can post to Everyone."] },
-  { id: "ask-anu", module: "chat", path: "/chat", title: "What you can ask Alisha",
-    steps: ["Alisha reads the database directly, so her answers are always current: what needs my attention today, who is not in today, daily update for sales, quotations for Sharma, new leads this week, customer 9876543210, price of satin lanyard, sales this month, what's new.", "She only reads. To change something, open the record from the card under her answer."] },
+  { id: "ask-anu", module: "chat", path: "/chat", title: "What you can ask Orty",
+    steps: ["Orty reads the database directly, so her answers are always current: what needs my attention today, who is not in today, daily update for sales, quotations for Sharma, new leads this week, customer 9876543210, price of satin lanyard, sales this month, what's new.", "She only reads. To change something, open the record from the card under her answer."] },
   { id: "search", module: "dashboard", path: "/", title: "Find anything fast",
-    steps: ["Press Ctrl K (Cmd K on a Mac) anywhere for search across customers, enquiries, calls, quotations, invoices and products.", "Press Ctrl J to talk to Alisha by voice."] },
+    steps: ["Press Ctrl K (Cmd K on a Mac) anywhere for search across customers, enquiries, calls, quotations, invoices and products.", "Press Ctrl J to talk to Orty by voice."] },
 ]
 
 export function helpFor(topic, profile) {

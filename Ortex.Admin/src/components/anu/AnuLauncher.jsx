@@ -18,8 +18,8 @@ export function AnuHeaderButton() {
       type="button"
       onClick={toggle}
       aria-pressed={open}
-      aria-label="Ask Alisha (Ctrl J)"
-      title="Ask Alisha (Ctrl J)"
+      aria-label="Ask Orty (Ctrl J)"
+      title="Ask Orty (Ctrl J)"
       className={cn(
         "squircle mr-1 flex h-10 items-center gap-2 rounded-btn-md pl-1.5 pr-1.5 text-sm font-semibold transition-colors sm:pr-3",
         open ? "bg-primary/10 text-primary" : "text-foreground hover:bg-accent",
@@ -29,7 +29,7 @@ export function AnuHeaderButton() {
         <AnuFace size={28} ring={false} />
         {live && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-success ring-2 ring-card" />}
       </span>
-      <span className="hidden sm:inline">Ask Alisha</span>
+      <span className="hidden sm:inline">Ask Orty</span>
       <Kbd className="hidden xl:inline-flex">Ctrl J</Kbd>
     </button>
   )
@@ -51,12 +51,12 @@ export function AnuMiniCall() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex items-center gap-2 rounded-full pr-2 text-left transition-colors hover:bg-accent"
-        aria-label="Open Alisha"
+        aria-label="Open Orty"
       >
         <AnuFace size={30} mood={mood} readLevel={session.readLevel} />
         <span className="leading-tight">
           <span className="block text-[13px] font-semibold text-foreground">{statusText(session)}</span>
-          <span className="tabular block text-xs text-muted-foreground">Alisha · {clock(session.seconds)}</span>
+          <span className="tabular block text-xs text-muted-foreground">Orty · {clock(session.seconds)}</span>
         </span>
       </button>
       <button

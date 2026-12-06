@@ -396,7 +396,7 @@ async function chatMessage(db: any, sa: SA, id: string) {
   if (!recipients.length) return { skipped: "nobody to tell" }
 
   // deno-lint-ignore no-explicit-any
-  const senderName = m.kind === "bot" ? "Alisha" : clean((byId.get(m.sender_id) as any)?.name) || clean(m.meta?.sender_name) || "Someone"
+  const senderName = m.kind === "bot" ? "Orty" : clean((byId.get(m.sender_id) as any)?.name) || clean(m.meta?.sender_name) || "Someone"
   const first = senderName.split(/\s+/)[0]
   const title = conv.kind === "direct" ? senderName : `${first} in ${clean(conv.title) || "a group"}`
   const text = clean(m.body).replace(/\s+/g, " ")

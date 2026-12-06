@@ -30,7 +30,7 @@ export default function AutomationsDrawer({ open, onClose, superAdmin }) {
       supabase.from("anu_bot_settings").select("doc").maybeSingle(),
       supabase.from("anu_bot_runs").select("*").order("ran_at", { ascending: false }).limit(40),
     ])
-    if (s.error) return setError(/does not exist|schema cache/i.test(s.error.message) ? "Alisha's automations need database migration 0046." : s.error.message)
+    if (s.error) return setError(/does not exist|schema cache/i.test(s.error.message) ? "Orty's automations need database migration 0046." : s.error.message)
     setDoc(s.data?.doc || {})
     setRuns(r.data || [])
   }
@@ -65,7 +65,7 @@ export default function AutomationsDrawer({ open, onClose, superAdmin }) {
     <Drawer
       open={open}
       onClose={onClose}
-      title="Alisha's automations"
+      title="Orty's automations"
       subtitle="Posted to team channels by the database on a schedule. No AI involved."
       width="max-w-xl"
       footer={superAdmin && doc ? <Button onClick={save} disabled={saving} className="w-full">{saving ? "Saving…" : "Save schedule"}</Button> : null}

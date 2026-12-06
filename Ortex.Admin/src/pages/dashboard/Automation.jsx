@@ -25,7 +25,7 @@ export default function Automation({ access, data, settings, bot }) {
       <header className="flex items-center justify-between gap-3 px-1">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-[22px] tracking-[-0.01em] text-foreground">Automation health</h2>
-          <p className="mt-1 text-[13px] leading-4 text-subtle-foreground">Alisha, the Call agent and the team bot. Failures also land in Needs you.</p>
+          <p className="mt-1 text-[13px] leading-4 text-subtle-foreground">Alisha (website voice), the Call agent and Orty, the team bot. Failures also land in Needs you.</p>
         </div>
         {failing > 0 && <Pill tone="rose" className="text-xs">{failing} need{failing === 1 ? "s" : ""} attention</Pill>}
       </header>
@@ -123,7 +123,7 @@ function BotCard({ runs }) {
     <Shell
       icon={Sparkles}
       tone="emerald"
-      title="Alisha team bot"
+      title="Orty team bot"
       subtitle="Daily posts in Team chat"
       to="/chat"
       status={<Pill tone={failed ? "rose" : "emerald"}>{failed ? `${failed} failed` : "On"}</Pill>}

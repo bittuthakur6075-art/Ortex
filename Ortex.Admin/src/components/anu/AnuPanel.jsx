@@ -93,7 +93,7 @@ export default function AnuPanel() {
         "no-print fixed inset-y-0 right-0 z-30 flex w-full flex-col border-l border-border bg-card animate-drawer-in",
         PANEL_W,
       )}
-      aria-label="Alisha, voice assistant"
+      aria-label="Orty, voice assistant"
     >
       {/* Head: aligned with the console's 56px top bar */}
       <div className="flex h-14 flex-none items-center gap-3 border-b border-border px-5">
@@ -107,7 +107,7 @@ export default function AnuPanel() {
           />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold leading-tight text-foreground">Alisha</p>
+          <p className="text-sm font-semibold leading-tight text-foreground">Orty</p>
           <p className="truncate text-xs text-muted-foreground" aria-live="polite">
             {statusText(session)}
             {(session.status === "live" || session.status === "ended") && session.seconds > 0 && (
@@ -202,7 +202,7 @@ function Welcome({ first }) {
           </Section>
         )}
 
-        <Section title="Ask Alisha">
+        <Section title="Ask Orty">
           <div className="grid grid-cols-2 gap-2">
             {ASK.map((q) => (
               <button
@@ -219,7 +219,7 @@ function Welcome({ first }) {
         </Section>
 
         <p className="px-6 pb-6 pt-1 text-center text-xs text-subtle-foreground">
-          Alisha reads only what your access allows, and asks before changing anything.
+          Orty reads only what your access allows, and asks before changing anything.
         </p>
       </div>
 
@@ -289,7 +289,7 @@ function Conversation({ first }) {
             {statusText(session)}
           </p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {session.status === "connecting" && "Mic aur Alisha ko jod rahe hain"}
+            {session.status === "connecting" && "Mic aur Orty ko jod rahe hain"}
             {session.status === "live" && (session.muted ? "Mic off hai. Type karke poochiye." : "Boliye, ya neeche type kijiye")}
             {session.status === "ended" && `${clock(session.seconds)} ki baat-cheet`}
             {session.status === "error" && "Neeche dekhiye"}
@@ -302,7 +302,7 @@ function Conversation({ first }) {
           {session.partial.anu && <AnuLine text={session.partial.anu} partial />}
           {session.thinking && !session.partial.anu && session.status === "live" && <Thinking />}
           {session.status === "live" && !session.turns.length && !session.partial.anu && !session.thinking && (
-            <p className="text-center text-[13px] text-subtle-foreground">Alisha {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
+            <p className="text-center text-[13px] text-subtle-foreground">Orty {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
           )}
         </div>
       </div>
@@ -448,7 +448,7 @@ function PendingAction() {
           <AlertTriangle className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-foreground">Alisha wants to: {p.title}</p>
+          <p className="text-[13px] font-semibold text-foreground">Orty wants to: {p.title}</p>
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.detail}</p>
         </div>
       </div>
@@ -519,7 +519,7 @@ function Composer({ idle = false }) {
           onChange={(e) => setText(e.target.value)}
           placeholder={idle ? "Type a question, or tap the mic" : connecting ? "Connecting…" : "Type instead of speaking"}
           className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtle-foreground disabled:opacity-60"
-          aria-label="Message Alisha"
+          aria-label="Message Orty"
         />
         {text.trim() ? (
           <Button type="submit" icon size="sm" aria-label="Send">

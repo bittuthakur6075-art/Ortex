@@ -10,7 +10,7 @@ export const ANU_PHOTO = "/img/anu.jpg"
 const TEAM_ICON = { sales: TrendingUp, accounts: IndianRupee, staff: Package, management: ShieldCheck, everyone: Globe }
 
 /** Anu drawn as a message sender (her posts in team channels). */
-export const ANU_PERSON = { id: "anu", name: "Alisha", avatar_url: ANU_PHOTO }
+export const ANU_PERSON = { id: "anu", name: "Orty", avatar_url: ANU_PHOTO }
 
 // The round picture a conversation is known by: a colleague's photo (with a
 // live dot when they are online), a group's glyph, or Anu's portrait.
@@ -18,7 +18,7 @@ export function ConversationAvatar({ conv, meId, online, size = "h-11 w-11" }) {
   if (conv?.kind === "assistant") {
     return (
       <span className={cn("relative inline-block flex-none", size)}>
-        <img src={ANU_PHOTO} alt="Alisha" className="h-full w-full rounded-full bg-primary/10 object-cover" />
+        <img src={ANU_PHOTO} alt="Orty" className="h-full w-full rounded-full bg-primary/10 object-cover" />
         <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground ring-2 ring-card">AI</span>
       </span>
     )

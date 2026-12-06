@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
+import { formatReceived } from "../../lib/format"
 import { ArrowLeft, Download, Pencil, MessageCircle, Mail, Copy, CheckCircle2, AlertTriangle, Printer, Plus, Minus } from "../../components/ui/Icons"
 import DocumentSheet from "../../components/documents/DocumentSheet"
 import AiWriter from "../../components/ui/AiWriter"
@@ -13,7 +14,7 @@ import { Button } from "../../components/ui/Ui"
 import { downloadPdf, sendQuotation, startWhatsAppShare } from "./actions"
 import { useProfile } from "../../hooks/useProfile"
 
-const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+const dm = (ts) => formatReceived(ts).date
 const firstName = (n = "") => n.trim().split(/\s+/)[0] || ""
 
 // Message templates for the WhatsApp covering note. "First send" is the
@@ -239,7 +240,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
                 {log.map((l, i) => (
                   <li key={i} className="flex items-center gap-2">
                     {l.channel === "whatsapp" ? <MessageCircle className="h-3.5 w-3.5 text-success-text" /> : <Mail className="h-3.5 w-3.5" />}
-                    {l.channel === "whatsapp" ? "WhatsApp" : "Email"} · {new Date(l.at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+                    {l.channel === "whatsapp" ? "WhatsApp" : "Email"} · {formatReceived(l.at).full}
                   </li>
                 ))}
               </ul>

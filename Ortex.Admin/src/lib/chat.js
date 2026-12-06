@@ -22,7 +22,7 @@ export function peerOf(conv, meId) {
 
 export function conversationTitle(conv, meId) {
   if (!conv) return ""
-  if (conv.kind === "assistant") return "Alisha"
+  if (conv.kind === "assistant") return "Orty"
   if (conv.kind === "group" || conv.kind === "team") return conv.title || "Group"
   return peerOf(conv, meId)?.name || "Former colleague"
 }
@@ -49,7 +49,7 @@ export function previewText(conv, meId) {
       ? isImage(last.attachment) ? "Photo" : `File: ${last.attachment.name || "attachment"}`
       : ""
   if (last.kind === "system") return content
-  if (last.kind === "assistant" || last.kind === "bot") return `Alisha: ${content}`
+  if (last.kind === "assistant" || last.kind === "bot") return `Orty: ${content}`
   if (last.sender_id === meId) return `You: ${content}`
   if (isMultiPerson(conv)) {
     const who = (conv.members || []).find((m) => m.id === last.sender_id)

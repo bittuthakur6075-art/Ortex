@@ -67,7 +67,7 @@ export default function GroupInfoDrawer({ open, onClose, conv, meId, presence, o
         <p className="mt-1 text-[13px] text-muted-foreground">{isTeam ? "Team" : "Group"} · {conv.members.length} {conv.members.length === 1 ? "member" : "members"}</p>
         {isTeam && (
           <p className="mt-2 max-w-xs text-xs text-muted-foreground">
-            Members follow each person's role, so this list updates itself. Admins are in every team. Alisha posts the daily update and attendance here.
+            Members follow each person's role, so this list updates itself. Admins are in every team. Orty posts the daily update and attendance here.
           </p>
         )}
       </div>

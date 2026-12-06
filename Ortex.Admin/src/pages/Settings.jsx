@@ -1088,7 +1088,7 @@ function IntegrationsSection({ settings }) {
           icon={Sparkles}
           tone="violet"
           title="AI assistant"
-          description="Gemini writes copy and powers Alisha. Product photo edits run on Cloudflare."
+          description="Gemini writes copy and powers Orty and Alisha. Product photo edits run on Cloudflare."
           status={aiStatus}
           facts={[
             ["Calls this month", usageError ? "Not readable" : nf(ai.month)],

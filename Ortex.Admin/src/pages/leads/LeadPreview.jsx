@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from "react"
 import { createPortal } from "react-dom"
+import { formatReceived } from "../../lib/format"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { ArrowDownLeft as Chevron, PhoneOutgoing, MessageCircle, Mail, FileText, Send, Clock, CheckCircle2, ImageIcon, ShieldCheck, Maximize, FileSpreadsheet } from "../../components/ui/Icons"
@@ -75,7 +76,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
             <ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}
           </span>
           <span className="min-w-0 truncate text-xs text-muted-foreground">
-            {[e.reference, stamp.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).toLowerCase().replace(/^(\d+ )(\w)/, (m, d, a) => d + a.toUpperCase())].filter(Boolean).join(" · ")}
+            {[e.reference, formatReceived(stamp).full].filter(Boolean).join(" · ")}
           </span>
           <span className="ml-auto flex flex-none items-center gap-0.5 text-muted-foreground" title={position}>
             <button type="button" onClick={() => onMove(-1)} aria-label="Previous lead (K)" className="grid h-7 w-5 place-items-center hover:text-foreground">

@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox } from "../../components/ui/Icons"
 import { QUOTATION_STATUS, LOST_REASONS } from "../../data/domain/schema"
-import { formatDate } from "../../lib/format"
+import { formatDate, formatReceived } from "../../lib/format"
 import { downloadListWorkbook } from "../../lib/excelExport"
 import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
@@ -58,7 +58,8 @@ const compact = (v) => {
   if (n >= 1e3) return `₹${+(n / 1e3).toFixed(1)}K`
   return `₹${Math.round(n)}`
 }
-const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+const dm = (ts) => formatReceived(ts).date
+const dmt = (ts) => formatReceived(ts).full
 const monthKey = (t) => `${new Date(t).getFullYear()}-${new Date(t).getMonth()}`
 
 // Quotations (Figma "V2 · Quotations · List"): grouped by what each one needs
@@ -445,10 +446,10 @@ function statusLine(r) {
       return "Not sent yet"
     case "sent": {
       const sends = (q.sendLog || []).length
-      return q.sentAt ? `Sent ${dm(q.sentAt)}${sends > 1 ? ` · ${sends}×` : ""}` : `Issued ${dm(q.issueDate)}`
+      return q.sentAt ? `Sent ${dmt(q.sentAt)}${sends > 1 ? ` · ${sends}×` : ""}` : `Issued ${dm(q.issueDate)}`
     }
     case "accepted":
-      return q.statusAt?.accepted ? `Accepted ${dm(q.statusAt.accepted)}` : "Accepted"
+      return q.statusAt?.accepted ? `Accepted ${dmt(q.statusAt.accepted)}` : "Accepted"
     case "invoiced":
       return r.inv?.number || "Invoiced"
     case "rejected":

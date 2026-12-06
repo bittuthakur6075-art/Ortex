@@ -64,6 +64,16 @@ export function relativeTime(ts) {
   return formatDate(ts)
 }
 
+// When a lead came in, written out: "5 Dec 2026, 3:42 pm". A blank or bad
+// value reads "-".
+export function formatReceived(ts) {
+  const d = new Date(ts)
+  if (!ts || Number.isNaN(d.getTime())) return { date: "-", time: "", full: "-" }
+  const date = d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+  const time = d.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/am|pm/i, (m) => m.toLowerCase())
+  return { date, time, full: `${date}, ${time}` }
+}
+
 // Days from now until `ts` (negative = overdue).
 export function daysUntil(ts) {
   const d = new Date(ts)
