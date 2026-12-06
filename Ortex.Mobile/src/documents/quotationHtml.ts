@@ -247,8 +247,6 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-party { font-size: 9pt; line-height: 1.5; }
   .doc-party-label, .doc-party-name { font-weight: 600; }
   /* The issuing company's name is the largest thing in its block (the buyer's stays body size). */
-  .doc-foot-name { margin-top: auto; padding-top: 14pt; padding-bottom: 8pt; text-align: center; font-size: 15pt; font-weight: 600; line-height: 1.4; }
-  .doc-foot-name + .doc-foot { margin-top: 0; }
   .doc-party:first-child > .doc-party-name { font-size: 12pt; line-height: 1.3; margin-bottom: 2pt; }
   .doc-sheet .doc-words { margin: 6pt 0; padding: 5pt 10pt; background: #F4F6FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .doc-words b { font-weight: 600; }
@@ -391,7 +389,6 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
       </div>
     </div>
 
-    ${c.name ? `<div class="doc-foot-name">${esc(c.name)}</div>` : ""}
     <div class="doc-foot">
       <span>${esc(settings.documents?.quotationFooter || "")}</span>
       <span>Page 1 of 1</span>

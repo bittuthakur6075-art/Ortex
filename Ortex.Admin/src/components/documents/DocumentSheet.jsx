@@ -267,8 +267,6 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
         </div>
       </div>
 
-      {/* The issuing company's name sits above the rule, the footer line below it. */}
-      {c.name && <div className="doc-foot-name">{c.name}</div>}
       <div className="doc-foot">
         <span>{(isInvoice ? docs.invoiceFooter : docs.quotationFooter) || ""}</span>
         <span>Page 1 of 1</span>

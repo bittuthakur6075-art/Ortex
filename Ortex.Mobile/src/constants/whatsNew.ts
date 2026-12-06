@@ -29,6 +29,30 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.12.1",
+    version: "1.12.1",
+    date: "2026-12-06",
+    title: "Proforma invoice",
+    summary: "The quotation PDF is now a Proforma Invoice, with a signature block.",
+    items: [
+      {
+        kind: "improved",
+        title: "Proforma Invoice PDF",
+        detail: "The quotation prints as a Proforma Invoice with a centred title, payment terms under the details, a highlighted amount in words, an authorised signature block and the company name in the footer.",
+      },
+      {
+        kind: "improved",
+        title: "GST rates",
+        detail: "New items offer 0, 5, 18 and 40 percent GST. Older 12 and 28 percent items still open with a warning.",
+      },
+      {
+        kind: "fixed",
+        title: "Fake names are refused",
+        detail: "A customer name such as xxxx or test is no longer accepted on a quotation.",
+      },
+    ],
+  },
+  {
     id: "1.12.0",
     version: "1.12.0",
     date: "2026-12-06",

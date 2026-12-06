@@ -665,8 +665,6 @@ input[type="search"]::-webkit-search-decoration {
 .doc-party { font-size: 9pt; color: var(--ink); line-height: 1.5; }
 .doc-party-label, .doc-party-name { font-weight: 600; }
 /* The issuing company's name is the largest thing in its block (the buyer's stays body size). */
-.doc-foot-name { margin-top: auto; padding-top: 14pt; padding-bottom: 8pt; text-align: center; font-size: 15pt; font-weight: 600; line-height: 1.4; color: var(--ink); }
-.doc-foot-name + .doc-foot { margin-top: 0; }
 .doc-party:first-child > .doc-party-name { font-size: 12pt; line-height: 1.3; margin-bottom: 2pt; }
 .doc-sheet .doc-words { margin: 6pt 0; padding: 5pt 10pt; background: #F4F6FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .doc-words b { font-weight: 600; }
@@ -727,8 +725,7 @@ input[type="search"]::-webkit-search-decoration {
 @media (max-width: 860px) {
   .doc-scroll { padding: 0; }
   .doc-sheet { width: 100%; min-height: 0; margin: 0; box-shadow: none; }
-  .doc-foot, .doc-foot-name { margin-top: 48px; }
-  .doc-foot-name + .doc-foot { margin-top: 0; }
+  .doc-foot { margin-top: 48px; }
 }
 @media (max-width: 640px) {
   .doc-sheet { padding: 18pt; }
