@@ -62,7 +62,7 @@ import {
   Icon,
   IconButton,
   ImageViewer,
-  Spinner,
+  Skeleton,
   SquircleBackground,
   useToast,
   type IconName,
@@ -403,9 +403,7 @@ export default function ChatThreadScreen({ navigation, route }: StackScreenProps
         style={[styles.flex, { paddingBottom: keyboard.lift }]}
       >
         {thread.loading ? (
-          <View style={styles.center}>
-            <Spinner label="Loading messages" />
-          </View>
+          <ThreadSkeleton />
         ) : empty && thread.error ? (
           <View style={styles.flex}>
             <EmptyState
@@ -1184,4 +1182,43 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 8,
   },
+})
+
+// Bubble-shaped placeholders while the thread loads: theirs on the left, ours
+// on the right, newest at the bottom, the same rhythm as the loaded list.
+const SKELETON_BUBBLES: { mine: boolean; width: number; height: number }[] = [
+  { mine: false, width: 220, height: 44 },
+  { mine: false, width: 160, height: 44 },
+  { mine: true, width: 200, height: 44 },
+  { mine: false, width: 250, height: 64 },
+  { mine: true, width: 140, height: 44 },
+  { mine: true, width: 230, height: 64 },
+]
+
+function ThreadSkeleton() {
+  return (
+    <View style={skeletonStyles.list} accessibilityLabel="Loading messages">
+      {SKELETON_BUBBLES.map((b, i) => (
+        <Skeleton
+          key={i}
+          width={b.width}
+          height={b.height}
+          radius={18}
+          style={b.mine ? skeletonStyles.mine : skeletonStyles.theirs}
+        />
+      ))}
+    </View>
+  )
+}
+
+const skeletonStyles = StyleSheet.create({
+  list: {
+    flex: 1,
+    justifyContent: "flex-end",
+    paddingHorizontal: gutter,
+    paddingBottom: spacing.lg,
+    gap: spacing.sm,
+  },
+  mine: { alignSelf: "flex-end" },
+  theirs: { alignSelf: "flex-start" },
 })

@@ -1,7 +1,7 @@
 import { Image } from "expo-image"
 import React from "react"
-import { Dimensions, StyleSheet, Text } from "react-native"
-import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
+import { StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { type Category, type Product, type Row } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
@@ -10,21 +10,21 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, radius, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
+import HeroDetail, { FactGrid, HeroChip, HeroChips, HeroName } from "@/ui/HeroDetail"
 import {
-  AppScreen,
   Button,
   DetailSkeleton,
   Icon,
-  IconButton,
-  ImageViewer,
   ListRow,
   Panel,
   PanelBand,
   RecordActivityPanel,
-  RowSeparator,
+  RowRule,
   Section,
   FactRow,
+  useToast,
 } from "@/ui"
+import { copy } from "@/lib/contact"
 
 /**
  * One category — the shelf, not the thing on it.
@@ -45,7 +45,7 @@ export default function CategoryDetailScreen({ route, navigation }: StackScreenP
   const t = useTheme()
   const { items, loading } = useCollection<Category & Row>("categories")
   const products = useCollection<Product & Row>("products")
-  const [viewer, setViewer] = React.useState(false)
+  const toast = useToast()
 
   const category = items.find((c) => c.id === route.params.id)
 
@@ -77,185 +77,157 @@ export default function CategoryDetailScreen({ route, navigation }: StackScreenP
 
   const name = category.displayName || category.name || "Unnamed category"
   const hidden = category.active === false
-  const width = Dimensions.get("window").width
-  // Wider than the product page's 4:3: a category image is a banner across the
-  // top of a web page, not a photograph of an object.
-  const heroHeight = Math.round(width * 0.5)
 
   const intro = (category.intro || "").trim()
   const description = (category.description || "").trim()
 
   return (
-    <View style={[styles.root, { backgroundColor: t.background }]}>
-      <AppScreen
-        title={name}
-        back
-        onBack={() => navigation.goBack()}
-        headerRight={
-          <IconButton
-            name="edit"
-            onPress={() => {
-              feedback.tap()
-              navigation.navigate("CategoryEditor", { id: category.id })
-            }}
-            accessibilityLabel="Edit category"
+    // Same page as a product: the banner on top (wider, 2:1, because it is a
+    // banner across a web page), a glass bar with Back and the upright menu,
+    // then the name, chips and a flat fact grid.
+    <HeroDetail
+      name={name}
+      images={category.image ? [category.image] : []}
+      heroRatio={0.5}
+      emptyIcon="catalogue"
+      emptyLabel="No image yet"
+      onBack={() => navigation.goBack()}
+      menu={[
+        {
+          key: "edit",
+          label: "Edit category",
+          icon: "edit",
+          onPress: () => navigation.navigate("CategoryEditor", { id: category.id }),
+        },
+        {
+          key: "add",
+          label: "Add a product here",
+          icon: "add",
+          onPress: () => navigation.navigate("ProductEditor", { presetCategory: category.name }),
+        },
+      ]}
+    >
+      <PanelBand />
+      <Panel padded style={styles.headPanel}>
+        <HeroName>{name}</HeroName>
+        <HeroChips>
+          <HeroChip
+            icon="product"
+            label={`${onShelf.length} ${onShelf.length === 1 ? "product" : "products"}`}
           />
-        }
-      >
-        <View style={[styles.hero, { height: heroHeight, backgroundColor: t.surfaceInset }]}>
-          {category.image ? (
-            // A category banner is cropped to this strip, so the only way to
-            // check what was actually uploaded is to open it uncropped.
-            <Pressable
-              accessibilityRole="imagebutton"
-              accessibilityLabel="View image full screen"
-              onPress={() => {
-                feedback.tap()
-                setViewer(true)
-              }}
-            >
-              <Image
-                accessible={false}
-                source={{ uri: category.image }}
-                style={{ width, height: heroHeight }}
-                contentFit="cover"
-                transition={140}
-              />
-            </Pressable>
-          ) : (
-            <View style={styles.heroEmpty}>
-              <Icon name="catalogue" size={40} color={t.textFaint} variant="Bulk" />
-              <Text style={[textVariants.caption, { color: t.textTertiary }]}>No image yet</Text>
-            </View>
-          )}
-        </View>
-        <PanelBand />
+          {/* Off the website is worth saying at the top: the shelf still
+              exists for quoting, it is just not public. */}
+          <HeroChip
+            icon={hidden ? "hidden" : "tick"}
+            tone={hidden ? "warning" : "success"}
+            label={hidden ? "Hidden from website" : "On the website"}
+          />
+        </HeroChips>
+        {/* The tax defaults every product filed here inherits: a wrong HSN here
+            is a wrong HSN on every quotation that follows. */}
+        <FactGrid
+          facts={[
+            ...(category.hsn ? [{ label: "HSN", value: category.hsn, copyable: true }] : []),
+            { label: "GST", value: `${category.gstRate ?? 0}%` },
+            { label: "Website order", value: String(category.sortOrder ?? 0) },
+          ]}
+          onCopy={(f) => {
+            void copy(f.value)
+            feedback.tap()
+            toast.show({ message: `${f.label} copied`, tone: "success" })
+          }}
+        />
+      </Panel>
 
-        <Panel padded style={styles.headPanel}>
-          <View style={styles.chipLine}>
-            <View style={[styles.chip, { backgroundColor: t.iconWell }]}>
-              <Icon name="product" size={13} color={t.primary} variant="Bulk" />
-              <Text style={[styles.chipText, { color: t.primary }]}>
-                {onShelf.length} {onShelf.length === 1 ? "product" : "products"}
-              </Text>
-            </View>
-            {/* Off the website is worth saying at the top: the shelf still
-                exists for quoting, it is just not public. */}
-            <View style={[styles.chip, { backgroundColor: hidden ? t.warningBg : t.successBg }]}>
-              <Icon
-                name={hidden ? "hidden" : "tick"}
-                size={13}
-                color={hidden ? t.warningText : t.successText}
-                variant="Bulk"
-              />
-              <Text style={[styles.chipText, { color: hidden ? t.warningText : t.successText }]}>
-                {hidden ? "Hidden from website" : "On the website"}
-              </Text>
-            </View>
-          </View>
-
-          {!!description && (
-            <Text style={[textVariants.body, { color: t.textSecondary, marginTop: spacing.md }]}>
-              {description}
-            </Text>
-          )}
+      {!!description && (
+        <Panel title="About This Category" padded>
+          <Text style={[textVariants.body, { color: t.textSecondary }]}>{description}</Text>
         </Panel>
+      )}
 
-        {/* The tax defaults, stated as facts rather than buried in a form: every
-            product filed here inherits them, so a wrong HSN here is a wrong HSN
-            on every quotation that follows. */}
-        <Section title="Quoting Defaults">
-          <FactRow icon="gst" label="HSN code" value={category.hsn || null} />
-          <FactRow icon="percent" label="GST rate" value={`${category.gstRate ?? 0}%`} />
-          <FactRow icon="sort" label="Website order" value={String(category.sortOrder ?? 0)} />
-        </Section>
-
-        {onShelf.length > 0 ? (
-          <Panel title="On This Shelf">
-            <RowSeparator />
-            {onShelf.map((p, i) => (
-              <View key={p.id}>
-                <ListRow
-                  leading={
-                    <View style={[styles.thumb, { backgroundColor: t.surfaceInset }]}>
-                      {p.images?.[0] ? (
-                        <Image
-                          accessible={false}
-                          source={{ uri: p.images[0] }}
-                          style={styles.thumbImage}
-                          contentFit="cover"
-                          transition={120}
-                        />
-                      ) : (
-                        <Icon name="product" size={22} color={t.textTertiary} variant="Bulk" />
-                      )}
-                    </View>
-                  }
-                  titleLines={1}
-                  title={p.name || "Untitled product"}
-                  subtitle={p.moq ? `MOQ ${p.moq} ${p.unit || "pcs"}` : undefined}
-                  onPress={() => {
-                    feedback.tap()
-                    navigation.navigate("ProductDetail", { id: p.id })
-                  }}
-                />
-                {i < onShelf.length - 1 && <RowSeparator />}
-              </View>
-            ))}
-            {/* No closing separator: Panel draws its own 2dp band underneath,
-                and two of them stack into a 4dp rule. */}
-          </Panel>
-        ) : (
-          <Panel title="On This Shelf" padded>
-            <Text style={[textVariants.body, { color: t.textSecondary }]}>
-              Nothing is filed here yet. A product picks up this category's HSN and GST the moment it is filed
-              on the shelf.
-            </Text>
-            <View style={{ marginTop: spacing.md }}>
-              <Button
-                label="Add a product here"
-                variant="secondary"
+      {onShelf.length > 0 ? (
+        <Panel title="On This Shelf">
+          {onShelf.map((p, i) => (
+            <View key={p.id}>
+              <ListRow
+                leading={
+                  <View style={[styles.thumb, { backgroundColor: t.surfaceInset }]}>
+                    {p.images?.[0] ? (
+                      <Image
+                        accessible={false}
+                        source={{ uri: p.images[0] }}
+                        style={styles.thumbImage}
+                        contentFit="cover"
+                        transition={120}
+                      />
+                    ) : (
+                      <Icon name="product" size={22} color={t.textTertiary} variant="Bulk" />
+                    )}
+                  </View>
+                }
+                titleLines={1}
+                title={p.name || "Untitled product"}
+                subtitle={p.moq ? `MOQ ${p.moq} ${p.unit || "pcs"}` : undefined}
                 onPress={() => {
                   feedback.tap()
-                  navigation.navigate("ProductEditor", { presetCategory: category.name })
+                  navigation.navigate("ProductDetail", { id: p.id })
                 }}
               />
+              {i < onShelf.length - 1 && <RowRule />}
             </View>
-          </Panel>
-        )}
+          ))}
+          {/* No closing separator: Panel draws its own 2dp band underneath,
+                and two of them stack into a 4dp rule. */}
+        </Panel>
+      ) : (
+        <Panel title="On This Shelf" padded>
+          <Text style={[textVariants.body, { color: t.textSecondary }]}>
+            Nothing is filed here yet. A product picks up this category's HSN and GST the moment it is filed
+            on the shelf.
+          </Text>
+          <View style={{ marginTop: spacing.md }}>
+            <Button
+              label="Add a product here"
+              variant="secondary"
+              onPress={() => {
+                feedback.tap()
+                navigation.navigate("ProductEditor", { presetCategory: category.name })
+              }}
+            />
+          </View>
+        </Panel>
+      )}
 
-        {/* Website copy is the CONSOLE's to write (CLAUDE.md: the phone leaves
+      {/* Website copy is the CONSOLE's to write (CLAUDE.md: the phone leaves
             these alone), so it is shown here and nowhere editable — a rep should
             still be able to see what the site says about a range they are
             selling. Only what has actually been filled in is drawn. */}
-        {(!!category.slug || !!category.seoTitle || !!category.seoDescription) && (
-          <Section title="On the Website">
-            <FactRow icon="catalogue" label="URL slug" value={category.slug || null} />
-            <FactRow icon="catalogue" label="Heading" value={category.displayName || category.name || null} />
-            <FactRow icon="preview" label="SEO title" value={category.seoTitle || null} />
-            <FactRow icon="preview" label="SEO description" value={category.seoDescription || null} />
-          </Section>
-        )}
+      {(!!category.slug || !!category.seoTitle || !!category.seoDescription) && (
+        <Section title="On the Website">
+          <FactRow alignTop icon="catalogue" label="URL slug" value={category.slug || null} />
+          <FactRow
+            alignTop
+            icon="catalogue"
+            label="Heading"
+            value={category.displayName || category.name || null}
+          />
+          <FactRow alignTop icon="preview" label="SEO title" value={category.seoTitle || null} />
+          <FactRow alignTop icon="preview" label="SEO description" value={category.seoDescription || null} />
+        </Section>
+      )}
 
-        {/* A paragraph is not a fact row, so it gets its own panel rather than a
+      {/* A paragraph is not a fact row, so it gets its own panel rather than a
             hand-rolled label inside a run of `FactRow`s — that broke the
             grouped-row rhythm and put a second level of section label inside a
             section. */}
-        {!!intro && (
-          <Panel title="Intro" padded>
-            <Text style={[textVariants.body, { color: t.textSecondary }]}>{intro}</Text>
-          </Panel>
-        )}
+      {!!intro && (
+        <Panel title="Intro" padded>
+          <Text style={[textVariants.body, { color: t.textSecondary }]}>{intro}</Text>
+        </Panel>
+      )}
 
-        <RecordActivityPanel collection="categories" record={category} />
-      </AppScreen>
-
-      <ImageViewer
-        visible={viewer}
-        images={category.image ? [category.image] : []}
-        onClose={() => setViewer(false)}
-      />
-    </View>
+      <RecordActivityPanel collection="categories" record={category} />
+    </HeroDetail>
   )
 }
 
@@ -266,18 +238,6 @@ const styles = StyleSheet.create({
   // panel opens with a section title, wrong for a head-less one, whose first
   // row would otherwise sit flush against the band above it.
   headPanel: { paddingTop: gutter },
-  hero: { width: "100%", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  heroEmpty: { alignItems: "center", gap: spacing.xs },
-  chipLine: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  chipText: { ...textVariants.caption },
   thumb: {
     width: 56,
     height: 56,

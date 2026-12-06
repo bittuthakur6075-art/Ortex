@@ -38,7 +38,6 @@ import {
   Icon,
   IconButton,
   Panel,
-  RowSeparator,
   Dialog,
   SegmentedControl,
   Sheet,
@@ -46,6 +45,7 @@ import {
   Switch,
   TextField,
   useToast,
+  RowRule,
 } from "@/ui"
 import MainHeader from "@/ui/MainHeader"
 
@@ -306,7 +306,7 @@ export default function LeaveApplyScreen({ navigation, route }: StackScreenProps
               ].filter(Boolean)
               return (
                 <React.Fragment key={ty.code}>
-                  {i > 0 && <RowSeparator />}
+                  {i > 0 && <RowRule />}
                   <Pressable
                     onPress={() => {
                       feedback.select()

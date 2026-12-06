@@ -9,7 +9,7 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
-import { AppScreen, DataNotice, EmptyState, ListRow, Panel, RowSeparator, SkeletonPanel } from "@/ui"
+import { AppScreen, DataNotice, EmptyState, ListRow, Panel, SkeletonPanel, RowRule } from "@/ui"
 
 const per = (type: "monthly" | "daily") => (type === "daily" ? "a day" : "a month")
 
@@ -94,7 +94,7 @@ export default function PaySalaryScreen({ navigation }: StackScreenProps<"PaySal
                 const rt = payTermsOf(r)!
                 return (
                   <React.Fragment key={r.id}>
-                    {i > 0 && <RowSeparator />}
+                    {i > 0 && <RowRule />}
                     <ListRow
                       leadingIcon="calendar"
                       leadingTone={r.effective_from > thisMonth ? "emerald" : "slate"}

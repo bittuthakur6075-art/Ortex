@@ -38,9 +38,9 @@ import {
   ListRow,
   Panel,
   ProgressBar,
-  RowSeparator,
   Section,
   SectionRow,
+  RowRule,
 } from "@/ui"
 
 /**
@@ -161,7 +161,7 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
             <Panel key={g.fy} title={`Payslips FY ${g.fy}`} meta={`${g.slips.length}`}>
               {g.slips.map((s, i) => (
                 <React.Fragment key={s.id}>
-                  {i > 0 && <RowSeparator />}
+                  {i > 0 && <RowRule />}
                   <ListRow
                     leadingIcon="invoice"
                     leadingTone={s.id === latest?.id ? "primary" : "slate"}
@@ -218,7 +218,7 @@ export default function PayScreen({ navigation }: StackScreenProps<"Pay">) {
             <Panel title="Loans and Advances" meta={`${openLoans.length}`}>
               {openLoans.map((l, i) => (
                 <React.Fragment key={l.id}>
-                  {i > 0 && <RowSeparator />}
+                  {i > 0 && <RowRule />}
                   <View
                     style={styles.loan}
                     accessible

@@ -27,6 +27,7 @@ import {
   Switch,
   TextField,
   useToast,
+  SkeletonPanel,
 } from "@/ui"
 
 type Draft = ReturnType<typeof newWork>
@@ -53,7 +54,7 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
   const toast = useToast()
   const editingId = route.params?.id
 
-  const { items: works } = useCollection<Work & Row>("work")
+  const { items: works, loading } = useCollection<Work & Row>("work")
   const { items: categories } = useCollection<Category & Row>("categories")
 
   const [draft, setDraft] = React.useState<Draft>(() => newWork())
@@ -217,6 +218,15 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
     }
   }
 
+  if (editingId && !original && loading) {
+    return (
+      <AppScreen title="Edit work photo" back onBack={() => navigation.goBack()} inTabs={false}>
+        <SkeletonPanel block={240} lines={1} />
+        <SkeletonPanel lines={3} />
+      </AppScreen>
+    )
+  }
+
   return (
     <>
       <AppScreen
@@ -226,7 +236,7 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
         inTabs={false}
         contentStyle={styles.content}
       >
-        <Section title="Photo" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Photo" style={styles.section} bodyStyle={styles.form}>
           <Pressable
             onPress={() => void pickPhoto()}
             disabled={uploading}
@@ -274,7 +284,7 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
           {!!error && <Text style={[textVariants.caption, { color: t.dangerText }]}>{error}</Text>}
         </Section>
 
-        <Section title="What It Is" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="What It Is" style={styles.section} bodyStyle={styles.form}>
           <TextField
             label="Caption"
             value={draft.title}
@@ -321,7 +331,7 @@ export default function WorkEditorScreen({ route, navigation }: StackScreenProps
           />
         </Section>
 
-        <Section title="On the Website" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="On the Website" style={styles.section} bodyStyle={styles.form}>
           <View style={styles.switchRow}>
             <View style={styles.switchText}>
               <Text style={[styles.switchLabel, { color: t.text }]}>Show in the gallery</Text>

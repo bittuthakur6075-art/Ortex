@@ -27,6 +27,10 @@ import Panel from "@/ui/Panel"
 // get a human label. Anything unmapped is de-camelised, which is right often
 // enough not to enumerate every key in the schema.
 const FIELD_LABELS: Record<string, string> = {
+  alt: "Alt text",
+  active: "On the website",
+  image: "Photo",
+  sortOrder: "Website order",
   amount: "Amount",
   balance: "Balance",
   category: "Category",
@@ -78,6 +82,9 @@ const MONEY_KEYS = new Set([
   "subtotal",
 ])
 
+// Rates stored as bare numbers: "18 → 5" reads as a count, "18% → 5%" as a tax rate.
+const PERCENT_KEYS = new Set(["gstRate", "gst", "taxRate", "discountPct", "discountPercent"])
+
 function labelFor(key: string): string {
   if (FIELD_LABELS[key]) return FIELD_LABELS[key]
   const spaced = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ")
@@ -88,10 +95,18 @@ function labelFor(key: string): string {
 // read and summarise the rest by shape — "3 items" says more about a line-items
 // change than 400 characters of JSON, and the document itself is on the screen
 // this panel sits on.
+// Keys whose value is a file URL: the address says nothing, the fact that a photo changed does.
+const FILE_KEYS = new Set(["image", "logo", "photo", "imageUrl", "logoUrl"])
+
 function valueText(key: string, value: unknown): string {
   if (value === null || value === undefined || value === "") return "empty"
+  if (FILE_KEYS.has(key) && typeof value === "string") return "a photo"
   if (typeof value === "boolean") return value ? "yes" : "no"
-  if (typeof value === "number") return MONEY_KEYS.has(key) ? formatCurrency(value) : String(value)
+  if (typeof value === "number") {
+    if (MONEY_KEYS.has(key)) return formatCurrency(value)
+    return PERCENT_KEYS.has(key) ? `${value}%` : String(value)
+  }
+  if (PERCENT_KEYS.has(key) && typeof value === "string" && /^d+(.d+)?$/.test(value)) return `${value}%`
   if (Array.isArray(value)) return `${value.length} ${value.length === 1 ? "item" : "items"}`
   if (typeof value === "object") {
     const v = value as Record<string, unknown>
@@ -133,7 +148,58 @@ function visibleKeys(entry: HistoryEntry): string[] {
   )
 }
 
-function Entry({ entry, directory }: { entry: HistoryEntry; directory: StaffDirectory }) {
+/**
+ * One changed field. Short values stay on one line ("500 → 1,000"); a long one
+ * (a description) puts the old value, struck and dimmed, above the new one, so
+ * the two never run together into one paragraph.
+ */
+function Change({ field, from, to }: { field: string; from: string; to: string }) {
+  const t = useTheme()
+  const long = from.length + to.length > 36
+  return (
+    <View style={styles.change}>
+      <Text style={[textVariants.tileLabel, { color: t.textTertiary }]}>{labelFor(field).toUpperCase()}</Text>
+      {long ? (
+        <>
+          <Text numberOfLines={2} style={[textVariants.small, styles.strike, { color: t.textTertiary }]}>
+            {from}
+          </Text>
+          <Text numberOfLines={3} style={[textVariants.small, { color: t.text }]}>
+            {to}
+          </Text>
+        </>
+      ) : (
+        <Text style={[textVariants.small, { color: t.text }]}>
+          <Text style={[styles.strike, { color: t.textTertiary }]}>{from}</Text>
+          <Text style={{ color: t.textTertiary }}>{"  →  "}</Text>
+          {to}
+        </Text>
+      )}
+    </View>
+  )
+}
+
+/** A dot on the left rail, coloured by what happened, with the rail running down to the next entry. */
+function Rail({ action, last }: { action: HistoryEntry["action"]; last: boolean }) {
+  const t = useTheme()
+  const tone = action === "insert" ? t.success : action === "delete" ? t.danger : t.primary
+  return (
+    <View style={styles.rail}>
+      <View style={[styles.dot, { backgroundColor: tone }]} />
+      {!last && <View style={[styles.railLine, { backgroundColor: t.divider }]} />}
+    </View>
+  )
+}
+
+function Entry({
+  entry,
+  directory,
+  last,
+}: {
+  entry: HistoryEntry
+  directory: StaffDirectory
+  last: boolean
+}) {
   const t = useTheme()
   // A null actor inside a history entry is not a gap: it is the service role,
   // which has no auth.uid() — the website's own lead insert, the telecaller
@@ -144,24 +210,30 @@ function Entry({ entry, directory }: { entry: HistoryEntry; directory: StaffDire
   const keys = visibleKeys(entry)
 
   return (
-    <View style={styles.entry}>
-      <Text style={[textVariants.body, { color: t.textSecondary }]}>
-        <Text style={{ fontFamily: font.semibold, color: t.text }}>
-          {ACTION_VERB[entry.action] || entry.action}
+    <View style={styles.timelineRow}>
+      <Rail action={entry.action} last={last} />
+      <View style={[styles.entry, last && styles.entryLast]}>
+        <Text style={[textVariants.body, { color: t.textSecondary }]}>
+          <Text style={{ fontFamily: font.semibold, color: t.text }}>
+            {ACTION_VERB[entry.action] || entry.action}
+          </Text>
+          {" by "}
+          <Who name={actor.name} known={actor.known} />
         </Text>
-        {" by "}
-        <Who name={actor.name} known={actor.known} />
-      </Text>
-      <Text style={[textVariants.small, { color: t.textTertiary }]}>{agoText(entry.at)}</Text>
-      {keys.map((k) => (
-        <Text key={k} style={[textVariants.small, { color: t.textSecondary }]}>
-          <Text style={{ fontFamily: font.medium, color: t.text }}>{labelFor(k)}</Text>
-          {"  "}
-          <Text style={styles.strike}>{valueText(k, entry.changes[k]?.from)}</Text>
-          {" → "}
-          <Text style={{ color: t.text }}>{valueText(k, entry.changes[k]?.to)}</Text>
-        </Text>
-      ))}
+        <Text style={[textVariants.small, { color: t.textTertiary }]}>{agoText(entry.at)}</Text>
+        {keys.length > 0 && (
+          <View style={styles.changes}>
+            {keys.map((k) => (
+              <Change
+                key={k}
+                field={k}
+                from={valueText(k, entry.changes[k]?.from)}
+                to={valueText(k, entry.changes[k]?.to)}
+              />
+            ))}
+          </View>
+        )}
+      </View>
     </View>
   )
 }
@@ -258,10 +330,7 @@ export default function RecordActivityPanel({
       ) : (
         <View style={styles.entries}>
           {visible.map((e, i) => (
-            <React.Fragment key={e.id}>
-              {i > 0 && <RowRule inset={0} />}
-              <Entry entry={e} directory={directory} />
-            </React.Fragment>
+            <Entry key={e.id} entry={e} directory={directory} last={i === visible.length - 1} />
           ))}
           {shown.length > INITIAL_VISIBLE && (
             <Pressable onPress={() => setExpanded((v) => !v)} hitSlop={8}>
@@ -287,7 +356,16 @@ export default function RecordActivityPanel({
 const styles = StyleSheet.create({
   bare: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
   entries: { gap: 0 },
-  entry: { paddingVertical: 12, gap: 2 },
+  entry: { flex: 1, minWidth: 0, paddingVertical: 12, gap: 2 },
+  // The timeline: a 10dp dot level with the entry's first line, a hairline
+  // rail down to the next dot, and no rule between entries.
+  timelineRow: { flexDirection: "row" },
+  rail: { width: 22, alignItems: "flex-start" },
+  dot: { width: 10, height: 10, borderRadius: 5, marginTop: 12 + 7 },
+  railLine: { position: "absolute", left: 4.5, top: 12 + 7 + 14, bottom: -12 + 7, width: 1 },
+  entryLast: { paddingBottom: 4 },
+  changes: { marginTop: spacing.sm, gap: spacing.sm },
+  change: { gap: 2, alignSelf: "stretch" },
   strike: { textDecorationLine: "line-through" },
   more: { fontFamily: font.medium, fontSize: 14, lineHeight: 20, paddingTop: spacing.xs },
 })

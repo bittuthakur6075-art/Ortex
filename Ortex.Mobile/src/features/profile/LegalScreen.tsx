@@ -1,26 +1,30 @@
 import React from "react"
-import { StyleSheet, Text } from "react-native"
-import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
+import { Linking, StyleSheet, Text, View } from "react-native"
 
 import { LEGAL_DOCS } from "@/features/profile/legal"
 import { email as sendEmail } from "@/lib/contact"
 import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
-import { gutter, radius, spacing } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
-import { AppScreen, Divider } from "@/ui"
+import { gutter, spacing } from "@/theme/tokens"
+import { font, textVariants } from "@/theme/typography"
+import { AppScreen, Panel, Section, SectionRow } from "@/ui"
 
 /**
- * The Privacy Policy and the Terms of Service, rendered from `legal.ts` — the
+ * The Privacy Policy and the Terms of Service, rendered from `legal.ts`: the
  * website's own copy, not a phone-sized retelling of it.
  *
- * One screen for both documents rather than two nearly identical ones: they have
- * the same shape (a date, a preamble, numbered sections, a contact block), and
- * the only thing that differs is which constant is read.
+ * One screen for both documents: they have the same shape (a date, a preamble,
+ * numbered sections, a contact block), and only the constant read differs.
+ *
+ * Drawn in the app's panel language: the date and preamble open the page, each
+ * numbered section is its own panel, and the contact block is tappable rows.
+ * Section headings are printed as written (not through `titleCase`), because
+ * the wording is the published terms and is mirrored word for word.
  */
 export default function LegalScreen({ route, navigation }: StackScreenProps<"Legal">) {
   const t = useTheme()
   const doc = LEGAL_DOCS[route.params.doc]
+  const { contact } = doc
 
   return (
     <AppScreen
@@ -30,52 +34,61 @@ export default function LegalScreen({ route, navigation }: StackScreenProps<"Leg
       inTabs={false}
       contentStyle={styles.content}
     >
-      <Text style={[textVariants.caption, { color: t.textTertiary }]}>{doc.updated}</Text>
-      <Text style={[textVariants.body, styles.intro, { color: t.text }]}>{doc.intro}</Text>
+      <Panel padded style={styles.headed}>
+        <Text style={[textVariants.tileLabel, { color: t.textTertiary }]}>{doc.updated.toUpperCase()}</Text>
+        <Text style={[textVariants.body, styles.intro, { color: t.text }]}>{doc.intro}</Text>
+      </Panel>
 
       {doc.sections.map((section) => (
-        <View key={section.title} style={styles.section}>
-          <Divider />
-          <Text style={[textVariants.cardTitle, styles.heading, { color: t.text }]}>{section.title}</Text>
-          <Text style={[textVariants.small, { color: t.textSecondary }]}>{section.content}</Text>
-        </View>
+        <Panel key={section.title} padded style={styles.headed}>
+          <Text style={[styles.heading, { color: t.text }]}>{section.title}</Text>
+          <Text style={[textVariants.body, styles.body, { color: t.textSecondary }]}>{section.content}</Text>
+        </Panel>
       ))}
 
-      <View style={styles.section}>
-        <Divider />
-        <Text style={[textVariants.cardTitle, styles.heading, { color: t.text }]}>{doc.contact.title}</Text>
-        {!!doc.contact.note && (
-          <Text style={[textVariants.small, { color: t.textSecondary }]}>{doc.contact.note}</Text>
+      {/* The heading and note sit on the same white as the rows below, with no
+          band between them: "contact our data team at:" leads straight into the
+          address it introduces. */}
+      <View style={[styles.contactHead, { backgroundColor: t.surface }]}>
+        <Text style={[styles.heading, { color: t.text }]}>{contact.title}</Text>
+        {!!contact.note && (
+          <Text style={[textVariants.body, styles.body, { color: t.textSecondary }]}>{contact.note}</Text>
         )}
-        <View style={[styles.contactCard, { backgroundColor: t.surfaceInset }]}>
-          <Text style={[textVariants.smallStrong, { color: t.text }]}>{doc.contact.org}</Text>
-          <Pressable
-            accessibilityRole="link"
-            accessibilityLabel={`Email ${doc.contact.email}`}
-            onPress={() => void sendEmail(doc.contact.email)}
-            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1, marginTop: 4 })}
-          >
-            <Text style={[textVariants.small, { color: t.primary }]}>{doc.contact.email}</Text>
-          </Pressable>
-          {!!doc.contact.address && (
-            <Text style={[textVariants.small, { color: t.textSecondary, marginTop: 2 }]}>
-              {doc.contact.address}
-            </Text>
-          )}
-        </View>
       </View>
+      <Section>
+        <SectionRow leadingIcon="company" title={contact.org} />
+        <SectionRow
+          leadingIcon="mail"
+          // A node, not a string: a string title is title-cased, and an address must print as typed.
+          title={<Text style={[textVariants.bodyStrong, { color: t.text }]}>{contact.email}</Text>}
+          subtitle="Write to us"
+          accessibilityLabel={`Email ${contact.email}`}
+          onPress={() => void sendEmail(contact.email)}
+        />
+        {!!contact.address && (
+          <SectionRow
+            leadingIcon="address"
+            title={<Text style={[textVariants.bodyStrong, { color: t.text }]}>{contact.address}</Text>}
+            subtitle="Open in maps"
+            accessibilityLabel={`Open ${contact.address} in maps`}
+            onPress={() =>
+              void Linking.openURL(`https://maps.google.com/?q=${encodeURIComponent(contact.address ?? "")}`)
+            }
+          />
+        )}
+      </Section>
     </AppScreen>
   )
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: gutter, paddingTop: spacing.lg, paddingBottom: spacing.xxl },
-  intro: { marginTop: spacing.md },
-  section: { marginTop: spacing.lg, gap: spacing.sm },
-  heading: { marginTop: spacing.xs },
-  contactCard: {
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginTop: spacing.xs,
-  },
+  // Panels are full bleed and pad themselves.
+  content: { paddingBottom: spacing.xxl },
+  // `Panel padded` pads its sides and foot only; these panels open with their
+  // own heading, so they carry the head padding themselves.
+  headed: { paddingTop: gutter },
+  intro: { marginTop: spacing.sm },
+  heading: { fontSize: 18, lineHeight: 24, fontFamily: font.semibold },
+  body: { marginTop: spacing.sm },
+  contactHead: { paddingHorizontal: gutter, paddingTop: gutter, paddingBottom: spacing.sm },
 })

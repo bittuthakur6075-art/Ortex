@@ -10,7 +10,7 @@ import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
 import EmptyState from "@/ui/EmptyState"
-import { AppScreen, Badge, Button, Dialog, Section, SectionRow, Spinner, useToast } from "@/ui"
+import { AppScreen, Badge, Button, Dialog, Section, SectionRow, SkeletonList, useToast } from "@/ui"
 
 /**
  * Login sessions: every device signed in to this account, with a way to sign
@@ -86,9 +86,7 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
           onAction={() => void load()}
         />
       ) : !sessions ? (
-        <View style={styles.loading}>
-          <Spinner />
-        </View>
+        <SkeletonList count={3} />
       ) : (
         <Section title={`${sessions.length} active ${sessions.length === 1 ? "session" : "sessions"}`}>
           {sessions.map((s) => {
@@ -161,7 +159,6 @@ export default function LoginSessionsScreen({ navigation }: StackScreenProps<"Lo
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xl },
   pageText: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.md },
-  loading: { paddingVertical: spacing.xl, alignItems: "center" },
   titleRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: spacing.sm },
   action: { paddingHorizontal: gutter, marginTop: spacing.lg },
 })

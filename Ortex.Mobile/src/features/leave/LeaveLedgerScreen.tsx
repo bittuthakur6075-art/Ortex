@@ -19,10 +19,10 @@ import {
   type IconName,
   ListRefreshControl,
   Panel,
-  RowSeparator,
   SegmentedControl,
   Skeleton,
   SkeletonList,
+  RowRule,
 } from "@/ui"
 import MainHeader from "@/ui/MainHeader"
 
@@ -194,7 +194,7 @@ export default function LeaveLedgerScreen({ navigation, route }: StackScreenProp
                   const tone = t.tones[look.tone]
                   return (
                     <React.Fragment key={r.id}>
-                      {i > 0 && <RowSeparator />}
+                      {i > 0 && <RowRule />}
                       <View style={styles.row}>
                         <View style={[styles.well, { backgroundColor: tone.bg }]}>
                           <Icon name={look.icon} size={18} color={tone.fg} variant="Bulk" />

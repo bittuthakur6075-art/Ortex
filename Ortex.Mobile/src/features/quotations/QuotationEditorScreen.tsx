@@ -45,8 +45,21 @@ import { useAuth } from "@/store/AuthContext"
 import { useCompany } from "@/store/CompanyContext"
 import { useTheme } from "@/store/ThemeContext"
 import { border, gutter, radius, size as sizes, spacing } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
-import { Avatar, Button, Chip, Dialog, Divider, Icon, IconButton, Switch, TextField, useToast } from "@/ui"
+import { font, textVariants } from "@/theme/typography"
+import { titleCase } from "@/lib/titleCase"
+import {
+  Avatar,
+  Button,
+  Chip,
+  Dialog,
+  Divider,
+  Icon,
+  IconButton,
+  Switch,
+  TextField,
+  useToast,
+  DetailSkeleton,
+} from "@/ui"
 import ListTextField from "@/ui/ListTextField"
 import OptionSheet from "@/ui/OptionSheet"
 import KeyboardAwareScrollView from "@/ui/KeyboardAwareScrollView"
@@ -375,6 +388,10 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
 
   // The footer is drawn over the scroll, so the content reserves its height.
   const footerHeight = sizes.buttonLg + spacing.xl + insets.bottom
+
+  if (!seeded) {
+    return <DetailSkeleton onBack={() => navigation.goBack()} panels={[3, 3, 2]} />
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: t.background }]}>
@@ -807,9 +824,7 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
             android_ripple={{ color: t.accentTint }}
             style={styles.foldHead}
           >
-            <Text style={[textVariants.sectionLabel, { color: t.textTertiary, flex: 1 }]}>
-              VALIDITY, TERMS & NOTES
-            </Text>
+            <Text style={[styles.panelTitle, { color: t.text, flex: 1 }]}>Validity, Terms and Notes</Text>
             <Icon name={showTerms ? "down" : "forward"} size={16} color={t.textTertiary} />
           </Pressable>
 
@@ -1142,7 +1157,8 @@ function Panel({
       <View style={{ backgroundColor: t.surface }} onLayout={onLayout}>
         {!!title && (
           <View style={styles.panelHead}>
-            <Text style={[textVariants.sectionLabel, { color: t.textTertiary }]}>{title.toUpperCase()}</Text>
+            {/* The shared ui/Panel heading: 20 medium, title case. */}
+            <Text style={[styles.panelTitle, { color: t.text }]}>{titleCase(title)}</Text>
             {!!meta && (
               <Text style={[textVariants.caption, { color: t.textTertiary, marginLeft: 8 }]}>{meta}</Text>
             )}
@@ -1150,7 +1166,7 @@ function Panel({
         )}
         {children}
       </View>
-      <View style={[styles.band, { backgroundColor: t.border }]} />
+      <View style={[styles.band, { backgroundColor: t.surfaceInset }]} />
     </>
   )
 }
@@ -1206,7 +1222,8 @@ const styles = StyleSheet.create({
   // page structure, so the page itself has no side padding — every inset below
   // is the panel gutter instead.
   content: { paddingTop: 0 },
-  band: { height: 2 },
+  band: { height: 3 },
+  panelTitle: { fontFamily: font.medium, fontSize: 20, lineHeight: 26 },
 
   panelHead: {
     flexDirection: "row",

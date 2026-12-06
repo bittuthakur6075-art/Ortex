@@ -1,28 +1,16 @@
-import { Image } from "expo-image"
 import React from "react"
-import { Dimensions, StyleSheet, Text } from "react-native"
-import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
+import { Dimensions, Share, StyleSheet, Text } from "react-native"
+import { SmoothView as View } from "@/ui/SmoothView"
 
 import { type Row, type Work } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
 import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
-import { gutter, radius, spacing } from "@/theme/tokens"
+import { gutter, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
-import {
-  AppScreen,
-  Button,
-  DetailSkeleton,
-  FactRow,
-  Icon,
-  IconButton,
-  ImageViewer,
-  Panel,
-  PanelBand,
-  RecordActivityPanel,
-  Section,
-} from "@/ui"
+import { Button, DetailSkeleton, Panel, PanelBand, RecordActivityPanel, useToast } from "@/ui"
+import HeroDetail, { FactGrid, HeroChip, HeroChips, HeroName } from "@/ui/HeroDetail"
 
 /**
  * One photo in the website's work gallery.
@@ -39,7 +27,7 @@ import {
 export default function WorkDetailScreen({ route, navigation }: StackScreenProps<"WorkDetail">) {
   const t = useTheme()
   const { items, loading } = useCollection<Work & Row>("work")
-  const [viewer, setViewer] = React.useState(false)
+  const toast = useToast()
 
   const photo = items.find((w) => w.id === route.params.id)
 
@@ -66,96 +54,71 @@ export default function WorkDetailScreen({ route, navigation }: StackScreenProps
   const caption = (photo.title || "").trim()
   const hidden = photo.active === false
 
+  const share = async () => {
+    try {
+      // No storage address: the Supabase URL is an internal path, not something to send a customer.
+      await Share.share({ message: [caption || "Work photo", photo.category].filter(Boolean).join("\n") })
+    } catch {
+      toast.show({ message: "Could not share", tone: "danger" })
+    }
+  }
+
   return (
-    <View style={[styles.root, { backgroundColor: t.background }]}>
-      <AppScreen
-        title={caption || "Work photo"}
-        back
-        onBack={() => navigation.goBack()}
-        headerRight={
-          <IconButton
-            name="edit"
-            onPress={() => {
-              feedback.tap()
-              navigation.navigate("WorkEditor", { id: photo.id })
-            }}
-            accessibilityLabel="Edit photo"
-          />
-        }
-      >
-        <View style={[styles.hero, { height: heroHeight, backgroundColor: t.surfaceInset }]}>
-          {photo.image ? (
-            <Pressable
-              accessibilityRole="imagebutton"
-              accessibilityLabel="View photo full screen"
-              onPress={() => {
-                feedback.tap()
-                setViewer(true)
-              }}
-            >
-              <Image
-                source={{ uri: photo.image }}
-                style={{ width, height: heroHeight }}
-                contentFit="cover"
-                transition={140}
-                accessible={false}
-              />
-            </Pressable>
-          ) : (
-            <View style={styles.heroEmpty}>
-              <Icon name="image" size={44} color={t.textFaint} variant="Bulk" />
-              <Text style={[textVariants.caption, { color: t.textTertiary }]}>No photo yet</Text>
-            </View>
-          )}
-        </View>
-        <PanelBand />
-
-        <Panel padded style={styles.headPanel}>
-          <View style={styles.chipLine}>
-            <View style={[styles.chip, { backgroundColor: t.iconWell }]}>
-              <Icon name="catalogue" size={13} color={t.primary} variant="Bulk" />
-              <Text style={[styles.chipText, { color: t.primary }]}>{photo.category || "No category"}</Text>
-            </View>
-            <View style={[styles.chip, { backgroundColor: hidden ? t.warningBg : t.successBg }]}>
-              <Icon
-                name={hidden ? "hidden" : "tick"}
-                size={13}
-                color={hidden ? t.warningText : t.successText}
-                variant="Bulk"
-              />
-              <Text style={[styles.chipText, { color: hidden ? t.warningText : t.successText }]}>
-                {hidden ? "Hidden from gallery" : "Live on the website"}
-              </Text>
-            </View>
-          </View>
-
-          {/* The caption is what the SITE prints under the photo, so it is shown
-              at the size it is read, not as a form label and value. */}
-          <Text style={[styles.caption, { color: caption ? t.text : t.textTertiary }]}>
-            {caption || "No caption yet. The website shows this photo without one."}
+    // Same page as a product: the photo on top (tap for full screen, the thing
+    // a rep does with a work photo across a table), a glass bar with Back and
+    // the upright menu, then the caption, chips and a flat fact grid.
+    <HeroDetail
+      name={caption || "Work photo"}
+      images={photo.image ? [photo.image] : []}
+      onBack={() => navigation.goBack()}
+      menu={[
+        {
+          key: "edit",
+          label: "Edit photo",
+          icon: "edit",
+          onPress: () => {
+            feedback.tap()
+            navigation.navigate("WorkEditor", { id: photo.id })
+          },
+        },
+        ...(photo.image
+          ? [{ key: "share", label: "Share photo", icon: "share" as const, onPress: () => void share() }]
+          : []),
+      ]}
+    >
+      <PanelBand />
+      <Panel padded style={styles.headPanel}>
+        {/* The caption is what the SITE prints under the photo, so it is the
+            page's name. A missing one says so rather than leaving a gap. */}
+        {caption ? (
+          <HeroName>{caption}</HeroName>
+        ) : (
+          <Text style={[textVariants.body, { color: t.textTertiary }]}>
+            No caption yet. The website shows this photo without one.
           </Text>
-        </Panel>
+        )}
+        <HeroChips>
+          <HeroChip icon="catalogue" label={photo.category || "No category"} />
+          <HeroChip
+            icon={hidden ? "hidden" : "tick"}
+            tone={hidden ? "warning" : "success"}
+            label={hidden ? "Hidden from gallery" : "Live on the website"}
+          />
+        </HeroChips>
+        <FactGrid facts={[{ label: "Gallery order", value: String(photo.sortOrder ?? 0) }]} />
+      </Panel>
 
-        <Section title="Gallery">
-          <FactRow icon="catalogue" label="Category" value={photo.category || null} />
-          <FactRow icon="sort" label="Gallery order" value={String(photo.sortOrder ?? 0)} />
-          {/* Alt text is not decoration: it is what a screen reader says, and
-              what Google reads. A blank one is worth showing as blank. */}
-          <FactRow icon="preview" label="Alt text" value={photo.alt || null} />
-        </Section>
+      {/* Alt text is what a screen reader says and what Google reads, and it
+          runs to a sentence, so it is a paragraph rather than a grid cell. A
+          blank one is worth showing as blank. */}
+      <Panel title="Alt Text" padded>
+        <Text style={[textVariants.body, { color: photo.alt ? t.textSecondary : t.textTertiary }]}>
+          {photo.alt || "Not written yet"}
+        </Text>
+      </Panel>
 
-        <RecordActivityPanel collection="work" record={photo} />
-      </AppScreen>
-
-      {/* Across a table the photo is the whole point and the chrome is in the
-          way, so it opens on black. Shared with the product and category pages
-          (ui/ImageViewer.tsx). */}
-      <ImageViewer
-        visible={viewer}
-        images={photo.image ? [photo.image] : []}
-        onClose={() => setViewer(false)}
-      />
-    </View>
+      <RecordActivityPanel collection="work" record={photo} />
+    </HeroDetail>
   )
 }
 
@@ -165,17 +128,4 @@ const styles = StyleSheet.create({
   // See CategoryDetailScreen: `Panel padded` carries no top padding, because it
   // assumes a titled head above it.
   headPanel: { paddingTop: gutter },
-  hero: { width: "100%", alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  heroEmpty: { alignItems: "center", gap: spacing.xs },
-  chipLine: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
-  chip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: radius.pill,
-  },
-  chipText: { ...textVariants.caption },
-  caption: { ...textVariants.body, marginTop: spacing.md },
 })

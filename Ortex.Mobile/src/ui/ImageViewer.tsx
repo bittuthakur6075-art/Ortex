@@ -58,9 +58,18 @@ export default function ImageViewer({
   const single = images.length === 1
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    // Translucent bars: without them the modal stops under the status bar on Android and the page
+    // behind shows through above the photo.
+    <Modal
+      visible={visible}
+      transparent
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="fade"
+      onRequestClose={onClose}
+    >
       <View style={styles.root}>
-        <StatusBar barStyle="light-content" />
+        <StatusBar barStyle="light-content" backgroundColor="transparent" translucent />
 
         {single ? (
           <Pressable style={styles.page} onPress={onClose} accessibilityLabel="Close photo">
@@ -92,13 +101,13 @@ export default function ImageViewer({
           accessibilityRole="button"
           accessibilityLabel="Close"
           hitSlop={10}
-          style={[styles.close, { top: insets.top + 8 }]}
+          style={[styles.close, { top: insets.top + 12 }]}
         >
-          <Icon name="close" size={30} color="#FFFFFF" variant="Bulk" />
+          <Icon name="close" size={22} color="#FFFFFF" variant="Linear" />
         </Pressable>
 
         {!single && (
-          <View style={[styles.counter, { bottom: insets.bottom + 24 }]}>
+          <View style={[styles.counter, { bottom: insets.bottom + 16 }]}>
             <Text style={styles.counterText}>
               {page + 1}/{images.length}
             </Text>
@@ -113,14 +122,24 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: "#000000" },
   page: { flex: 1 },
   image: { width: "100%", height: "100%" },
-  close: { position: "absolute", left: 14, padding: 6 },
+  // A round well tinted from the black ground, the same as the counter pill.
+  close: {
+    position: "absolute",
+    left: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.16)",
+  },
   counter: {
     position: "absolute",
     alignSelf: "center",
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: 999,
-    backgroundColor: "rgba(0,0,0,0.55)",
+    backgroundColor: "rgba(255,255,255,0.16)",
   },
   counterText: { color: "#FFFFFF", fontSize: 13, fontFamily: font.semibold },
 })

@@ -8,7 +8,7 @@ import { useAuth } from "@/store/AuthContext"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
-import { AppScreen, Button, Section, TextField, useToast } from "@/ui"
+import { AppScreen, Button, Panel, TextField, useToast } from "@/ui"
 
 /**
  * Change password.
@@ -80,7 +80,7 @@ export default function ChangePasswordScreen({ navigation }: StackScreenProps<"C
       inTabs={false}
       contentStyle={styles.content}
     >
-      <Section bodyStyle={styles.form}>
+      <Panel padded style={styles.form}>
         <TextField
           label="Current password"
           value={current}
@@ -123,7 +123,7 @@ export default function ChangePasswordScreen({ navigation }: StackScreenProps<"C
           onSubmitEditing={() => void submit()}
           returnKeyType="done"
         />
-      </Section>
+      </Panel>
 
       <View style={styles.action}>
         <Button label="Update password" fullWidth loading={busy} onPress={() => void submit()} />
@@ -138,9 +138,9 @@ export default function ChangePasswordScreen({ navigation }: StackScreenProps<"C
 
 const styles = StyleSheet.create({
   content: { paddingBottom: spacing.xxl },
-  section: {},
-  // The fields bring their own bottom margin; the panel only needs its sides.
-  form: { paddingHorizontal: gutter, paddingTop: spacing.xs, paddingBottom: 0 },
+  // A plain padded panel: Section would rule a line between the fields. The
+  // first label sits spacing.lg under the header rule, as on every pushed page.
+  form: { paddingTop: spacing.lg, paddingBottom: 0 },
   // Loose copy on a full-bleed page carries the gutter itself.
   pageText: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.lg },
   action: { paddingHorizontal: gutter, marginTop: spacing.lg, marginBottom: spacing.md },

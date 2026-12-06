@@ -36,11 +36,11 @@ import {
   IconButton,
   OptionSheet,
   Panel,
-  ScreenLoader,
   Spinner,
   Switch,
   TextField,
   useToast,
+  SkeletonPanel,
 } from "@/ui"
 import KeyboardAwareScrollView from "@/ui/KeyboardAwareScrollView"
 
@@ -411,7 +411,9 @@ export default function ProductEditorScreen({ route, navigation }: StackScreenPr
     return (
       <View style={[styles.root, { backgroundColor: t.background }]}>
         {head}
-        <ScreenLoader label="Loading product" />
+        <SkeletonPanel block={160} lines={1} />
+        <SkeletonPanel lines={4} />
+        <SkeletonPanel lines={3} />
       </View>
     )
   }

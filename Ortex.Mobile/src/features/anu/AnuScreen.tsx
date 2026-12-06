@@ -1049,7 +1049,8 @@ const styles = StyleSheet.create({
     minHeight: 64,
     paddingRight: gutter,
   },
-  well: { width: 34, height: 34, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  // Round, as every other list row's well.
+  well: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: spacing.sm },
   tile: {
     flexGrow: 1,

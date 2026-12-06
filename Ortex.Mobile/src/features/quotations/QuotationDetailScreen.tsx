@@ -36,7 +36,7 @@ import {
   PanelBand,
   PopupMenu,
   RecordActivityPanel,
-  ScreenLoader,
+  DetailSkeleton,
   useToast,
 } from "@/ui"
 import ActionButton from "@/ui/ActionButton"
@@ -203,17 +203,10 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
     if (via === "whatsapp") setOfferMessage(true)
   }
 
-  // The bar loader, not a skeleton (the owner's call, 2026-09-13). The back arrow
-  // stays live above it so a slow load never strands anyone on this page.
+  // A skeleton of the page, like every other record page (owner, 2026-12-06),
+  // with a live back arrow so a slow load never strands anyone here.
   if (loading || (doc && settingsLoading)) {
-    return (
-      <View style={[styles.root, { backgroundColor: t.surface }]}>
-        <View style={{ paddingTop: insets.top }}>
-          <MainHeader title="Quotation" onBack={() => navigation.goBack()} />
-        </View>
-        <ScreenLoader label="Loading quotation" />
-      </View>
-    )
+    return <DetailSkeleton onBack={() => navigation.goBack()} panels={[3, 4, 3]} />
   }
 
   if (!doc) {

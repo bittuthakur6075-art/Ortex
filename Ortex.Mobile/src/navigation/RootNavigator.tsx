@@ -1,7 +1,7 @@
 import { DarkTheme, DefaultTheme, NavigationContainer } from "@react-navigation/native"
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import React from "react"
-import { Modal } from "react-native"
+import { Modal, View } from "react-native"
 
 import AccountUnavailableView from "@/features/auth/AccountUnavailableView"
 import ChoosePasswordScreen from "@/features/auth/ChoosePasswordScreen"
@@ -65,6 +65,7 @@ import InsightsScreen from "@/features/home/InsightsScreen"
 import QuotationDetailScreen from "@/features/quotations/QuotationDetailScreen"
 import QuotationEditorScreen from "@/features/quotations/QuotationEditorScreen"
 import { flushPendingNavigation, navigationRef } from "@/navigation/navigationRef"
+import { deferred } from "@/navigation/deferred"
 import Tabs from "@/navigation/Tabs"
 import { hasAnyTab } from "@/navigation/tabAccess"
 import type { RootStackParamList } from "@/navigation/types"
@@ -72,6 +73,58 @@ import { useAuth } from "@/store/AuthContext"
 import { useIsDark, useTheme } from "@/store/ThemeContext"
 
 const Stack = createNativeStackNavigator<RootStackParamList>()
+
+// Each page draws its header and skeleton while it slides in, and builds its
+// real content once the slide ends (navigation/deferred.tsx). Made once, here,
+// so a re-render of the navigator never remounts a screen. Search, Change
+// Password and Notification Settings are light and keep their keyboard or
+// switches live at once; the full-screen modals are not wrapped.
+const Deferred = {
+  Chat: deferred(ChatScreen, { kind: "list", title: "Chat" }),
+  Catalogue: deferred(ProductsScreen, { kind: "list", title: "Catalogue" }),
+  ChatThread: deferred(ChatThreadScreen, {}),
+  QuotationEditor: deferred(QuotationEditorScreen, {
+    title: (p) => (p?.id ? "Edit quotation" : "New quotation"),
+  }),
+  QuotationDetail: deferred(QuotationDetailScreen, { title: "Quotation" }),
+  CustomerDetail: deferred(CustomerDetailScreen, {}),
+  EnquiryDetail: deferred(EnquiryDetailScreen, {}),
+  VoiceCallDetail: deferred(VoiceCallDetailScreen, {}),
+  ContactEditor: deferred(ContactEditorScreen, {}),
+  ProductDetail: deferred(ProductDetailScreen, { kind: "hero" }),
+  ProductEditor: deferred(ProductEditorScreen, { title: (p) => (p?.id ? "Edit product" : "New product") }),
+  CategoryDetail: deferred(CategoryDetailScreen, { kind: "banner" }),
+  CategoryEditor: deferred(CategoryEditorScreen, {
+    title: (p) => (p?.id ? "Edit category" : "New category"),
+  }),
+  WorkDetail: deferred(WorkDetailScreen, { kind: "hero" }),
+  WorkEditor: deferred(WorkEditorScreen, { title: (p) => (p?.id ? "Edit work photo" : "Add work photo") }),
+  Notifications: deferred(NotificationsScreen, { kind: "list", title: "Notifications" }),
+  Insights: deferred(InsightsScreen, { title: "Insights" }),
+  Profile: deferred(ProfileScreen, { title: "Profile" }),
+  AccountDetails: deferred(AccountDetailsScreen, { title: "Account details" }),
+  Team: deferred(TeamScreen, { kind: "list", title: "Team" }),
+  UserDetail: deferred(UserDetailScreen, {}),
+  LoginSessions: deferred(LoginSessionsScreen, { kind: "list", title: "Login sessions" }),
+  QuotationDefaults: deferred(QuotationDefaultsScreen, { title: "Quotation defaults" }),
+  Legal: deferred(LegalScreen, {}),
+  WhatsNew: deferred(WhatsNewScreen, { title: "What's New" }),
+  Attendance: deferred(AttendanceScreen, { title: "Attendance" }),
+  AttendanceHistory: deferred(AttendanceHistoryScreen, { kind: "list", title: "History" }),
+  AttendanceDay: deferred(AttendanceDayScreen, {}),
+  AttendanceCorrection: deferred(AttendanceCorrectionScreen, { title: "Correction" }),
+  AttendanceApprovals: deferred(AttendanceApprovalsScreen, { kind: "list", title: "Approvals" }),
+  TeamAttendance: deferred(TeamAttendanceScreen, { kind: "list", title: "Team Attendance" }),
+  Leave: deferred(LeaveScreen, { title: "Leave" }),
+  LeaveApply: deferred(LeaveApplyScreen, { title: "Apply Leave" }),
+  LeaveRequest: deferred(LeaveRequestScreen, { title: "Leave Request" }),
+  LeaveLedger: deferred(LeaveLedgerScreen, { kind: "list" }),
+  Pay: deferred(PayScreen, { title: "My Pay" }),
+  Payslip: deferred(PayslipScreen, {}),
+  PaySalary: deferred(PaySalaryScreen, { title: "My pay rate" }),
+  Payments: deferred(PaymentsScreen, { kind: "list", title: "Payments" }),
+  PaymentNew: deferred(PaymentNewScreen, { title: (p) => (p?.id ? "" : "Record payment") }),
+}
 
 export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const t = useTheme()
@@ -143,115 +196,120 @@ export default function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     if (!hasAnyTab(profile)) return <AccountUnavailableView reason="no-modules" />
 
     return (
-      <NavigationContainer theme={navTheme} ref={navigationRef} onReady={flushPendingNavigation}>
-        {/* Renders nothing: it watches the same collections the screens do, posts
+      // The page ground under the whole stack. The Android window behind it is the
+      // brand blue (so a cold start never flashes), and during a push the two
+      // pages part for a few frames; without this the blue shows in the gap.
+      <View style={{ flex: 1, backgroundColor: t.background }}>
+        <NavigationContainer theme={navTheme} ref={navigationRef} onReady={flushPendingNavigation}>
+          {/* Renders nothing: it watches the same collections the screens do, posts
             what is new to the notification shade and turns a tap there back into a
             screen. Inside the container so it can navigate. */}
-        <NotificationEngine />
-        <NotificationPrompt />
-        {/* Attendance's background work: clock-in and clock-out reminders, approval
+          <NotificationEngine />
+          <NotificationPrompt />
+          {/* Attendance's background work: clock-in and clock-out reminders, approval
             alerts. Also render nothing, and live only while someone is signed in. */}
-        <AttendanceReminderPlanner />
-        <AttendanceApprovalAlerts />
-        <PayslipAlerts />
-        {/* Team chat messages to the shade, the moment they arrive (renders nothing). */}
-        <ChatNotifier />
-        <PresenceTracker />
-        <Stack.Navigator
-          screenOptions={{
-            headerShown: false,
-            // One UI pushes with a parallax slide: the incoming page slides over
-            // while the outgoing one drifts a quarter of the way behind it. On
-            // Android the curve and timing live in res/anim/rns_ios_from_right_*
-            // (420ms open on a long deceleration, 360ms close), which override the
-            // library's 200ms defaults; this duration is iOS's, kept to match.
-            animation: "ios_from_right",
-            animationDuration: 420,
-            gestureEnabled: true,
-            contentStyle: { backgroundColor: t.background },
-          }}
-        >
-          <Stack.Screen name="Tabs" component={Tabs} />
-          <Stack.Screen name="Chat" component={ChatScreen} />
-          <Stack.Screen name="Catalogue" component={ProductsScreen} />
-          <Stack.Screen name="ChatThread" component={ChatThreadScreen} />
-          <Stack.Screen name="QuotationEditor" component={QuotationEditorScreen} />
-          <Stack.Screen name="QuotationDetail" component={QuotationDetailScreen} />
-          <Stack.Screen name="CustomerDetail" component={CustomerDetailScreen} />
-          <Stack.Screen name="EnquiryDetail" component={EnquiryDetailScreen} />
-          <Stack.Screen name="VoiceCallDetail" component={VoiceCallDetailScreen} />
-          <Stack.Screen name="ContactEditor" component={ContactEditorScreen} />
-          <Stack.Screen name="ProductDetail" component={ProductDetailScreen} />
-          <Stack.Screen name="ProductEditor" component={ProductEditorScreen} />
-          <Stack.Screen name="CategoryDetail" component={CategoryDetailScreen} />
-          <Stack.Screen name="CategoryEditor" component={CategoryEditorScreen} />
-          <Stack.Screen name="WorkDetail" component={WorkDetailScreen} />
-          <Stack.Screen name="WorkEditor" component={WorkEditorScreen} />
-          <Stack.Screen name="Notifications" component={NotificationsScreen} />
-          <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
-          <Stack.Screen name="Search" component={GlobalSearchScreen} />
-          {/* Anu takes the whole screen and rises from the bottom, like a call. */}
-          <Stack.Screen
-            name="Alisha"
-            component={AnuScreen}
-            options={{
-              presentation: "fullScreenModal",
-              animation: "slide_from_bottom",
-              gestureEnabled: false,
+          <AttendanceReminderPlanner />
+          <AttendanceApprovalAlerts />
+          <PayslipAlerts />
+          {/* Team chat messages to the shade, the moment they arrive (renders nothing). */}
+          <ChatNotifier />
+          <PresenceTracker />
+          <Stack.Navigator
+            screenOptions={{
+              headerShown: false,
+              // One UI pushes with a parallax slide: the incoming page slides over
+              // while the outgoing one drifts a quarter of the way behind it. On
+              // Android the curve and timing live in res/anim/rns_ios_from_right_*
+              // (420ms open on a long deceleration, 360ms close), which override the
+              // library's 200ms defaults; this duration is iOS's, kept to match.
+              animation: "ios_from_right",
+              animationDuration: 420,
+              gestureEnabled: true,
+              contentStyle: { backgroundColor: t.background },
             }}
-          />
-          <Stack.Screen name="Insights" component={InsightsScreen} />
-          <Stack.Screen name="Profile" component={ProfileScreen} />
-          {/* Pushed pages: anything with its own header, a list, a form or text you read down. Bottom sheets are only for short single-task pickers and confirmations (photo, edit one field, invite, reset password, company). */}
-          <Stack.Screen name="AccountDetails" component={AccountDetailsScreen} />
-          {/* Team and a user's page are the exception: a searchable roster and a
+          >
+            <Stack.Screen name="Tabs" component={Tabs} />
+            <Stack.Screen name="Chat" component={Deferred.Chat} />
+            <Stack.Screen name="Catalogue" component={Deferred.Catalogue} />
+            <Stack.Screen name="ChatThread" component={Deferred.ChatThread} />
+            <Stack.Screen name="QuotationEditor" component={Deferred.QuotationEditor} />
+            <Stack.Screen name="QuotationDetail" component={Deferred.QuotationDetail} />
+            <Stack.Screen name="CustomerDetail" component={Deferred.CustomerDetail} />
+            <Stack.Screen name="EnquiryDetail" component={Deferred.EnquiryDetail} />
+            <Stack.Screen name="VoiceCallDetail" component={Deferred.VoiceCallDetail} />
+            <Stack.Screen name="ContactEditor" component={Deferred.ContactEditor} />
+            <Stack.Screen name="ProductDetail" component={Deferred.ProductDetail} />
+            <Stack.Screen name="ProductEditor" component={Deferred.ProductEditor} />
+            <Stack.Screen name="CategoryDetail" component={Deferred.CategoryDetail} />
+            <Stack.Screen name="CategoryEditor" component={Deferred.CategoryEditor} />
+            <Stack.Screen name="WorkDetail" component={Deferred.WorkDetail} />
+            <Stack.Screen name="WorkEditor" component={Deferred.WorkEditor} />
+            <Stack.Screen name="Notifications" component={Deferred.Notifications} />
+            <Stack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
+            <Stack.Screen name="Search" component={GlobalSearchScreen} />
+            {/* Anu takes the whole screen and rises from the bottom, like a call. */}
+            <Stack.Screen
+              name="Alisha"
+              component={AnuScreen}
+              options={{
+                presentation: "fullScreenModal",
+                animation: "slide_from_bottom",
+                gestureEnabled: false,
+              }}
+            />
+            <Stack.Screen name="Insights" component={Deferred.Insights} />
+            <Stack.Screen name="Profile" component={Deferred.Profile} />
+            {/* Pushed pages: anything with its own header, a list, a form or text you read down. Bottom sheets are only for short single-task pickers and confirmations (photo, edit one field, invite, reset password, company). */}
+            <Stack.Screen name="AccountDetails" component={Deferred.AccountDetails} />
+            {/* Team and a user's page are the exception: a searchable roster and a
               record with a timeline are places you work in, not errands, so they
               are full-screen pushes. */}
-          <Stack.Screen name="Team" component={TeamScreen} />
-          <Stack.Screen name="UserDetail" component={UserDetailScreen} />
-          <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
-          <Stack.Screen name="LoginSessions" component={LoginSessionsScreen} />
-          {/* A full page, not a sheet: three long text fields and a keyboard need
+            <Stack.Screen name="Team" component={Deferred.Team} />
+            <Stack.Screen name="UserDetail" component={Deferred.UserDetail} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="LoginSessions" component={Deferred.LoginSessions} />
+            {/* A full page, not a sheet: three long text fields and a keyboard need
               the whole screen. */}
-          <Stack.Screen name="QuotationDefaults" component={QuotationDefaultsScreen} />
-          <Stack.Screen name="Legal" component={LegalScreen} />
-          {/* A page you read down, several releases long: a push, not a sheet. */}
-          <Stack.Screen name="WhatsNew" component={WhatsNewScreen} />
-          {/* Attendance. Clocking in rises from the bottom and takes the whole
+            <Stack.Screen name="QuotationDefaults" component={Deferred.QuotationDefaults} />
+            <Stack.Screen name="Legal" component={Deferred.Legal} />
+            {/* A page you read down, several releases long: a push, not a sheet. */}
+            <Stack.Screen name="WhatsNew" component={Deferred.WhatsNew} />
+            {/* Attendance. Clocking in rises from the bottom and takes the whole
               screen (camera, then result), like Anu; the rest are pushes. */}
-          <Stack.Screen name="Attendance" component={AttendanceScreen} />
-          <Stack.Screen name="AttendanceHistory" component={AttendanceHistoryScreen} />
-          <Stack.Screen name="AttendanceDay" component={AttendanceDayScreen} />
-          <Stack.Screen name="AttendanceCorrection" component={AttendanceCorrectionScreen} />
-          <Stack.Screen name="AttendanceApprovals" component={AttendanceApprovalsScreen} />
-          <Stack.Screen name="TeamAttendance" component={TeamAttendanceScreen} />
-          {/* Leave: pages you work in, so pushes. */}
-          <Stack.Screen name="Leave" component={LeaveScreen} />
-          <Stack.Screen name="LeaveApply" component={LeaveApplyScreen} />
-          <Stack.Screen name="LeaveRequest" component={LeaveRequestScreen} />
-          <Stack.Screen name="LeaveLedger" component={LeaveLedgerScreen} />
-          {/* My pay: payslips, salary, advances. */}
-          <Stack.Screen name="Pay" component={PayScreen} />
-          <Stack.Screen name="Payslip" component={PayslipScreen} />
-          <Stack.Screen name="PaySalary" component={PaySalaryScreen} />
-          <Stack.Screen name="Payments" component={PaymentsScreen} />
-          <Stack.Screen name="PaymentNew" component={PaymentNewScreen} />
-          <Stack.Screen
-            name="AttendanceNotice"
-            component={AttendanceNoticeScreen}
-            options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
-          />
-          <Stack.Screen
-            name="AttendanceClock"
-            component={AttendanceClockScreen}
-            options={{
-              presentation: "fullScreenModal",
-              animation: "slide_from_bottom",
-              gestureEnabled: false,
-            }}
-          />
-        </Stack.Navigator>
-      </NavigationContainer>
+            <Stack.Screen name="Attendance" component={Deferred.Attendance} />
+            <Stack.Screen name="AttendanceHistory" component={Deferred.AttendanceHistory} />
+            <Stack.Screen name="AttendanceDay" component={Deferred.AttendanceDay} />
+            <Stack.Screen name="AttendanceCorrection" component={Deferred.AttendanceCorrection} />
+            <Stack.Screen name="AttendanceApprovals" component={Deferred.AttendanceApprovals} />
+            <Stack.Screen name="TeamAttendance" component={Deferred.TeamAttendance} />
+            {/* Leave: pages you work in, so pushes. */}
+            <Stack.Screen name="Leave" component={Deferred.Leave} />
+            <Stack.Screen name="LeaveApply" component={Deferred.LeaveApply} />
+            <Stack.Screen name="LeaveRequest" component={Deferred.LeaveRequest} />
+            <Stack.Screen name="LeaveLedger" component={Deferred.LeaveLedger} />
+            {/* My pay: payslips, salary, advances. */}
+            <Stack.Screen name="Pay" component={Deferred.Pay} />
+            <Stack.Screen name="Payslip" component={Deferred.Payslip} />
+            <Stack.Screen name="PaySalary" component={Deferred.PaySalary} />
+            <Stack.Screen name="Payments" component={Deferred.Payments} />
+            <Stack.Screen name="PaymentNew" component={Deferred.PaymentNew} />
+            <Stack.Screen
+              name="AttendanceNotice"
+              component={AttendanceNoticeScreen}
+              options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+            />
+            <Stack.Screen
+              name="AttendanceClock"
+              component={AttendanceClockScreen}
+              options={{
+                presentation: "fullScreenModal",
+                animation: "slide_from_bottom",
+                gestureEnabled: false,
+              }}
+            />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </View>
     )
   }
 }

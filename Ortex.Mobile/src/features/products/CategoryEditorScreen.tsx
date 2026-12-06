@@ -35,6 +35,7 @@ import {
   Switch,
   TextField,
   useToast,
+  SkeletonPanel,
 } from "@/ui"
 
 type Draft = ReturnType<typeof newCategory>
@@ -86,7 +87,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
   const editingId = route.params?.id
   const pickFor = route.params?.pickFor
 
-  const { items: categories } = useCollection<Category & Row>("categories")
+  const { items: categories, loading } = useCollection<Category & Row>("categories")
   const { items: products } = useCollection<Product & Row>("products")
 
   const [draft, setDraft] = React.useState<Draft>(() => newCategory())
@@ -296,6 +297,15 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
     }
   }
 
+  if (editingId && !original && loading) {
+    return (
+      <AppScreen title="Edit category" back onBack={() => navigation.goBack()} inTabs={false}>
+        <SkeletonPanel block={160} lines={1} />
+        <SkeletonPanel lines={4} />
+      </AppScreen>
+    )
+  }
+
   return (
     <>
       <AppScreen
@@ -305,7 +315,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
         inTabs={false}
         contentStyle={styles.content}
       >
-        <Section title="Photo" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Photo" style={styles.section} bodyStyle={styles.form}>
           <Pressable
             onPress={() => void pickImage()}
             disabled={uploading}
@@ -354,7 +364,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
           </Text>
         </Section>
 
-        <Section title="Identity" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Identity" style={styles.section} bodyStyle={styles.form}>
           <TextField
             label="Category name"
             required
@@ -390,7 +400,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
           </View>
         </Section>
 
-        <Section title="Tax Defaults" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Tax Defaults" style={styles.section} bodyStyle={styles.form}>
           <Text style={[textVariants.caption, { color: t.textTertiary }]}>
             Copied onto every new product in this category.
           </Text>
@@ -416,7 +426,7 @@ export default function CategoryEditorScreen({ route, navigation }: StackScreenP
           </Pressable>
         </Section>
 
-        <Section title="Website" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Website" style={styles.section} bodyStyle={styles.form}>
           <View style={styles.switchRow}>
             <View style={styles.switchText}>
               <Text style={[styles.switchLabel, { color: t.text }]}>Show on website</Text>

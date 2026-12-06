@@ -9,7 +9,7 @@ import type { StackScreenProps } from "@/navigation/types"
 import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing, state } from "@/theme/tokens"
 import { textVariants } from "@/theme/typography"
-import { AppScreen, Button, Section, TextField, useToast } from "@/ui"
+import { AppScreen, Button, Section, TextField, useToast, SkeletonPanel } from "@/ui"
 import ListTextField from "@/ui/ListTextField"
 
 /**
@@ -82,6 +82,18 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
     }
   }
 
+  // The fields are filled once the stored defaults and the company terms have
+  // both arrived; until then, their shape rather than empty boxes.
+  if (!seeded) {
+    return (
+      <AppScreen title="Quotation defaults" back onBack={() => navigation.goBack()} inTabs={false}>
+        <SkeletonPanel lines={1} block={52} />
+        <SkeletonPanel lines={1} block={120} />
+        <SkeletonPanel lines={1} block={120} />
+      </AppScreen>
+    )
+  }
+
   return (
     <AppScreen
       title="Quotation defaults"
@@ -94,7 +106,7 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
         Every new quotation you start is filled with these. You can still change them on each quotation.
       </Text>
 
-      <Section title="Payment Terms" bodyStyle={styles.form}>
+      <Section form title="Payment Terms" bodyStyle={styles.form}>
         <TextField
           value={paymentTerms}
           onChangeText={setPaymentTerms}
@@ -111,6 +123,7 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
       </Section>
 
       <Section
+        form
         title="Terms and Conditions"
         action={
           !termsLinked && companyTerms ? (
@@ -148,7 +161,7 @@ export default function QuotationDefaultsScreen({ navigation }: StackScreenProps
         />
       </Section>
 
-      <Section title="Notes" bodyStyle={styles.form}>
+      <Section form title="Notes" bodyStyle={styles.form}>
         <ListTextField
           value={notes}
           onChangeText={setNotes}

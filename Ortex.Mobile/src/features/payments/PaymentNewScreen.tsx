@@ -46,7 +46,7 @@ import {
   Icon,
   IconButton,
   Panel,
-  ScreenLoader,
+  SkeletonPanel,
   SegmentedControl,
   Sheet,
   TextField,
@@ -120,7 +120,7 @@ function PaymentEdit(props: StackScreenProps<"PaymentNew"> & { id: string }) {
     }
     return <PaymentForm {...props} editing={payment} />
   }
-  if (loading) return shell(<ScreenLoader label="Loading payment" />)
+  if (loading) return shell(<SkeletonPanel head={false} lines={6} />)
   return shell(
     <Panel>
       <EmptyState icon="wallet" title="Payment not found" hint="It may have been deleted in the console." />

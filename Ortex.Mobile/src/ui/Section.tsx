@@ -49,9 +49,15 @@ type SectionProps = {
   children: React.ReactNode
   style?: StyleProp<ViewStyle>
   bodyStyle?: StyleProp<ViewStyle>
+  /**
+   * A form, not a list: the children are labelled fields that carry their own
+   * spacing, so no rule is drawn between them (a rule between two text boxes
+   * reads as a stray line, not a separator).
+   */
+  form?: boolean
 }
 
-export function Section({ title, action, children, style, bodyStyle }: SectionProps) {
+export function Section({ title, action, children, style, bodyStyle, form = false }: SectionProps) {
   const t = useTheme()
   // Flattened DEEP, not merely spread: a screen routinely builds its rows with a
   // `.map()`, which arrives here as ONE child holding an array — without this the
@@ -79,7 +85,7 @@ export function Section({ title, action, children, style, bodyStyle }: SectionPr
           {items.map((child, index) => (
             // eslint-disable-next-line react/no-array-index-key -- positional separators
             <View key={index}>
-              {index > 0 && <View style={[styles.divider, { backgroundColor: t.divider }]} />}
+              {index > 0 && !form && <View style={[styles.divider, { backgroundColor: t.divider }]} />}
               {child}
             </View>
           ))}
@@ -231,6 +237,7 @@ export function FactRow({
   onPress,
   onLongPress,
   placeholder = "Not on file",
+  alignTop = false,
 }: {
   icon: IconName
   label: string
@@ -248,6 +255,8 @@ export function FactRow({
   onLongPress?: () => void
   /** Shown, muted, when there is no value. */
   placeholder?: string
+  /** Icon level with the label rather than centred on a value that runs to several lines. */
+  alignTop?: boolean
 }) {
   const t = useTheme()
 
@@ -275,6 +284,7 @@ export function FactRow({
       chevron={!!(onEdit || onPress)}
       onPress={onEdit ?? onPress}
       onLongPress={onLongPress}
+      style={alignTop ? styles.rowTop : undefined}
       accessibilityLabel={onEdit ? `Edit ${label.toLowerCase()}` : undefined}
       title={column(
         <Text
@@ -320,6 +330,7 @@ const styles = StyleSheet.create({
     // row centres its content in 44 and the group stays dense.
     minHeight: size.touchMin,
   },
+  rowTop: { alignItems: "flex-start" },
   well: {
     width: 38,
     height: 38,

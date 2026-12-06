@@ -129,7 +129,7 @@ export default function ContactEditorScreen({ route, navigation }: StackScreenPr
         )}
 
         {company.multi && (
-          <Section title="Company" style={styles.section} bodyStyle={styles.form}>
+          <Section form title="Company" style={styles.section} bodyStyle={styles.form}>
             <FieldButton
               label="Customer of"
               value={company.nameOf(companyId) || "Choose a company"}
@@ -141,7 +141,7 @@ export default function ContactEditorScreen({ route, navigation }: StackScreenPr
           </Section>
         )}
 
-        <Section title="Who They Are" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Who They Are" style={styles.section} bodyStyle={styles.form}>
           <TextField
             label="Name"
             value={draft.name}
@@ -162,7 +162,7 @@ export default function ContactEditorScreen({ route, navigation }: StackScreenPr
           />
         </Section>
 
-        <Section title="How to Reach Them" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="How to Reach Them" style={styles.section} bodyStyle={styles.form}>
           <TextField
             label="Phone"
             value={draft.phone}
@@ -185,7 +185,7 @@ export default function ContactEditorScreen({ route, navigation }: StackScreenPr
           />
         </Section>
 
-        <Section title="Billing" style={styles.section} bodyStyle={styles.form}>
+        <Section form title="Billing" style={styles.section} bodyStyle={styles.form}>
           <TextField
             label="GSTIN"
             value={draft.gstin}
