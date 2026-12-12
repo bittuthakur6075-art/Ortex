@@ -312,6 +312,9 @@ export default function Enquiries() {
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Leads" summary={summary}>
+        <Button variant="outline" onClick={() => setParams({ tab: "pipeline" })} title="See the leads as a board, one column per status">
+          <Inbox className="h-4 w-4" /> Pipeline
+        </Button>
         <Button variant="outline" onClick={() => setParams({ tab: "voice" })} title="Alisha's calls, with recordings">
           <Mic className="h-4 w-4" /> Voice calls
         </Button>
