@@ -1,3 +1,5 @@
+@import url("https://fonts.googleapis.com/css2?family=Zalando+Sans:ital,wght@0,200..900;1,200..900&display=swap");
+/* Inter is kept for the printed documents (quotation, invoice, receipt, payslip), which are PDFs. */
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 @import "tailwindcss";
 
@@ -14,9 +16,9 @@
    hard-code hex in components.
    ============================================================ */
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-display: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
-  --font-mono: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-sans: "Zalando Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: "Zalando Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-mono: "Zalando Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -127,87 +129,48 @@
 /* Light (default), Metronic 9 Demo 1: zinc neutrals, blue-500 primary,
    white canvas, hairline at 94% lightness, system sans. */
 :root {
-  --background: 210 22% 96.5%;      /* #F4F6F8 canvas */
-  --foreground: 240 10% 4%;         /* zinc-950 */
-  --subtle-foreground: 240 4% 46%;  /* zinc-500 - muted-foreground */
+  --background: 228 33.3% 97.1%;  /* #F5F6FA Dark BG: page canvas */
+  --foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --subtle-foreground: 223.8 15.9% 54.3%;  /* #78829D Text 3 */
   --primary: 229 77% 54%;           /* #2F50E4 */
   --primary-hover: 229 74% 59%;     /* #4764E4 */
   --primary-pressed: 229 80% 50%;   /* #193EE4 */
   --primary-soft: 229 77% 86%;      /* #C1CBF7 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 200 33% 98%;         /* #F9FBFC */
-  --secondary-foreground: 224 33% 21.8%; /* #252F4A */
-  --accent: 200 33% 98%;            /* #F9FBFC hover / selected */
-  --accent-foreground: 240 6% 10%;
-  --muted: 200 33% 98%;             /* #F9FBFC */
-  --muted-foreground: 224 22% 37.6%; /* #4B5675 */
-  --subtle: 200 33% 98%;            /* #F9FBFC row hover */
+  --secondary: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
+  --secondary-foreground: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
+  --accent: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
+  --accent-foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --muted: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
+  --muted-foreground: 224.3 21.9% 37.6%;  /* #4B5675 Text 2 */
+  --subtle: 200 33.3% 98.2%;  /* #F9FBFC Light BG: row hover */
   /* Table head fill. It must differ from BOTH the white card (rows) and the
      canvas: at --subtle (98%) it vanished into the rows, at --background it
      matched the page and the card looked like it began at row one. 94% reads
      as a band inside the card from either side. */
-  --table-head: 212 22% 94%;        /* #EDF0F4 */
-  --line: 220 19% 91%;              /* #E3E6EC V2 outline: buttons, inputs, menus */
-  --field: 0 0% 100%;
-  --well: 200 33% 98%;               /* #F9FBFC */
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 4%;
-  --border: 210 22% 96.5%;          /* #F4F6F8 */
-  --border-strong: 210 22% 96.5%;   /* #F4F6F8 */
-  --input: 210 22% 96.5%;           /* #F4F6F8 */
-  --ring: 240 5% 65%;               /* zinc-400 */
-  --destructive: 0 84% 60%;         /* red-500 */
-  --destructive-strong: 0 72% 51%;  /* red-600 */
-  --destructive-text: 0 74% 42%;    /* red-700 */
-  --destructive-foreground: 0 0% 100%;
-  --success: 142 71% 45%;           /* green-500 */
-  --success-text: 142 76% 36%;      /* green-600 */
-  --warning: 45 93% 47%;            /* yellow-500 */
-  --warning-text: 32 95% 44%;       /* yellow-600 / amber-600 */
-  --info: 262 83% 58%;              /* violet-500 */
-  --info-text: 263 70% 50%;         /* violet-600 */
-  --kiosk: 229 72% 11%;             /* #081033 */
-  --kiosk-2: 232 73% 31%;           /* #15248A */
+  --table-head: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
+  --line: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
+  --field: 0 0% 100%;  /* #FFFFFF white */
+  --well: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
+  --card: 0 0% 100%;  /* #FFFFFF white */
+  --card-foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --border: 210 22.2% 96.5%;  /* #F4F6F8 Light Border */
+  --border-strong: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
+  --input: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
+  --ring: 224 17.2% 65.9%;  /* #99A1B7 Text 4 */
+  --destructive: 345.6 93.7% 56.5%;  /* #F8285A Error 100% */
+  --destructive-strong: 350.1 80.8% 52.9%;  /* #E82646 Error Active */
+  --destructive-text: 350.1 80.8% 52.9%;  /* #E82646 Error Active */
+  --destructive-foreground: 0 0% 100%;  /* #FFFFFF white */
+  --success: 140.6 79.2% 43.3%;  /* #17C653 Success 100% */
+  --success-text: 140.5 95.7% 36.1%;  /* #04B440 Success Active */
+  --warning: 43.2 100% 48.2%;  /* #F6B100 Warning 100% */
+  --warning-text: 43 100% 43.7%;  /* #DFA000 Warning Active */
+  --info: 212.4 100% 55.3%;  /* #1B84FF Info 100% */
+  --info-text: 212.4 95.8% 46.7%;  /* #056EE9 Info Active */
+  --kiosk: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --kiosk-2: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
   --radius: 0.5rem;
-}
-
-/* Dark ramp (kept for parity; the shell currently pins light). */
-.dark {
-  --background: 222 40% 7%;
-  --foreground: 210 40% 96%;
-  --subtle-foreground: 217 15% 62%;
-  --primary: 229 80% 64%;
-  --primary-hover: 229 84% 68%;
-  --primary-pressed: 229 77% 58%;
-  --primary-soft: 229 50% 38%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 222 30% 12%;
-  --secondary-foreground: 210 40% 96%;
-  --accent: 229 80% 64%;
-  --accent-foreground: 0 0% 100%;
-  --muted: 222 26% 16%;
-  --muted-foreground: 217 20% 74%;
-  --subtle: 222 30% 12%;
-  --table-head: 222 26% 15%;
-  --line: 222 20% 26%;
-  --field: 222 30% 10%;
-  --well: 222 26% 14%;
-  --card: 222 34% 9.5%;
-  --card-foreground: 210 40% 96%;
-  --border: 222 22% 19%;
-  --border-strong: 222 20% 26%;
-  --input: 222 22% 19%;
-  --ring: 229 80% 64%;
-  --destructive: 350 89% 64%;
-  --destructive-strong: 347 77% 54%;
-  --destructive-text: 350 90% 74%;
-  --destructive-foreground: 0 0% 100%;
-  --success: 160 84% 45%;
-  --success-text: 158 64% 66%;
-  --warning: 38 92% 55%;
-  --warning-text: 40 95% 70%;
-  --info: 217 91% 64%;
-  --info-text: 213 94% 82%;
 }
 
 @layer base {
@@ -217,6 +180,9 @@
 
   body {
     font-family: var(--font-sans);
+    /* Numbers use lining figures: every digit the same height, on the baseline. Zalando Sans draws lining digits by default; "lnum" asks for them explicitly in case the font file carries oldstyle ones. A font feature, not font-variant-numeric, so Tailwind utilities do not switch it off. The PDF sheets reset it. */
+    font-feature-settings: "lnum" 1, "pnum" 1, "tnum" 0;
+    font-variant-numeric: lining-nums proportional-nums;
     font-size: 14px;
     line-height: 1.5;
     background-color: hsl(var(--background));
@@ -407,9 +373,17 @@ input[type="search"]::-webkit-search-decoration {
   appearance: none;
 }
 
-/* Numeric columns line up nicely (money, quantities). */
-.tabular {
+/* Numbers stay lining and proportional everywhere in the console. Zalando Sans'
+   tabular digits (tnum) draw a slashed zero, so the `tabular` helper and
+   Tailwind's tabular-nums no longer switch them on. Printed sheets keep real
+   tabular figures in Inter. */
+.tabular, .tabular-nums {
+  font-variant-numeric: lining-nums proportional-nums;
+  font-feature-settings: "lnum" 1, "pnum" 1, "tnum" 0;
+}
+.doc-sheet .tabular, .doc-sheet .tabular-nums {
   font-variant-numeric: tabular-nums;
+  font-feature-settings: normal;
 }
 
 /* ============================================================
@@ -421,7 +395,7 @@ input[type="search"]::-webkit-search-decoration {
 @keyframes lgn-cardin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lgn-card { animation: none; } }
 
-.lgn { height: 100dvh; overflow: hidden; background: hsl(var(--card)); font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif; }
+.lgn { height: 100dvh; overflow: hidden; background: hsl(var(--card)); font-family: var(--font-sans); }
 .lgn-card { width: 100%; height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; background: hsl(var(--card)); overflow: hidden; animation: lgn-cardin .42s cubic-bezier(.2, .8, .2, 1); }
 
 /* Left: form column */
@@ -465,27 +439,27 @@ input[type="search"]::-webkit-search-decoration {
    the content always fits 100dvh instead of clipping or scrolling. */
 .lgn-overlay { position: absolute; inset: 0; padding: clamp(24px, 3vw, 52px) 28px; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(14px, 2.2vh, 26px); overflow: hidden; }
 .lgn-stat { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; width: min(440px, 100%); padding: clamp(18px, 3vw, 28px); background: rgba(255, 255, 255, .42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .7); border-radius: 32px; }
-.lgn-stat-l { font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; letter-spacing: -.01em; color: #0b1220; }
-.lgn-stat-v { margin-top: 8px; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; letter-spacing: -.02em; color: #0b1220; display: flex; align-items: center; gap: 10px; }
-.lgn-stat-d { display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px; font-size: clamp(12px, 1vw, 13px); font-weight: 700; color: #0E9F6E; background: color-mix(in srgb, #12B886 14%, transparent); border-radius: 999px; }
+.lgn-stat-l { font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; letter-spacing: -.01em; color: #071437; }
+.lgn-stat-v { margin-top: 8px; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; letter-spacing: -.02em; color: #071437; display: flex; align-items: center; gap: 10px; }
+.lgn-stat-d { display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px; font-size: clamp(12px, 1vw, 13px); font-weight: 700; color: #04B440; background: color-mix(in srgb, #17C653 14%, transparent); border-radius: 999px; }
 .lgn-stat-chart { margin-top: clamp(16px, 1.8vw, 22px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(14px, 1.6vw, 22px); }
-.lgn-donut { width: clamp(84px, 7vw, 104px); height: clamp(84px, 7vw, 104px); flex: none; border-radius: 50%; background: conic-gradient(hsl(var(--primary)) 0 42%, #12B886 42% 68%, #F59E0B 68% 88%, #7C3AED 88% 100%); -webkit-mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); }
+.lgn-donut { width: clamp(84px, 7vw, 104px); height: clamp(84px, 7vw, 104px); flex: none; border-radius: 50%; background: conic-gradient(hsl(var(--primary)) 0 42%, #17C653 42% 68%, #F6B100 68% 88%, #1B84FF 88% 100%); -webkit-mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); }
 .lgn-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1vw, 10px) clamp(12px, 1.4vw, 18px); }
-.lgn-legend li { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 1.1vw, 15px); color: #33415c; }
+.lgn-legend li { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 1.1vw, 15px); color: #252F4A; }
 .lgn-legend i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.lgn-legend b { margin-left: auto; font-weight: 700; color: #0b1220; }
+.lgn-legend b { margin-left: auto; font-weight: 700; color: #071437; }
 .lgn-stat-foot { margin-top: clamp(16px, 2vw, 22px); padding-top: clamp(14px, 1.8vw, 18px); border-top: 1px solid rgba(7, 20, 55, .10); display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 24px); }
 .lgn-stat-foot-item { display: flex; flex-direction: column; gap: 3px; }
-.lgn-stat-foot-l { font-size: clamp(11px, .9vw, 12px); font-weight: 500; color: #5b6577; }
-.lgn-stat-foot-v { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; letter-spacing: -.01em; color: #0b1220; }
-.lgn-stat-foot-ok { color: #0E9F6E; }
+.lgn-stat-foot-l { font-size: clamp(11px, .9vw, 12px); font-weight: 500; color: #4B5675; }
+.lgn-stat-foot-v { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; letter-spacing: -.01em; color: #071437; }
+.lgn-stat-foot-ok { color: #04B440; }
 .lgn-acts { display: flex; flex-direction: column; gap: 14px; align-items: stretch; flex: 0 0 auto; width: min(440px, 100%); }
 .lgn-acts > * { flex: 1 1 auto; }
 .lgn-trust { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; background: rgba(255, 255, 255, .42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .7); border-radius: 26px; }
-.lgn-trust-head { display: flex; align-items: center; gap: 14px; font-size: clamp(14px, 1.1vw, 15px); font-weight: 700; color: #0b1220; margin-bottom: 14px; }
+.lgn-trust-head { display: flex; align-items: center; gap: 14px; font-size: clamp(14px, 1.1vw, 15px); font-weight: 700; color: #071437; margin-bottom: 14px; }
 .lgn-trust-ic { flex: none; display: grid; place-items: center; width: clamp(38px, 3vw, 44px); height: clamp(38px, 3vw, 44px); border-radius: 50%; color: hsl(var(--primary)); background: color-mix(in srgb, hsl(var(--primary)) 16%, #fff); }
 .lgn-trust-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.lgn-trust-list li { display: flex; align-items: center; gap: 9px; font-size: clamp(12px, 1vw, 13px); font-weight: 500; color: #2b3548; }
+.lgn-trust-list li { display: flex; align-items: center; gap: 9px; font-size: clamp(12px, 1vw, 13px); font-weight: 500; color: #252F4A; }
 .lgn-trust-list li svg { color: hsl(var(--primary)); flex: none; }
 .lgn-caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 50px; text-align: left; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); background: linear-gradient(to top, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, 0) 100%); }
 .lgn-caption h2 { margin: 0; max-width: none; white-space: nowrap; font-size: 28px; font-weight: 400; letter-spacing: -.01em; line-height: 1.2; color: #fff; }

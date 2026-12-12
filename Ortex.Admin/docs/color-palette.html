@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ortex Admin · Colour palette editor</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; background:hsl(var(--background)); color:hsl(var(--foreground)); }
+  code { font:12px ui-monospace, Consolas, monospace; }
+  header { background:hsl(var(--kiosk)); color:#fff; padding:40px 24px 32px; }
+  .wrap { max-width:1240px; margin:0 auto; }
+  h1 { margin:0 0 6px; font-size:28px; letter-spacing:-.02em; }
+  header p { margin:0; color:hsl(var(--primary-soft)); max-width:700px; }
+  .bar { position:sticky; top:0; z-index:10; background:hsl(var(--card)); border-bottom:1px solid hsl(var(--line)); }
+  .bar .wrap { display:flex; gap:8px; padding:10px 24px; flex-wrap:wrap; align-items:center; }
+  .bar a { color:hsl(var(--muted-foreground)); text-decoration:none; padding:5px 10px; border-radius:999px; font-weight:500; font-size:13px; }
+  .bar a:hover { background:hsl(var(--muted)); }
+  .sp { margin-left:auto; }
+  button.b { height:34px; padding:0 14px; border-radius:12px; border:1px solid hsl(var(--line)); background:hsl(var(--card)); color:hsl(var(--foreground)); font:600 13px Inter, system-ui, sans-serif; cursor:pointer; }
+  button.b:hover { background:hsl(var(--muted)); }
+  button.b.pri { background:hsl(var(--primary)); color:hsl(var(--primary-foreground)); border-color:transparent; }
+  button.b.pri:hover { background:hsl(var(--primary-hover)); }
+  .seg { display:flex; gap:3px; background:hsl(var(--muted)); border:1px solid hsl(var(--line)); border-radius:999px; padding:3px; }
+  .seg button { border:0; background:none; padding:4px 14px; border-radius:999px; font:600 13px inherit; color:hsl(var(--muted-foreground)); cursor:pointer; }
+  .seg button.on { background:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
+  .layout { display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:24px; padding:8px 24px 80px; align-items:start; }
+  @media (max-width:1000px) { .layout { grid-template-columns:1fr; } .preview { position:static !important; } }
+  section { margin-top:32px; }
+  h2 { margin:0 0 2px; font-size:18px; }
+  .sub { margin:0 0 12px; color:hsl(var(--muted-foreground)); font-size:13px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+  .sw { background:hsl(var(--card)); border:1px solid hsl(var(--line)); border-radius:16px; overflow:hidden; }
+  .sw.changed { border-color:hsl(var(--primary)); }
+  .chip { position:relative; height:76px; border-bottom:1px solid hsl(var(--line)); display:flex; align-items:flex-end; padding:8px 10px; font-weight:600; font-size:12px; }
+  .chip input[type=color] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+  .chip em { position:absolute; top:6px; right:8px; font-style:normal; font-size:11px; opacity:.75; }
+  .meta { padding:9px 11px 11px; }
+  .meta b { display:block; font-size:13px; }
+  .meta small { display:block; color:hsl(var(--muted-foreground)); font-size:11.5px; line-height:1.3; margin:2px 0 6px; }
+  .hexrow { display:flex; gap:6px; align-items:center; }
+  .hexrow input { width:92px; height:28px; border:1px solid hsl(var(--line)); border-radius:8px; padding:0 8px; font:12px ui-monospace, Consolas, monospace; background:hsl(var(--field)); color:hsl(var(--foreground)); text-transform:uppercase; }
+  .hexrow input.bad { border-color:hsl(var(--destructive)); }
+  .hexrow button { border:0; background:none; color:hsl(var(--primary)); font:600 12px inherit; cursor:pointer; padding:0; visibility:hidden; }
+  .sw.changed .hexrow button { visibility:visible; }
+  .preview { position:sticky; top:62px; margin-top:32px; }
+  .pv { background:hsl(var(--background)); border:1px solid hsl(var(--line)); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:12px; }
+  .pv h3 { margin:0; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:hsl(var(--muted-foreground)); }
+  .card { background:hsl(var(--card)); color:hsl(var(--card-foreground)); border-radius:16px; padding:14px; }
+  .card p { margin:2px 0 0; color:hsl(var(--muted-foreground)); font-size:13px; }
+  .card .hint { color:hsl(var(--subtle-foreground)); font-size:12px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .btn { height:40px; padding:0 18px; border-radius:16px; border:1px solid transparent; font:600 13px Inter, system-ui, sans-serif; }
+  .btn.p { background:hsl(var(--primary)); color:hsl(var(--primary-foreground)); }
+  .btn.p:hover { background:hsl(var(--primary-hover)); }
+  .btn.o { background:hsl(var(--card)); border-color:hsl(var(--line)); color:hsl(var(--foreground)); }
+  .btn.d { background:hsl(var(--destructive)); color:hsl(var(--destructive-foreground)); }
+  .field { height:40px; width:100%; border:1px solid hsl(var(--input)); background:hsl(var(--field)); border-radius:8px; padding:0 12px; color:hsl(var(--foreground)); font:13px inherit; margin-top:10px; }
+  .field:focus { outline:2px solid hsl(var(--ring)); }
+  .tone { display:inline-flex; align-items:center; gap:7px; padding:4px 11px; border-radius:999px; font-weight:600; font-size:12.5px; }
+  .tone i { width:7px; height:7px; border-radius:50%; display:block; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { background:hsl(var(--table-head)); text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; padding:8px 10px; color:hsl(var(--muted-foreground)); }
+  td { padding:10px; border-top:1px solid hsl(var(--line)); }
+  tr.hov td { background:hsl(var(--subtle)); }
+  .kiosk { background:linear-gradient(135deg,hsl(var(--kiosk)),hsl(var(--kiosk-2))); border-radius:16px; color:#fff; padding:14px; display:flex; align-items:center; gap:12px; font-size:13px; }
+  .qr { width:44px; height:44px; background:#fff; border-radius:8px; }
+  dialog { border:1px solid hsl(var(--line)); border-radius:16px; padding:0; width:min(680px,92vw); background:hsl(var(--card)); color:hsl(var(--foreground)); }
+  dialog::backdrop { background:rgba(8,16,51,.5); }
+  dialog header { background:none; color:inherit; padding:16px 18px 0; }
+  dialog h3 { margin:0; font-size:16px; }
+  dialog p { margin:4px 18px 10px; color:hsl(var(--muted-foreground)); font-size:13px; }
+  dialog textarea { display:block; width:calc(100% - 36px); margin:0 18px; height:300px; border:1px solid hsl(var(--line)); border-radius:8px; padding:10px; font:12px ui-monospace, Consolas, monospace; background:hsl(var(--field)); color:hsl(var(--foreground)); }
+  dialog .act { display:flex; gap:8px; justify-content:flex-end; padding:14px 18px; }
+  #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:hsl(var(--kiosk)); color:#fff; padding:9px 16px; border-radius:12px; font-size:13px; opacity:0; transition:.2s; pointer-events:none; z-index:50; }
+  #toast.show { opacity:1; transform:translateX(-50%); }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Ortex Admin · Colour palette editor</h1>
+  <p>Every colour token from <code>src/index.css</code>. Click a swatch (or type a hex) to change it and watch the sample screen on the right update. Your edits stay in this browser. When you are happy, press <b>Export CSS</b> and it can be pasted into <code>index.css</code>.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+  <a href="#brand">Brand</a><a href="#surfaces">Surfaces</a><a href="#text">Text</a><a href="#lines">Lines</a><a href="#status">Status</a><a href="#kiosk">Kiosk</a>
+  <span class="sp"></span>
+  <span id="count" style="font-size:13px;color:hsl(var(--muted-foreground))"></span>
+  
+  <button class="b" id="reset">Reset all</button>
+  <button class="b pri" id="export">Export CSS</button>
+</div></div>
+<div class="wrap layout">
+  <main id="root"></main>
+  <aside class="preview"><div class="pv" id="pv">
+    <h3>Live preview</h3>
+    <div class="card">
+      <b>Quotation QTN-2627-0042</b>
+      <p>Sent to Aman Traders, due in 3 days</p>
+      <p class="hint">Hint text and placeholders use subtle-foreground</p>
+      <input class="field" placeholder="Search customers">
+      <div class="row">
+        <button class="btn p">Send</button><button class="btn o">Edit</button><button class="btn d">Delete</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="margin:0">
+        <span class="tone" data-tone="info"><i></i>New</span><span class="tone" data-tone="warning"><i></i>Contacted</span>
+        <span class="tone" data-tone="primary"><i></i>Qualified</span><span class="tone" data-tone="success"><i></i>Won</span>
+        <span class="tone" data-tone="destructive"><i></i>Lost</span>
+      </div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <table><thead><tr><th>Lead</th><th>Value</th><th>Status</th></tr></thead><tbody>
+        <tr><td>Ravi Kumar</td><td>₹42,000</td><td><span class="tone" data-tone="success"><i></i>Won</span></td></tr>
+        <tr class="hov"><td>Neha Gifts</td><td>₹18,500</td><td><span class="tone" data-tone="warning"><i></i>Due</span></td></tr>
+        <tr><td>Op Traders</td><td>₹9,200</td><td><span class="tone" data-tone="destructive"><i></i>Overdue</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="kiosk"><div class="qr"></div><div><b>Gate code</b><br>Kiosk navy and its gradient end</div></div>
+  </div></aside>
+</div>
+<dialog id="dlg"><header><h3>Export CSS</h3></header><p>Replace the matching lines in <code>Ortex.Admin/src/index.css</code> (<code>:root</code> for light, <code>.dark</code> for dark). Only the colours you changed are listed.</p><textarea id="out" readonly></textarea><div class="act"><button class="b" id="close">Close</button><button class="b pri" id="copy">Copy</button></div></dialog>
+<div id="toast"></div>
+
+<script>
+// [token, light hsl, dark hsl (or null = same in both), note]. Values from src/index.css.
+const SECTIONS = [
+  ["brand", "Brand", "One indigo hue, used sparingly as ink and as soft tints.", [
+    ["primary", "229 77% 54%", null, "Buttons, links, active states"],
+    ["primary-hover", "229 74% 59%", null, "Hover on primary"],
+    ["primary-pressed", "229 80% 50%", null, "Pressed on primary"],
+    ["primary-soft", "229 77% 86%", null, "Soft brand tint"],
+    ["primary-foreground", "0 0% 100%", null, "Text on primary"],
+  ]],
+  ["surfaces", "Surfaces", "Flat and cool. Cards separate from the canvas by their fill alone.", [
+    ["background", "228 33.3% 97.1%", null, "Page canvas"],
+    ["card", "0 0% 100%", null, "Cards, panels, tables"],
+    ["secondary", "200 33.3% 98.2%", null, "Quiet fill"],
+    ["accent", "200 33.3% 98.2%", null, "Hover and selected"],
+    ["muted", "200 33.3% 98.2%", null, "Muted blocks"],
+    ["subtle", "200 33.3% 98.2%", null, "Row hover"],
+    ["table-head", "225 25% 93.7%", null, "Table header band"],
+    ["field", "0 0% 100%", null, "Input fill"],
+    ["well", "200 33.3% 98.2%", null, "Inset areas"],
+  ]],
+  ["text", "Text", "Four levels of ink, strongest to quietest.", [
+    ["foreground", "223.8 77.4% 12.2%", null, "Body text"],
+    ["card-foreground", "223.8 77.4% 12.2%", null, "Text on cards"],
+    ["secondary-foreground", "223.8 33.3% 21.8%", null, "Text on secondary"],
+    ["muted-foreground", "224.3 21.9% 37.6%", null, "Secondary text"],
+    ["subtle-foreground", "223.8 15.9% 54.3%", null, "Hints and placeholders"],
+    ["accent-foreground", "223.8 77.4% 12.2%", null, "Text on accent"],
+  ]],
+  ["lines", "Lines and focus", "Hairlines only. Tables use horizontal rules.", [
+    ["line", "225 25% 93.7%", null, "Outlines: buttons, inputs, menus"],
+    ["border", "210 22.2% 96.5%", null, "Default border"],
+    ["border-strong", "225 25% 93.7%", null, "Stronger border"],
+    ["input", "225 25% 93.7%", null, "Input border"],
+    ["ring", "224 17.2% 65.9%", null, "Focus ring"],
+  ]],
+  ["status", "Status", "Success, warning, info and danger. The -text variants stay readable on white.", [
+    ["success", "140.6 79.2% 43.3%", null, "Paid, won, present"],
+    ["success-text", "140.5 95.7% 36.1%", null, "Success text"],
+    ["warning", "43.2 100% 48.2%", null, "Due soon, pending"],
+    ["warning-text", "43 100% 43.7%", null, "Warning text"],
+    ["info", "212.4 100% 55.3%", null, "Info (violet)"],
+    ["info-text", "212.4 95.8% 46.7%", null, "Info text"],
+    ["destructive", "345.6 93.7% 56.5%", null, "Delete, overdue, lost"],
+    ["destructive-strong", "350.1 80.8% 52.9%", null, "Strong red"],
+    ["destructive-text", "350.1 80.8% 52.9%", null, "Error text"],
+    ["destructive-foreground", "0 0% 100%", null, "Text on destructive"],
+  ]],
+  ["kiosk", "Kiosk", "The full-screen gate display, so the white QR code is the brightest thing on the wall.", [
+    ["kiosk", "223.8 77.4% 12.2%", null, "Deep navy"],
+    ["kiosk-2", "223.8 33.3% 21.8%", null, "Gradient end"],
+  ]],
+]
+const ALL = SECTIONS.flatMap((s) => s[3])
+const KEY = "ortex.palette.edits.v3"
+let theme = "light"
+let edits = JSON.parse(localStorage.getItem(KEY) || '{"light":{},"dark":{}}')
+
+function hslToHex(s) {
+  const [h, sat, l] = s.replace(/%/g, "").split(/\s+/).map(Number)
+  const a = (sat / 100) * Math.min(l / 100, 1 - l / 100)
+  const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l / 100 - a * Math.max(Math.min(k - 3, 9 - k, 1), -1))).toString(16).padStart(2, "0") }
+  return `#${f(0)}${f(8)}${f(4)}`.toUpperCase()
+}
+function hexToHsl(hex) {
+  const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn
+  let h = 0, s = 0
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1))
+    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4
+    h = (h * 60 + 360) % 360
+  }
+  const n = (v) => +v.toFixed(1)
+  return `${n(h)} ${n(s * 100)}% ${n(l * 100)}%`
+}
+const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+const baseOf = (row, t) => (t === "dark" && row[2] ? row[2] : row[1])
+const valueOf = (row, t = theme) => edits[t][row[0]] || baseOf(row, t)
+
+function apply() {
+  const root = document.documentElement
+  for (const row of ALL) root.style.setProperty(`--${row[0]}`, valueOf(row))
+  document.querySelectorAll(".tone").forEach((el) => {
+    const t = el.dataset.tone, bg = `hsl(var(--${t}))`, tx = { info: "info-text", warning: "warning-text", primary: "primary", success: "success-text", destructive: "destructive-text" }[t]
+    el.style.background = `hsl(var(--${t}) / .14)`; el.style.color = `hsl(var(--${tx}))`; el.querySelector("i").style.background = bg
+  })
+  const n = Object.keys(edits.light).length + Object.keys(edits.dark).length
+  document.getElementById("count").textContent = n ? `${n} changed` : "No changes"
+}
+function save() { localStorage.setItem(KEY, JSON.stringify(edits)); apply() }
+
+function render() {
+  let html = ""
+  for (const [id, title, sub, rows] of SECTIONS) {
+    html += `<section id="${id}"><h2>${title}</h2><p class="sub">${sub}</p><div class="grid">`
+    for (const row of rows) {
+      const hex = hslToHex(valueOf(row)), changed = !!edits[theme][row[0]]
+      html += `<div class="sw ${changed ? "changed" : ""}" data-k="${row[0]}"><div class="chip" style="background:${hex};color:${lum(hex) > 0.4 ? "#0a0a0b" : "#fff"}">Aa<em>${changed ? "edited" : ""}</em><input type="color" value="${hex}" aria-label="Pick colour for ${row[0]}"></div><div class="meta"><b>${row[0]}</b><small>${row[3]}</small><div class="hexrow"><input class="hx" value="${hex}" maxlength="7" spellcheck="false" aria-label="${row[0]} hex"><button class="rs">Reset</button></div></div></div>`
+    }
+    html += `</div></section>`
+  }
+  document.getElementById("root").innerHTML = html
+}
+function setColor(k, hex) {
+  const row = ALL.find((r) => r[0] === k)
+  const hsl = hexToHsl(hex)
+  // A token with no separate dark value (status, kiosk) is the same in both themes.
+  const themes = row[2] === null ? ["light", "dark"] : [theme]
+  for (const t of themes) { if (hsl === baseOf(row, t)) delete edits[t][k]; else edits[t][k] = hsl }
+  save()
+}
+const root = document.getElementById("root")
+root.addEventListener("input", (e) => {
+  const sw = e.target.closest(".sw"); if (!sw) return
+  const k = sw.dataset.k
+  if (e.target.type === "color") {
+    setColor(k, e.target.value)
+    sw.querySelector(".chip").style.background = e.target.value
+    sw.querySelector(".hx").value = e.target.value.toUpperCase()
+    sw.classList.toggle("changed", !!edits[theme][k])
+    sw.querySelector("em").textContent = edits[theme][k] ? "edited" : ""
+  } else if (e.target.classList.contains("hx")) {
+    const v = e.target.value.startsWith("#") ? e.target.value : "#" + e.target.value
+    const ok = /^#[0-9a-fA-F]{6}$/.test(v); e.target.classList.toggle("bad", !ok)
+    if (ok) { setColor(k, v); render2(sw, k) }
+  }
+})
+function render2(sw, k) { const row = ALL.find((r) => r[0] === k), hex = hslToHex(valueOf(row)); sw.querySelector(".chip").style.background = hex; sw.querySelector("input[type=color]").value = hex.toLowerCase(); sw.classList.toggle("changed", !!edits[theme][k]); sw.querySelector("em").textContent = edits[theme][k] ? "edited" : "" }
+root.addEventListener("click", (e) => {
+  if (!e.target.classList.contains("rs")) return
+  const k = e.target.closest(".sw").dataset.k, row = ALL.find((r) => r[0] === k)
+  delete edits[theme][k]; if (row[2] === null) delete edits[theme === "light" ? "dark" : "light"][k]
+  save(); render()
+})
+document.getElementById("seg")?.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return
+  theme = b.dataset.t; document.querySelectorAll("#seg button").forEach((x) => x.classList.toggle("on", x === b)); apply(); render()
+})
+document.getElementById("reset").onclick = () => { if (confirm("Throw away every colour change?")) { edits = { light: {}, dark: {} }; save(); render() } }
+function toast(m) { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1400) }
+document.getElementById("export").onclick = () => {
+  const block = (t, sel) => { const rows = ALL.filter((r) => edits[t][r[0]]); return rows.length ? `${sel} {\n${rows.map((r) => `  --${r[0]}: ${edits[t][r[0]]};   /* ${hslToHex(edits[t][r[0]])} was ${hslToHex(baseOf(r, t))} */`).join("\n")}\n}` : "" }
+  const css = [block("light", ":root"), block("dark", ".dark")].filter(Boolean).join("\n\n") || "/* No changes yet. Edit a colour first. */"
+  document.getElementById("out").value = css; document.getElementById("dlg").showModal()
+}
+document.getElementById("close").onclick = () => document.getElementById("dlg").close()
+document.getElementById("copy").onclick = () => { navigator.clipboard.writeText(document.getElementById("out").value).then(() => toast("CSS copied")) }
+apply(); render()
+</script>
+</body>
+</html>
