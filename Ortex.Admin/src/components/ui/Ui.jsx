@@ -28,7 +28,7 @@ const BTN_VARIANTS = {
   dangerGhost: "text-destructive-text hover:bg-destructive/10",
   dangerTonal: "bg-destructive/10 text-destructive-text hover:bg-destructive/15 active:bg-destructive/20",
   success: "bg-success text-white hover:opacity-90",
-  dark: "bg-foreground text-background hover:opacity-90",
+  dark: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed", // kept for old callers: the same brand blue
 }
 
 // Three sizes, and only three. Height, text size, weight and radius are fixed

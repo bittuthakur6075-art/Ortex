@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
-import { Bell, CheckCircle2, Settings, Inbox } from "../ui/Icons"
-import { Avatar, Button, Drawer, Badge } from "../ui/Ui"
+import { Bell, CheckCircle2, Eye, Settings, Inbox } from "../ui/Icons"
+import { Pills } from "../sales/CrmParts"
+import { Avatar, Button, Drawer, Badge, RoundButton } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { relativeTime, formatCurrency } from "../../lib/format"
@@ -35,12 +36,12 @@ function saveFlags(flags) {
 
 function AmountCard({ amount }) {
   return (
-    <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl squircle bg-subtle px-3.5 py-3">
+    <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl squircle bg-background px-3.5 py-3">
       <div className="min-w-0">
         <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{amount.label}</p>
-        <p className="mt-0.5 text-base font-semibold text-foreground">{formatCurrency(amount.value || 0)}</p>
+        <p className="mt-0.5 text-[16px] font-semibold text-foreground">{formatCurrency(amount.value || 0)}</p>
       </div>
-      {amount.sub && <span className="text-xs text-muted-foreground">{amount.sub}</span>}
+      {amount.sub && <span className="text-[12px] text-muted-foreground">{amount.sub}</span>}
     </div>
   )
 }
@@ -50,7 +51,7 @@ function ActionButton({ primary, children, ...props }) {
     <Button
       type="button"
       size="sm"
-      variant={primary ? "dark" : "outline"}
+      variant={primary ? "primary" : "outline"}
       className="transition-[background-color,opacity,transform] active:scale-[0.97]"
       {...props}
     >
@@ -59,31 +60,32 @@ function ActionButton({ primary, children, ...props }) {
   )
 }
 
+const TONE_BAR = { primary: "bg-primary", amber: "bg-warning", rose: "bg-destructive", emerald: "bg-success", slate: "bg-border-strong" }
+
 function NotificationRow({ item, read, archived, onOpen, onToggleRead, onArchive }) {
+  const fresh = !read && !archived
   return (
-    <li className={cn("relative flex gap-3 px-5 py-4 transition-colors hover:bg-subtle/60", !read && !archived && "bg-primary/[0.03]")}>
-      <Avatar name={item.avatar} className="mt-0.5 h-10 w-10" />
-      <div className="min-w-0 flex-1 pr-4">
-        <p className="text-sm leading-relaxed text-foreground [&_b]:font-semibold">
-          {item.title.map((part, i) => (typeof part === "string" ? <span key={i}>{part}</span> : <b key={i}>{part.b}</b>))}
-        </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
+    <li className={cn("group relative flex gap-3 border-t border-list-line px-5 py-4 transition-colors first:border-t-0 hover:bg-list-head", fresh && "bg-primary/[0.04]")}>
+      <span aria-hidden="true" className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", fresh ? TONE_BAR[item.tone] || "bg-primary" : "bg-transparent")} />
+      <Avatar name={item.avatar} className="mt-0.5 h-10 w-10 flex-none" />
+      <div className="min-w-0 flex-1">
+        <button type="button" onClick={() => onOpen(item)} className="block w-full text-left">
+          <p className={cn("text-[14px] leading-5 text-foreground [&_b]:font-semibold", fresh && "font-medium")}>
+            {item.title.map((part, i) => (typeof part === "string" ? <span key={i}>{part}</span> : <b key={i}>{part.b}</b>))}
+          </p>
+        </button>
+        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground">
           <span>{relativeTime(item.when)}</span>
           <span aria-hidden="true">·</span>
           <span>{item.module}</span>
-          {item.urgent && (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium text-destructive-text">Needs attention</span>
-            </>
-          )}
+          {item.urgent && <span className="rounded-full bg-destructive/10 px-2 py-0.5 font-semibold text-destructive-text">Needs attention</span>}
         </p>
 
         {item.detail && (
-          <p className={cn("mt-2 text-sm leading-relaxed", item.tone === "rose" ? "text-destructive-text" : "text-muted-foreground")}>{item.detail}</p>
+          <p className={cn("mt-2 text-[14px] leading-5", item.tone === "rose" ? "text-destructive-text" : "text-muted-foreground")}>{item.detail}</p>
         )}
         {item.quote && (
-          <blockquote className="mt-2.5 line-clamp-3 rounded-xl squircle bg-subtle px-3.5 py-3 text-sm leading-relaxed text-foreground/80">
+          <blockquote className="mt-2.5 line-clamp-3 rounded-xl squircle bg-background px-3.5 py-3 text-[14px] leading-5 text-foreground/80">
             {item.quote}
           </blockquote>
         )}
@@ -99,50 +101,36 @@ function NotificationRow({ item, read, archived, onOpen, onToggleRead, onArchive
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <ActionButton primary onClick={() => onOpen(item)}>{item.primary.label}</ActionButton>
-          {archived ? (
-            <ActionButton onClick={() => onArchive(item.id, false)}>Restore</ActionButton>
-          ) : (
-            <ActionButton onClick={() => onArchive(item.id, true)}>Archive</ActionButton>
-          )}
+          <ActionButton onClick={() => onArchive(item.id, !archived)}>{archived ? "Restore" : "Archive"}</ActionButton>
         </div>
       </div>
 
       {!archived && (
-        <button
-          type="button"
+        <RoundButton
+          tone={read ? "neutral" : "primary"}
+          size="sm"
           onClick={() => onToggleRead(item.id)}
           aria-label={read ? "Mark as unread" : "Mark as read"}
-          title={read ? "Mark as unread" : "Mark as read"}
-          className="absolute right-2 top-2 grid h-[30px] w-[30px] place-items-center rounded-full hover:bg-accent"
+          className="flex-none self-start opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
         >
-          <span className={cn("h-2 w-2 rounded-full transition-colors", read ? "bg-transparent ring-1 ring-border" : "bg-primary")} />
-        </button>
+          {read ? <Eye variant="Bold" className="h-4 w-4" /> : <CheckCircle2 variant="Bold" className="h-4 w-4" />}
+        </RoundButton>
       )}
     </li>
   )
 }
 
-function LineTab({ active, label, count, onClick }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "relative -mb-px inline-flex items-center gap-2 whitespace-nowrap border-b-2 px-3 py-3 text-sm transition-colors",
-        active ? "border-primary font-semibold text-primary" : "border-transparent font-medium text-muted-foreground hover:text-foreground",
-      )}
-    >
-      {label}
-      <span
-        className={cn(
-          "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[12px] font-semibold leading-4 tabular",
-          active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
-        )}
-      >
-        {count}
-      </span>
-    </button>
-  )
+/** Today, Yesterday, Earlier: what just happened first. */
+function dayGroups(items) {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  const t0 = start.getTime()
+  const groups = [["Today", []], ["Yesterday", []], ["Earlier", []]]
+  for (const n of items) {
+    const w = new Date(n.when).getTime()
+    groups[w >= t0 ? 0 : w >= t0 - 86400000 ? 1 : 2][1].push(n)
+  }
+  return groups.filter(([, rows]) => rows.length)
 }
 
 // ---- Bell + drawer ----------------------------------------------------------
@@ -220,26 +208,15 @@ export function NotificationsDrawer() {
         bodyClassName="p-0"
         title={
           <div className="flex items-center gap-1">
-            <h2 className="mr-2 text-xl font-semibold text-foreground">Notifications</h2>
-            <button
-              type="button"
-              onClick={markAllRead}
-              disabled={count === 0}
-              aria-label="Mark all as read"
-              title="Mark all as read"
-              className="grid h-8 w-8 place-items-center rounded-full text-primary transition-colors hover:bg-primary/10 disabled:opacity-40 disabled:hover:bg-transparent"
-            >
-              <CheckCircle2 className="h-[18px] w-[18px]" />
-            </button>
-            {canSettings && <button
-              type="button"
-              onClick={() => go("/control?section=notifications")}
-              aria-label="Notification settings"
-              title="Notification settings"
-              className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-subtle hover:text-foreground"
-            >
-              <Settings className="h-[18px] w-[18px]" />
-            </button>}
+            <h2 className="mr-2 text-[20px] font-semibold text-foreground">Notifications</h2>
+            <RoundButton tone="primary" size="sm" onClick={markAllRead} disabled={count === 0} aria-label="Mark all as read">
+              <CheckCircle2 variant="Bold" className="h-4 w-4" />
+            </RoundButton>
+            {canSettings && (
+              <RoundButton tone="neutral" size="sm" onClick={() => go("/control?section=notifications")} aria-label="Notification settings">
+                <Settings variant="Bold" className="h-4 w-4" />
+              </RoundButton>
+            )}
           </div>
         }
         footer={
@@ -257,12 +234,17 @@ export function NotificationsDrawer() {
         {/* Full-bleed rows: the drawer body is unpadded (bodyClassName="p-0") so
             the tab strip can stick flush to the top of the scroll area. */}
         <div>
-          <div className="sticky top-0 z-10 border-b border-border bg-card px-5">
-            <div className="flex items-center gap-1">
-              <LineTab active={tab === "all"} label="All" count={active.length} onClick={() => setTab("all")} />
-              <LineTab active={tab === "unread"} label="Unread" count={unread.length} onClick={() => setTab("unread")} />
-              <LineTab active={tab === "archived"} label="Archived" count={archived.length} onClick={() => setTab("archived")} />
-            </div>
+          <div className="sticky top-0 z-10 bg-card px-5 pb-3 pt-1">
+            <Pills
+              value={tab}
+              onChange={setTab}
+              items={[
+                { key: "all", label: "All", count: active.length },
+                { key: "unread", label: "Unread", count: unread.length },
+                { key: "archived", label: "Archived", count: archived.length },
+              ]}
+              className="[&_button]:bg-background [&_button[aria-selected=true]]:bg-primary"
+            />
           </div>
 
           {visible.length === 0 ? (
@@ -280,19 +262,18 @@ export function NotificationsDrawer() {
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-border">
-              {visible.map((n) => (
-                <NotificationRow
-                  key={n.id}
-                  item={n}
-                  read={isRead(n.id)}
-                  archived={tab === "archived"}
-                  onOpen={openItem}
-                  onToggleRead={toggleRead}
-                  onArchive={archive}
-                />
+            <div>
+              {dayGroups(visible).map(([label, rows]) => (
+                <section key={label}>
+                  <h3 className="bg-list-head px-5 py-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{label}</h3>
+                  <ul>
+                    {rows.map((n) => (
+                      <NotificationRow key={n.id} item={n} read={isRead(n.id)} archived={tab === "archived"} onOpen={openItem} onToggleRead={toggleRead} onArchive={archive} />
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </div>
       </Drawer>
