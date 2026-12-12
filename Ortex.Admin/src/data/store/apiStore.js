@@ -332,7 +332,7 @@ export const apiStore = {
 
   async exportAll() {
     const tables = [
-      "products", "categories", "social", "customers", "enquiries", "leads", "quotations", "invoices", "payments", "notifications",
+      "products", "categories", "customers", "enquiries", "leads", "quotations", "invoices", "payments", "notifications",
       "user_activities", "event_logs", "whatsapp_logs", "ai_messages", "automation_rules", "message_templates",
       "telecaller_jobs", "telecaller_calls"
     ]

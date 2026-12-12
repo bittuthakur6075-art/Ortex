@@ -1482,7 +1482,7 @@ await scenario("Row metadata (0083)", async () => {
     await err(U.ADMIN, "update profiles set name = 'x' where id = $1", [U.SUPER]), /Only the Owner/)
 
   const covered = await val(null, "select count(distinct c.relname)::int from pg_trigger t join pg_class c on c.oid = t.tgrelid where t.tgname = 'zzz_row_meta'")
-  eq("every listed table carries the stamp trigger", covered, 22)
+  eq("every listed table carries the stamp trigger (social_connections was dropped in 0093)", covered, 21)
   await run(null, "delete from holidays where id = $1", [hid])
 })
 
