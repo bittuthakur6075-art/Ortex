@@ -1,2 +1,5 @@
 .vercel
 .env*
+
+# Browser profile left by automated browser sessions
+/profile/
