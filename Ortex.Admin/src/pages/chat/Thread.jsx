@@ -10,7 +10,8 @@ import { useAssistantChat } from "../../components/chat/useAssistantChat"
 import { TEAM_TITLES } from "../../lib/anuIntent"
 import { chat } from "../../services/chat"
 import { isAdmin } from "../../lib/roles"
-import { ConversationAvatar, ANU_PHOTO } from "./parts"
+import { ConversationAvatar } from "./parts"
+import OrtyDisc from "../../components/anu/OrtyDisc"
 import MessageBubble from "./MessageBubble"
 import Composer from "./Composer"
 import { friendlyError } from "../../lib/friendlyError"
@@ -145,7 +146,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <header className="flex h-[70px] flex-none items-center gap-3 border-b border-border bg-card px-4">
+      <header className="flex h-[70px] flex-none items-center gap-3 border-b border-line bg-card px-4">
         <button type="button" onClick={onBack} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-accent lg:hidden" aria-label="Back to chats">
           <ArrowLeft className="h-5 w-5" />
         </button>
@@ -280,7 +281,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
 function AnuWelcome({ name, onAsk, disabled }) {
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-10 text-center">
-      <img src={ANU_PHOTO} alt="Orty" className="h-20 w-20 rounded-full object-cover" />
+      <OrtyDisc size={80} />
       <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Namaste {name}, I'm Orty</h3>
       <p className="mt-1.5 text-[14px] text-muted-foreground">
         I read the Ortex database and answer straight from it: today's to-dos, who is in, your team's daily update, leads, quotations, customers, products and sales. I can also pass a message to another team, and explain how to use the console.

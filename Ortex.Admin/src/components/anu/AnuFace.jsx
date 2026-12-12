@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react"
-import { Sparkles } from "../ui/Icons"
+import { useEffect, useRef } from "react"
 import { cn } from "../../lib/cn"
+import OrtyDisc from "./OrtyDisc"
 
-// Anu's face: her photograph inside a ring that reacts to sound.
+// Orty's face: the turning disc (OrtyDisc, as on the phone) inside a ring that reacts to sound.
 //
 // The console sibling of Ortex.Web's AnuAvatar and the phone's AnuFace. On a
 // voice conversation the only proof the line is open is something that moves
@@ -10,10 +10,7 @@ import { cn } from "../../lib/cn"
 // throws soft ripples while she speaks, breathes while connecting, and rests
 // still otherwise. Flat strokes in the brand hue, no glow (the console's rule).
 // `readLevel()` is polled on this component's own animation frame, so audio
-// levels never cause a React render. The photo is optional: without it the
-// monogram well shows instead.
-
-export const ANU_PHOTO = "./img/anu.jpg"
+// levels never cause a React render.
 
 const cssColor = (name, alpha) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
@@ -22,7 +19,6 @@ const cssColor = (name, alpha) => {
 
 export default function AnuFace({ size = 120, mood = "idle", readLevel, className, ring = true }) {
   const canvasRef = useRef(null)
-  const [photoOk, setPhotoOk] = useState(true)
   const moodRef = useRef(mood)
   moodRef.current = mood
   const pad = ring ? Math.round(size * 0.22) : 0
@@ -125,18 +121,9 @@ export default function AnuFace({ size = 120, mood = "idle", readLevel, classNam
   return (
     <div className={cn("relative flex-none", className)} style={{ width: box, height: box }}>
       {ring && <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />}
-      <div
-        className="absolute overflow-hidden rounded-full bg-primary/10"
-        style={{ left: pad, top: pad, width: size, height: size }}
-      >
-        {photoOk ? (
-          <img src={ANU_PHOTO} alt="Orty" className="h-full w-full object-cover" onError={() => setPhotoOk(false)} draggable={false} />
-        ) : (
-          <span className="grid h-full w-full place-items-center text-primary">
-            <Sparkles style={{ width: size * 0.42, height: size * 0.42 }} />
-          </span>
-        )}
-      </div>
+      <span className="absolute" style={{ left: pad, top: pad, width: size, height: size }}>
+        <OrtyDisc size={size} />
+      </span>
     </div>
   )
 }

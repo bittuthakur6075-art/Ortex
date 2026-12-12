@@ -829,6 +829,14 @@ html.own-footer .site-footer { display: none; }
 .orty-breathe { animation: orty-breathe 3.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .orty-spin, .orty-breathe { animation: none; } }
 
+/* The thin Gemini-colour edge round the Ask Orty button, as on the phone's ask bar
+   (ui/GeminiGlow.tsx): a conic gradient turns behind the pill and shows only as a
+   1px ring. No glow. Still under reduced motion. */
+@keyframes gemini-turn { to { rotate: 360deg; } }
+.gemini-edge { position: relative; display: inline-flex; padding: 1px; overflow: hidden; border-radius: 999px; }
+.gemini-edge::before { content: ""; position: absolute; left: 50%; top: 50%; width: 300%; aspect-ratio: 1; translate: -50% -50%; background: conic-gradient(#4285F4, #9B72CB, #D96570, #F5A623, #4285F4); animation: gemini-turn 3.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .gemini-edge::before { animation: none; } }
+
 /* Document viewer close: same bare cross on a round fill, tinted on hover. */
 .doc-tb-close:hover { background: rgba(255, 255, 255, 0.24); }
 

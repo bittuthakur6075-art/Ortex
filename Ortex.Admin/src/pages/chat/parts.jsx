@@ -2,24 +2,22 @@ import { useEffect, useState } from "react"
 import { Avatar } from "../../components/ui/Ui"
 import { Users, FileText, Download, Globe, IndianRupee, Package, ShieldCheck, TrendingUp } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
+import OrtyDisc from "../../components/anu/OrtyDisc"
 import { fileSize, isImage, peerOf } from "../../lib/chat"
 import { fileUrl } from "../../services/chat"
-
-export const ANU_PHOTO = "/img/anu.jpg"
 
 const TEAM_ICON = { sales: TrendingUp, accounts: IndianRupee, staff: Package, management: ShieldCheck, everyone: Globe }
 
 /** Anu drawn as a message sender (her posts in team channels). */
-export const ANU_PERSON = { id: "anu", name: "Orty", avatar_url: ANU_PHOTO }
+export const ANU_PERSON = { id: "anu", name: "Orty", assistant: true }
 
 // The round picture a conversation is known by: a colleague's photo (with a
-// live dot when they are online), a group's glyph, or Anu's portrait.
+// live dot when they are online), a group's glyph, or Orty's disc.
 export function ConversationAvatar({ conv, meId, online, size = "h-11 w-11" }) {
   if (conv?.kind === "assistant") {
     return (
       <span className={cn("relative inline-block flex-none", size)}>
-        <img src={ANU_PHOTO} alt="Orty" className="h-full w-full rounded-full bg-primary/10 object-cover" />
-        <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-[12px] font-bold text-primary-foreground ring-2 ring-card">AI</span>
+        <OrtyDisc size="100%" />
       </span>
     )
   }
@@ -43,6 +41,7 @@ export function ConversationAvatar({ conv, meId, online, size = "h-11 w-11" }) {
 }
 
 export function PersonAvatar({ person, online, size = "h-11 w-11" }) {
+  if (person?.assistant) return <span className={cn("relative inline-block flex-none", size)}><OrtyDisc size="100%" /></span>
   return (
     <span className={cn("relative inline-block flex-none", size)}>
       <Avatar name={person?.name || "?"} src={person?.avatar_url} className="h-full w-full" />

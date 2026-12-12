@@ -15,24 +15,28 @@ export function AnuHeaderButton() {
   const { open, toggle, session } = anu
   const live = session.status === "live" || session.status === "connecting"
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={open}
-      aria-label="Ask Orty (Ctrl J)"
-      title="Ask Orty (Ctrl J)"
-      className={cn(
-        "flex h-11 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-2 text-[14px] font-semibold leading-none transition-colors sm:pr-4",
-        open ? "bg-primary/10 text-primary" : "bg-background text-foreground hover:bg-primary/10 hover:text-primary",
-      )}
-    >
-      <span className="relative grid place-items-center">
-        <OrtyDisc size={32} />
-        {live && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-success ring-2 ring-card" />}
+    <span className="gemini-edge">
+      <span className="relative rounded-full bg-background">
+        <button
+          type="button"
+          onClick={toggle}
+          aria-pressed={open}
+          aria-label="Ask Orty (Ctrl J)"
+          title="Ask Orty (Ctrl J)"
+          className={cn(
+            "flex h-11 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-2 text-[14px] font-semibold leading-none transition-colors sm:pr-4",
+            open ? "bg-primary/10 text-primary" : "bg-background text-foreground hover:bg-primary/10 hover:text-primary",
+          )}
+        >
+          <span className="relative grid place-items-center">
+            <OrtyDisc size={32} />
+            {live && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-success ring-2 ring-card" />}
+          </span>
+          <span className="hidden sm:inline">Ask Orty</span>
+          <Kbd className="hidden rounded-[999px]! px-3 xl:inline-flex">Ctrl J</Kbd>
+        </button>
       </span>
-      <span className="hidden sm:inline">Ask Orty</span>
-      <Kbd className="hidden rounded-[999px]! px-3 xl:inline-flex">Ctrl J</Kbd>
-    </button>
+    </span>
   )
 }
 
