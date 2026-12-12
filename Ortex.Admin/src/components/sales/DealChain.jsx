@@ -74,7 +74,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
   ]
 
   return (
-    <nav aria-label="This deal, from lead to payment" className={cn("squircle flex flex-wrap items-center gap-x-1 gap-y-1 rounded-card bg-card px-2 py-1.5", className)}>
+    <nav aria-label="This deal, from lead to payment" className={cn("squircle flex items-center gap-1 overflow-hidden rounded-card bg-card px-2 py-1.5", className)}>
       {steps.map((s, i) => {
         const Icon = s.icon
         const here = current === s.key
@@ -82,12 +82,12 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
         const body = (
           <>
             <Icon variant="Bold" className={cn("h-5 w-5 flex-none text-primary", !s.done && "opacity-50")} />
-            <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</span>
-            <span className={cn("truncate text-[14px]", s.done ? "font-semibold text-foreground" : "text-subtle-foreground")}>{text}</span>
+            <span className="flex-none text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</span>
+            <span title={text} className={cn("min-w-0 truncate text-[14px]", s.done ? "font-semibold text-foreground" : "text-subtle-foreground")}>{text}</span>
             {s.title && s.sub && <span className={cn("flex-none rounded-full px-2 py-0.5 text-[12px] font-medium", s.done ? TONE[s.tone] || TONE.slate : "")}>{s.sub}</span>}
           </>
         )
-        const box = cn("inline-flex h-10 min-w-0 items-center gap-2 rounded-full px-3", here ? "bg-primary/10" : "")
+        const box = cn("flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-left", here ? "flex-none" : "flex-1 basis-0", here ? "bg-primary/10" : "")
         return (
           <Fragment key={s.key}>
             {i > 0 && <ArrowRight variant="Bold" aria-hidden="true" className="h-4 w-4 flex-none text-primary" />}

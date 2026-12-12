@@ -211,12 +211,11 @@ export default function Dashboard() {
             {items.length === 0 && fu.overdue + fu.today === 0 ? (
               <Pill tone="emerald" size="md">Nothing is waiting on you</Pill>
             ) : (
-              <>
-                <Pill tone="blue" size="md">{fu.overdue + fu.today} follow-ups due</Pill>
-                {approvals > 0 && <Pill tone="violet" size="md">{approvals} approval{approvals === 1 ? "" : "s"}</Pill>}
-              </>
+              <p className="text-[14px] text-muted-foreground">
+                {fu.overdue + fu.today} follow-up{fu.overdue + fu.today === 1 ? "" : "s"} due
+                {approvals > 0 ? `, ${approvals} approval${approvals === 1 ? "" : "s"} waiting` : ""}
+              </p>
             )}
-            {access.invoices && t.overdue > 0 && <Pill tone="rose" size="md">{money(t.overdue)} overdue</Pill>}
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
-import { Card, EmptyState } from "../components/ui/Ui"
+import { EmptyState } from "../components/ui/Ui"
 import { MessageCircle, AlertTriangle } from "../components/ui/Icons"
 import { useProfile } from "../hooks/useProfile"
 import { useChatInbox, reloadInbox, setActiveConversation } from "../hooks/useChat"
@@ -82,8 +82,8 @@ export default function Chat() {
   }
 
   return (
-    <Card className="h-[calc(100dvh-70px-40px)] min-h-[520px] flex-row overflow-hidden">
-      <div className={cn("h-full w-full min-w-0 border-r border-border lg:w-[360px] lg:flex-none", active ? "hidden lg:block" : "block")}>
+    <div className="flex h-[calc(100dvh-70px)] min-h-[520px] overflow-hidden bg-card">
+      <div className={cn("h-full w-full min-w-0 border-r border-line lg:w-[380px] lg:flex-none", active ? "hidden lg:block" : "block")}>
         <ChatList
           list={inbox.list}
           meId={meId}
@@ -107,9 +107,9 @@ export default function Chat() {
             onInfo={() => setInfoOpen(true)}
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center bg-subtle px-6 text-center">
+          <div className="flex h-full flex-col items-center justify-center bg-background px-6 text-center">
             <span className="grid h-16 w-16 place-items-center rounded-full bg-primary/10 text-primary">
-              <MessageCircle className="h-8 w-8" />
+              <MessageCircle variant="Bold" className="h-8 w-8" />
             </span>
             <h2 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Team chat</h2>
             <p className="mt-1.5 max-w-sm text-[14px] text-muted-foreground">
@@ -124,6 +124,6 @@ export default function Chat() {
       <AutomationsDrawer open={autoOpen} onClose={() => setAutoOpen(false)} superAdmin={isSuperAdmin(profile)} />
       <NewChatModal open={newOpen} onClose={() => setNewOpen(false)} onOpened={opened} presence={presence} />
       <GroupInfoDrawer open={infoOpen && (active?.kind === "group" || active?.kind === "team")} onClose={() => setInfoOpen(false)} conv={active} meId={meId} presence={presence} onLeft={() => open(null)} />
-    </Card>
+    </div>
   )
 }

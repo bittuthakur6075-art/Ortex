@@ -30,8 +30,8 @@ import { stateLabel } from "../lib/gstStates"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
 import { StatStrip } from "../components/sales/CrmParts"
 import { Initials } from "../components/sales/ListParts"
-import { Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { BackButton, RoundButton, Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
+import { EditorHeader, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
+import { RoundButton, Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
 import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
@@ -144,26 +144,16 @@ export default function CustomerDetail() {
 
   return (
     <div>
-      {/* Breadcrumb */}
-      <div className="-mx-6 -mt-5 mb-4 flex items-center bg-card px-6 py-3 text-xs">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <BackButton label="Back to customers" onClick={() => navigate("/customers")} />
-          <button type="button" onClick={() => navigate("/customers")} className="hover:text-foreground">Customers</button>
-          <span>/</span>
-          <span className="font-medium text-foreground">{title}</span>
-        </div>
-      </div>
-
-      <header className="squircle mb-4 flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
-        <Initials name={form.company || form.name} size={64} icon={Users} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-[24px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
-            <StatusBadge list={CUSTOMER_STATUS} status={stats.status} />
-          </div>
-          <p className="mt-1 truncate text-[14px] text-muted-foreground">{metaBits.join(" · ") || "No contact details yet"}</p>
-        </div>
-        <div className="flex flex-none flex-wrap items-center gap-2">
+      <EditorHeader
+        onBack={() => navigate("/customers")}
+        backLabel="Back to customers"
+        trail={["Customers", title]}
+        title={title}
+        badge={<StatusBadge list={CUSTOMER_STATUS} status={stats.status} />}
+        meta={metaBits.join(" · ") || "No contact details yet"}
+        avatar={<Initials name={form.company || form.name} size={64} icon={Users} />}
+        actions={
+          <>
           {wa && (
             <RoundButton tone="primary" aria-label="Call" onClick={() => (window.location.href = `tel:${form.phone}`)}>
               <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
@@ -182,8 +172,9 @@ export default function CustomerDetail() {
           <Button size="md" onClick={startQuotation}>
             <FileText className="h-4 w-4" /> New quotation
           </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       <StatStrip
         className="mb-4"
@@ -191,7 +182,7 @@ export default function CustomerDetail() {
           { icon: TrendingUp, tone: "success", label: "Lifetime business", value: formatCurrency(stats.business, { compact: true }), sub: `${linked.quotations.length} quotation${linked.quotations.length === 1 ? "" : "s"}` },
           { icon: Wallet, tone: !isSettled(stats.overdue) ? "destructive" : "warning", label: "Outstanding", value: formatCurrency(stats.outstanding, { compact: true }), alert: !isSettled(stats.overdue), sub: !isSettled(stats.overdue) ? `${formatCurrency(stats.overdue, { compact: true })} past due` : "Nothing past due" },
           { icon: ReceiptText, tone: "info", label: "Orders", value: formatNumber(stats.orders), sub: stats.avgOrder ? `Average ${formatCurrency(stats.avgOrder, { compact: true })}` : "Invoices raised" },
-          { icon: CalendarClock, tone: stats.daysSinceOrder != null && stats.daysSinceOrder >= DORMANT_AFTER_DAYS ? "warning" : "primary", label: "Last order", value: stats.daysSinceOrder != null ? `${stats.daysSinceOrder} days` : "Never", sub: stats.lastOrderAt ? `ago, on ${formatDate(stats.lastOrderAt)}` : "No invoice yet" },
+          { icon: CalendarClock, tone: stats.daysSinceOrder != null && stats.daysSinceOrder >= DORMANT_AFTER_DAYS ? "warning" : "primary", label: "Last order", value: stats.daysSinceOrder != null ? (stats.daysSinceOrder === 0 ? "Today" : `${stats.daysSinceOrder} days ago`) : "Never", sub: stats.lastOrderAt ? formatDate(stats.lastOrderAt) : "No invoice yet" },
         ]}
       />
 

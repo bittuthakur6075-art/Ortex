@@ -458,6 +458,8 @@ export default function AdminLayout() {
   const authed = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
+  // Team chat runs edge to edge: no page padding, no footer.
+  const fullBleed = location.pathname.startsWith("/chat")
   useDarkMode()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -601,7 +603,7 @@ export default function AdminLayout() {
             </div>
           </header>
 
-          <main className="w-full grow px-6 pt-5">
+          <main className={cn("w-full grow", fullBleed ? "px-0 pt-0" : "px-6 pt-5")}>
             {/* Pages are lazy chunks (App.jsx): the shell stays while one loads,
                 and a page that fails to load or crashes shows a Reload screen
                 instead of blanking the console (cleared by changing page). */}
@@ -621,7 +623,7 @@ export default function AdminLayout() {
           </main>
 
           {/* Hidden (html.own-footer) while a page shows its own StickyActionBar. */}
-          <footer className="site-footer mt-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[14px] text-muted-foreground">
+          <footer className={cn("site-footer mt-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[14px] text-muted-foreground", fullBleed && "hidden")}>
             <span>
               {new Date().getFullYear()} © <span className="text-foreground">Ortex Industries</span>
             </span>

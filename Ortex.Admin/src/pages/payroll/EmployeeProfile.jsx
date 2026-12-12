@@ -92,12 +92,9 @@ export default function EmployeeProfile() {
       <EditorHeader
         onBack={back}
         backLabel="Back to employees"
-        title={
-          <span className="flex items-center gap-3">
-            <Avatar name={person.name || person.email} src={person.avatar_url} className="h-8 w-8" />
-            {person.name || person.email}
-          </span>
-        }
+        title={person.name || person.email}
+        trail={["Employees", person.name || person.email]}
+        avatar={<Avatar name={person.name || person.email} src={person.avatar_url} className="h-16 w-16 text-[20px]" />}
         badge={statusBadge}
         meta={[e.designation, e.department, person.email].filter(Boolean).join(" · ")}
         actions={

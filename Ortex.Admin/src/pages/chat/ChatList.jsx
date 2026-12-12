@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react"
-import { Button, Chip, ChipGroup, SearchInput } from "../../components/ui/Ui"
+import { Button, RoundButton, SearchInput } from "../../components/ui/Ui"
+import { Pills } from "../../components/sales/CrmParts"
 import { Pencil, MessageCircle, Bell, Settings } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, inboxTime, previewText, searchConversations, tickState } from "../../lib/chat"
@@ -28,26 +29,26 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-none items-center justify-between gap-2 px-5 pb-3 pt-5">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">Chats</h2>
-        <div className="flex items-center gap-1.5">
+      <div className="flex h-[70px] flex-none items-center justify-between gap-2 px-5">
+        <h2 className="text-[20px] font-semibold leading-7 tracking-[-0.01em] text-foreground">Chats</h2>
+        <div className="flex items-center gap-2">
           {onAutomations && (
-            <Button size="sm" variant="ghost" icon onClick={onAutomations} title="Orty's automations" aria-label="Orty's automations">
-              <Settings className="h-4 w-4" />
-            </Button>
+            <RoundButton tone="neutral" onClick={onAutomations} aria-label="Orty's automations">
+              <Settings variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
           )}
-          <Button size="sm" variant="outline" onClick={onNew} title="New chat or group">
+          <Button size="sm" onClick={onNew} title="New chat or group">
             <Pencil className="h-4 w-4" /> New
           </Button>
         </div>
       </div>
       <div className="flex-none space-y-3 px-5 pb-3">
         <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search chats" />
-        <ChipGroup>
-          {FILTERS.map((f) => (
-            <Chip key={f.id} active={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</Chip>
-          ))}
-        </ChipGroup>
+        <Pills
+          value={filter}
+          onChange={setFilter}
+          items={FILTERS.map((f) => ({ key: f.id, label: f.label, count: f.id === "unread" ? list.filter((c) => c.unread > 0 && !c.muted).length || undefined : undefined }))}
+        />
       </div>
 
       {permission === "default" && (
@@ -55,7 +56,7 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
           <Bell className="h-4 w-4 flex-none" /> Get desktop alerts for new messages while the console is in the background
         </button>
       )}
-      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto border-t border-border">
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto border-t border-line">
         {loading && !list.length && <ListSkeleton />}
         {!loading && !shown.length && (
           <div className="flex flex-col items-center px-6 py-12 text-center">
@@ -75,8 +76,8 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
               type="button"
               onClick={() => onOpen(c.id)}
               className={cn(
-                "flex w-full items-center gap-3 border-b border-border px-5 py-3 text-left transition-colors",
-                activeId === c.id ? "bg-primary/8" : "hover:bg-subtle",
+                "flex w-full items-center gap-3 border-b border-list-line px-5 py-3 text-left",
+                activeId === c.id ? "bg-primary/10" : "hover:bg-subtle",
               )}
             >
               <ConversationAvatar conv={c} meId={meId} online={presence?.online} />
@@ -116,7 +117,7 @@ function ListSkeleton() {
   return (
     <div>
       {[70, 55, 80, 60, 45].map((w, i) => (
-        <div key={i} className="flex items-center gap-3 border-b border-border px-5 py-3">
+        <div key={i} className="flex items-center gap-3 border-b border-list-line px-5 py-3">
           <span className="h-11 w-11 flex-none animate-pulse rounded-full bg-muted" />
           <span className="flex-1 space-y-2">
             <span className="block h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />

@@ -11,7 +11,7 @@ const CHIP = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-inf
 /** One white card of 2 to 5 figures split by hairlines. `alert` paints a figure red; `icon` (a Bulk icon) with `tone` draws a tinted disc before the figure. */
 export function StatStrip({ stats, className }) {
   return (
-    <dl className={cn("squircle grid grid-cols-2 rounded-card border border-line bg-card sm:flex", className)}>
+    <dl className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
       {stats.map((s, i) => (
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
@@ -24,9 +24,9 @@ export function StatStrip({ stats, className }) {
           )}
           <div className="min-w-0">
             <dt className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</dt>
-            <dd className="mt-0.5 flex items-baseline gap-1.5">
-              <span className={cn("text-[24px] font-semibold leading-8 tabular", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
-              {s.sub && <span className="truncate text-[12px] text-muted-foreground">{s.sub}</span>}
+            <dd>
+              <span className={cn("block truncate text-[24px] font-semibold leading-8 tabular", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
+              {s.sub && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{s.sub}</span>}
             </dd>
           </div>
         </div>

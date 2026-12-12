@@ -26,6 +26,8 @@ export default function Billing() {
   const profile = useProfile()
   const [params, setParams] = useSearchParams()
   const [importing, setImporting] = useState(false)
+  // An invoice open on screen takes the whole page, like a lead: no hub header or tabs above it.
+  const [focused, setFocused] = useState(false)
   const { data } = useCollections(["invoices", "payments"])
 
   const allowed = useMemo(() => TABS.filter((t) => canAccess(profile, t.moduleKey)), [profile])
@@ -54,6 +56,7 @@ export default function Billing() {
 
   return (
     <div>
+      {!focused && (
       <HeaderBand>
         <PageHeader title="Billing" subtitle="Invoices, receipts and payouts">
           {/* Admins only: the database keeps an import's "already in Tally" stamp
@@ -70,7 +73,8 @@ export default function Billing() {
           onChange={(v) => setParams({ tab: v }, { replace: true })}
         />
       </HeaderBand>
-      <Page key={current.value} embedded />
+      )}
+      <Page key={current.value} embedded onFocusChange={setFocused} />
       {importing && <TallyImport open onClose={() => setImporting(false)} />}
     </div>
   )

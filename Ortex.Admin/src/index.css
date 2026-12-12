@@ -255,9 +255,9 @@
   }
   :where(button:not(:disabled), [role="button"]):active { transform: scale(0.97); }
   :where(button, a, input, select, textarea):focus-visible { transition-duration: 80ms; }
-  /* A page eases in when the route changes. */
-  .page-enter { animation: ks-page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  @keyframes ks-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* A page fades in when the route changes. Opacity only: a transform here would trap every position:fixed overlay (the gate QR kiosk, drawers) inside the page. */
+  .page-enter { animation: ks-page-in 0.18s ease-out backwards; }
+  @keyframes ks-page-in { from { opacity: 0; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {

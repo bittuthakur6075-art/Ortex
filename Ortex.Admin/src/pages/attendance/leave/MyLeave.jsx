@@ -63,7 +63,7 @@ export default function MyLeave({ ctx }) {
               key={b.code}
               type="button"
               onClick={() => setLedgerOf(b)}
-              className="squircle flex flex-col gap-1 rounded-card border border-border bg-card p-5 text-left transition-colors hover:bg-subtle"
+              className="squircle flex flex-col gap-1 rounded-card bg-card p-5 text-left transition-colors hover:bg-subtle"
             >
               <span className="flex items-center gap-2 text-[14px] text-muted-foreground">
                 <TypeChip code={b.code} /> {b.name}

@@ -126,7 +126,9 @@ export default function UserDetail() {
         onBack={() => navigate("/users")}
         backLabel="Back to users"
         title={user.name || user.email}
-        trail={[user.email]}
+        trail={["Users", user.name || user.email]}
+        avatar={<Avatar name={user.name || user.email} src={user.avatar_url} className="h-16 w-16 text-[20px]" />}
+        meta={user.email}
         badge={<Badge tone={user.active ? "emerald" : "rose"}>{user.active ? "Active" : "Deactivated"}</Badge>}
         actions={
           <div className="flex items-center gap-2">

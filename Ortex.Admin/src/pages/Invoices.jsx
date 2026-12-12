@@ -18,7 +18,7 @@ import InvoiceFilters from "./invoices/InvoiceFilters"
 import InvoiceTable from "./invoices/InvoiceTable"
 import InvoiceEditor from "./invoices/InvoiceEditor"
 
-export default function Invoices() {
+export default function Invoices({ onFocusChange }) {
   const { items, loading } = useCollection("invoices")
   const { items: products } = useCollection("products")
   const { items: customers } = useCollection("customers")
@@ -37,6 +37,12 @@ export default function Invoices() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [editing, setEditing] = useState(null)
   const [preview, setPreview] = useState(null)
+  // Tell the Billing hub an invoice is open, so it drops its own header and tabs.
+  const isEditing = Boolean(editing)
+  useEffect(() => {
+    onFocusChange?.(isEditing)
+    return () => onFocusChange?.(false)
+  }, [isEditing, onFocusChange])
   const [sort, onSort, setSort] = useSorting("issueDate", true, "invoices")
   const location = useLocation()
   const navigate = useNavigate()

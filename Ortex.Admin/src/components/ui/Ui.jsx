@@ -180,7 +180,7 @@ export function StatusBadge({ list, status, className }) {
 // `hint` is an optional line under the value ("3 payments").
 export function StatCard({ icon: Icon, label, value, hint, accent = "bg-primary/10 text-primary", className }) {
   return (
-    <div className={cn("squircle flex items-center gap-3.5 rounded-card border border-line bg-card px-5 py-3.5", className)}>
+    <div className={cn("squircle flex items-center gap-3.5 rounded-card bg-card px-5 py-3.5", className)}>
       {Icon && (
         <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", accent)}>
           <Icon className="h-5 w-5" />
@@ -188,10 +188,8 @@ export function StatCard({ icon: Icon, label, value, hint, accent = "bg-primary/
       )}
       <div className="min-w-0">
         <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-        <div className="mt-0.5 flex items-baseline gap-1.5">
-          <span className="truncate text-[24px] font-semibold leading-8 tabular text-foreground">{value}</span>
-          {hint && <span className="truncate text-[12px] text-muted-foreground">{hint}</span>}
-        </div>
+        <span className="block truncate text-[24px] font-semibold leading-8 tabular text-foreground">{value}</span>
+        {hint && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{hint}</span>}
       </div>
     </div>
   )
@@ -656,7 +654,7 @@ export function ExportButton({ label = "Export CSV", className, ...props }) {
 
 export function EmptyState({ icon: Icon, title, description, action, className }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-card border border-dashed border-input bg-card px-6 py-14 text-center", className)}>
+    <div className={cn("flex flex-col items-center justify-center rounded-card bg-card px-6 py-14 text-center", className)}>
       {Icon && (
         <span className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
           <Icon className="h-5 w-5" />

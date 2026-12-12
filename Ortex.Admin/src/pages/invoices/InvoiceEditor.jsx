@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send } from "../../components/ui/Icons"
+import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send, ReceiptText } from "../../components/ui/Icons"
+import { Initials } from "../../components/sales/ListParts"
 import { messages } from "../../lib/followUps"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { callContact } from "../../components/sales/ContactCard"
@@ -191,12 +192,13 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
 
   return (
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture}>
-      {isEdit && <DealChain anchor={{ invoice: draft }} current="invoice" className="mb-4" />}
       <EditorHeader
+        avatar={<Initials name={partyLabel || "Invoice"} size={64} icon={ReceiptText} />}
+        chain={isEdit && <DealChain anchor={{ invoice: draft }} current="invoice" className="mb-4" />}
         onBack={leave}
         backLabel="Back to invoices"
         title={isEdit ? `Invoice ${draft.number}` : "New invoice"}
-        trail={["Billing", "Invoices", isEdit ? "Details" : "New"]}
+        trail={["Invoices", isEdit ? draft.number : "New invoice"]}
         badge={<StatusBadge list={INVOICE_STATUS} status={derivedStatus} />}
         meta={isEdit ? `${partyLabel || "No customer"} · issued ${formatDate(form.issueDate)}` : `Draft · ${summary}`}
         actions={
@@ -204,16 +206,11 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             <Button variant="outline" size="md" onClick={() => onPreview(liveDoc)}>
               <Eye className="h-4 w-4" /> Preview
             </Button>
-      {isEdit && (
-              <>
-                <Button variant="outline" size="md" onClick={emailCopy}>
-                  <Mail className="h-4 w-4" /> Email copy
-                </Button>
-              </>
+            {isEdit && (
+              <Button variant="outline" size="md" onClick={emailCopy}>
+                <Mail className="h-4 w-4" /> Email copy
+              </Button>
             )}
-            <Button size="md" onClick={save} disabled={saving || v.count > 0} title={v.count ? v.first : undefined}>
-              {saving ? "Saving…" : isEdit ? "Save changes" : "Create invoice"}
-            </Button>
           </>
         }
       />

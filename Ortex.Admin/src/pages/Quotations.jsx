@@ -637,8 +637,6 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </span>
       </div>
 
-      {isEdit && <DealChain anchor={{ quote: draft, lead }} current="quote" />}
-
       {/* Header. A new quotation (V3 builder) has no status or send history
           yet: its title, the company it is for and Preview; every create
           action lives with the total in the rail. */}
@@ -674,8 +672,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       ) : (
       <section className="squircle rounded-card bg-card px-5 pb-4 pt-5">
         <div className="flex flex-wrap items-start gap-4">
-          <span className="squircle grid h-[52px] w-[52px] flex-none place-items-center rounded-xl bg-primary/10 text-primary">
-            <FileText className="h-6 w-6" />
+          <span className="grid h-16 w-16 flex-none place-items-center rounded-full bg-primary/10 text-primary">
+            <FileText variant="Bold" className="h-7 w-7" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
@@ -735,6 +733,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         )}
       </section>
       )}
+
+      {isEdit && <DealChain anchor={{ quote: draft, lead }} current="quote" />}
 
       {/* Next action */}
       {fu && fu.label && fu.group !== "closed" && (

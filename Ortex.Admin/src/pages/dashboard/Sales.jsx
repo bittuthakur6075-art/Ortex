@@ -104,7 +104,7 @@ export function LeadSources({ data, range }) {
   const sales = useMemo(() => computeSales(data, range), [data, range])
   const rows = sales.sources.slice(0, 5)
   const max = Math.max(1, ...rows.map((r) => r.count))
-  const best = [...rows].filter((r) => r.count >= 3 && r.conv != null).sort((a, b) => b.conv - a.conv)[0]
+  const best = [...rows].filter((r) => r.count >= 3 && r.conv > 0).sort((a, b) => b.conv - a.conv)[0]
   const total = rows.reduce((s, r) => s + r.count, 0)
 
   return (

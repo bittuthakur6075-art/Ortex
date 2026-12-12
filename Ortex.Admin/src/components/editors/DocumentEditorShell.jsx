@@ -6,32 +6,45 @@ import { cn } from "../../lib/cn"
 // the number as the title, the trail beside it, the record's state as the one
 // label on the row, actions right), then compact money tiles, then the body.
 
-export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], badge, meta, actions }) {
+/**
+ * The header every record page shares (lead, quotation, invoice, customer,
+ * user, employee): a breadcrumb strip with the round back button, an optional
+ * `chain` (the DealChain) and a header card with the avatar or icon, title,
+ * status badge, one meta line and the actions. `trail` is the breadcrumb;
+ * its last item is the current record.
+ */
+export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], badge, meta, actions, avatar, chain, status }) {
   return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-4">
-      <div className="flex min-w-0 items-center gap-3">
-        <BackButton label={backLabel} onClick={onBack} />
-        <div className="h-6 w-px bg-border" />
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="truncate text-[20px] font-semibold leading-7 tracking-[-0.02em] text-foreground">{title}</h1>
-            {trail.length > 0 && (
-              <span className="hidden items-center gap-2 text-[14px] font-medium text-muted-foreground sm:flex">
-                {trail.map((t, i) => (
-                  <span key={i} className="flex items-center gap-2">
-                    {i > 0 && <span aria-hidden="true">•</span>}
-                    {t}
-                  </span>
-                ))}
-              </span>
-            )}
+    <>
+      <div className="-mx-6 -mt-5 mb-4 flex items-center justify-between bg-card px-6 py-3 text-xs">
+        <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
+          <BackButton label={backLabel} onClick={onBack} />
+          {trail.map((t, i) => (
+            <span key={i} className={cn("flex min-w-0 items-center gap-2", i === trail.length - 1 && "font-medium text-foreground")}>
+              {i > 0 && <span aria-hidden="true">/</span>}
+              {i === 0 && trail.length > 1 ? (
+                <button type="button" onClick={onBack} className="hover:text-foreground">{t}</button>
+              ) : (
+                <span className="truncate">{t}</span>
+              )}
+            </span>
+          ))}
+        </div>
+        {status}
+      </div>
+      <header className="squircle mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-card bg-card p-5">
+        {avatar}
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="min-w-0 truncate text-[24px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
             {badge}
           </div>
-          {meta && <p className="mt-0.5 text-[14px] text-muted-foreground">{meta}</p>}
+          {meta && <p className="mt-1 truncate text-[14px] text-muted-foreground">{meta}</p>}
         </div>
-      </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-    </div>
+        {actions && <div className="flex flex-none flex-wrap items-center gap-2">{actions}</div>}
+      </header>
+      {chain}
+    </>
   )
 }
 
@@ -54,10 +67,8 @@ export function Tile({ icon: Icon, label, value, sub, tone = "primary", valueCla
       )}
       <div className="min-w-0">
         <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-        <div className="mt-0.5 flex items-baseline gap-1.5">
-          <span className={cn("truncate text-[24px] font-semibold leading-8 tabular text-foreground", valueClassName)}>{value}</span>
-          {sub && <span className="truncate text-[12px] text-muted-foreground">{sub}</span>}
-        </div>
+        <span className={cn("block truncate text-[24px] font-semibold leading-8 tabular text-foreground", valueClassName)}>{value}</span>
+        {sub && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{sub}</span>}
       </div>
     </div>
   )
@@ -66,7 +77,7 @@ export function Tile({ icon: Icon, label, value, sub, tone = "primary", valueCla
 // One white card of figures split by hairlines: the same look as StatStrip.
 export function Tiles({ children, className }) {
   return (
-    <div className={cn("squircle mb-4 grid grid-cols-2 rounded-card border border-line bg-card sm:flex sm:[&>*+*]:border-l sm:[&>*+*]:border-line", className)}>
+    <div className={cn("squircle mb-4 grid grid-cols-2 rounded-card bg-card sm:flex sm:[&>*+*]:border-l sm:[&>*+*]:border-line", className)}>
       {children}
     </div>
   )
