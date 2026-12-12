@@ -42,6 +42,7 @@
     "expo-network": "~56.0.5",
     "expo-notifications": "~56.0.25",
     "expo-print": "~56.0.4",
+    "expo-secure-store": "~56.0.4",
     "expo-sharing": "~56.0.26",
     "figma-squircle": "^1.1.0",
     "iconsax-react-native": "^0.0.8",

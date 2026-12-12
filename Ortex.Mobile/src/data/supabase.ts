@@ -7,17 +7,19 @@
 // Three RN-specific differences from Ortex.Admin/src/data/store/supabaseClient.js:
 //   - `react-native-url-polyfill` — supabase-js builds URLs with the WHATWG API,
 //     which Hermes does not ship.
-//   - AsyncStorage as the session store; there is no localStorage here.
+//   - the session store is the secure store (data/sessionStorage.ts), falling back
+//     to AsyncStorage; there is no localStorage here.
 //   - `detectSessionInUrl: false` — there is no URL bar to read a token out of,
 //     and leaving it on makes the client reach for `window.location`.
 
 import "react-native-url-polyfill/auto"
 
-import AsyncStorage from "@react-native-async-storage/async-storage"
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 import { AppState } from "react-native"
 
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "@env"
+
+import { sessionStorage } from "./sessionStorage"
 
 const url = SUPABASE_URL
 const anonKey = SUPABASE_ANON_KEY
@@ -56,7 +58,7 @@ function fetchWithTimeout(input: RequestInfo | URL, init: RequestInit = {}): Pro
 export const supabase: SupabaseClient = createClient(url || "http://localhost", anonKey || "anon", {
   global: { fetch: fetchWithTimeout },
   auth: {
-    storage: AsyncStorage,
+    storage: sessionStorage,
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: false,
