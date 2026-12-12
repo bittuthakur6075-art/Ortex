@@ -15,7 +15,7 @@ export default function AiMessagesTab({ aiMessages }) {
           <EmptyState
             icon={Sparkles}
             title="No suggested messages yet"
-            description="Suggested follow-ups are drafted from a template when a visitor activity trigger fires."
+            description="Follow-up drafts are made from a template when a visitor's activity matches a trigger."
           />
         </div>
       ) : (
@@ -31,7 +31,7 @@ export default function AiMessagesTab({ aiMessages }) {
                 <strong>Trigger context:</strong> {msg.context}
               </div>
               <div className="text-sm border border-border/80 bg-background p-3 rounded-lg text-foreground font-medium italic relative">
-                <span className="absolute -top-2 left-3 bg-card px-1.5 text-[12px] uppercase font-bold text-muted-foreground">Drafted Message</span>
+                <span className="absolute -top-2 left-3 bg-card px-1.5 text-[12px] uppercase font-bold text-muted-foreground">Drafted message</span>
                 "{msg.generatedMessage}"
               </div>
             </div>

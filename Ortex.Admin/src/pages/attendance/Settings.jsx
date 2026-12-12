@@ -514,7 +514,7 @@ function Rules() {
           <Input id="rule-grace" type="number" min={0} max={120} value={num("graceMin", 15)} onChange={(e) => set("graceMin", e.target.value)} />
         </Field>
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Lates before a deduction" hint="Every this many late marks in a month...">
+          <Field label="Lates before a deduction" hint="After this many late marks in a month...">
             <Input
               id="rule-late-count"
               type="number"
@@ -524,7 +524,7 @@ function Rules() {
               onChange={(e) => set("lateRule", { ...lateRule, count: e.target.value })}
             />
           </Field>
-          <Field label="Days deducted" hint="...takes this many days off the payable days.">
+          <Field label="Days deducted" hint="...this many days come off the payable days.">
             <Input
               id="rule-late-deduct"
               type="number"

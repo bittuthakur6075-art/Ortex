@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Button, RoundButton, SearchInput } from "../../components/ui/Ui"
+import { Button, RoundButton, SearchInput, Skeleton } from "../../components/ui/Ui"
 import { Pills } from "../../components/sales/CrmParts"
 import { Pencil, MessageCircle, Bell, Settings } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
@@ -118,10 +118,10 @@ function ListSkeleton() {
     <div>
       {[70, 55, 80, 60, 45].map((w, i) => (
         <div key={i} className="flex items-center gap-3 border-b border-list-line px-5 py-3">
-          <span className="h-11 w-11 flex-none animate-pulse rounded-full bg-muted" />
+          <Skeleton className="h-11 w-11 flex-none !rounded-full" />
           <span className="flex-1 space-y-2">
-            <span className="block h-3 animate-pulse rounded bg-muted" style={{ width: `${w}%` }} />
-            <span className="block h-3 w-4/5 animate-pulse rounded bg-muted/70" />
+            <Skeleton className="h-3.5" style={{ width: `${w}%` }} />
+            <Skeleton soft className="h-3 w-4/5" />
           </span>
         </div>
       ))}

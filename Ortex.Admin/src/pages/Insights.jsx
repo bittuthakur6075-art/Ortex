@@ -51,7 +51,9 @@ export default function Insights() {
           onChange={(v) => setParams({ tab: v }, { replace: true })}
         />
       </HeaderBand>
-      <Page key={current.value} embedded />
+      <div key={current.value} className="page-enter">
+        <Page embedded />
+      </div>
     </div>
   )
 }

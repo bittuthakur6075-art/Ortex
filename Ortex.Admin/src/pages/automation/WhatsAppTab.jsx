@@ -29,20 +29,20 @@ export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveDa
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card className="p-4 flex-row items-center justify-between border-dashed">
           <div className="space-y-1">
-            <span className="text-xs font-semibold text-muted-foreground">Active Dispatch Queue</span>
+            <span className="text-xs font-semibold text-muted-foreground">Active dispatch queue</span>
             <div className="text-lg font-bold">{queuedMessages.length} queued messages</div>
           </div>
-          <Badge tone="amber">Auto Dispatching</Badge>
+          <Badge tone="amber">Auto dispatching</Badge>
         </Card>
 
         <Card className="p-4 flex-row items-center justify-between border-dashed">
           <div className="space-y-1">
-            <span className="text-xs font-semibold text-muted-foreground">Failed Deliveries</span>
+            <span className="text-xs font-semibold text-muted-foreground">Failed deliveries</span>
             <div className="text-lg font-bold text-destructive">{failedMessages.length} failures logged</div>
           </div>
           {failedMessages.length > 0
-            ? <Badge tone="rose">Error Check Needed</Badge>
-            : <Badge tone="emerald">All Clear</Badge>}
+            ? <Badge tone="rose">Error check needed</Badge>
+            : <Badge tone="emerald">All clear</Badge>}
         </Card>
       </div>
 

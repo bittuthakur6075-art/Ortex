@@ -673,8 +673,8 @@ export function Spinner({ className }) {
 
 // A grey block that pulses while real content loads. Sized by the caller to
 // match what it stands in for, so nothing jumps when the data arrives.
-export function Skeleton({ className, style }) {
-  return <span aria-hidden="true" className={cn("block animate-pulse rounded-md bg-foreground/[0.07] motion-reduce:animate-none", className)} style={style} />
+export function Skeleton({ className, style, soft }) {
+  return <span aria-hidden="true" className={cn("skeleton block rounded-md", soft && "skeleton-soft", className)} style={style} />
 }
 
 // Rows that look like a list's rows (an avatar, two lines, a few figures), 56px
@@ -686,19 +686,19 @@ export function TableSkeleton({ rows = 6, className }) {
     <div role="status" aria-busy="true" aria-live="polite" className={cn("w-full animate-fade-in", className)} style={{ animationDelay: "150ms" }}>
       <span className="sr-only">Loading</span>
       <div className="flex h-10 items-center gap-6 bg-list-head px-4">
-        {[96, 128, 80, 72, 88].map((w, i) => <Skeleton key={i} className={cn("h-2.5 !bg-foreground/[0.05]", i > 1 && "hidden md:block")} style={{ width: w }} />)}
+        {[96, 128, 80, 72, 88].map((w, i) => <Skeleton soft key={i} className={cn("h-2.5", i > 1 && "hidden md:block")} style={{ width: w }} />)}
       </div>
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex h-[68px] items-center gap-4 border-t border-list-line px-4">
           <div className="w-40 flex-none space-y-2">
             <Skeleton className="h-3.5" style={{ width: `${widths[i % widths.length] + 20}%` }} />
-            <Skeleton className="h-3 w-20 !bg-foreground/[0.045]" />
+            <Skeleton soft className="h-3 w-20" />
           </div>
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <Skeleton className="h-9 w-9 flex-none !rounded-full" />
             <div className="min-w-0 flex-1 space-y-2">
               <Skeleton className="h-3.5" style={{ width: `${widths[(i + 2) % widths.length]}%` }} />
-              <Skeleton className="h-3 !bg-foreground/[0.045]" style={{ width: `${Math.max(24, widths[(i + 3) % widths.length] - 20)}%` }} />
+              <Skeleton soft className="h-3" style={{ width: `${Math.max(24, widths[(i + 3) % widths.length] - 20)}%` }} />
             </div>
           </div>
           <Skeleton className="hidden h-3.5 w-24 flex-none md:block" />
@@ -712,10 +712,87 @@ export function TableSkeleton({ rows = 6, className }) {
   )
 }
 
-// The page-level loader: list-shaped rows, about as tall as the old spinner box
-// (so a page does not jump), announced to screen readers, and invisible for the
-// first 150ms so a quick load shows no flicker.
-export function PageLoader() {
+/** The stat strip as it will look: one white card of figures with a disc, a label, a number and a note. */
+export function StatStripSkeleton({ count = 4, className }) {
+  return (
+    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
+      {Array.from({ length: count }, (_, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
+          <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
+            <Skeleton className="h-10 w-10 flex-none !rounded-full" />
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <Skeleton soft className="h-3 w-24" />
+              <Skeleton className="h-6 w-20" />
+              <Skeleton soft className="h-3 w-28" />
+            </div>
+          </div>
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+/** A page title with its subtitle and the buttons on the right. */
+export function PageHeadSkeleton() {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="space-y-2.5">
+        <Skeleton className="h-7 w-44" />
+        <Skeleton soft className="h-3.5 w-72 max-w-full" />
+      </div>
+      <div className="flex gap-2.5"><Skeleton className="h-10 w-28 !rounded-xl" /><Skeleton className="h-10 w-36 !rounded-xl" /></div>
+    </div>
+  )
+}
+
+/**
+ * The page-level loader, shaped like what it stands in for and invisible for the
+ * first 150ms so a quick load shows no flicker.
+ * - default ("card"): list rows on a white card, for a table or panel that loads inside a page.
+ * - "page": a whole list page (title, figures, filters, table), the route fallback.
+ * - "detail": a record page (breadcrumb, header card, figures, two columns of cards).
+ */
+export function PageLoader({ variant = "card" }) {
+  if (variant === "detail") {
+    return (
+      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+        <span className="sr-only">Loading</span>
+        <div className="-mx-6 -mt-5 flex items-center gap-2 bg-card px-6 py-3">
+          <Skeleton className="h-8 w-8 !rounded-full" /><Skeleton soft className="h-3 w-24" />
+        </div>
+        <div className="squircle flex items-center gap-5 rounded-card bg-card p-5">
+          <Skeleton className="h-16 w-16 flex-none !rounded-full" />
+          <div className="flex-1 space-y-2.5"><Skeleton className="h-6 w-56" /><Skeleton soft className="h-3.5 w-80 max-w-full" /></div>
+          <Skeleton className="hidden h-10 w-36 !rounded-xl sm:block" />
+        </div>
+        <StatStripSkeleton />
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="squircle space-y-4 rounded-card bg-card p-5">
+            <Skeleton className="h-5 w-40" />
+            <div className="grid gap-4 sm:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="space-y-2"><Skeleton soft className="h-3 w-20" /><Skeleton className="h-[45px] w-full !rounded-2xl" /></div>)}</div>
+          </div>
+          <div className="squircle space-y-4 rounded-card bg-card p-5">
+            <Skeleton className="h-5 w-32" />
+            {Array.from({ length: 4 }, (_, i) => <div key={i} className="flex items-center gap-3"><Skeleton className="h-10 w-10 flex-none !rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-3/4" /><Skeleton soft className="h-3 w-1/2" /></div></div>)}
+          </div>
+        </div>
+      </div>
+    )
+  }
+  if (variant === "page") {
+    return (
+      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+        <span className="sr-only">Loading</span>
+        <PageHeadSkeleton />
+        <StatStripSkeleton />
+        <div className="flex gap-2">{[64, 96, 80, 88, 72].map((w, i) => <Skeleton key={i} className="h-10 !rounded-full" style={{ width: w }} />)}</div>
+        <div className="squircle overflow-hidden rounded-card bg-card">
+          <TableSkeleton rows={6} />
+        </div>
+      </div>
+    )
+  }
   // On its own it sits on a card; inside a card it blends in.
   return (
     <div className="squircle overflow-hidden rounded-card bg-card">

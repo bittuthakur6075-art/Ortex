@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { GoogleGenAI, Modality } from "@google/genai"
 import { supabase, hasSupabase } from "../../data/store/supabaseClient"
 import { repo } from "../../data/store/repository"
 import { canAccess } from "../../data/domain/modules"
@@ -451,6 +450,7 @@ export function useAnuSession({ profile, navigate }) {
       const token = await mintToken()
       if (statusRef.current !== "connecting") { stop("idle"); return }
 
+      const { GoogleGenAI, Modality } = await import("@google/genai")
       const ai = new GoogleGenAI({ apiKey: token, httpOptions: { apiVersion: "v1alpha" } })
       const session = await ai.live.connect({
         model: LIVE_MODEL,

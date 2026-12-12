@@ -265,7 +265,7 @@ export default function TallyImport({ open, onClose }) {
     </div>
   ) : (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[14px] text-muted-foreground">{busy || (plan ? `${toWrite} record(s) to create, update or link` : "No files yet")}</span>
+      <span className="text-[14px] text-muted-foreground">{busy || (plan ? `${toWrite} record${toWrite === 1 ? "" : "s"} to create, update or link` : "No files yet")}</span>
       <div className="flex gap-2.5">
         <Button variant="outline" size="sm" onClick={reset} disabled={!files.length || !!busy}>Clear</Button>
         <Button size="sm" onClick={start} disabled={!toWrite || !!busy || blocked}>Import {toWrite || ""}</Button>

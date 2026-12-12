@@ -1,0 +1,1229 @@
+EnquiryDetail.jsx:69 Voice assistant (Anu)
+EnquiryDetail.jsx:94 Lead not found
+EnquiryDetail.jsx:95 It may have been deleted, or the link is out of date.
+EnquiryDetail.jsx:96 JSX:Back to leads
+EnquiryDetail.jsx:118 Overview
+EnquiryDetail.jsx:119 Follow-ups
+EnquiryDetail.jsx:120 Activity
+EnquiryDetail.jsx:121 Quotations
+EnquiryDetail.jsx:122 Files
+EnquiryDetail.jsx:123 Alisha calls
+EnquiryDetail.jsx:133 Back to leads
+EnquiryDetail.jsx:134 JSX:Leads
+EnquiryDetail.jsx:136 Lead
+EnquiryDetail.jsx:140  open
+EnquiryDetail.jsx:141 Next lead || Next lead
+EnquiryDetail.jsx:142 Linear
+EnquiryDetail.jsx:155 Unnamed caller
+EnquiryDetail.jsx:159 via ${l.flags.quote ? "Website RFQ" : ch.label}
+EnquiryDetail.jsx:165 Starred. The Call agent may follow this lead up. Click to remove. || Star this lead so the Call agent may follow it up
+EnquiryDetail.jsx:166 Star this lead
+EnquiryDetail.jsx:171 Linear
+EnquiryDetail.jsx:173 Call || No phone number || Call
+EnquiryDetail.jsx:174 Bold
+EnquiryDetail.jsx:176 WhatsApp || No phone number || WhatsApp
+EnquiryDetail.jsx:177 Bold
+EnquiryDetail.jsx:179 Email || No email on file || Email
+EnquiryDetail.jsx:180 Bold
+EnquiryDetail.jsx:189 More actions || More actions
+EnquiryDetail.jsx:197 Not given || Wants
+EnquiryDetail.jsx:198 Value
+EnquiryDetail.jsx:199 Last contact
+EnquiryDetail.jsx:200 Owner
+EnquiryDetail.jsx:201 Age || since it came in
+EnquiryDetail.jsx:207 Lead status timeline
+EnquiryDetail.jsx:211 Lost${e.lostReason ? 
+EnquiryDetail.jsx:216 TXT:Close as lost
+EnquiryDetail.jsx:254 JSX:Next action
+EnquiryDetail.jsx:265 Unassigned
+EnquiryDetail.jsx:276 all items in the catalogue
+EnquiryDetail.jsx:283 JSX:Before you call, ask
+EnquiryDetail.jsx:300 Reassign || Assign
+EnquiryDetail.jsx:316 What they asked for
+EnquiryDetail.jsx:317 From the website quote builder. Quantities only; rates come from your catalogue. || As the customer put it. Edit to record what was agreed on the call.
+EnquiryDetail.jsx:321 Edit details || Edit items
+EnquiryDetail.jsx:334 Artwork uploaded with the request || The upload failed. Ask them to resend it.
+EnquiryDetail.jsx:356 Change history || Who changed this lead, and when.
+EnquiryDetail.jsx:362 Quotations || Everything quoted to this customer, newest first. || JSX:New quotation
+EnquiryDetail.jsx:368 Files || Sent with the enquiry.
+EnquiryDetail.jsx:374 Alisha calls || Calls from this number to the website assistant. || JSX:Open Voice calls
+EnquiryDetail.jsx:379 Call captured
+EnquiryDetail.jsx:390 Contact and GST || JSX:Edit
+EnquiryDetail.jsx:392 Phone
+EnquiryDetail.jsx:393 Alt. mobile
+EnquiryDetail.jsx:394 Email
+EnquiryDetail.jsx:395 Location
+EnquiryDetail.jsx:396 Address
+EnquiryDetail.jsx:403 Valid · ${stateName(gst.state) || "State"} (${gst.state}). ${gst.inter ?  || your state ||  : "Same state, so CGST plus SGST."}
+EnquiryDetail.jsx:404 The GSTIN does not match its state code. Check it before quoting.
+EnquiryDetail.jsx:409 Lead details
+EnquiryDetail.jsx:411 Reference
+EnquiryDetail.jsx:412 Channel || Website RFQ
+EnquiryDetail.jsx:413 Quantity || ${l.units.toLocaleString("en-IN")} units
+EnquiryDetail.jsx:414 Timeline
+EnquiryDetail.jsx:415 Target rate
+EnquiryDetail.jsx:417 Tags
+EnquiryDetail.jsx:420 JSX:Repeat buyer
+EnquiryDetail.jsx:421 JSX:Artwork
+EnquiryDetail.jsx:425 JSX:+ Add
+EnquiryDetail.jsx:433 History with ${c.company || firstName(c.name) || "this customer"} || JSX:Open customer
+EnquiryDetail.jsx:435 Lifetime
+EnquiryDetail.jsx:436 Invoices
+EnquiryDetail.jsx:437 Last order
+EnquiryDetail.jsx:444 Internal notes || Private to your team || None yet
+EnquiryDetail.jsx:447 Private internal notes on a sales enquiry: what the customer wants, what was discussed, and the next step for the sales team
+EnquiryDetail.jsx:454 Enter internal notes
+EnquiryDetail.jsx:461 Source and attribution || Website session
+EnquiryDetail.jsx:522 Today || Yesterday || Tomorrow
+EnquiryDetail.jsx:523 ${day}, ${clock(iso)}
+EnquiryDetail.jsx:533 Follow up
+EnquiryDetail.jsx:538 Follow-ups
+EnquiryDetail.jsx:539 ${touches.length} logged · last ${whenFull(last.at, now).toLowerCase()} || Every call, message and visit, with what was agreed next.
+EnquiryDetail.jsx:540 JSX:Follow up
+EnquiryDetail.jsx:544 Bold
+EnquiryDetail.jsx:551 Bold
+EnquiryDetail.jsx:554 JSX:Up next
+EnquiryDetail.jsx:558  · ${e.owner}
+EnquiryDetail.jsx:573 with ${t.spokeWith}
+EnquiryDetail.jsx:578 Bold
+EnquiryDetail.jsx:582 Follow-up
+EnquiryDetail.jsx:595 Bold || Follow up
+EnquiryDetail.jsx:606 TXT:No follow-ups yet. Log the first call or message and set what happens next.
+EnquiryDetail.jsx:641 JSX:Item
+EnquiryDetail.jsx:642 JSX:Qty
+EnquiryDetail.jsx:643 JSX:Their rate
+EnquiryDetail.jsx:644 JSX:Est. amount
+EnquiryDetail.jsx:648 Not given yet
+EnquiryDetail.jsx:670 JSX:Item
+EnquiryDetail.jsx:671 JSX:Qty
+EnquiryDetail.jsx:672 JSX:Catalogue rate
+EnquiryDetail.jsx:673 JSX:Est. amount
+EnquiryDetail.jsx:683 Not in the catalogue
+EnquiryDetail.jsx:686 JSX:No rate
+EnquiryDetail.jsx:692  (${gst.inter ? "IGST" : "CGST + SGST"} applies)
+EnquiryDetail.jsx:704 Note || Add a note for the team. || Save
+EnquiryDetail.jsx:705 WhatsApp || Type the message. It opens in WhatsApp and is logged here. || Open WhatsApp
+EnquiryDetail.jsx:708 All
+EnquiryDetail.jsx:709 Calls
+EnquiryDetail.jsx:710 Notes
+EnquiryDetail.jsx:711 System
+EnquiryDetail.jsx:714 Note
+EnquiryDetail.jsx:715 Call logged
+EnquiryDetail.jsx:716 WhatsApp sent
+EnquiryDetail.jsx:717 Follow-up set
+EnquiryDetail.jsx:718 Email
+EnquiryDetail.jsx:719 Meeting
+EnquiryDetail.jsx:720 Site visit
+EnquiryDetail.jsx:721 Sample
+EnquiryDetail.jsx:722 Alisha call
+EnquiryDetail.jsx:737 Next: ${a.nextType ? TYPE_LABEL[a.nextType] : "follow up"}, ${stamp(a.nextAt)}
+EnquiryDetail.jsx:739 ${TYPE_LABEL[a.type] || "Follow-up"} · ${o.label}${a.spokeWith ?  ||  : ""}${a.duration ? 
+EnquiryDetail.jsx:741 Alisha
+EnquiryDetail.jsx:742 Quotation ${q.number} ${q.status === "draft" ? "drafted" : q.status} || ${rupees(q.totals?.grandTotal)} incl. GST
+EnquiryDetail.jsx:747 Quote request received from the website || Captured by Alisha on a call || Imported from a sheet || Received · ${e.source || "Direct"}
+EnquiryDetail.jsx:748 ${l.items.length} item${l.items.length === 1 ? "" : "s"}${l.flags.artwork === "attached" ? 
+EnquiryDetail.jsx:749 Import || Website || Alisha
+EnquiryDetail.jsx:759 Write something first
+EnquiryDetail.jsx:762 No WhatsApp number on this lead
+EnquiryDetail.jsx:766 Logged || Note saved
+EnquiryDetail.jsx:772 Notes and messages
+EnquiryDetail.jsx:773 Team notes, WhatsApp and what the website and Alisha captured.
+EnquiryDetail.jsx:801 Enter
+EnquiryDetail.jsx:807 A short, polite WhatsApp message from Ortex Industries sales to this lead || A short internal note on a sales lead for the team
+EnquiryDetail.jsx:851 JSX:No quotations yet.
+EnquiryDetail.jsx:863 No lines
+EnquiryDetail.jsx:924 JSX:Not given
+EnquiryDetail.jsx:926 ${label} copied || JSX:Copy
+EnquiryDetail.jsx:955 TXT:await repo.update("enquiries", e.id, patch)
+EnquiryDetail.jsx:956 Saved
+EnquiryDetail.jsx:959 Could not save || TXT:toast.error(friendlyError(err, "Could not save"))
+EnquiryDetail.jsx:966 Contact and GST || What they asked for
+EnquiryDetail.jsx:969 JSX:Cancel
+EnquiryDetail.jsx:970 JSX:Save
+EnquiryDetail.jsx:976 Name
+EnquiryDetail.jsx:977 Company
+EnquiryDetail.jsx:978 Phone
+EnquiryDetail.jsx:979 Alternate mobile
+EnquiryDetail.jsx:980 Email
+EnquiryDetail.jsx:981 City
+EnquiryDetail.jsx:982 Enter GSTIN
+EnquiryDetail.jsx:983 State code || e.g. 07 Delhi, 27 Maharashtra || Enter state code
+EnquiryDetail.jsx:988 Source
+EnquiryDetail.jsx:995 Product interest
+EnquiryDetail.jsx:997 JSX:Not set
+EnquiryDetail.jsx:1003 Quantity
+EnquiryDetail.jsx:1004 Rate || Per piece, as discussed
+EnquiryDetail.jsx:1006 Message
+EnquiryDetail.jsx:1018 Artwork
+EnquiryDetail.jsx:1020 Artwork
+EnquiryDetail.jsx:1026 Today || ${days} day${days === 1 ? "" : "s"}
+EnquiryDetail.jsx:1031 ₹${+(n / 1e7).toFixed(1)}Cr
+EnquiryDetail.jsx:1032 ₹${+(n / 1e5).toFixed(1)}L
+Enquiries.jsx:35 None
+Enquiries.jsx:36 Due
+Enquiries.jsx:37 Status
+Enquiries.jsx:40 Newest
+Enquiries.jsx:41 Oldest
+Enquiries.jsx:42 Name A to Z
+Enquiries.jsx:43 Status
+Enquiries.jsx:44 Next step
+Enquiries.jsx:45 Value
+Enquiries.jsx:139 All open || ${compact(open.reduce((s, l) => s + l.value, 0))} pipeline
+Enquiries.jsx:140 Needs you today || ${due.filter((l) => l.group === "overdue").length} overdue
+Enquiries.jsx:141 Quote requests || not yet quoted
+Enquiries.jsx:142 Alisha calls || ${anu.filter((l) => l.e.status === "new").length} to call back
+Enquiries.jsx:143 Support || route to accounts
+Enquiries.jsx:144 Won · ${month} || ${compact(wonValue)} · ${pct}%
+Enquiries.jsx:165 TXT:compareValues(dateValue(a.e.createdAt), dateValue(b.e.createdAt), true) || compareValues(a.e.reference, b.e.reference, true)
+Enquiries.jsx:222 #lead-${active.id} [data-call] button
+Enquiries.jsx:247 ${name ?  ||  : "Unassigned"} · ${rows.length} lead${rows.length === 1 ? "" : "s"}
+Enquiries.jsx:248 TXT:setSelected(new Set())
+Enquiries.jsx:250 Could not update every lead || TXT:toast.error(friendlyError(err, "Could not update every lead"))
+Enquiries.jsx:256 Every selected lead is already won or lost
+Enquiries.jsx:262 ortex-leads-${new Date().toISOString().slice(0, 10)}.xlsx
+Enquiries.jsx:263 Leads and enquiries
+Enquiries.jsx:264 ${filtered.filter((l) => l.open).length.toLocaleString("en-IN")} open  ·  ${filtered.filter((l) => l.open && !l.e.owner).length} unassigned
+Enquiries.jsx:266 Reference
+Enquiries.jsx:267 Received
+Enquiries.jsx:268 Name
+Enquiries.jsx:269 Company
+Enquiries.jsx:270 Phone
+Enquiries.jsx:271 Alternate mobile
+Enquiries.jsx:272 Email
+Enquiries.jsx:273 City
+Enquiries.jsx:274 Source
+Enquiries.jsx:275 Interest
+Enquiries.jsx:276 Quantity
+Enquiries.jsx:277 Rate
+Enquiries.jsx:278 Status
+Enquiries.jsx:279 Owner
+Enquiries.jsx:280 Next step
+Enquiries.jsx:281 Message
+Enquiries.jsx:289 ${open.length.toLocaleString("en-IN")} open || ${compact(open.reduce((s, l) => s + l.value, 0))} in play || ${overdueCount} overdue || ${unassigned} unassigned
+Enquiries.jsx:294 Channel
+Enquiries.jsx:304 Owner
+Enquiries.jsx:307 Unassigned
+Enquiries.jsx:313 space-y-4 pb-8
+Enquiries.jsx:314 Leads
+Enquiries.jsx:315 Everyone to call back today: leads, quotes, payments and quiet customers
+Enquiries.jsx:318 See the leads as a board, one column per status
+Enquiries.jsx:321 Alisha's calls, with recordings
+Enquiries.jsx:324 Choose one company in the header to import into || Import enquiries from an Excel sheet
+Enquiries.jsx:327 Download the leads in this view as an Excel file
+Enquiries.jsx:340 Search leads || Search leads
+Enquiries.jsx:345 Unassigned
+Enquiries.jsx:347 Group
+Enquiries.jsx:348 Sort
+Enquiries.jsx:355 No leads yet || Website enquiries, Alisha's calls and imported sheets appear here.
+Enquiries.jsx:357 No matches || Try another view, or clear the filters.
+Enquiries.jsx:359 relative overflow-x-auto
+Enquiries.jsx:376 Select all
+Enquiries.jsx:378 JSX:Lead
+Enquiries.jsx:379 JSX:Phone · Location
+Enquiries.jsx:380 JSX:Product · Qty
+Enquiries.jsx:381 JSX:Value
+Enquiries.jsx:382 JSX:Status
+Enquiries.jsx:383 JSX:Next step
+Enquiries.jsx:384 JSX:Owner
+Enquiries.jsx:385 JSX:Received
+Enquiries.jsx:386 JSX:Quick actions
+Enquiries.jsx:417 JSX:Assign to me
+Enquiries.jsx:421 JSX:Mark contacted
+Enquiries.jsx:446 TXT:localStorage.setItem("ortex.leads.pageSize", String(n))
+Enquiries.jsx:451 Move down / up || Enter || Open the lead || Quick preview || Call || WhatsApp || Email || Create quotation || Resend quotation || Search
+Enquiries.jsx:474 ${flat.findIndex((l) => l.id === preview.id) + 1} of ${flat.length}
+Enquiries.jsx:502 Enter a name or a phone number
+Enquiries.jsx:520 Phone
+Enquiries.jsx:521 Lead added || TXT:toast.success("Lead added")
+Enquiries.jsx:525 Could not add the lead || TXT:toast.error(friendlyError(err, "Could not add the lead"))
+Enquiries.jsx:537 New lead
+Enquiries.jsx:538 A phone enquiry. Add the rest on the lead's page.
+Enquiries.jsx:541 JSX:Cancel
+Enquiries.jsx:542 Adding… || Add lead
+Enquiries.jsx:548 Name
+Enquiries.jsx:549 Who called
+Enquiries.jsx:551 Phone
+Enquiries.jsx:554 Product
+Enquiries.jsx:556 JSX:Not known yet
+Enquiries.jsx:590 Select ${c.name || "lead"}
+Enquiries.jsx:598 Unnamed caller
+Enquiries.jsx:600 Starred
+Enquiries.jsx:612 JSX:No phone
+Enquiries.jsx:615 Location not given
+Enquiries.jsx:648 Lost: ${e.lostReason} || Closed
+Enquiries.jsx:653 Owner: ${e.owner}
+Enquiries.jsx:665 ${days}d ago
+Enquiries.jsx:670 Call (C)
+Enquiries.jsx:672 WhatsApp (W)
+Enquiries.jsx:673 More actions
+Enquiries.jsx:682 ₹${+(n / 1e7).toFixed(1)}Cr
+Enquiries.jsx:683 ₹${+(n / 1e5).toFixed(1)}L
+Enquiries.jsx:684 ₹${+(n / 1e3).toFixed(1)}K
+AgentTab.jsx:35 Default: reconnect, confirm items / quantity / timeline / city, handle objections, close on a free mockup + quotation or book a callback.
+AgentTab.jsx:36 Default: introduce Ortex, discover the use-case, recommend a product, move to a mockup + quotation.
+AgentTab.jsx:37 Default: thank them, ask about quality / packaging / timing, capture a 1-5 rating, log any issue, ask for a review or referral.
+AgentTab.jsx:38 Default: reference the last order, ask what is coming up, suggest add-ons or a reorder at volume rates, close on a mockup + quotation.
+AgentTab.jsx:41 Real customers will be phoned by the AI agent, from the Vapi number, whenever jobs are due. Continue?
+AgentTab.jsx:56 Pulse refreshed || TXT:toast.success("Pulse refreshed")
+AgentTab.jsx:71 Agent settings saved || TXT:toast.success("Agent settings saved")
+AgentTab.jsx:73 Could not save || TXT:toast.error(friendlyError(e, "Could not save"))
+AgentTab.jsx:81 JSX:Read only. Only the Super Admin can change the agent's settings.
+AgentTab.jsx:82 Agent || Who calls, in which language, and whether the scheduler is allowed to dial on its own.
+AgentTab.jsx:83 Agent name
+AgentTab.jsx:84 Language || Sneha opens in Hinglish and switches to whatever the customer speaks: Tamil, Bengali, Marathi, English… || Fixed language for every call. Auto is recommended.
+AgentTab.jsx:86  (basic)
+AgentTab.jsx:89 Provider || Simulate: Gemini role-plays the customer, no phone rings. Switch to Vapi once the keys are set. || Vapi places real calls from the number configured in the Edge Function secrets.
+AgentTab.jsx:94 TXT:set("provider", e.target.value)
+AgentTab.jsx:97 JSX:Simulate (no phone)
+AgentTab.jsx:98 JSX:Vapi (real calls)
+AgentTab.jsx:102 JSX:Automatic calling on (scheduler dials due jobs)
+AgentTab.jsx:103 JSX:Auto-queue new leads and voice leads for follow-up
+AgentTab.jsx:107 Calling window & limits || No calls on Sundays or outside this window. Retries and rounds always land inside it.
+AgentTab.jsx:108 From
+AgentTab.jsx:110 Daily cap (calls)
+AgentTab.jsx:111 Attempts per job || No answer / busy retries before the job is marked failed.
+AgentTab.jsx:112 Retry gap (hours)
+AgentTab.jsx:113 Timezone
+AgentTab.jsx:116 Follow-up, feedback & upsell || The lifecycle: pitch → follow-up rounds until closed → feedback after delivery → periodic upsell calls to keep the customer coming back.
+AgentTab.jsx:118 JSX:Follow-up rounds after an interested call
+AgentTab.jsx:120 Delay (hours)
+AgentTab.jsx:121 Max rounds
+AgentTab.jsx:125 JSX:Feedback call after every invoice
+AgentTab.jsx:126 Days after invoice
+AgentTab.jsx:129 JSX:Upsell / reorder calls to existing customers
+AgentTab.jsx:131 First call, days after invoice
+AgentTab.jsx:132 Repeat every (days)
+AgentTab.jsx:137 Training || How the agent should sound, and what each type of call must achieve. Blank fields keep the built-in defaults. Rehearse with Practice, read the transcript, refine, repeat.
+AgentTab.jsx:138 Persona and style || Tone, phrases to use, phrases to avoid, how to handle Hindi vs English, how formal to be.
+AgentTab.jsx:143 Persona and speaking style for Ortex's AI sales telecaller: tone, phrases to use and avoid, when to switch between Hindi and English, and how formal to be with Indian B2B buyers
+AgentTab.jsx:149 Enter persona and style
+AgentTab.jsx:153 ${k.label} call script
+AgentTab.jsx:157 Call script for Ortex's AI sales telecaller on a "${k.label}" call: the goal, the steps in order, objection handling and how to close. ${SCRIPT_HINT[k.id] || ""}
+AgentTab.jsx:169 JSX:Practice a call now
+AgentTab.jsx:170 JSX:Save first so the practice call uses the latest scripts.
+AgentTab.jsx:175 India business pulse || A daily research brief (news, events, market mood) that Sneha weaves into calls as openers. Refreshed automatically once a day with Google Search; refresh now after big news.
+AgentTab.jsx:180 JSX:Not generated yet. It appears after the first call or sweep, or press Refresh.
+AgentTab.jsx:183 Researching… || Refresh pulse
+AgentTab.jsx:189 Pitch notes || Current offers, seasonal pushes, products to lead with, things to never say. The agent reads this before every call.
+AgentTab.jsx:195 Pitch notes the AI sales telecaller reads before every call: current offers, seasonal pushes, products to lead with and things never to say. Only restate offers already written here, never invent a discount
+AgentTab.jsx:202 Enter pitch notes
+AgentTab.jsx:205 Your upcoming occasions || Sneha already knows the Indian festival calendar, IST time and regional festivals by city. Add your own dates here, one per line: YYYY-MM-DD Name: what to pitch (for example 2026-10-15 Delhi Corporate Gifting Expo: invite buyers to t
+AgentTab.jsx:206 Enter upcoming occasions
+AgentTab.jsx:208 Do not call || One number per line. Anyone who asks not to be called is added here automatically.
+AgentTab.jsx:216 TXT:Keys (Gemini, Vapi, webhook secret) are kept on the server, not here. Ask whoever set up the call agent to change them.
+AgentTab.jsx:218 Only the Super Admin can change these || Saving… || Save agent settings
+Customers.jsx:61 Name A to Z
+Customers.jsx:62 Name Z to A
+Customers.jsx:63 Recently added
+Customers.jsx:64 Most outstanding
+Customers.jsx:65 Most business
+Customers.jsx:66 Most orders
+Customers.jsx:67 Longest quiet
+Customers.jsx:101 Collect ${formatCurrency(stats.outstanding, { compact: true })}
+Customers.jsx:103 Ask for a repeat order
+Customers.jsx:105 ${open.length} open quote${open.length === 1 ? "" : "s"}, ${formatCurrency(openValue, { compact: true })}
+Customers.jsx:107 Send a quotation
+Customers.jsx:108 On track
+Customers.jsx:157 ortex-customers-${new Date().toISOString().slice(0, 10)}.xlsx
+Customers.jsx:158 Customers
+Customers.jsx:159 Lifetime business ${formatCurrency(sum((c) => c._business))}  ·  Outstanding ${formatCurrency(sum((c) => c._outstanding))}
+Customers.jsx:160 Search: "${query.trim()}"
+Customers.jsx:162 Customer ID
+Customers.jsx:163 Customer
+Customers.jsx:164 Contact person
+Customers.jsx:165 Phone
+Customers.jsx:166 Email
+Customers.jsx:168 State
+Customers.jsx:169 Orders
+Customers.jsx:170 Quotations
+Customers.jsx:171 Last order
+Customers.jsx:172 Lifetime business
+Customers.jsx:173 Outstanding
+Customers.jsx:174 Status
+Customers.jsx:181 Buyers
+Customers.jsx:182 All
+Customers.jsx:183 Active
+Customers.jsx:184 Overdue
+Customers.jsx:185 Dormant
+Customers.jsx:186 No orders yet
+Customers.jsx:190 space-y-5 pb-8
+Customers.jsx:191 Customers || Who buys from you, what they owe, and who has gone quiet.
+Customers.jsx:192 Export to Excel
+Customers.jsx:200 Buyers || ${repeat} repeat
+Customers.jsx:201 Lifetime business
+Customers.jsx:202 Top 10 customers || of all business
+Customers.jsx:203 Outstanding || ${counts.overdue} overdue
+Customers.jsx:210 Search name, phone, GSTIN or state
+Customers.jsx:220 No customers yet
+Customers.jsx:221 Customers are added automatically when you create a quotation or invoice. You can also add one by hand.
+Customers.jsx:229 No customers match || Try another status or a different search.
+Customers.jsx:232 relative overflow-x-auto
+Customers.jsx:236 JSX:Customer
+Customers.jsx:237 JSX:Status
+Customers.jsx:238 JSX:Next move
+Customers.jsx:239 JSX:Last order
+Customers.jsx:240 JSX:Business
+Customers.jsx:241 JSX:Outstanding
+Customers.jsx:242 Quick actions
+Customers.jsx:249 Open ${c.company || c.name || "customer"}
+Customers.jsx:255 Unnamed
+Customers.jsx:259 No contact details
+Customers.jsx:282  · ${c._quotes} quote${c._quotes === 1 ? "" : "s"}
+Customers.jsx:283 ${Math.max(4, Math.round((c._business / topBusiness) * 100))}%
+Customers.jsx:290 Call ${c.company || c.name} || Call || No phone number
+Customers.jsx:291 Bold
+Customers.jsx:293 WhatsApp ${c.company || c.name} || WhatsApp || No phone number
+Customers.jsx:294 Bold
+Customers.jsx:296 New quotation for ${c.company || c.name} || New quotation
+Customers.jsx:297 Bold
+Customers.jsx:362 Customer added || TXT:toast.success("Customer added")
+Customers.jsx:367 Could not add the customer || TXT:toast.error(friendlyError(e, "Could not add the customer"))
+Customers.jsx:380 New customer
+Customers.jsx:388 TXT:Add customer
+Customers.jsx:402 that customer
+Customers.jsx:411 Company
+Customers.jsx:412 Enter company name
+Customers.jsx:414 Contact Name
+Customers.jsx:417 Email
+Customers.jsx:420 Phone || Stored without +91
+AttendanceInsights.jsx:21 Jan || Feb || Mar || Apr || May || Jun || Jul || Aug || Sep || Oct || Nov || Dec
+AttendanceInsights.jsx:22 Sun || Mon || Tue || Wed || Thu || Fri || Sat
+AttendanceInsights.jsx:25 ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}
+AttendanceInsights.jsx:27 ${DOW[new Date( || ).getUTCDay()]} ${short(iso)}
+AttendanceInsights.jsx:28 No days
+AttendanceInsights.jsx:29 No hours
+AttendanceInsights.jsx:36 the previous period
+AttendanceInsights.jsx:59 TXT:void load()
+AttendanceInsights.jsx:64 TXT:state.loading || state.missing
+AttendanceInsights.jsx:74 Attendance || ${short(r.window.from)} to ${short(r.window.to)}, compared with ${noun} || How the team turns up
+AttendanceInsights.jsx:79 JSX:Attendance is not set up on this database yet (migrations 0033 and 0034).
+AttendanceInsights.jsx:110 Attendance rate
+AttendanceInsights.jsx:113 ${now.working} working person-days
+AttendanceInsights.jsx:116 Average hours
+AttendanceInsights.jsx:119 Per worked day
+AttendanceInsights.jsx:122 Late marks
+AttendanceInsights.jsx:124 late mark || late marks
+AttendanceInsights.jsx:125 No days in || ${now.latePct}% of days in
+AttendanceInsights.jsx:128 No check-out
+AttendanceInsights.jsx:131 Absent until a correction fixes it
+AttendanceInsights.jsx:134 Days on leave
+AttendanceInsights.jsx:137 Approved leave, half days included
+AttendanceInsights.jsx:141 This period || Rate = present + field + half of each half day, over the days people were due to work
+AttendanceInsights.jsx:168 Day by day || People present, absent and on leave each day
+AttendanceInsights.jsx:174 Present
+AttendanceInsights.jsx:175 Absent
+AttendanceInsights.jsx:176 On leave
+AttendanceInsights.jsx:179 ${v} ${v === 1 ? "person" : "people"}
+AttendanceInsights.jsx:188 Lates by weekday || ${total} late marks, Monday to Saturday || No late marks in this period
+AttendanceInsights.jsx:192 Late marks
+AttendanceInsights.jsx:194 ${v} late
+AttendanceInsights.jsx:203 Leave taken || By type, days inside this period
+AttendanceInsights.jsx:210 ${v} ${v === 1 ? "day" : "days"}
+AttendanceInsights.jsx:211 Days
+AttendanceInsights.jsx:214 JSX:No leave taken in this period.
+AttendanceInsights.jsx:222 Coming up || Approved leave running now or starting in the next 14 days
+AttendanceInsights.jsx:228 Former colleague
+AttendanceInsights.jsx:230 ${withDay(q.from_day)} to ${withDay(q.to_day)}
+AttendanceInsights.jsx:240 JSX:No one is due to be off in the next 14 days.
+AttendanceInsights.jsx:248 Worth a word
+AttendanceInsights.jsx:259 JSX:Nobody stands out in this period.
+AttendanceInsights.jsx:268 Name
+AttendanceInsights.jsx:269 Attendance
+AttendanceInsights.jsx:270 Present
+AttendanceInsights.jsx:271 Late
+AttendanceInsights.jsx:272 Absent
+AttendanceInsights.jsx:273 No check-out
+AttendanceInsights.jsx:274 Leave
+AttendanceInsights.jsx:275 Avg hours
+AttendanceInsights.jsx:294 Name
+AttendanceInsights.jsx:295 Attendance %
+AttendanceInsights.jsx:296 Days present
+AttendanceInsights.jsx:297 Late marks
+AttendanceInsights.jsx:298 Absent
+AttendanceInsights.jsx:299 No check-out
+AttendanceInsights.jsx:300 Leave days
+AttendanceInsights.jsx:301 Average hours
+AttendanceInsights.jsx:309 By person
+AttendanceInsights.jsx:310 ${r.people.length} ${r.people.length === 1 ? "person" : "people"} with attendance in this period
+AttendanceInsights.jsx:314 relative overflow-x-auto
+AttendanceInsights.jsx:334 ${Math.min(100, p.rate ?? 0)}%
+AttendanceInsights.jsx:352 JSX:No attendance recorded in this period.
+ProductForm.jsx:38 Connect Supabase to use AI copy.
+ProductForm.jsx:41 Add a photo, or enter a product name or a few keywords first.
+ProductForm.jsx:61 Restored what was there before || TXT:toast.success("Restored what was there before")
+ProductForm.jsx:72 AI copy written from the photo. Review before saving || AI copy generated. Review before saving
+ProductForm.jsx:73 Undo
+ProductForm.jsx:103 TXT:setHasManuallyChangedCategory(!product && !!presetCategory)
+ProductForm.jsx:130 TXT:set("name", name)
+ProductForm.jsx:134 TXT:pickCategory(detectedCategory.name, false)
+ProductForm.jsx:141 Name is required
+ProductForm.jsx:142 Keep the name under 200 characters
+ProductForm.jsx:144 The base price
+ProductForm.jsx:146 The cost price
+ProductForm.jsx:148 The cost is above the selling price
+ProductForm.jsx:168 TXT:await repo.update("products", product.id, payload)
+ProductForm.jsx:169 Product updated || TXT:toast.success("Product updated")
+ProductForm.jsx:171 TXT:await repo.create("products", payload)
+ProductForm.jsx:172 Product added || TXT:toast.success("Product added")
+ProductForm.jsx:178 Product save failed: || TXT:console.error("Product save failed:", err)
+ProductForm.jsx:179 Couldn't save the product. Please try again. || TXT:toast.error(friendlyError(err, "Couldn't save the product. Please try again."))
+ProductForm.jsx:187 Delete "${product.name}"? This cannot be undone.
+ProductForm.jsx:189 TXT:await repo.remove("products", product.id)
+ProductForm.jsx:190 Product deleted || TXT:toast.success("Product deleted")
+ProductForm.jsx:193 Could not delete the product || TXT:toast.error(friendlyError(err, "Could not delete the product"))
+ProductForm.jsx:206 Edit product || New product
+ProductForm.jsx:207 Add to the product master
+ProductForm.jsx:222 Saving… || Save changes || Add product
+ProductForm.jsx:233 Product name
+ProductForm.jsx:234 Enter product name
+ProductForm.jsx:238 Category
+ProductForm.jsx:254 Enter SKU
+ProductForm.jsx:256 Status
+ProductForm.jsx:268 Material / spec
+ProductForm.jsx:269 Enter material or spec
+ProductForm.jsx:274 Base price (₹)
+ProductForm.jsx:277 Cost price (₹) || For margin analytics
+ProductForm.jsx:284 JSX:Gross margin:
+ProductForm.jsx:290 JSX:Add a cost price to see it
+ProductForm.jsx:296 HSN code
+ProductForm.jsx:297 Enter HSN code
+ProductForm.jsx:299 GST %
+ProductForm.jsx:312 Unit
+ProductForm.jsx:324 Lead time (days)
+ProductForm.jsx:333 Product images
+ProductForm.jsx:338 Description
+ProductForm.jsx:342 Product description on the Ortex website catalogue and in quotations: 3 to 5 benefit-led, SEO-friendly sentences covering the material, how it is customised with the buyer's branding and typical use-cases
+ProductForm.jsx:355 Enter description
+ProductForm.jsx:361 JSX:Visibility
+ProductForm.jsx:371 TXT:Show on the website
+ProductForm.jsx:373 TXT:Controls the public catalogue and the website quote builder. Untick to keep selling it from the
+ProductForm.jsx:374 TXT:console without listing it publicly. Status "draft" or "archived" hides it either way.
+ProductForm.jsx:381 JSX:you
+ProductForm.jsx:382 TXT:per line so you can price to the quantity in front of you.
+People.jsx:49 Present
+People.jsx:50 Late
+People.jsx:51 Field
+People.jsx:52 Leave
+People.jsx:53 Not in
+People.jsx:57 Team today || From the phone app, live || JSX:Register
+People.jsx:60 of ${v.total} in || clocked in
+People.jsx:71 Needs review
+People.jsx:72 No check-out
+People.jsx:73 Leave pending
+People.jsx:77 Not in yet · ${pendingCorrections} correction${pendingCorrections === 1 ? "" : "s"} waiting || Not in yet
+People.jsx:89 Call ${p.name}
+People.jsx:118 Draft
+People.jsx:119 Approval
+People.jsx:120 Approved
+People.jsx:121 Paid
+People.jsx:129 JSX:(a.month
+People.jsx:134 Payroll || ${monthWords(run.month)} pay run || No pay run this month yet || JSX:Payroll access
+People.jsx:145 Gross
+People.jsx:146 Net pay || ${run.totals.employees} employees
+People.jsx:165 People and access || Logins, roles and the payroll lock || Logins and roles. Permissions are set by the Super Admin || Super Admin || Users
+People.jsx:168  · ${off} deactivated
+People.jsx:185 JSX:Only you can unlock it, with a reason
+People.jsx:197 Recent activity || From the audit trail
+People.jsx:200 Someone || Automation
+People.jsx:203 Automation
+People.jsx:227 Catalogue and website || What the website shows || JSX:Catalogue
+People.jsx:229 Active
+People.jsx:230 Hidden from site
+People.jsx:231 Drafts
+People.jsx:235 JSX:On the website
+ProductImport.jsx:22 Custom MDF Keychain || MDF products || Laser-cut MDF keychain || https://example.com/keychain-1.jpg, https://example.com/keychain-2.jpg
+ProductImport.jsx:23 Acrylic Fridge Magnet || Acrylic products || UV-printed magnet
+ProductImport.jsx:29 Column || Required || What to put
+ProductImport.jsx:30 Yes || Product name as it should appear on quotations and the website.
+ProductImport.jsx:31 Your internal code. Leave blank if you don't use one.
+ProductImport.jsx:32 Must match a category name in the console. Left blank, it is guessed from the name.
+ProductImport.jsx:33 HSN code for GST. Left blank, the category's default is used.
+ProductImport.jsx:34 One of: ${UNITS.join(", ")}. Defaults to pcs.
+ProductImport.jsx:35 Selling price per unit, digits only (no ₹ sign, no commas).
+ProductImport.jsx:36 What it costs you per unit. Drives the margin column.
+ProductImport.jsx:37 Minimum order quantity, whole number. Defaults to 1.
+ProductImport.jsx:38 One of: ${GST_RATES.join(", ")}. Defaults to the category rate, else 18.
+ProductImport.jsx:39 Production days. Defaults to 7.
+ProductImport.jsx:40 active, draft or archived. Defaults to active.
+ProductImport.jsx:41 Short spec, e.g. '3mm MDF' or '180gsm polyester'.
+ProductImport.jsx:42 A sentence or two for the website and quotations.
+ProductImport.jsx:43 Public https image links, separated by commas. Stored as links, not copied.
+ProductImport.jsx:45 Photos
+ProductImport.jsx:46 Two ways to add photos, and you can mix them.
+ProductImport.jsx:48    Drop each picture so its TOP-LEFT corner sits on that product's row. That row decides
+ProductImport.jsx:49    which product it belongs to. The column does not matter.
+ProductImport.jsx:50    They are uploaded into Ortex on import, so they keep working forever.
+ProductImport.jsx:52 Pictures inserted with Excel 365's 'Place in Cell' are not read. Use Insert > Pictures instead.
+ProductImport.jsx:54 Rules
+ProductImport.jsx:55 One product per row. Keep the header row exactly as it is.
+ProductImport.jsx:56 Do not add, rename or reorder columns. Extra columns are ignored.
+ProductImport.jsx:57 Prices and quantities must be plain numbers.
+ProductImport.jsx:62 photo (paste pictures on this row)
+ProductImport.jsx:97 Name is required
+ProductImport.jsx:100 Base price is not a number
+ProductImport.jsx:108 MDF products
+ProductImport.jsx:157 (no name)
+ProductImport.jsx:188 Products || TXT:XLSX.utils.book_append_sheet(wb, sheet, "Products")
+ProductImport.jsx:191 How to fill || TXT:XLSX.utils.book_append_sheet(wb, guide, "How to fill")
+ProductImport.jsx:192 TXT:XLSX.writeFile(wb, "ortex-products-template.xlsx")
+ProductImport.jsx:193 Excel template downloaded || TXT:toast.success("Excel template downloaded")
+ProductImport.jsx:195 Template download failed: || TXT:console.error("Template download failed:", err)
+ProductImport.jsx:196 Could not build the Excel file || TXT:toast.error("Could not build the Excel file")
+ProductImport.jsx:203 TXT:downloadCsvRaw("ortex-products-template.csv", [COLUMNS, ...SAMPLE])
+ProductImport.jsx:204 CSV template downloaded || TXT:toast.success("CSV template downloaded")
+ProductImport.jsx:209 TXT:await navigator.clipboard.writeText(AI_PROMPT)
+ProductImport.jsx:210 Prompt copied. Paste it into ChatGPT, then upload what it returns || TXT:toast.success("Prompt copied. Paste it into ChatGPT, then upload what it returns")
+ProductImport.jsx:212 Could not reach the clipboard || TXT:toast.error("Could not reach the clipboard")
+ProductImport.jsx:223 That file is over 20 MB. Split it, or add photos by URL instead of pasting them in. || TXT:toast.error("That file is over 20 MB. Split it, or add photos by URL instead of pasting them in.")
+ProductImport.jsx:244 No rows found in that file || TXT:toast.error("No rows found in that file")
+ProductImport.jsx:262 Import parse failed: || TXT:console.error("Import parse failed:", err)
+ProductImport.jsx:263 Could not read that file. Is it a .xlsx or .csv? || TXT:toast.error("Could not read that file. Is it a .xlsx or .csv?")
+ProductImport.jsx:293 TXT:urls.push(await uploadImage(file, "products"))
+ProductImport.jsx:295 Embedded image upload failed: || TXT:console.error("Embedded image upload failed:", err)
+ProductImport.jsx:303 TXT:await repo.bulkCreate("products", products)
+ProductImport.jsx:304 Imported ${products.length} product${products.length > 1 ? "s" : ""}
+ProductImport.jsx:305 ${failed} photo${failed > 1 ? "s" : ""} could not be uploaded. Add them on the product.
+ProductImport.jsx:309 Import failed: || TXT:console.error("Import failed:", err)
+ProductImport.jsx:310 Import failed. Nothing was saved || TXT:toast.error("Import failed. Nothing was saved")
+ProductImport.jsx:330 Bulk import products
+ProductImport.jsx:336 Uploading photos ${progress.done} of ${progress.total}…
+ProductImport.jsx:338 ${validRows.length} ready${invalidCount ?  ||  : ""}${withImages ? 
+ProductImport.jsx:339 Download the template · fill it in · upload it back
+ProductImport.jsx:346 Importing… || Import ${validRows.length || ""}
+ProductImport.jsx:359 JSX:1. Get the template
+ProductImport.jsx:360 How to fill || JSX:Columns, sample rows and a "How to fill" sheet.
+ProductImport.jsx:362 JSX:Excel
+ProductImport.jsx:363 JSX:CSV
+ProductImport.jsx:371 JSX:2. Fill it in
+ProductImport.jsx:373 TXT:By hand or with an AI. Paste product photos straight into the sheet, on the product's row.
+ProductImport.jsx:384 JSX:3. Upload
+ProductImport.jsx:385 Choose your filled .xlsx or .csv
+ProductImport.jsx:399 JSX:Preview
+ProductImport.jsx:410 JSX:Import
+ProductImport.jsx:411 JSX:Name
+ProductImport.jsx:412 JSX:Category
+ProductImport.jsx:413 JSX:Price
+ProductImport.jsx:414 JSX:GST
+ProductImport.jsx:415 JSX:Photos
+ProductImport.jsx:427 Import ${r.product.name}
+ProductImport.jsx:437 JSX:Already in catalogue. Tick it to add a second copy.
+ProductImport.jsx:439 JSX:Image links ignored. They must start with http(s)://
+ProductImport.jsx:451 ${r.embedded.length} pasted into the sheet${r.product.images.length ? 
+ProductImport.jsx:452 From imageUrls links
+ProductImport.jsx:456 JSX:·&nbsp;pasted
+InvoiceTable.jsx:15 Draft
+InvoiceTable.jsx:16 Cancelled
+InvoiceTable.jsx:17 Paid
+InvoiceTable.jsx:19 No due date
+InvoiceTable.jsx:20 ${-d}d overdue
+InvoiceTable.jsx:21 Due today
+InvoiceTable.jsx:22 Due in ${d} day${d === 1 ? "" : "s"}
+InvoiceTable.jsx:23 Due ${formatDate(i.dueDate)}
+InvoiceTable.jsx:29 Finish and send
+InvoiceTable.jsx:30 Cancelled
+InvoiceTable.jsx:31 Settled
+InvoiceTable.jsx:32 Collect ${formatCurrency(i._balance, { compact: true })}
+InvoiceTable.jsx:33 Collect balance ${formatCurrency(i._balance, { compact: true })}
+InvoiceTable.jsx:34 Awaiting payment
+InvoiceTable.jsx:41 relative overflow-x-auto
+InvoiceTable.jsx:55 JSX:Invoice
+InvoiceTable.jsx:56 JSX:Customer
+InvoiceTable.jsx:57 JSX:Due
+InvoiceTable.jsx:58 JSX:Total
+InvoiceTable.jsx:59 JSX:Balance
+InvoiceTable.jsx:60 JSX:Deal
+InvoiceTable.jsx:61 JSX:Next move
+InvoiceTable.jsx:62 JSX:Quick actions
+InvoiceTable.jsx:77 v2-row cursor-pointer || Enter
+InvoiceTable.jsx:82  · ${q.number}
+InvoiceTable.jsx:87 No customer
+InvoiceTable.jsx:103 JSX:Settled
+InvoiceTable.jsx:107 JSX:0 && owes &&
+InvoiceTable.jsx:110 Paid ||  due
+InvoiceTable.jsx:118 Call ${c.company || c.name} || Call
+InvoiceTable.jsx:119 Bold
+InvoiceTable.jsx:123 Remind ${c.company || c.name} on WhatsApp || WhatsApp reminder || No phone number
+InvoiceTable.jsx:124 Bold
+InvoiceTable.jsx:127 Preview ${i.number} || Preview
+InvoiceTable.jsx:128 Bold
+SettingsExtra.jsx:26 National || Festival || Optional
+SettingsExtra.jsx:36 ${year + 1}-12-31
+SettingsExtra.jsx:40 TXT:void load()
+SettingsExtra.jsx:45 TXT:await fn()
+SettingsExtra.jsx:47 TXT:void load()
+SettingsExtra.jsx:54 JSX:Holidays are not set up on this database yet (migration 0034).
+SettingsExtra.jsx:59 Holidays
+SettingsExtra.jsx:60 ${year} and ${year + 1}. A holiday with no clock-in counts as H, not absent. Optional holidays are listed but not given to everyone.
+SettingsExtra.jsx:61 JSX:Add holiday
+SettingsExtra.jsx:65 JSX:Republic Day, Independence Day and Gandhi Jayanti are filled in for you. Add Diwali, Holi and your other festival days.
+SettingsExtra.jsx:70 No holidays yet || Add the festival holidays for the year.
+SettingsExtra.jsx:72 relative overflow-x-auto
+SettingsExtra.jsx:76 JSX:Date
+SettingsExtra.jsx:77 JSX:Holiday
+SettingsExtra.jsx:78 JSX:Kind
+SettingsExtra.jsx:79 JSX:Given
+SettingsExtra.jsx:98 Yes
+SettingsExtra.jsx:102 Edit ${h.name}
+SettingsExtra.jsx:109 Remove ${h.name}
+SettingsExtra.jsx:111 Remove ${h.name} on ${dayLabel(h.day)}? || Holiday removed
+SettingsExtra.jsx:129 TXT:void load()
+SettingsExtra.jsx:143 Choose the date
+SettingsExtra.jsx:144 Name the holiday
+SettingsExtra.jsx:147 TXT:await saveHoliday(form)
+SettingsExtra.jsx:148 Holiday updated || Holiday added || TXT:toast.success(isEdit ? "Holiday updated" : "Holiday added")
+SettingsExtra.jsx:160 Edit holiday || Add holiday
+SettingsExtra.jsx:163 JSX:Cancel
+SettingsExtra.jsx:164 Saving… || Save changes || Add holiday
+SettingsExtra.jsx:169 Date
+SettingsExtra.jsx:172 Name
+SettingsExtra.jsx:173 For example: Diwali
+SettingsExtra.jsx:175 Kind || Optional holidays are listed, but a day with no clock-in on one still counts as absent.
+SettingsExtra.jsx:177 JSX:National
+SettingsExtra.jsx:178 JSX:Festival
+SettingsExtra.jsx:179 JSX:Optional
+SettingsExtra.jsx:196 Recalculated ${n} person-days for this month
+SettingsExtra.jsx:205 Maintenance || This also runs automatically every night.
+SettingsExtra.jsx:208 JSX:Recalculate this month
+SettingsExtra.jsx:210 TXT:Work out every day of this month again with the current rules. Use it after changing the shift, grace period or
+SettingsExtra.jsx:211 TXT:holidays. Locked months are never touched.
+SettingsExtra.jsx:214 Recalculating… || Recalculate
+ProductDetail.jsx:57 No SKU
+ProductDetail.jsx:60 JSX:Close
+ProductDetail.jsx:83 View photo ${activeImg + 1} full screen
+ProductDetail.jsx:86 h-full w-full object-cover
+ProductDetail.jsx:95 Photo ${i + 1}
+ProductDetail.jsx:101 h-full w-full object-cover
+ProductDetail.jsx:110 JSX:No photo
+ProductDetail.jsx:136 Min order || ${formatNumber(product.moq || 1)} ${product.unit || "pcs"}
+ProductDetail.jsx:137 Lead time || ${product.leadTimeDays} days || Not set
+ProductDetail.jsx:138 Not set
+ProductDetail.jsx:140 Material
+ProductDetail.jsx:146 Performance || Last ordered ${relativeTime(a.lastOrderedAt)}
+ProductDetail.jsx:150 Revenue
+ProductDetail.jsx:151 Units sold
+ProductDetail.jsx:152 Gross profit
+ProductDetail.jsx:155 JSX:Average price achieved
+ProductDetail.jsx:170 Quoted ${a.quotes} time${a.quotes === 1 ? "" : "s"} for ${formatNumber(a.quotedUnits)} ${product.unit || "pcs"}. The demand is there, the orders are not.
+ProductDetail.jsx:171 It has not appeared on a quotation either, so nobody has been offered it yet.
+ProductDetail.jsx:177 Demand
+ProductDetail.jsx:179 Quoted on || ${a.quotes} quote${a.quotes === 1 ? "" : "s"}
+ProductDetail.jsx:180 Ordered on || ${a.orders} invoice${a.orders === 1 ? "" : "s"}
+ProductDetail.jsx:182 Quote to order
+ProductDetail.jsx:190 Who buys it
+ProductDetail.jsx:208 Recent documents
+ProductDetail.jsx:210 Invoices
+ProductDetail.jsx:211 Quotations
+ProductDetail.jsx:217 Description
+ProductDetail.jsx:223 TXT:website visibility since — the questions a catalogue raises once
+ProductDetail.jsx:225 Activity
+ProductDetail.jsx:303 Linear
+ProductDetail.jsx:309 JSX:docs.length &&
+Balances.jsx:40 TXT:void load()
+Balances.jsx:48 Name
+Balances.jsx:49 Role
+Balances.jsx:51 ${t.code} available
+Balances.jsx:52 ${t.code} taken this year
+Balances.jsx:53 ${t.code} waiting
+Balances.jsx:60 JSX:Leave is not set up on this database yet (migration 0036).
+Balances.jsx:66 Leave balances || Available · taken this year · waiting. Click a figure for its ledger.
+Balances.jsx:70 Use Adjust for opening balances and comp-off. Every change is kept in the ledger with your note.
+Balances.jsx:71 Managing balances is given by the Super Admin on the Modules page.
+Balances.jsx:74 Search a name
+Balances.jsx:78 relative overflow-x-auto
+Balances.jsx:82 JSX:Person
+Balances.jsx:97 No one by that name. || No people to show yet.
+Balances.jsx:108 Unknown
+Balances.jsx:132 Only the Super Admin changes your own balance || JSX:Your own
+Balances.jsx:156 TXT:void load()
+Balances.jsx:187 TXT:setCode(target.code || types[0]?.code || "")
+Balances.jsx:200 TXT:await adjustLeave(target.userId, code, delta, note.trim())
+Balances.jsx:201 ${delta > 0 ? "Added" : "Removed"} ${num(Math.abs(delta))} ${code} for ${nameOf(ctx, target.userId)}
+Balances.jsx:214 Adjust ${nameOf(ctx, target.userId)}'s leave
+Balances.jsx:217 JSX:Cancel
+Balances.jsx:219 Add ${num(Math.abs(delta))} || Remove ${num(Math.abs(delta))}
+Balances.jsx:227 Add or remove
+Balances.jsx:228 Set balance
+Balances.jsx:233 Leave type
+Balances.jsx:241 New balance || Balance now: ${num(current)} (before any waiting requests). The difference, ${delta > 0 ? "+" : ""}${num(delta)}, is written to the ledger.
+Balances.jsx:252 Days || In half days. Use minus to take days off the balance.
+Balances.jsx:254 Half a day less
+Balances.jsx:264 Half a day more
+Balances.jsx:270 Note || Kept in the ledger. For example: Opening balance · Comp-off for working 2 Oct
+Balances.jsx:271 Opening balance
+CustomerFields.jsx:50 Pick an existing customer || Or fill the details below for a new one
+CustomerFields.jsx:52 JSX:Select a customer…
+CustomerFields.jsx:58  · ${c.name}
+CustomerFields.jsx:66 Customer name
+CustomerFields.jsx:70 Enter customer name
+CustomerFields.jsx:74 Company
+CustomerFields.jsx:78 Enter company name
+CustomerFields.jsx:82 Email
+CustomerFields.jsx:89 Enter email address
+CustomerFields.jsx:93 Phone
+CustomerFields.jsx:104 Buyer's GST number (for input credit)
+CustomerFields.jsx:114 State (place of supply) || Decides CGST + SGST or IGST
+CustomerFields.jsx:115 Search states || Choose a state
+CustomerFields.jsx:116 JSX:Not set
+CustomerFields.jsx:125 Delivery address || Billing address
+CustomerFields.jsx:129 Enter delivery address || Enter billing address
+QrCodeDisplay.jsx:46 Escape
+QrCodeDisplay.jsx:48 TXT:window.addEventListener("keydown", onKey)
+QrCodeDisplay.jsx:49 TXT:document.addEventListener("fullscreenchange", onFs)
+QrCodeDisplay.jsx:51 TXT:window.removeEventListener("keydown", onKey)
+QrCodeDisplay.jsx:52 TXT:document.removeEventListener("fullscreenchange", onFs)
+QrCodeDisplay.jsx:61 TXT:than a table, the migrations are already there and one of them needs replacing, which takes a NEW migration file: db push skips one it has already recorded, so
+QrCodeDisplay.jsx:62 TXT:editing an applied migration in place changes nothing.
+QrCodeDisplay.jsx:87 Gate code
+QrCodeDisplay.jsx:88 Showing at ${station} || No station has been added yet
+QrCodeDisplay.jsx:92 New code now || New code now
+QrCodeDisplay.jsx:107 No code to show
+QrCodeDisplay.jsx:110 ring-4 ring-success || ring-2 ring-warning
+QrCodeDisplay.jsx:113 w-[292px] space-y-2
+QrCodeDisplay.jsx:116 Could not refresh the code. Trying again. || New code in ${gate.left} s || Getting a new code
+QrCodeDisplay.jsx:132 Station
+QrCodeDisplay.jsx:150 Today at the gate
+QrCodeDisplay.jsx:154 of ${scans.total} in today || in today
+QrCodeDisplay.jsx:158 ${Math.min(100, (scans.inToday / scans.total) * 100)}%
+QrCodeDisplay.jsx:163 JSX:No one has scanned yet today.
+QrCodeDisplay.jsx:170 Out
+QrCodeDisplay.jsx:186 Reconnecting || Live
+QrCodeDisplay.jsx:192 JSX:No one has scanned yet.
+QrCodeDisplay.jsx:197 clocked out || clocked in
+QrCodeDisplay.jsx:198  at ${scanTime(scan.at)}
+QrCodeDisplay.jsx:241 Someone
+QrCodeDisplay.jsx:264 TXT:window.addEventListener("resize", on)
+QrCodeDisplay.jsx:278 TXT:document.addEventListener("visibilitychange", onVisible)
+QrCodeDisplay.jsx:280 TXT:document.removeEventListener("visibilitychange", onVisible)
+QrCodeDisplay.jsx:294 Attendance
+QrCodeDisplay.jsx:295 Asia/Kolkata
+QrCodeDisplay.jsx:297 Asia/Kolkata
+QrCodeDisplay.jsx:307 h-full w-full object-contain
+QrCodeDisplay.jsx:311 JSX:Ortex Industries · Attendance
+QrCodeDisplay.jsx:314 Reconnecting || Live
+QrCodeDisplay.jsx:317 JSX:Esc
+QrCodeDisplay.jsx:333 w-full space-y-2.5
+QrCodeDisplay.jsx:337 JSX:Refreshing the code
+QrCodeDisplay.jsx:340 ${gate.left} s || a moment
+QrCodeDisplay.jsx:343 JSX:Works once
+QrCodeDisplay.jsx:366 Goodbye || Welcome
+QrCodeDisplay.jsx:369 Clocked out || Clocked in || See you tomorrow. || Have a good day.
+QrCodeDisplay.jsx:378 JSX:Please wait a moment
+QrCodeDisplay.jsx:379 JSX:The code is dimmed because it may already be used. The screen reconnects on its own.
+QrCodeDisplay.jsx:384 JSX:Scan to clock in or out
+QrCodeDisplay.jsx:387 Open the Ortex app || Tap Attendance, then Scan || Point your phone at the code
+QrCodeDisplay.jsx:400 JSX:Today
+QrCodeDisplay.jsx:403  of ${scans.total} in
+QrCodeDisplay.jsx:412 JSX:No one has scanned yet today.
+QrCodeDisplay.jsx:423 Out
+Money.jsx:21 JSX:!["draft", "cancelled"].includes(i.status) && Date.now() - new Date(i.issueDate).getTime()
+Money.jsx:22 JSX:p.type !== "inflow" && Date.now() - new Date(p.date).getTime()
+Money.jsx:26 Cash flow
+Money.jsx:27 Invoiced against collected, week by week || Invoiced against collected, month by month
+Money.jsx:28 Weekly || Monthly
+Money.jsx:31 Nothing invoiced yet || ${share}% of invoiced || JSX:Collected
+Money.jsx:32 ${invoicesIn} invoice${invoicesIn === 1 ? "" : "s"} || JSX:Invoiced
+Money.jsx:33 ${payoutsIn} payout${payoutsIn === 1 ? "" : "s"} || JSX:Paid out
+Money.jsx:34 Over ${span} || JSX:Net
+Money.jsx:43 Collections ran ahead of invoicing in ${ahead} of the last 4 weeks. ${share}% of what was invoiced is already in.
+Money.jsx:44 ${share}% of what was invoiced over ${span} is already in.
+Money.jsx:83 Receivables || Invoiced, not yet received || JSX:Billing
+Money.jsx:85 JSX:Outstanding
+Money.jsx:93 ${b.label}: ${formatCurrency(b.value)}
+Money.jsx:105 JSX:Every invoice is settled.
+Money.jsx:109 JSX:Most overdue
+TermsCard.jsx:50 JSX:Terms and validity
+TermsCard.jsx:51 JSX:Filled from your Quotation defaults. Change anything for this customer.
+TermsCard.jsx:55 TXT:Reset to my defaults
+TermsCard.jsx:61 Issue date
+TermsCard.jsx:68 Valid for
+TermsCard.jsx:72 Lapsed ${-left} days ago || Until ${longDate(validUntil)} · the customer sees this date
+TermsCard.jsx:85 Validity in days
+TermsCard.jsx:93 Payment terms
+TermsCard.jsx:104 e.g. 40% advance, 60% within 15 days of delivery
+TermsCard.jsx:111 Seller on the quotation
+TermsCard.jsx:112 Enter seller name
+TermsCard.jsx:115 Print seller name on the PDF
+TermsCard.jsx:123 Terms and conditions
+TermsCard.jsx:124 Note under totals
+TermsCard.jsx:131 One clause per line, printed at the foot of the PDF
+TermsCard.jsx:134 Terms and conditions printed at the foot of a sales quotation from Ortex Industries: validity, payment, artwork approval, production and delivery, one term per line
+TermsCard.jsx:141 Enter terms and conditions
+TermsCard.jsx:146 Printed under the totals
+TermsCard.jsx:150 Short note printed under the totals of a sales quotation, for example what is included, a free mockup offer or a thank you
+TermsCard.jsx:156 Enter notes
+WhatsAppTab.jsx:32 JSX:Active Dispatch Queue
+WhatsAppTab.jsx:35 JSX:Auto Dispatching
+WhatsAppTab.jsx:40 JSX:Failed Deliveries
+WhatsAppTab.jsx:44 JSX:Error Check Needed
+WhatsAppTab.jsx:45 JSX:All Clear
+WhatsAppTab.jsx:50 WhatsApp queue || ${whatsappLogs.length} ${whatsappLogs.length === 1 ? "message" : "messages"}
+WhatsAppTab.jsx:51 relative overflow-x-auto
+WhatsAppTab.jsx:55 JSX:Created
+WhatsAppTab.jsx:56 JSX:Recipient
+WhatsAppTab.jsx:57 JSX:Message
+WhatsAppTab.jsx:58 JSX:Status
+WhatsAppTab.jsx:59 JSX:Action
+WhatsAppTab.jsx:65 JSX:No WhatsApp logs found.
+WhatsAppTab.jsx:74 Unknown
+WhatsAppTab.jsx:104 TXT:Send via WhatsApp
+WhatsAppTab.jsx:108 JSX:Sent via WhatsApp Web
+WhatsAppTab.jsx:111 JSX:Delivered
+InvoiceFilters.jsx:9 Newest
+InvoiceFilters.jsx:10 Due soonest
+InvoiceFilters.jsx:11 Most owed
+InvoiceFilters.jsx:12 Largest total
+InvoiceFilters.jsx:13 Customer A to Z
+InvoiceFilters.jsx:18 All
+InvoiceFilters.jsx:19 Overdue
+InvoiceFilters.jsx:20 Part-paid
+InvoiceFilters.jsx:21 Awaiting payment
+InvoiceFilters.jsx:22 Paid
+InvoiceFilters.jsx:23 Drafts
+InvoiceFilters.jsx:24 Cancelled
+InvoiceFilters.jsx:30 Search number, customer or quotation
+PipelineBoard.jsx:100 JSX:l.step?.overdue && now - l.step.due
+PipelineBoard.jsx:110 TXT:actions.setStatus(l.e, col)
+PipelineBoard.jsx:117 JSX:Pipeline
+PipelineBoard.jsx:118 JSX:Every lead by stage. Drag a card to the next stage, or use its menu.
+PipelineBoard.jsx:122 Search the board || Search the board
+PipelineBoard.jsx:125 TXT:Back to leads
+PipelineBoard.jsx:132 Due today || call these first || all clear
+PipelineBoard.jsx:133 Overdue, last 14 days || ${stale.toLocaleString("en-IN")} older than 30 days || none older
+PipelineBoard.jsx:134 Quotes awaiting reply || ${formatCurrency(quotedValue, { compact: true })} quoted || nothing open
+PipelineBoard.jsx:135 Won, last 30 days || ${formatCurrency(wonValue, { compact: true })} won || none yet
+PipelineBoard.jsx:140 No leads yet || Website enquiries, Alisha's calls and imported sheets appear here.
+PipelineBoard.jsx:183 Drop here || Empty
+PipelineBoard.jsx:204 Not given
+PipelineBoard.jsx:206 Not contacted yet
+PipelineBoard.jsx:215 TXT:ev.dataTransfer.setData("text/plain", l.id)
+PipelineBoard.jsx:220 Enter
+PipelineBoard.jsx:226 Unnamed lead
+PipelineBoard.jsx:229 Move to another stage
+PipelineBoard.jsx:240 Follow up on this lead
+PipelineBoard.jsx:247 Call || No phone number || Call ${l.name || "lead"}
+PipelineBoard.jsx:248 Bold
+PipelineBoard.jsx:250 WhatsApp || No phone number || WhatsApp ${l.name || "lead"}
+PipelineBoard.jsx:251 Bold
+Products.jsx:61 That product no longer exists.
+Products.jsx:66 TXT:exportCsv(productsCsvFile(), PRODUCT_CSV_COLUMNS, filtered)
+Products.jsx:74 Products || ${counts.active} active
+Products.jsx:75 On the website || ${counts.offsite} hidden || All listed
+Products.jsx:76 Drafts || Not yet in quotations || None waiting
+Products.jsx:77 Average margin || Where cost is set
+Products.jsx:94 JSX:Import
+Products.jsx:105 No products yet
+Products.jsx:106 Add your products so quotations and invoices can pull pricing, HSN codes and GST rates automatically.
+Products.jsx:114 No matches || Try a different search or category.
+Products.jsx:122 Products
+Products.jsx:123 JSX:New product
+ProductFilters.jsx:7 Name A to Z
+ProductFilters.jsx:8 Highest price
+ProductFilters.jsx:9 Best margin
+ProductFilters.jsx:10 Category
+ProductFilters.jsx:20 All
+ProductFilters.jsx:21 Active
+ProductFilters.jsx:22 Drafts
+ProductFilters.jsx:23 Off website
+ProductFilters.jsx:24 Archived
+ProductFilters.jsx:28 Search name, SKU or HSN
+ProductFilters.jsx:30 JSX:All categories
+parts.jsx:26 JSX:Field
+parts.jsx:28 Fake location detected
+parts.jsx:46 Unknown
+parts.jsx:56 JSX:First in
+parts.jsx:60 JSX:Last out
+parts.jsx:62 On duty
+parts.jsx:66 JSX:Worked
+parts.jsx:75 TXT:No clock-ins on this day.
+parts.jsx:87 Clocked in || Clocked out
+parts.jsx:94 Field visit
+parts.jsx:95 ${p.site_name || "Office"}${p.distance_m != null ? 
+parts.jsx:125 TXT:await reviewPunch(punch.id, decision, reason)
+parts.jsx:126 Accepted || Rejected
+parts.jsx:130 Could not save the review || TXT:toast.error(friendlyError(e, "Could not save the review"))
+parts.jsx:148 Reject this punch
+parts.jsx:152 JSX:Cancel
+parts.jsx:153 JSX:Reject
+parts.jsx:157 Reason || The person sees this on their attendance.
+parts.jsx:163 For example: marked without scanning a code
+RulesTab.jsx:10 Automation rules || ${rules.length} ${rules.length === 1 ? "rule" : "rules"}
+RulesTab.jsx:11 relative overflow-x-auto
+RulesTab.jsx:15 JSX:Rule
+RulesTab.jsx:16 JSX:When it fires
+RulesTab.jsx:17 JSX:What it sends
+RulesTab.jsx:18 JSX:Status
+RulesTab.jsx:19 JSX:Actions
+RulesTab.jsx:25 JSX:No rules configured.
+RulesTab.jsx:39 Immediately || After ${rule.delayMinutes} mins
+RulesTab.jsx:43 TXT:Unsupported event - never fires
+RulesTab.jsx:51 JSX:Built-in message
+RulesTab.jsx:58 Rule ${!rule.active ? "enabled" : "disabled"}
+RulesTab.jsx:62 Active || Disabled
+RulesTab.jsx:71 Delete ${rule.name} || Delete rule
+Dashboard.jsx:30 TXT:void load()
+Dashboard.jsx:40 JSX:(a.month
+Dashboard.jsx:75 overflow-hidden xl:col-span-2
+Dashboard.jsx:77 Pay run · ${monthWords(current.month)} || Pay run · ${monthWords(thisMonthIST())}
+Dashboard.jsx:78 No pay run for this month yet
+Dashboard.jsx:81 JSX:Open pay run
+Dashboard.jsx:84 Creating… || Create pay run
+Dashboard.jsx:91 Status
+Dashboard.jsx:94 Net pay || Not calculated
+Dashboard.jsx:95 People
+Dashboard.jsx:96 Period
+Dashboard.jsx:97 Pay day || Not set
+Dashboard.jsx:98 Gross || Not calculated
+Dashboard.jsx:104 Nothing to pay yet
+Dashboard.jsx:105 Create the run for ${monthWords(defaultRunMonth(state.runs))}; its payslips come from each person's pay and attendance.
+Dashboard.jsx:117 JSX:On payroll
+Dashboard.jsx:124  ${[view.noSalary > 0 &&  || , view.noProfile > 0 &&  || ].filter(Boolean).join(", ")}: they are left out of pay runs.
+ChatList.jsx:10 All
+ChatList.jsx:11 Unread
+ChatList.jsx:12 Groups
+ChatList.jsx:20 Notification
+ChatList.jsx:33 JSX:Chats
+ChatList.jsx:36 Orty's automations
+ChatList.jsx:37 Bold
+ChatList.jsx:40 New chat or group
+ChatList.jsx:46 Search chats
+ChatList.jsx:64 No chats match || No chats yet
+ChatList.jsx:65 Try another search or filter. || Start one with a colleague, or make a group.
+ChatList.jsx:93 JSX:typing…
+ChatList.jsx:100 JSX:Muted
+DateTimePicker.jsx:16 TXT:x.setHours(0, 0, 0, 0)
+DateTimePicker.jsx:25 ${d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" })} · ${clock(d.getHours(), d.getMinutes())}
+DateTimePicker.jsx:28 Pick a date and time || Date and time
+DateTimePicker.jsx:53 Escape
+DateTimePicker.jsx:60 TXT:document.addEventListener("mousedown", down)
+DateTimePicker.jsx:61 TXT:window.addEventListener("keydown", key, true)
+DateTimePicker.jsx:63 TXT:document.removeEventListener("mousedown", down)
+DateTimePicker.jsx:64 TXT:window.removeEventListener("keydown", key, true)
+DateTimePicker.jsx:75 TXT:d.setHours(base.getHours(), base.getMinutes(), 0, 0)
+DateTimePicker.jsx:79 TXT:fallback.setMinutes(Math.ceil(fallback.getMinutes() / 15) * 15, 0, 0)
+DateTimePicker.jsx:80 TXT:d.setHours(fallback.getHours(), fallback.getMinutes(), 0, 0)
+DateTimePicker.jsx:87 TXT:d.setHours(h, m, 0, 0)
+DateTimePicker.jsx:116 TXT:setView(startOfDay(sel || mounted))
+DateTimePicker.jsx:119 ring-2 ring-ring/30
+DateTimePicker.jsx:135 Previous month
+DateTimePicker.jsx:136 Bold
+DateTimePicker.jsx:139 Next month
+DateTimePicker.jsx:140 Bold
+DateTimePicker.jsx:172 JSX:Time
+DateTimePicker.jsx:176 TXT:d.setHours(h, 0, 0, 0)
+DateTimePicker.jsx:194 Earlier hour
+DateTimePicker.jsx:196 Later hour
+DateTimePicker.jsx:200 Earlier minute
+DateTimePicker.jsx:202 Later minute
+DateTimePicker.jsx:221 Pick a day
+AutomationsDrawer.jsx:14 Daily team update || Leads, quotations, overdue invoices, payments, approvals and holidays, per team.
+AutomationsDrawer.jsx:15 Attendance, morning || Who checked in, who is late, who is not in yet, who is on leave.
+AutomationsDrawer.jsx:16 Attendance, evening || Present, absent and on leave for the day, and who has not checked out.
+AutomationsDrawer.jsx:33 Orty's automations need database migration 0046.
+AutomationsDrawer.jsx:35 TXT:setRuns(r.data || [])
+AutomationsDrawer.jsx:45 Set a time for ${bad.title}.
+AutomationsDrawer.jsx:50 Schedule saved || TXT:toast.success("Schedule saved")
+AutomationsDrawer.jsx:58 Posted to ${TEAM_TITLES[team]} || Nothing to post for ${TEAM_TITLES[team]} today
+AutomationsDrawer.jsx:62 Asia/Kolkata
+AutomationsDrawer.jsx:68 Orty's automations
+AutomationsDrawer.jsx:69 Posted to team channels by the database on a schedule. No AI involved.
+AutomationsDrawer.jsx:71 Saving… || Save schedule
+AutomationsDrawer.jsx:74 JSX:Only the Super Admin can change the schedule. You can send any update now.
+AutomationsDrawer.jsx:91 ${j.title} time
+AutomationsDrawer.jsx:104 Stop posting to this team || Post to this team
+AutomationsDrawer.jsx:108 Today: ${ran.outcome}
+AutomationsDrawer.jsx:114 Send ${j.title.toLowerCase()} to ${TEAM_TITLES[t]} now
+AutomationsDrawer.jsx:116 Send now
+AutomationsDrawer.jsx:126 TXT:Times are India time. Each update posts once a day, within two hours of its time, and never on a holiday or weekly off.
+SlipDrawer.jsx:11 None
+SlipDrawer.jsx:23  (${r.note})
+SlipDrawer.jsx:27 Overtime, amount entered || From attendance overtime || One-time
+SlipDrawer.jsx:47 Present
+SlipDrawer.jsx:48 On duty
+SlipDrawer.jsx:49 Half days
+SlipDrawer.jsx:50 Absent
+SlipDrawer.jsx:51 Missed punches
+SlipDrawer.jsx:52 Weekly offs
+SlipDrawer.jsx:53 Holidays
+SlipDrawer.jsx:54 Leave
+SlipDrawer.jsx:55 Loss of pay
+SlipDrawer.jsx:56 Late penalty
+SlipDrawer.jsx:57 Payable days
+SlipDrawer.jsx:71 Payslip
+SlipDrawer.jsx:79 Making PDF… || Download PDF
+SlipDrawer.jsx:86 Gross
+SlipDrawer.jsx:87 Deductions
+SlipDrawer.jsx:88 Net pay
+SlipDrawer.jsx:93 ${PAY_TYPES[d.payType]} ${money(d.rate)}${d.payType === "daily" ? " a day" : " a month"} · 
+SlipDrawer.jsx:95 ${d.daysWorked} days worked${d.daysWorkedOverride != null ? " (edited by payroll)" : ""}
+SlipDrawer.jsx:97 Paid ${d.paidDays} of ${d.basisDays} days${Number(d.lopDays) > 0 ?  ||  : ""}${d.paidDaysOverride != null ? " (edited by payroll)" : ""}
+SlipDrawer.jsx:98 One-time items only
+SlipDrawer.jsx:103 Earnings || Gross earnings
+SlipDrawer.jsx:104 Deductions || Total deductions
+SlipDrawer.jsx:106 Reimbursements (paid with salary, not taxed) || Total reimbursements
+SlipDrawer.jsx:108 Employer contributions || Employer total
+SlipDrawer.jsx:112 , paid ${money(d.overtime.amount)} as entered by payroll. || , paid at ${money(d.overtime.hourlyRate)} an hour.
+SlipDrawer.jsx:118 ${c.name} ${money(c.amount)}
+SlipDrawer.jsx:123 JSX:Attendance when calculated
+SlipDrawer.jsx:134 No attendance for this month, so the full month was paid. || No attendance summary for this month.
+Ui.jsx:66 Button: unknown size "${size}". Use sm, md or lg.
+Ui.jsx:67 Button: an icon-only button needs an aria-label or title.
+Ui.jsx:74 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50
+Ui.jsx:100 Bold
+Ui.jsx:227 Profile photo
+Ui.jsx:277 absolute bottom-2.5 right-2.5
+Ui.jsx:316 Search
+Ui.jsx:326 ${o.label} ${o.search}
+Ui.jsx:349 TXT:window.addEventListener("scroll", onMove, true)
+Ui.jsx:350 TXT:window.addEventListener("resize", onMove)
+Ui.jsx:352 TXT:window.removeEventListener("scroll", onMove, true)
+Ui.jsx:353 TXT:window.removeEventListener("resize", onMove)
+Ui.jsx:363 TXT:document.addEventListener("mousedown", onDown)
+Ui.jsx:386 Enter || ArrowDown || ArrowUp
+Ui.jsx:393 Escape
+Ui.jsx:394 ArrowDown
+Ui.jsx:395 ArrowUp
+Ui.jsx:396 Home
+Ui.jsx:397 Enter
+Ui.jsx:405 Tab
+Ui.jsx:436 Linear
+Ui.jsx:454 Linear
+Ui.jsx:484 Linear
+Ui.jsx:485 Use "${typed}"
+Ui.jsx:488 Nothing matches "${query.trim()}" || No options
+Ui.jsx:507 Bold
+Ui.jsx:531 TXT:collectOptions(child.props.children, out)
+Ui.jsx:591 group relative
+Ui.jsx:593 Linear
+Ui.jsx:610 Clear search
+Ui.jsx:638 Export CSV
+Ui.jsx:648 Bold
+Ui.jsx:686 w-full animate-fade-in
+Ui.jsx:687 JSX:Loading
+Ui.jsx:694 ${widths[i % widths.length] + 20}%
+Ui.jsx:700 ${widths[(i + 2) % widths.length]}%
+Ui.jsx:701 ${Math.max(24, widths[(i + 3) % widths.length] - 20)}%
+Ui.jsx:734 relative overflow-x-auto
+Ui.jsx:750 Linear
+Ui.jsx:762 JSX:Math.abs(p - page)
+Ui.jsx:767 TXT:Rows per page
+Ui.jsx:769 Rows per page
+Ui.jsx:784 Previous page
+Ui.jsx:789 JSX:0 && pages[i - 1] !== p - 1 &&
+Ui.jsx:790 Page ${p}
+Ui.jsx:795 Next page
+Ui.jsx:834 Escape
+Ui.jsx:837 Tab
+Ui.jsx:858 TXT:document.addEventListener("keydown", onKey)
+Ui.jsx:860 TXT:document.removeEventListener("keydown", onKey)
+Ui.jsx:861 TXT:overlayStack.splice(overlayStack.indexOf(token), 1)
+Ui.jsx:871 Discard your changes?
+Ui.jsx:874 Close
+Ui.jsx:1149 Back
+Ui.jsx:1151 Linear
+DealChain.jsx:35 Lead
+DealChain.jsx:39 No lead behind it
+DealChain.jsx:45 Quotation
+DealChain.jsx:49 ${statusMeta(QUOTATION_STATUS, q.status).label}${q.totals?.grandTotal ?  || Not quoted yet
+DealChain.jsx:52 Create quotation
+DealChain.jsx:56 Invoice
+DealChain.jsx:60 ${statusMeta(INVOICE_STATUS, c.invStatus).label}${inv.totals?.grandTotal ?  || Not invoiced yet || After a quotation
+DealChain.jsx:66 Payment
+DealChain.jsx:69 ${formatCurrency(c.paid)} received || Nothing received
+DealChain.jsx:70 ${formatCurrency(c.balance)} to collect || Settled || After an invoice
+DealChain.jsx:77 This deal, from lead to payment
+DealChain.jsx:84 Bold
+DealChain.jsx:93 Bold
+DealChain.jsx:98 Bold
+Composer.jsx:11 Type a message
+Composer.jsx:35 ${Math.min(el.scrollHeight, 160)}px
+Composer.jsx:40 Files can be up to 25 MB.
+Composer.jsx:60 Enter
+Composer.jsx:63 Escape
+Composer.jsx:88 Editing message || Replying to ${replyTo.sender_id === meId ? "yourself" : firstName(members.get(replyTo.sender_id)?.name)}
+Composer.jsx:90 Attachment
+Composer.jsx:92 Cancel
+Composer.jsx:109 Remove file
+Composer.jsx:123 Attach a file
+Composer.jsx:124 Attach a photo or file
+Composer.jsx:140 Message
+Composer.jsx:151 Save edit || Send
+Composer.jsx:152 Save (Enter) || Send (Enter)
+Composer.jsx:154 Bold
+Insights.jsx:20 Funnel
+Insights.jsx:23 Sales
+Insights.jsx:24 Web events
+Insights.jsx:27 Attendance
+Insights.jsx:47 Insights || Visitor-to-cash funnel, sales, the website event stream and attendance
+AnuLauncher.jsx:24 Ask Orty (Ctrl J)
+AnuLauncher.jsx:25 Ask Orty (Ctrl J)
+AnuLauncher.jsx:35 JSX:Ask Orty
+AnuLauncher.jsx:36 JSX:Ctrl J
+AnuLauncher.jsx:59 Open Orty
+AnuLauncher.jsx:71 Unmute || Mute
+AnuLauncher.jsx:72 Unmute || Mute
+WhatsNew.jsx:18 Everything
+WhatsNew.jsx:29 TXT:items: r.items
+WhatsNew.jsx:38 What's new || Changes to the Ortex console, newest first. You are on version ${APP_VERSION}.
+WhatsNew.jsx:43 Nothing here yet || No changes of this kind have been released.
+WhatsNew.jsx:51 Version ${r.version}
+WhatsNew.jsx:52 JSX:Latest
+VoiceLeads.jsx:48 That call is no longer in the list.
+VoiceLeads.jsx:86 Deleted ${results.length - failed} of ${results.length} rows. Please try again.
+VoiceLeads.jsx:88 Deleted the call from ${call.named ? call.customer.name : "an unnamed caller"}
+VoiceLeads.jsx:93 Could not delete the call. Please try again. || TXT:toast.error("Could not delete the call. Please try again.")
+VoiceLeads.jsx:108 ortex-voice-leads-${new Date().toISOString().slice(0, 10)}.csv
+VoiceLeads.jsx:110 Name
+VoiceLeads.jsx:111 Phone
+VoiceLeads.jsx:112 Company
+VoiceLeads.jsx:113 Address
+VoiceLeads.jsx:114 Items
+VoiceLeads.jsx:116 Order
+VoiceLeads.jsx:119 Timeline
+VoiceLeads.jsx:120 Summary
+VoiceLeads.jsx:121 Status
+VoiceLeads.jsx:122 Call || ${c.callIndex} of ${c.callTotal}
+VoiceLeads.jsx:123 Captures
+VoiceLeads.jsx:124 Called at
+VoiceLeads.jsx:125 Reference
+VoiceLeads.jsx:126 Flags
+VoiceLeads.jsx:158 No calls match this filter || No voice leads yet
+VoiceLeads.jsx:161 Try a different search term, another view, or a wider date range.
+VoiceLeads.jsx:162 When Alisha captures a customer's details on the website, the summarised call appears here.
+ImageViewer.jsx:48 Escape
+ImageViewer.jsx:52 ArrowRight
+ImageViewer.jsx:56 ArrowLeft
+ImageViewer.jsx:60 Tab
+ImageViewer.jsx:77 TXT:document.addEventListener("keydown", onKey, true)
+ImageViewer.jsx:81 TXT:document.removeEventListener("keydown", onKey, true)
+ImageViewer.jsx:95 Photos of ${alt} || Photo viewer
+ImageViewer.jsx:100 ${current + 1} / ${count} || Photo
+ImageViewer.jsx:107 Close photo viewer
+ImageViewer.jsx:116 ${alt || "Photo"} (${current + 1} of ${count})
+ImageViewer.jsx:123 Previous photo
+ImageViewer.jsx:124 Linear
+ImageViewer.jsx:126 Next photo
+ImageViewer.jsx:127 Linear
+CallCard.jsx:17 TXT:call.itemsList.length || call.timeline || call.customer.address || call.customer.company
+CallCard.jsx:40  · ${call.captures} updates during the call
+CallCard.jsx:50 Timeline
+CallCard.jsx:51 Company
+CallCard.jsx:52 Deliver to
+CallCard.jsx:66 TXT:Open call
+CompanyChip.jsx:30 Company || Choose a company
+CompanyChip.jsx:31 Choose a company
+UpcomingHolidays.jsx:21 Upcoming holidays
+UpcomingHolidays.jsx:23 JSX:None added yet. Admins add them under Attendance, Holidays.
+UpcomingHolidays.jsx:50 Today || Tomorrow || in ${soon} days
+ConvertDialog.jsx:37 Convert to invoice?
+ConvertDialog.jsx:41 JSX:Cancel
+ConvertDialog.jsx:42 Converting… || Create invoice
+ConvertDialog.jsx:49 This quotation
+ConvertDialog.jsx:50  · ${c.company || c.name}
+ItemsList.jsx:12 JSX:No product captured on this call
+ItemsList.jsx:20 Product || Order, ${items.length} items
+ItemsList.jsx:32 JSX:Qty missing
+Leave.jsx:23 JSX:Leave is not set up on this database yet (migration 0036).
+CallTimeline.jsx:10 TXT:What Alisha heard
+CallTimeline.jsx:11  · ${call.captures} updates
+CallTimeline.jsx:26 JSX:Final
+CallTimeline.jsx:30 No summary recorded for this update.

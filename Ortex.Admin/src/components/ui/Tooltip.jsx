@@ -26,7 +26,7 @@ export default function Tooltip({ content, children, className }) {
             id={id}
             role="tooltip"
             style={{ left: pos.x, top: pos.y, transform: `translate(-50%, ${pos.below ? "0" : "-100%"})` }}
-            className="pointer-events-none fixed z-[100] w-max max-w-[260px] rounded-xl bg-card p-3 text-[14px] leading-5 text-foreground shadow-menu"
+            className="pointer-events-none fixed z-[100] w-max max-w-[260px] rounded-xl bg-card p-3 text-[14px] leading-5 text-foreground shadow-menu animate-fade-in"
           >
             {content}
           </div>,
@@ -95,7 +95,7 @@ export function GlobalTooltips() {
     <div
       role="tooltip"
       style={{ left: Math.min(Math.max(tip.x, 120), window.innerWidth - 120), top: tip.y, transform: `translate(-50%, ${tip.below ? "0" : "-100%"})` }}
-      className="pointer-events-none fixed z-[100] w-max max-w-[240px] rounded-lg bg-foreground px-2.5 py-1.5 text-[12px] font-medium leading-4 text-background"
+      className="pointer-events-none fixed z-[100] w-max max-w-[240px] rounded-lg bg-foreground px-2.5 py-1.5 text-[12px] font-medium leading-4 text-background animate-fade-in"
     >
       {tip.text}
     </div>,

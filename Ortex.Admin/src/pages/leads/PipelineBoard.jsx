@@ -7,7 +7,7 @@ import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { dueLabel, DAY } from "../../lib/salesWork"
-import { Button, EmptyState, PageLoader } from "../../components/ui/Ui"
+import { Button, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
 import { Initials, ListSearch } from "../../components/sales/ListParts"
 import { StatStrip } from "../../components/sales/CrmParts"
 import { callContact } from "../../components/sales/ContactCard"
@@ -63,6 +63,10 @@ export default function PipelineBoard({ onList }) {
       { replace: true },
     )
 
+  // Hundreds of cards in one column make the board slow: show a page and ask for more.
+  const PAGE = 30
+  const [shown, setShown] = useState({})
+
   const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now })), [items, products, quotations, now])
 
   const columns = useMemo(() => {
@@ -80,7 +84,9 @@ export default function PipelineBoard({ onList }) {
       by[st].push(l)
     }
     for (const c of COLUMNS) {
-      by[c].sort((a, b) => (c === "won" || c === "lost" ? at(b) - at(a) : (a.step?.due ?? Infinity) - (b.step?.due ?? Infinity)))
+      // Open stages: what can still be worked first (due soonest), leads that went cold more than 30 days ago last.
+      const cold = (l) => (l.step?.overdue && now - l.step.due > 30 * DAY ? 1 : 0)
+      by[c].sort((a, b) => (c === "won" || c === "lost" ? at(b) - at(a) : cold(a) - cold(b) || (a.step?.due ?? Infinity) - (b.step?.due ?? Infinity)))
     }
     return by
   }, [leads, query, now])
@@ -124,9 +130,9 @@ export default function PipelineBoard({ onList }) {
       <StatStrip
         stats={[
           { icon: Calendar, tone: "warning", label: "Due today", value: dueToday, sub: dueToday ? "call these first" : "all clear" },
-          { icon: AlertTriangle, tone: "destructive", label: "Overdue, last 14 days", value: recent, alert: recent > 0, sub: stale ? `${stale.toLocaleString("en-IN")} older than 30 days` : "" },
-          { icon: FileText, tone: "info", label: "Quotes awaiting reply", value: columns.quoted.length, sub: quotedValue > 0 ? formatCurrency(quotedValue, { compact: true }) : "" },
-          { icon: Trophy, tone: "success", label: "Won, last 30 days", value: columns.won.length, sub: wonValue > 0 ? formatCurrency(wonValue, { compact: true }) : "" },
+          { icon: AlertTriangle, tone: "destructive", label: "Overdue, last 14 days", value: recent, alert: recent > 0, sub: stale ? `${stale.toLocaleString("en-IN")} older than 30 days` : "none older" },
+          { icon: FileText, tone: "info", label: "Quotes awaiting reply", value: columns.quoted.length, sub: quotedValue > 0 ? `${formatCurrency(quotedValue, { compact: true })} quoted` : "nothing open" },
+          { icon: Trophy, tone: "success", label: "Won, last 30 days", value: columns.won.length, sub: wonValue > 0 ? `${formatCurrency(wonValue, { compact: true })} won` : "none yet" },
         ]}
       />
 
@@ -161,7 +167,7 @@ export default function PipelineBoard({ onList }) {
                   {total > 0 && <span className="ml-auto text-[12px] font-semibold tabular">{formatCurrency(total, { compact: true })}</span>}
                 </header>
                 <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-                  {rows.map((l) => (
+                  {rows.slice(0, shown[col] || PAGE).map((l) => (
                     <Card
                       key={l.id}
                       l={l}
@@ -175,6 +181,11 @@ export default function PipelineBoard({ onList }) {
                     />
                   ))}
                   {!rows.length && <p className="squircle grid h-20 place-items-center rounded-xl border border-dashed border-border-strong text-[12px] text-muted-foreground">{overCol === col ? "Drop here" : "Empty"}</p>}
+                  {rows.length > (shown[col] || PAGE) && (
+                    <Button variant="outline" size="sm" className="mx-auto my-1 flex-none" onClick={() => setShown((m) => ({ ...m, [col]: (m[col] || PAGE) + PAGE }))}>
+                      Show {Math.min(PAGE, rows.length - (shown[col] || PAGE))} more of {(rows.length - (shown[col] || PAGE)).toLocaleString("en-IN")}
+                    </Button>
+                  )}
                 </div>
               </section>
             )
@@ -232,15 +243,15 @@ function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu, onLog 
         </button>
       )}
       {touch && <p className="mt-1.5 truncate text-[12px] text-subtle-foreground">{touch}</p>}
-      <div className="mt-2 flex items-center gap-0.5 border-t border-line pt-2">
-        <button type="button" disabled={!phone} title={phone ? "Call" : "No phone number"} aria-label={`Call ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), callContact(ev, who))} className={quick}>
-          <PhoneOutgoing className="h-4 w-4" />
-        </button>
-        <button type="button" disabled={!phone} title={phone ? "WhatsApp" : "No phone number"} aria-label={`WhatsApp ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), window.open(whatsappLink(e.customer?.phone, ""), "_blank", "noopener"))} className={cn(quick, "text-whatsapp hover:bg-whatsapp/10 hover:text-whatsapp")}>
-          <MessageCircle className="h-4 w-4" />
-        </button>
+      <div className="mt-2 flex items-center gap-2 border-t border-line pt-2">
+        <RoundButton size="sm" tone="primary" disabled={!phone} title={phone ? "Call" : "No phone number"} aria-label={`Call ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), callContact(ev, who))}>
+          <PhoneOutgoing variant="Bold" className="h-4 w-4" />
+        </RoundButton>
+        <RoundButton size="sm" tone="whatsapp" disabled={!phone} title={phone ? "WhatsApp" : "No phone number"} aria-label={`WhatsApp ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), window.open(whatsappLink(e.customer?.phone, ""), "_blank", "noopener"))} className={cn(quick, "text-whatsapp hover:bg-whatsapp/10 hover:text-whatsapp")}>
+          <MessageCircle variant="Bold" className="h-4 w-4" />
+        </RoundButton>
         {l.value > 0 && <span className="ml-2 text-[12px] font-semibold tabular text-foreground">{formatCurrency(l.value, { compact: true })}</span>}
-        {e.owner && <Initials name={e.owner} size={22} className="ml-auto flex-none" title={firstName(e.owner)} />}
+        {e.owner && <Initials name={e.owner} size={28} className="ml-auto flex-none" title={firstName(e.owner)} />}
       </div>
     </article>
   )

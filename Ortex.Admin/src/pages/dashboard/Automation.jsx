@@ -128,7 +128,7 @@ function BotCard({ runs }) {
       to="/chat"
       status={<Pill tone={failed ? "rose" : "emerald"}>{failed ? `${failed} failed` : "On"}</Pill>}
       stats={[["Posted today", posted], ["Failed runs", failed], ["Nothing to say", quiet], ["Last run", lastAt || "Not yet"]]}
-      foot={failed ? "Open Team chat, gear icon, to send a failed post again" : "Settings live in Team chat, gear icon"}
+      foot={failed ? "Open Team chat and use the gear icon to send a failed post again" : "Settings are in Team chat, under the gear icon"}
       footTone={failed ? "rose" : "emerald"}
     />
   )

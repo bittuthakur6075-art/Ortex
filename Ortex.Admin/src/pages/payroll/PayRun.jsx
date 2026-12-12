@@ -276,7 +276,7 @@ export default function PayRun() {
               <Button
                 onClick={() => {
                   const sure = window.confirm(
-                    `Approve this pay run? ${counts.included} payslips, net pay ${rupees(t.netPay)}. Once approved it can be recalled or recorded as paid, not edited.`,
+                    `Approve this pay run? ${counts.included} ${counts.included === 1 ? "payslip" : "payslips"}, net pay ${rupees(t.netPay)}. Once approved it can be recalled or recorded as paid, not edited.`,
                   )
                   if (sure) void transition("approve", "Pay run approved")
                 }}
@@ -668,7 +668,7 @@ export default function PayRun() {
             <Input value={form.ref || ""} maxLength={60} onChange={(e) => setForm({ ...form, ref: e.target.value })} />
           </Field>
           <p className="text-[14px] text-muted-foreground">
-            {counts.included} payslips, net pay {rupees(t.netPay)}.{counts.withheld ? ` ${counts.withheld} withheld stay unpaid until released.` : ""}
+            {counts.included} {counts.included === 1 ? "payslip" : "payslips"}, net pay {rupees(t.netPay)}.{counts.withheld ? ` ${counts.withheld} withheld stay unpaid until released.` : ""}
           </p>
         </div>
       </Modal>

@@ -59,7 +59,7 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
     matchedWA.forEach(w => {
       timeline.push({
         type: "whatsapp",
-        title: "WhatsApp Notification",
+        title: "WhatsApp notification",
         desc: `[${w.templateName}] - "${w.messageText}"`,
         timestamp: w.createdAt,
         meta: `Status: ${w.status} ${w.sentAt ? `at ${formatDateTime(w.sentAt)}` : ""}`,
@@ -74,7 +74,7 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
         title: "Suggested message drafted",
         desc: `Suggested follow-up based on: "${m.context}"`,
         timestamp: m.createdAt,
-        meta: `Generated Message: "${m.generatedMessage}"`,
+        meta: `Generated message: "${m.generatedMessage}"`,
         icon: Sparkles,
         tone: "violet"
       })
@@ -88,7 +88,7 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Customer Selection Column */}
       <Card className="p-5 h-fit">
-        <h3 className="mb-3 text-sm font-bold text-foreground">Select Customer</h3>
+        <h3 className="mb-3 text-sm font-bold text-foreground">Select customer</h3>
         <Select
           value={selectedCustomerId}
           onChange={(e) => onSelectCustomer(e.target.value)}
@@ -112,7 +112,7 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
 
       {/* Timeline Feed Column */}
       <Card className="p-6 lg:col-span-2 space-y-6">
-        <h3 className="text-base font-bold text-foreground">Chronological Touchpoint Timeline</h3>
+        <h3 className="text-base font-bold text-foreground">Chronological touchpoint timeline</h3>
 
         {customerTimelineEvents.length === 0 ? (
           <div className="py-16 text-center text-sm text-muted-foreground">

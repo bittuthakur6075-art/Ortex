@@ -79,7 +79,7 @@ export default function MyPayslips() {
         <div className="space-y-5">
           <LoadError error={state.error} />
           {years.length === 0 ? (
-            <EmptyState icon={FileText} title="No payslips yet" description="No payslips yet. They appear here once payroll records a payment." />
+            <EmptyState icon={FileText} title="No payslips yet" description="They appear here once payroll records a payment." />
           ) : (
             <>
               {years.length > 1 && (

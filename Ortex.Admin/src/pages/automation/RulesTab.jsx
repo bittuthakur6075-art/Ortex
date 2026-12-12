@@ -40,7 +40,7 @@ export default function RulesTab({ rules, templateNameFor, onEdit, onDelete }) {
                     </div>
                     {!TRIGGER_EVENTS.some(ev => ev.value === rule.triggerEvent) && (
                       <div className="mt-0.5 text-[12px] font-semibold text-destructive">
-                        Unsupported event - never fires
+                        Unsupported event: never fires
                       </div>
                     )}
                   </td>

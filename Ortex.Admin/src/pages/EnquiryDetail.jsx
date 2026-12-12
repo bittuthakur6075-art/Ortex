@@ -86,7 +86,7 @@ export default function EnquiryDetail() {
   // URL); a lead opened from a link with no history goes to the Leads list.
   const back = () => (location.key !== "default" ? navigate(-1) : navigate("/crm"))
 
-  if (loading) return <PageLoader />
+  if (loading) return <PageLoader variant="detail" />
   if (!enquiry || !l) {
     return (
       <EmptyState

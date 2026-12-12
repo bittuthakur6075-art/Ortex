@@ -188,10 +188,10 @@ function WorkForm({ open, work, onClose }) {
         title: data.title?.trim() || f.title,
         alt: data.alt?.trim() || f.alt,
       }))
-      toast.success("AI copy generated. Review before saving")
+      toast.success("AI copy generated. Review before saving.")
     } catch (err) {
       console.error("Work AI copy failed:", err)
-      toast.error(friendlyError(err, "AI generation failed"))
+      toast.error(friendlyError(err, "Could not generate the text. Try again."))
     } finally {
       setAiBusy(false)
     }

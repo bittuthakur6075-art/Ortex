@@ -37,7 +37,7 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
     const url = urlInput.trim()
     if (!url) return
     if (!isHttpUrl(url)) return toast.error("Enter a valid image URL (http/https).")
-    if (room <= 0) return toast.error(`You can add up to ${limit} image(s).`)
+    if (room <= 0) return toast.error(`You can add up to ${limit} image${limit === 1 ? "" : "s"}.`)
     commit([...list, url])
     setUrlInput("")
   }
@@ -46,11 +46,11 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
     const files = Array.from(e.target.files || [])
     e.target.value = "" // clear early so re-selecting the same file works
     if (!files.length) return
-    if (room <= 0) return toast.error(`You can add up to ${limit} image(s).`)
+    if (room <= 0) return toast.error(`You can add up to ${limit} image${limit === 1 ? "" : "s"}.`)
 
     const oversized = files.filter((f) => f.size > MAX_IMAGE_BYTES)
     let accepted = files.filter((f) => f.size <= MAX_IMAGE_BYTES)
-    if (oversized.length) toast.error(`${oversized.length} file(s) skipped - over ${MAX_IMAGE_MB}MB.`)
+    if (oversized.length) toast.error(`${oversized.length} file${oversized.length === 1 ? "" : "s"} skipped. Each image must be under ${MAX_IMAGE_MB}MB.`)
     const trimmed = accepted.length > room
     if (trimmed) accepted = accepted.slice(0, room)
     if (!accepted.length) return
@@ -62,10 +62,10 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
       const failed = results.length - urls.length
       if (urls.length) {
         commit([...list, ...urls])
-        toast.success(multiple ? `Added ${urls.length} image(s)` : "Image uploaded")
+        toast.success(multiple ? `Added ${urls.length} image${urls.length === 1 ? "" : "s"}` : "Image uploaded")
       }
-      if (failed) toast.error(`${failed} image(s) failed to upload.`)
-      if (trimmed) toast.error(`Only the first ${room} added - ${limit}-image limit reached.`)
+      if (failed) toast.error(`${failed} image${failed === 1 ? "" : "s"} failed to upload.`)
+      if (trimmed) toast.error(`Only the first ${room} added. The limit is ${limit} images.`)
     } catch (err) {
       console.error("Image upload failed:", err)
       toast.error("Failed to upload image")
@@ -188,9 +188,9 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
           canAdd={room > 0}
           onClose={() => setStudioFor(null)}
           onAdd={(url) => {
-            if (room <= 0) return toast.error(`You can add up to ${limit} image(s).`)
+            if (room <= 0) return toast.error(`You can add up to ${limit} image${limit === 1 ? "" : "s"}.`)
             commit([...list, url])
-            toast.success("AI photo added. The original is kept")
+            toast.success("AI photo added. The original is kept.")
           }}
         />
       )}

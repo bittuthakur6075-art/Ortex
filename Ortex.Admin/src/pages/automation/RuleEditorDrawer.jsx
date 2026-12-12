@@ -6,10 +6,10 @@ export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm,
     <Drawer
       open={open}
       onClose={onClose}
-      title={editingRule ? "Edit Automation Rule" : "Configure New Rule"}
+      title={editingRule ? "Edit automation rule" : "Configure new rule"}
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="Rule Name" required>
+        <Field label="Rule name" required>
           <Input
             required
             value={ruleForm.name}
@@ -18,7 +18,7 @@ export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm,
           />
         </Field>
 
-        <Field label="Trigger Event" required>
+        <Field label="Trigger event" required>
           <Select
             value={ruleForm.triggerEvent}
             onChange={(e) => setRuleForm({ ...ruleForm, triggerEvent: e.target.value })}
@@ -28,25 +28,25 @@ export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm,
             ))}
             {ruleForm.triggerEvent && !TRIGGER_EVENTS.some(ev => ev.value === ruleForm.triggerEvent) && (
               <option value={ruleForm.triggerEvent}>
-                {ruleForm.triggerEvent} - unsupported, never fires
+                {ruleForm.triggerEvent}: unsupported, never fires
               </option>
             )}
           </Select>
         </Field>
 
-        <Field label="Message Template" hint="Without a template the engine sends its built-in message for the event.">
+        <Field label="Message template" hint="Without a template the engine sends its built-in message for the event.">
           <Select
             value={ruleForm.templateId}
             onChange={(e) => setRuleForm({ ...ruleForm, templateId: e.target.value })}
           >
-            <option value="">No template - use built-in message</option>
+            <option value="">No template: use built-in message</option>
             {templates.map(t => (
               <option key={t.id} value={t.id}>{t.name} ({t.category})</option>
             ))}
           </Select>
         </Field>
 
-        <Field label="Delay (Minutes)" hint="Set to 0 for immediate dispatch">
+        <Field label="Delay (minutes)" hint="Set to 0 for immediate dispatch">
           <Input
             type="number"
             min="0"
@@ -87,7 +87,7 @@ export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm,
             Cancel
           </Button>
           <Button type="submit">
-            Save Rule
+            Save rule
           </Button>
         </div>
       </form>

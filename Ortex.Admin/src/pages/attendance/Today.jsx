@@ -195,7 +195,7 @@ export default function Today() {
 
       {notInYet && notInYet.length > 0 && (
         <Card>
-          <CardHeader title="Not in yet" description="Active accounts with no clock-in today, leaving out approved leave and always present" />
+          <CardHeader title="Not in yet" description="Active accounts with no clock-in today. Approved leave and always-present staff are left out." />
           <div className="flex flex-wrap gap-2 px-5 pb-5">
             {notInYet.map((p) => (
               <span key={p.id} className="flex items-center gap-2 rounded-btn bg-muted px-2.5 py-1.5 text-[14px] text-foreground">

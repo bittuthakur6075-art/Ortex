@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Button } from "../../components/ui/Ui"
+import { Button, Skeleton } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -325,7 +325,7 @@ function ThreadSkeleton() {
     <div className="space-y-3 py-4">
       {[["w-2/5", false], ["w-1/3", true], ["w-1/2", false], ["w-1/4", true]].map(([w, mine], i) => (
         <div key={i} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-          <span className={cn("block h-10 animate-pulse rounded-2xl", w, mine ? "bg-primary/15" : "bg-card")} />
+          <Skeleton className={cn("h-10 !rounded-2xl", w)} />
         </div>
       ))}
     </div>

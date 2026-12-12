@@ -145,7 +145,7 @@ export default function Quotations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, settings, profile, quoteDefaults, navigate, items, loading])
 
-  if (!settings || !profile) return <PageLoader />
+  if (!settings || !profile) return <PageLoader variant="detail" />
 
   const sendScreen = sending && <SendScreen q={sending} settings={settingsOf(sending.companyId)} onClose={() => setSendId(null)} onEdit={() => (setEditing({ ...sending }), setSendId(null))} />
 
@@ -645,7 +645,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">New quotation</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
-              <span>Its number is given when you create it</span>
+              <span>The number is assigned when you create it</span>
               {lead && (
                 <>
                   <span aria-hidden="true">·</span>

@@ -346,7 +346,7 @@ export default function Settings() {
         <div className="min-w-0 flex-1">
           {loadFailed && DRAFT_SECTIONS.includes(section) && (
             <Banner tone="danger" className="mb-5">
-              The saved settings could not be loaded, so this page shows the defaults. Saving is off until they load: reload the page.
+              Could not load the saved settings, so this page shows the defaults. Saving is off. Reload the page.
             </Banner>
           )}
           <UnsavedContext.Provider value={report}>
@@ -1115,7 +1115,7 @@ function IntegrationsSection({ settings }) {
           status={provider === "simulate" ? ["Simulate", "amber"] : ["Live", "green"]}
           facts={[
             ["Provider", provider === "simulate" ? "Simulate, no real calls" : "Vapi"],
-            ["Daily cap", `${settings.telecaller?.dailyCap ?? 40} calls`],
+            ["Daily cap", `${settings.telecaller?.dailyCap ?? 40} ${(settings.telecaller?.dailyCap ?? 40) === 1 ? "call" : "calls"}`],
           ]}
         >
           <Link to="/telecaller?tab=agent" className="text-[14px] font-semibold text-primary hover:underline">

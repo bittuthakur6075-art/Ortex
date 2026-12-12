@@ -212,7 +212,7 @@ export function LedgerDrawer({ balance, userId, onClose, personName, canUndo = f
       open={Boolean(balance)}
       onClose={onClose}
       title={balance ? `${balance.name} ledger` : ""}
-      subtitle={balance ? `${personName ? `${personName} · ` : ""}${num(balance.balance)} days in the balance` : ""}
+      subtitle={balance ? `${personName ? `${personName} · ` : ""}${num(balance.balance)} day${Number(balance.balance) === 1 ? "" : "s"} in the balance` : ""}
     >
       {rows === null ? (
         <PageLoader />

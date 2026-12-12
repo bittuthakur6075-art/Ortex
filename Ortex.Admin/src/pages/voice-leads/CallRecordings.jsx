@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { Mic } from "../../components/ui/Icons"
+import { Skeleton } from "../../components/ui/Ui"
 import { formatDateTime } from "../../lib/format"
 import { voiceRecordingUrl } from "../../services/voiceRecordings"
 
@@ -43,7 +44,7 @@ function Player({ path, at }) {
     <div className="space-y-1">
       {at && <p className="text-xs text-muted-foreground">{formatDateTime(at)}</p>}
       {loading ? (
-        <div className="h-10 animate-pulse rounded-lg bg-muted" />
+        <Skeleton className="h-10 !rounded-lg" />
       ) : result.url ? (
         <audio controls preload="none" src={result.url} className="w-full" />
       ) : (

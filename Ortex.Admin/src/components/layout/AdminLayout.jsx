@@ -324,7 +324,7 @@ function CompanySwitcher() {
           className="squircle absolute right-0 z-40 mt-1.5 min-w-[240px] overflow-hidden rounded-2xl bg-card py-2 shadow-menu animate-pop-in"
         >
           <div className="px-5 pb-1.5 pt-2.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
-            Switch Company
+            Switch company
           </div>
           {options.map((c) => {
             const active = c.id === current
@@ -613,7 +613,7 @@ export default function AdminLayout() {
               <ChoosePassword />
             ) : (
               <RouteErrorBoundary key={location.pathname}>
-                <Suspense fallback={<PageLoader />}>
+                <Suspense fallback={<PageLoader variant="page" />}>
                   <div className="page-enter">
                     <Outlet />
                   </div>

@@ -148,7 +148,7 @@ export default function Mine() {
         <Card className="overflow-hidden">
           <CardHeader
             title="Calendar"
-            description={totals.latePenalty ? `Late penalty this month: ${totals.latePenalty} day` : "What each day counts as for payroll"}
+            description={totals.latePenalty ? `Late penalty this month: ${totals.latePenalty} day${totals.latePenalty === 1 ? "" : "s"}` : "What each day counts as for payroll"}
           />
           <div className="px-5 pb-5">
             <div className="grid grid-cols-7 gap-1 text-center">

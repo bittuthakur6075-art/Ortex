@@ -30,9 +30,9 @@ export default function QueueTab({ jobs, onOpenCall, onPractice }) {
     setBusy(null)
     if (res.error) return toast.error(res.error)
     if (res.simulated) {
-      toast.success(`Simulated call done - ${String(res.analysis?.outcome || "").replace(/_/g, " ")}`)
+      toast.success(`Simulated call done: ${String(res.analysis?.outcome || "").replace(/_/g, " ")}`)
       if (res.callId) onOpenCall?.(res.callId)
-    } else toast.success(`Ringing ${job.contactName || prettyPhone(job.phone)} - the outcome will appear under Calls`)
+    } else toast.success(`Ringing ${job.contactName || prettyPhone(job.phone)}. The outcome will appear under Calls`)
   }
 
   const cancel = async (job) => {
@@ -52,7 +52,7 @@ export default function QueueTab({ jobs, onOpenCall, onPractice }) {
       <EmptyState
         icon={Phone}
         title="Nothing queued"
-        description="New leads, voice leads, feedback and upsell calls land here automatically once the telecaller is enabled - or press New call to ring someone now."
+        description="New leads, voice leads, feedback and upsell calls land here automatically once the telecaller is enabled, or press New call to ring someone now."
       />
     )
   }

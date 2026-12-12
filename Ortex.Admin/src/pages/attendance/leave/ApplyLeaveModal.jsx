@@ -165,9 +165,9 @@ export default function ApplyLeaveModal({ open, onClose, ctx, balances, onApplie
         {t && (t.notice_days > 0 || t.max_run || t.doc_after_days != null) && (
           <p className="text-[12px] text-muted-foreground">
             {[
-              t.notice_days > 0 && `Apply ${t.notice_days} days ahead`,
-              t.max_run && `at most ${t.max_run} days in a row`,
-              t.doc_after_days != null && `a certificate for more than ${t.doc_after_days} days`,
+              t.notice_days > 0 && `Apply ${t.notice_days} ${t.notice_days === 1 ? "day" : "days"} ahead`,
+              t.max_run && `at most ${t.max_run} ${t.max_run === 1 ? "day" : "days"} in a row`,
+              t.doc_after_days != null && `a certificate for more than ${t.doc_after_days} ${t.doc_after_days === 1 ? "day" : "days"}`,
             ]
               .filter(Boolean)
               .join(" · ")}

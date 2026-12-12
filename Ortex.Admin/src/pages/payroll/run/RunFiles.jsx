@@ -33,7 +33,7 @@ export default function RunFiles({ run, rows, settings, org, title }) {
     {
       key: "payslips",
       name: "All payslips",
-      hint: `${included.length} payslips in one PDF, a page each`,
+      hint: `${included.length} ${included.length === 1 ? "payslip" : "payslips"} in one PDF, a page each`,
       run: () =>
         downloadPayslipsPdf(
           included.map((r) => ({ slip: r.data, status: r.status, title, payDate: run.pay_date })),

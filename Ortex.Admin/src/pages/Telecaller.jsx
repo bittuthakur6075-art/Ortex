@@ -58,7 +58,7 @@ export default function Telecaller() {
     if (res.error) return toast.error(res.error)
     const queued = Object.values(res.enqueued || {}).reduce((a, b) => a + b, 0)
     const bits = [`${queued} queued`, `${res.dialed || 0} dialed`, ...(res.skipped || []), ...(res.errors || [])]
-    toast[res.errors?.length ? "warning" : "success"](`Sweep done - ${bits.join(" · ")}`)
+    toast[res.errors?.length ? "warning" : "success"](`Sweep done: ${bits.join(" · ")}`)
   }
 
   return (
@@ -66,7 +66,7 @@ export default function Telecaller() {
       <HeaderBand>
         <PageHeader
           title="Telecaller"
-          subtitle={`${t?.agentName || "Sneha"} rings leads to follow up and close, then comes back for feedback and upsell - every call lands here with a transcript`}
+          subtitle={`${t?.agentName || "Sneha"} rings leads to follow up and close, then comes back for feedback and upsell: every call lands here with a transcript`}
         >
           <div className="flex flex-wrap items-center gap-2">
             {t && (
@@ -77,7 +77,7 @@ export default function Telecaller() {
             <Button variant="outline" size="sm" disabled={sweeping} onClick={sweepNow} title="Queue new follow-ups, feedback and upsell calls, then dial what is due">
               <RefreshCw className={cn("h-4 w-4", sweeping && "animate-spin")} /> Run sweep
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setPractice(true)} title="Talk to the agent with your microphone - free, no phone">
+            <Button variant="outline" size="sm" onClick={() => setPractice(true)} title="Talk to the agent with your microphone: free, no phone">
               <Mic className="h-4 w-4" /> Practice
             </Button>
             <Button size="sm" onClick={() => setCreating(true)}>

@@ -19,7 +19,7 @@ import { decideCorrection } from "../services/attendance"
 import { repo } from "../data/store/repository"
 import { loadDemoData } from "../data/seed/seed"
 import { formatNumber } from "../lib/format"
-import { Button, EmptyState } from "../components/ui/Ui"
+import { Button, EmptyState, Skeleton, StatStripSkeleton } from "../components/ui/Ui"
 import PageHeader from "../components/layout/PageHeader"
 import { canShowGateCode } from "./attendance/gate"
 import { INSIGHTS_MODULE_KEYS } from "./Insights"
@@ -261,7 +261,7 @@ export default function Dashboard() {
 // Placeholders shaped like the page as it is now (header, stat strip, the
 // follow-ups card with its pills and rows, the pipeline, and the rail), so the
 // layout does not jump when the figures arrive.
-const Bone = ({ className }) => <span className={`block animate-pulse rounded-xl bg-foreground/[0.07] motion-reduce:animate-none ${className}`} />
+const Bone = ({ className }) => <Skeleton className={`!rounded-xl ${className}`} />
 
 function DashboardSkeleton() {
   return (
@@ -274,14 +274,7 @@ function DashboardSkeleton() {
         </div>
         <div className="flex gap-2.5"><Bone className="h-10 w-48" /><Bone className="h-10 w-28" /><Bone className="h-10 w-32" /></div>
       </div>
-      <div className="squircle grid grid-cols-2 gap-5 rounded-card bg-card p-5 sm:grid-cols-3 xl:grid-cols-5">
-        {Array.from({ length: 5 }, (_, i) => (
-          <div key={i} className="flex items-center gap-3">
-            <Bone className="h-12 w-12 flex-none !rounded-full" />
-            <div className="min-w-0 flex-1 space-y-2"><Bone className="h-3 w-20" /><Bone className="h-6 w-24" /></div>
-          </div>
-        ))}
-      </div>
+      <StatStripSkeleton count={5} />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <div className="squircle space-y-5 rounded-card bg-card p-6">

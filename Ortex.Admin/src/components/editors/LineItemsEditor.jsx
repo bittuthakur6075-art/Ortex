@@ -160,7 +160,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
             <thead className="mt-head border-b border-border bg-subtle/50 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-10 text-center py-2.5">#</th>
-                <th className="py-2.5 pl-2">Item & Description</th>
+                <th className="py-2.5 pl-2">Item & description</th>
                 <th className="w-[105px] text-right py-2.5 pr-2">Qty</th>
                 <th className="w-[115px] text-right py-2.5 pr-2">Rate (₹)</th>
                 <th className="w-[85px] text-right py-2.5 pr-2">Disc %</th>

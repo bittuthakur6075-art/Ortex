@@ -60,7 +60,7 @@ function People() {
     try {
       setRows(await listProfiles())
     } catch (e) {
-      toast.error(friendlyError(e, "Failed to load users"))
+      toast.error(friendlyError(e, "Could not load users. Try again."))
       setRows([])
     }
   }, [])

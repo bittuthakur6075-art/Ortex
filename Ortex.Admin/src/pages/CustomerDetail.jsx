@@ -80,7 +80,7 @@ export default function CustomerDetail() {
   const stats = useMemo(() => customerStats(linked.invoices, payments), [linked.invoices, payments])
   const buys = useMemo(() => purchasedItems([...linked.invoices, ...linked.quotations]), [linked.invoices, linked.quotations])
 
-  if (loading) return <PageLoader />
+  if (loading) return <PageLoader variant="detail" />
 
   if (!record) {
     return (
@@ -209,7 +209,7 @@ export default function CustomerDetail() {
               <Field label="Company" error={errors.company}>
                 <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} onBlur={saveField} />
               </Field>
-              <Field label="Contact Name" error={errors.name}>
+              <Field label="Contact name" error={errors.name}>
                 <Input value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} onBlur={saveField} />
               </Field>
               <Field label="Email" error={errors.email}>
@@ -221,7 +221,7 @@ export default function CustomerDetail() {
               <Field label="GSTIN" error={errors.gstin}>
                 <Input value={form.gstin} maxLength={15} onChange={(e) => set("gstin", e.target.value)} onBlur={saveField} placeholder="Enter GSTIN" />
               </Field>
-              <Field label="State Code" error={errors.stateCode} hint={stateLabel(form.stateCode) || "Sets IGST vs CGST + SGST"}>
+              <Field label="State code" error={errors.stateCode} hint={stateLabel(form.stateCode) || "Sets IGST vs CGST + SGST"}>
                 <Select
                   searchable
                   searchPlaceholder="Search states"

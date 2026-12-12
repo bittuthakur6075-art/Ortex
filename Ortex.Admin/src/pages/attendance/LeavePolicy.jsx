@@ -107,8 +107,8 @@ export default function LeavePolicy() {
                 <td className="tabular">{Number(t.carry_max) || "No"}</td>
                 <td>{t.half_day ? "Yes" : "No"}</td>
                 <td className="tabular">{t.max_run || "-"}</td>
-                <td className="tabular">{t.notice_days ? `${t.notice_days} days` : "-"}</td>
-                <td className="tabular">{t.doc_after_days != null ? `${t.doc_after_days} days` : "-"}</td>
+                <td className="tabular">{t.notice_days ? `${t.notice_days} day${Number(t.notice_days) === 1 ? "" : "s"}` : "-"}</td>
+                <td className="tabular">{t.doc_after_days != null ? `${t.doc_after_days} day${Number(t.doc_after_days) === 1 ? "" : "s"}` : "-"}</td>
                 <td>{t.paid ? "Yes" : "No"}</td>
                 <td>{t.active ? "Yes" : "No"}</td>
                 <td className="text-right">

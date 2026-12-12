@@ -3,7 +3,7 @@ import {
   AlertTriangle, ArrowRight, ArrowUp, CheckCircle2, Clock, FileText, Headset, Inbox, IndianRupee, Mic, MicOff,
   Minus, Package, RefreshCw, Search, Sparkles, TrendingUp, Users,
 } from "../ui/Icons"
-import { Badge, Button, CloseButton, Kbd } from "../ui/Ui"
+import { Badge, Button, CloseButton, Kbd, Skeleton } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { attentionCounts } from "../../lib/anu"
 import { cn } from "../../lib/cn"
@@ -178,7 +178,7 @@ function Welcome({ first }) {
           <Section title="For you">
             {loading ? (
               <div className="space-y-2">
-                {[0, 1].map((i) => <div key={i} className="h-[52px] animate-pulse rounded-2xl bg-well" />)}
+                {[0, 1].map((i) => <Skeleton key={i} className="h-[52px] !rounded-2xl" />)}
               </div>
             ) : forYou.length ? (
               <div className="space-y-2">

@@ -84,7 +84,7 @@ export default function UserDetail() {
     try {
       setUser(await getProfile(id))
     } catch (e) {
-      toast.error(friendlyError(e, "Failed to load this user"))
+      toast.error(friendlyError(e, "Could not load this user. Try again."))
       setUser(null)
     }
   }, [id])
@@ -103,7 +103,7 @@ export default function UserDetail() {
   const { grants } = useRolePermissions()
   const { controls } = useModuleControls()
 
-  if (user === undefined) return <PageLoader />
+  if (user === undefined) return <PageLoader variant="detail" />
 
   if (!user) {
     return (

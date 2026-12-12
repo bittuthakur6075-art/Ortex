@@ -5,10 +5,10 @@ export default function TemplateEditorDrawer({ open, onClose, editingTemplate, t
     <Drawer
       open={open}
       onClose={onClose}
-      title={editingTemplate ? "Edit Message Template" : "Create New Template"}
+      title={editingTemplate ? "Edit message template" : "Create new template"}
     >
       <form onSubmit={onSubmit} className="space-y-4">
-        <Field label="Template Name" required hint="Must be lowercase snake_case (e.g. template_new_quote)">
+        <Field label="Template name" required hint="Must be lowercase snake_case (e.g. template_new_quote)">
           <Input
             required
             value={templateForm.name}
@@ -26,7 +26,7 @@ export default function TemplateEditorDrawer({ open, onClose, editingTemplate, t
           />
         </Field>
 
-        <Field label="Message Body" required hint="Use placeholders in curly braces: {name}, {product_name}, {quantity}, {unit}, {amount}, {invoice_number}, {message_snippet}">
+        <Field label="Message body" required hint="Use placeholders in curly braces: {name}, {product_name}, {quantity}, {unit}, {amount}, {invoice_number}, {message_snippet}">
           <Textarea
             required
             ai={{
@@ -47,7 +47,7 @@ export default function TemplateEditorDrawer({ open, onClose, editingTemplate, t
             Cancel
           </Button>
           <Button type="submit">
-            Save Template
+            Save template
           </Button>
         </div>
       </form>

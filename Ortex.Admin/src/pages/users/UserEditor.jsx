@@ -181,7 +181,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
               <Input type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} placeholder="Enter email address" />
             </Field>
             <Field
-              label="Temporary Password"
+              label="Temporary password"
               required
               hint={notify ? "Emailed to them; they change it in Settings" : "Share securely; they can change it in Settings"}
             >
@@ -210,7 +210,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
             </span>
           </label>
         )}
-        <Field label="Full Name">
+        <Field label="Full name">
           <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder="Enter full name" />
         </Field>
         <Field label="Role">

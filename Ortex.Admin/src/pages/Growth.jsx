@@ -107,7 +107,7 @@ export default function Growth({ embedded = false }) {
         <EmptyState
           icon={TrendingUp}
           title="No visitor activity yet"
-          description="Once the marketing site starts recording visits (with analytics consent), this dashboard shows the full funnel - visitors, engagement, demand gaps and conversion to paid orders."
+          description="Once the marketing site starts recording visits (with analytics consent), this dashboard shows the full funnel: visitors, engagement, demand gaps and conversion to paid orders."
         />
       </div>
     )
@@ -225,7 +225,7 @@ function FunnelChart({ funnel, className }) {
         valueFormatter={(v) => formatNumber(v)}
       />
       <p className="mt-3 text-xs text-muted-foreground">
-        Behavioral stages are session-based; sales stages are period-scoped by document date, so cross-stage rates
+        Behavioural stages are session-based; sales stages are period-scoped by document date, so cross-stage rates
         are directional.
       </p>
     </SectionCard>
@@ -278,7 +278,7 @@ function RevenueBars({ title, rows }) {
     return (
       <SectionCard title={title}>
         <p className="py-4 text-sm text-muted-foreground">
-          No revenue attributed to a web channel yet - invoiced customers aren't matching a tracked visit.
+          No revenue attributed to a web channel yet: invoiced customers aren't matching a tracked visit.
         </p>
       </SectionCard>
     )
@@ -406,7 +406,7 @@ function MessagingImpact({ m }) {
     >
       {m.totalDispatched === 0 ? (
         <p className="py-4 text-sm text-muted-foreground">
-          No WhatsApp messages dispatched yet - impact appears once the queue is worked.
+          No WhatsApp messages dispatched yet: impact appears once the queue is worked.
         </p>
       ) : (
         <>
@@ -433,7 +433,7 @@ function MessagingImpact({ m }) {
         </>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
-        Correlation, not causation - wa.me returns no delivery receipt, so "ordered afterwards" means a won order
+        Correlation, not causation: wa.me returns no delivery receipt, so "ordered afterwards" means a won order
         exists for that phone number dated after dispatch.
       </p>
     </SectionCard>
@@ -453,7 +453,7 @@ function DemandGaps({ rows }) {
     >
       {!rows || rows.length === 0 ? (
         <p className="py-4 text-sm text-muted-foreground">
-          Every searched term matched a product - no obvious catalogue gaps in this period.
+          Every searched term matched a product, so no obvious catalogue gaps in this period.
         </p>
       ) : (
         <div className="flex flex-wrap gap-2">

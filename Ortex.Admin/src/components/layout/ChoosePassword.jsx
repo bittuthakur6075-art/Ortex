@@ -18,7 +18,7 @@ export default function ChoosePassword() {
     e.preventDefault()
     if (busy) return
     if (next.length < 8) return toast.error("Your new password must be at least 8 characters")
-    if (next === current) return toast.error("Choose a different password from the one you were given")
+    if (next === current) return toast.error("Choose a password different from the one you were given")
     if (next !== confirm) return toast.error("The two new passwords do not match")
     setBusy(true)
     const check = await login(currentEmail() || "", current)

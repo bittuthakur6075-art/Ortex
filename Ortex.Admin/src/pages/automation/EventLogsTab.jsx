@@ -59,7 +59,7 @@ export default function EventLogsTab({ events, totals, eventTruncated, page, onP
           <tbody className="mt-body">
             {events.length === 0 ? (
               <tr>
-                <td colSpan="4" className="py-12 text-center text-muted-foreground">No events generated.</td>
+                <td colSpan="4" className="py-12 text-center text-muted-foreground">No events yet.</td>
               </tr>
             ) : (
               pagedEvents.map((evt) => (

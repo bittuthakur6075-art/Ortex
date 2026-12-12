@@ -155,7 +155,7 @@ export default function Login() {
 
   const onCodeStep = step === "reset-code"
   const heading = {
-    password: "Operations Console",
+    password: "Operations console",
     "reset-email": "Reset your password",
     "reset-code": "Check your email",
     "reset-password": "Choose a new password",

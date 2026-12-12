@@ -170,10 +170,10 @@ function CategoryForm({ open, category, products, usage, onClose }) {
         seoTitle: data.seoTitle?.trim() || f.seoTitle,
         seoDescription: data.seoDescription?.trim() || f.seoDescription,
       }))
-      toast.success("AI copy generated. Review before saving")
+      toast.success("AI copy generated. Review before saving.")
     } catch (err) {
       console.error("Category AI copy failed:", err)
-      toast.error(friendlyError(err, "AI generation failed"))
+      toast.error(friendlyError(err, "Could not generate the text. Try again."))
     } finally {
       setAiBusy(false)
     }
@@ -200,7 +200,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
         const orphans = (products || []).filter((p) => p.category === category.name)
         if (orphans.length) {
           await Promise.all(orphans.map((p) => repo.update("products", p.id, { category: name })))
-          toast.success(`Category renamed. ${orphans.length} product(s) moved to "${name}"`)
+          toast.success(`Category renamed. ${orphans.length} product(s) moved to "${name}".`)
         } else {
           toast.success("Category renamed")
         }
@@ -215,7 +215,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
   }
 
   const remove = async () => {
-    if (usage > 0) return toast.error(`In use by ${usage} product(s). Reassign them first`)
+    if (usage > 0) return toast.error(`${usage} product(s) use this category. Reassign them first.`)
     if (!window.confirm(`Delete category "${category.name}"?`)) return
     try {
       await repo.remove("categories", category.id)

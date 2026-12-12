@@ -74,7 +74,9 @@ export default function Billing() {
         />
       </HeaderBand>
       )}
-      <Page key={current.value} embedded onFocusChange={setFocused} />
+      <div key={current.value} className="page-enter">
+        <Page embedded onFocusChange={setFocused} />
+      </div>
       {importing && <TallyImport open onClose={() => setImporting(false)} />}
     </div>
   )

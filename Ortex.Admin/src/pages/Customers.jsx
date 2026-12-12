@@ -411,7 +411,7 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
         <Field label="Company" error={problem("company")}>
           <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} onBlur={() => blur("company")} placeholder="Enter company name" />
         </Field>
-        <Field label="Contact Name" error={problem("name")}>
+        <Field label="Contact name" error={problem("name")}>
           <Input value={form.name} maxLength={100} onChange={(e) => set("name", e.target.value)} onBlur={() => blur("name")} />
         </Field>
         <Field label="Email" error={problem("email")}>

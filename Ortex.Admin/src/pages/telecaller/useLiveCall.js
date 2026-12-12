@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react"
-import { GoogleGenAI, Modality } from "@google/genai"
 import { supabase, hasSupabase } from "../../data/store/supabaseClient"
 import { INPUT_RATE, OUTPUT_RATE, floatTo16BitPCM, int16ToBase64, base64ToInt16 } from "./audio"
 import { languageMeta } from "../../data/domain/telecallerLanguages"
@@ -220,6 +219,7 @@ export function useLiveCall() {
         }
       } catch (e) { console.warn("recording unavailable:", e) }
 
+      const { GoogleGenAI, Modality } = await import("@google/genai")
       const ai = new GoogleGenAI({ apiKey: data.token, httpOptions: { apiVersion: "v1alpha" } })
       const session = await ai.live.connect({
         model: LIVE_MODEL,
