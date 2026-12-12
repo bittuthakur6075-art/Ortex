@@ -21,6 +21,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
 import { checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
+import { withinUserQuota, QUOTA_MESSAGE } from "../_shared/guard.ts"
 import { consoleUrl, isMailerConfigured, sendMail } from "../_shared/mailer.ts"
 import { passwordResetEmail } from "../_shared/emails.ts"
 
@@ -37,6 +38,8 @@ Deno.serve(async (req) => {
 
     const staff = await requireStaff(req, ["admin"], "Admin access required")
     if (staff instanceof Response) return staff
+    // A stolen admin session cannot reset or deactivate the whole team in a burst.
+    if (!(await withinUserQuota("admin-manage-user", staff.userId, 30, 300))) return json({ error: QUOTA_MESSAGE }, 429)
 
     const body = await req.json()
     const action = String(body?.action ?? "")

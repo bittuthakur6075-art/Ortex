@@ -76,6 +76,13 @@ ErrorDocument 404 /404.html
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  # HTTPS only (hPanel's Force HTTPS does the first redirect).
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Permissions-Policy "microphone=(self), camera=(), geolocation=(), payment=(), usb=()"
+  # Same policy as Ortex.Web (the voice assistant code is shared): scripts only
+  # from /assets plus Turnstile, Supabase for the contact form, Gemini Live for
+  # the assistant, the Google Maps embed. Keep the two in step.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data: blob:; media-src 'self' https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://ipapi.co https://ipwho.is; frame-src https://www.google.com https://consent.google.com https://challenges.cloudflare.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
 </IfModule>
 
 <IfModule mod_mime.c>

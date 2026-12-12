@@ -13,6 +13,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
 import { checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
+import { withinUserQuota, QUOTA_MESSAGE } from "../_shared/guard.ts"
 
 // What a new login can be given, and by whom (migrations 0032, 0067): any
 // Super Admin creates an Admin, only the Owner creates a Super Admin. Nobody is
@@ -38,6 +39,7 @@ Deno.serve(async (req) => {
     // 1) Identify the caller and confirm they are an active admin.
     const staff = await requireStaff(req, ["admin"], "Admin access required")
     if (staff instanceof Response) return staff
+    if (!(await withinUserQuota("admin-create-user", staff.userId, 15, 100))) return json({ error: QUOTA_MESSAGE }, 429)
 
     // 2) Validate input.
     const { email, password, name, role, modules, companies, notify = true, moduleLabels = [] } = await req.json()
