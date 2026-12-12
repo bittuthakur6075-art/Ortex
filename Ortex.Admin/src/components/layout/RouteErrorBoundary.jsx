@@ -1,7 +1,6 @@
 import { Component } from "react"
 import { Button } from "../ui/Ui"
 import { isChunkError, reloadForNewBuild } from "../../lib/lazyWithRetry"
-import { reportError } from "../../lib/monitoring"
 
 /**
  * Catches a page that fails to load (a stale chunk after a deploy, a dropped
@@ -23,7 +22,6 @@ export default class RouteErrorBoundary extends Component {
     console.error("Page failed to load:", error)
     // A stale chunk that slipped past lazyWithRetry: one guarded reload.
     if (isChunkError(error)) reloadForNewBuild()
-    else reportError(error)
   }
 
   render() {
