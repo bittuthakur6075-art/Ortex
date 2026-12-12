@@ -111,19 +111,19 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
                     <X className="h-3.5 w-3.5" />
                   </button>
                   {idx === 0 ? (
-                    <span className="self-start rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">Primary</span>
+                    <span className="self-start rounded bg-primary px-1.5 py-0.5 text-[12px] font-bold text-primary-foreground">Primary</span>
                   ) : (
                     <button
                       type="button"
                       onClick={() => makePrimary(idx)}
-                      className="self-start cursor-pointer rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-bold text-foreground transition-colors hover:bg-background"
+                      className="self-start cursor-pointer rounded bg-background/90 px-1.5 py-0.5 text-[12px] font-bold text-foreground transition-colors hover:bg-background"
                     >
                       Make primary
                     </button>
                   )}
                 </div>
                 {idx === 0 && (
-                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1 py-0.5 text-[9px] font-bold text-primary-foreground group-hover:hidden">
+                  <span className="absolute bottom-1 left-1 rounded bg-primary px-1 py-0.5 text-[12px] font-bold text-primary-foreground group-hover:hidden">
                     Primary
                   </span>
                 )}
@@ -131,7 +131,7 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
                   <button
                     type="button"
                     onClick={() => setStudioFor(img)}
-                    className="absolute bottom-1 right-1 inline-flex cursor-pointer items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-[10px] font-bold text-primary transition-colors hover:bg-background"
+                    className="absolute bottom-1 right-1 inline-flex cursor-pointer items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-[12px] font-bold text-primary transition-colors hover:bg-background"
                     title="Enhance with AI"
                   >
                     <Sparkles className="h-3 w-3" /> Enhance
@@ -152,12 +152,12 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
             >
               <Upload className="mb-1 h-5 w-5 text-muted-foreground" />
               <span className="text-xs font-semibold text-foreground">{uploading ? "Uploading…" : multiple ? "Upload images" : "Upload image"}</span>
-              <span className="mt-0.5 text-[10px] text-muted-foreground">PNG, JPG (compressed)</span>
+              <span className="mt-0.5 text-[12px] text-muted-foreground">PNG, JPG (compressed)</span>
               <input type="file" accept="image/*" multiple={multiple} onChange={handleFiles} className="hidden" disabled={uploading} />
             </label>
 
             <div className="flex min-h-[90px] flex-col justify-between rounded-lg bg-muted/20 p-2.5">
-              <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Or add by URL</span>
+              <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Or add by URL</span>
               <div className="mt-1.5 flex gap-1.5">
                 <Input
                   value={urlInput}

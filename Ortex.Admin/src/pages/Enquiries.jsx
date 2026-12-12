@@ -11,7 +11,7 @@ import { useProfile } from "../hooks/useProfile"
 import { repo } from "../data/store/repository"
 import { ENQUIRY_STATUS, PRODUCT_CATEGORIES, newEnquiry } from "../data/domain/schema"
 import { isAdmin } from "../lib/roles"
-import { formatDateTime, formatReceived } from "../lib/format"
+import { formatReceived } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { cn } from "../lib/cn"
 import { LEAD_GROUPS, dueLabel, rupees } from "../lib/salesWork"
@@ -312,6 +312,9 @@ export default function Enquiries() {
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Leads" summary={summary}>
+        <Button variant="outline" onClick={() => setParams({ tab: "followups" })} title="Everyone to call back today: leads, quotes, payments and quiet customers">
+          <Inbox className="h-4 w-4" /> Follow-ups
+        </Button>
         <Button variant="outline" onClick={() => setParams({ tab: "pipeline" })} title="See the leads as a board, one column per status">
           <Inbox className="h-4 w-4" /> Pipeline
         </Button>
@@ -354,18 +357,18 @@ export default function Enquiries() {
           <EmptyState icon={Search} title="No matches" description="Try another view, or clear the filters." />
         ) : (
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[1160px] table-fixed text-left">
+            <table className="w-full min-w-[1190px] table-fixed text-left">
               <colgroup>
                 <col style={{ width: 40 }} />
-                <col style={{ width: 180 }} />
+                <col style={{ width: 170 }} />
+                <col style={{ width: 140 }} />
                 <col style={{ width: 150 }} />
-                <col style={{ width: 176 }} />
+                <col style={{ width: 90 }} />
                 <col style={{ width: 96 }} />
-                <col style={{ width: 100 }} />
-                <col style={{ width: 150 }} />
-                <col style={{ width: 84 }} />
-                <col style={{ width: 72 }} />
-                <col style={{ width: 112 }} />
+                <col style={{ width: 140 }} />
+                <col style={{ width: 80 }} />
+                <col style={{ width: 118 }} />
+                <col style={{ width: 164 }} />
               </colgroup>
               <thead className="v2-head">
                 <tr>
@@ -624,7 +627,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         {l.value > 0 ? (
           <>
             <div className="font-semibold text-foreground tabular">{rupees(l.value)}</div>
-            <div className="mt-[3px] whitespace-nowrap text-[11px] text-muted-foreground">{l.valueNote}</div>
+            <div className="mt-[3px] whitespace-nowrap text-[12px] text-muted-foreground">{l.valueNote}</div>
           </>
         ) : (
           <span className="text-muted-foreground">-</span>
@@ -664,7 +667,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
       <td style={{ paddingRight: 16 }} onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-end gap-1">
           <span data-call className="contents">
-            <RowAction icon={PhoneOutgoing} label="Call (C)" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} />
+            <RowAction icon={PhoneOutgoing} label="Call (C)" tone="blue" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} />
           </span>
           <RowAction icon={MessageCircle} label="WhatsApp (W)" tone="green" href={waHref(c.phone)} external disabled={!waHref(c.phone)} />
           <RowAction icon={MoreHorizontal} label="More actions" active={menuOpen} onClick={(ev) => onMenu(ev.currentTarget)} />

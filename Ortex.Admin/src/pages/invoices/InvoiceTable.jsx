@@ -1,88 +1,133 @@
-import { Eye } from "../../components/ui/Icons"
-import { INVOICE_STATUS } from "../../data/domain/schema"
-import { formatDate, formatCurrency } from "../../lib/format"
+import { Eye, MessageCircle, PhoneOutgoing } from "../../components/ui/Icons"
+import { formatDate, formatCurrency, daysUntil } from "../../lib/format"
 import { isSettled, SETTLE_TOLERANCE } from "../../lib/invoiceMoney"
-import { Button, Card, CardHeader, StatusBadge, Money, SortTh } from "../../components/ui/Ui"
+import { messages } from "../../lib/followUps"
+import { whatsappLink, hasPhone } from "../../lib/quotationShare"
+import { Card, CardHeader, Money, SortTh, RoundButton } from "../../components/ui/Ui"
+import { DealDots, MovePill } from "../../components/sales/CrmParts"
+import { callContact } from "../../components/sales/ContactCard"
 import TallyBadge from "./TallyBadge"
 import { CompanyChip } from "../../components/ui/CompanyChip"
+import { cn } from "../../lib/cn"
 
-// What the Balance column says: a draft or cancelled invoice asks for nothing
-// ("-"), an overpaid one is in credit, a settled one says so.
-function Balance({ row }) {
-  if (row.status === "draft" || row.status === "cancelled") return <span className="text-subtle-foreground">-</span>
-  const b = row._balance
-  if (b < -SETTLE_TOLERANCE) return <span className="text-success-text">Credit {formatCurrency(-b)}</span>
-  if (isSettled(b)) return <span className="text-success">Settled</span>
-  return <span className="font-medium text-warning-text">{formatCurrency(b)}</span>
+// When it is due, as a short pill: "12d overdue", "Due in 2 days", "Due 14 Dec", "Paid".
+function dueRead(i) {
+  if (i._status === "draft") return { tone: "muted", text: "Draft" }
+  if (i._status === "cancelled") return { tone: "muted", text: "Cancelled" }
+  if (i._status === "paid") return { tone: "ok", text: "Paid" }
+  const d = i.dueDate ? daysUntil(i.dueDate) : null
+  if (d == null) return { tone: "muted", text: "No due date" }
+  if (d < 0) return { tone: "destructive", text: `${-d}d overdue` }
+  if (d === 0) return { tone: "warning", text: "Due today" }
+  if (d <= 3) return { tone: "warning", text: `Due in ${d} day${d === 1 ? "" : "s"}` }
+  return { tone: "primary", text: `Due ${formatDate(i.dueDate)}` }
 }
 
-export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, title, action }) {
+// The one thing to do about an invoice, most urgent first.
+function moveOf(i) {
+  const owes = i._status !== "draft" && i._status !== "cancelled" && !isSettled(i._balance) && i._balance > 0
+  if (i._status === "draft") return { tone: "muted", text: "Finish and send" }
+  if (i._status === "cancelled") return { tone: "muted", text: "Cancelled" }
+  if (!owes) return { tone: "ok", text: "Settled" }
+  if (i._status === "overdue") return { tone: "destructive", text: `Collect ${formatCurrency(i._balance, { compact: true })}` }
+  if (i._status === "partial") return { tone: "warning", text: `Collect balance ${formatCurrency(i._balance, { compact: true })}` }
+  return { tone: "info", text: "Awaiting payment" }
+}
+
+export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, quoteOf, title, action }) {
   return (
     <Card className="overflow-hidden">
       {(title || action) && <CardHeader title={title} action={action} />}
       <div className="relative overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="mt-head">
+        <table className="w-full min-w-[1220px] table-fixed text-left">
+          <colgroup>
+            <col className="w-[170px]" />
+            <col className="w-[190px]" />
+            <col className="w-[160px]" />
+            <col className="w-[130px]" />
+            <col className="w-[130px]" />
+            <col className="w-[110px]" />
+            <col className="w-[190px]" />
+            <col className="w-[140px]" />
+          </colgroup>
+          <thead className="v2-head">
             <tr>
-              <SortTh sortKey="number" sort={sort} onSort={onSort}>Number</SortTh>
+              <SortTh sortKey="number" sort={sort} onSort={onSort}>Invoice</SortTh>
               <SortTh sortKey="customer" sort={sort} onSort={onSort}>Customer</SortTh>
-              <SortTh sortKey="issueDate" sort={sort} onSort={onSort}>Issued</SortTh>
+              <SortTh sortKey="dueDate" sort={sort} onSort={onSort}>Due</SortTh>
               <SortTh sortKey="grandTotal" sort={sort} onSort={onSort} align="right">Total</SortTh>
               <SortTh sortKey="_balance" sort={sort} onSort={onSort} align="right">Balance</SortTh>
-              <SortTh sortKey="_status" sort={sort} onSort={onSort}>Status</SortTh>
-              <th>Tally</th>
-              <SortTh sortKey="dueDate" sort={sort} onSort={onSort}>Due</SortTh>
-              <th><span className="sr-only">Preview</span></th>
+              <th>Deal</th>
+              <th>Next move</th>
+              <th className="text-right">Quick actions</th>
             </tr>
           </thead>
-          <tbody className="mt-body">
+          <tbody className="v2-body">
             {rows.map((i) => {
-              const overdue = i._status === "overdue"
               const open = () => onEdit({ ...i })
+              const due = dueRead(i)
+              const move = moveOf(i)
+              const q = quoteOf?.(i)
+              const c = i.customer || {}
+              const phone = hasPhone(c.phone)
+              const total = Number(i.totals?.grandTotal) || 0
+              const pct = total > 0 ? Math.max(0, Math.min(100, ((i._paid || 0) / total) * 100)) : 0
+              const owes = i._status !== "draft" && i._status !== "cancelled" && i._balance > SETTLE_TOLERANCE
               return (
-                <tr
-                  key={i.id}
-                  className="cursor-pointer"
-                  tabIndex={0}
-                  onClick={open}
-                  onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open()}
-                >
-                  <td className="whitespace-nowrap px-4 py-3 font-medium tabular text-foreground">
-                    {i.number} <CompanyChip companyId={i.companyId} className="ml-1" />
+                <tr key={i.id} className="v2-row cursor-pointer" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open()}>
+                  <td>
+                    <div className="truncate text-[14px] font-semibold tabular text-foreground">{i.number}</div>
+                    <div className="flex items-center gap-1.5 truncate text-[12px] text-muted-foreground">
+                      <CompanyChip companyId={i.companyId} />
+                      {formatDate(i.issueDate)}{q?.number ? ` · ${q.number}` : ""}
+                      {i.tally?.status === "synced" && <TallyBadge tally={i.tally} />}
+                    </div>
                   </td>
-                  <td className="px-4 py-3">
-                    <div className="max-w-[260px] truncate font-medium text-foreground" title={i.customer?.company || i.customer?.name}>{i.customer?.company || i.customer?.name}</div>
-                    <div className="max-w-[260px] truncate text-xs text-muted-foreground" title={i.customer?.name}>{i.customer?.name}</div>
+                  <td>
+                    <div className="truncate text-[14px] font-semibold text-foreground" title={c.company || c.name}>{c.company || c.name || "No customer"}</div>
+                    <div className="truncate text-[12px] text-muted-foreground">{c.company ? c.name : c.phone}</div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">{formatDate(i.issueDate)}</td>
-                  <td className="px-4 py-3 text-right font-semibold text-foreground">
-                    <Money value={i.totals?.grandTotal} />
+                  <td>
+                    <MovePill tone={due.tone}>{due.text}</MovePill>
                   </td>
-                  <td className="px-4 py-3 text-right tabular">
-                    <Balance row={i} />
+                  <td className="text-right">
+                    <div className="text-[14px] font-semibold tabular text-foreground"><Money value={total} /></div>
+                    <span aria-hidden="true" className="mt-1.5 ml-auto block h-1 w-20 overflow-hidden rounded-full bg-border">
+                      <span className={cn("block h-full rounded-full", i._status === "paid" ? "bg-success" : "bg-primary")} style={{ width: `${pct}%` }} />
+                    </span>
                   </td>
-                  <td className="px-4 py-3">
-                    <StatusBadge list={INVOICE_STATUS} status={i._status} />
+                  <td className="text-right tabular">
+                    {owes ? (
+                      <span className={cn("text-[14px] font-semibold", i._status === "overdue" ? "text-destructive-text" : "text-warning-text")}>{formatCurrency(i._balance)}</span>
+                    ) : i._status === "paid" ? (
+                      <span className="text-[14px] font-medium text-success-text">Settled</span>
+                    ) : (
+                      <span className="text-subtle-foreground">-</span>
+                    )}
+                    {i._paid > 0 && owes && <div className="text-[12px] text-muted-foreground">{formatCurrency(i._paid, { compact: true })} paid</div>}
                   </td>
-                  <td className="px-4 py-3">
-                    <TallyBadge tally={i.tally} />
+                  <td>
+                    <DealDots done={[Boolean(q?.enquiryId), Boolean(i.quotationId), true, i._status === "paid"]} notes={["", q?.number || "", i.number || "", i._status === "paid" ? "Paid" : formatCurrency(i._balance, { compact: true }) + " due"]} />
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-muted-foreground">
-                    {overdue ? <span className="text-destructive">{formatDate(i.dueDate)}</span> : formatDate(i.dueDate)}
+                  <td>
+                    <MovePill tone={move.tone}>{move.text}</MovePill>
                   </td>
-                  <td className="px-4 py-3 text-right">
-                    <Button
-                      onClick={(ev) => {
-                        ev.stopPropagation()
-                        // The sheet prints the live status and paid amount, not the stored ones.
-                        onPreview({ ...i, status: i._status, amountPaid: i._paid })
-                      }}
-                      variant="ghost" size="sm" icon className="text-muted-foreground"
-                      title="Preview"
-                      aria-label={`Preview ${i.number}`}
-                    >
-                      <Eye className="ml-auto h-4 w-4" />
-                    </Button>
+                  <td onClick={(e) => e.stopPropagation()}>
+                    <div className="flex items-center justify-end gap-2">
+                      {owes && (
+                        <RoundButton tone="primary" disabled={!phone} aria-label={`Call ${c.company || c.name}`} title="Call" onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+                          <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
+                        </RoundButton>
+                      )}
+                      {owes && (
+                        <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} title={phone ? "WhatsApp reminder" : "No phone number"} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, i.number, i._balance, i._status === "overdue" ? Math.max(0, -daysUntil(i.dueDate)) : 0)), "_blank", "noopener")}>
+                          <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
+                        </RoundButton>
+                      )}
+                      <RoundButton tone="info" aria-label={`Preview ${i.number}`} title="Preview" onClick={() => onPreview({ ...i, status: i._status, amountPaid: i._paid })}>
+                        <Eye variant="Bold" className="h-[18px] w-[18px]" />
+                      </RoundButton>
+                    </div>
                   </td>
                 </tr>
               )

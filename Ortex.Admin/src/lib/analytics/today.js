@@ -27,7 +27,23 @@ export const RANGES = [
   { value: "90d", label: "90 days", days: 90, noun: "the previous 90 days" },
 ]
 
-export const rangeFor = (value) => RANGES.find((r) => r.value === value) || RANGES[1]
+/** A calendar month as a range: value "m:2026-12". It runs from the 1st to the 1st of the next month, and is compared with the month before. */
+export const monthValue = (at = Date.now()) => {
+  const d = new Date(at)
+  return `m:${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`
+}
+export const shiftMonthValue = (value, step) => {
+  const [y, m] = value.slice(2).split("-").map(Number)
+  return monthValue(new Date(y, m - 1 + step, 1).getTime())
+}
+function monthRange(value) {
+  const [y, m] = value.slice(2).split("-").map(Number)
+  const from = new Date(y, m - 1, 1).getTime()
+  const to = new Date(y, m, 1).getTime()
+  const label = new Date(from).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
+  return { value, label, days: Math.round((to - from) / DAY), noun: "last month", from, to, prevFrom: new Date(y, m - 2, 1).getTime(), month: true }
+}
+export const rangeFor = (value) => (typeof value === "string" && /^m:\d{4}-\d{2}$/.test(value) ? monthRange(value) : RANGES.find((r) => r.value === value) || RANGES[1])
 
 // ---- helpers ------------------------------------------------------------------
 
@@ -404,10 +420,11 @@ function runningTotal(entries, from, days) {
 }
 
 export function computeToday({ enquiries = [], quotations = [], invoices = [], payments = [] }, range = "30d", now = Date.now()) {
-  const { days, noun } = rangeFor(range)
-  const to = now
-  const from = now - days * DAY
-  const prevFrom = from - days * DAY
+  const rg = rangeFor(range)
+  const { days, noun } = rg
+  const to = rg.to ?? now
+  const from = rg.from ?? now - days * DAY
+  const prevFrom = rg.prevFrom ?? from - days * DAY
   const cur = (ts) => within(ts, from, to)
   const prev = (ts) => within(ts, prevFrom, from)
 
@@ -500,6 +517,7 @@ export function computeToday({ enquiries = [], quotations = [], invoices = [], p
     range,
     days,
     noun,
+    period: rg.month ? rg.label : `the last ${days} days`,
     cash: { value: cashNow, prev: cashPrev, delta: delta(cashNow, cashPrev), pace },
     revenue: { value: revNow, prev: revPrev, delta: delta(revNow, revPrev) },
     quoted: { value: quotedNow, count: qNow.length, prev: quotedPrev, delta: delta(quotedNow, quotedPrev) },

@@ -76,7 +76,7 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
           </>
         )}
 
-        <div className={cn("mt-0.5 flex items-center justify-end gap-1 text-[11px]", mine ? "text-primary-foreground/75" : "text-muted-foreground")}>
+        <div className={cn("mt-0.5 flex items-center justify-end gap-1 text-[12px]", mine ? "text-primary-foreground/75" : "text-muted-foreground")}>
           {m.edited_at && !deleted && <span>Edited</span>}
           <span className="tabular">{clock(m.created_at)}</span>
           {/* On the brand bubble "read" is full-strength white (two ticks), "sent" stays dimmed (one). */}
@@ -129,8 +129,8 @@ function AssistantExtras({ meta }) {
         <div className="grid grid-cols-2 gap-1.5">
           {stats.map((s) => (
             <div key={s.label} className="rounded-lg bg-well px-2.5 py-1.5">
-              <p className="text-[11px] text-muted-foreground">{s.label}</p>
-              <p className="text-[13px] font-semibold tabular text-foreground">{s.value}</p>
+              <p className="text-[12px] text-muted-foreground">{s.label}</p>
+              <p className="text-[14px] font-semibold tabular text-foreground">{s.value}</p>
             </div>
           ))}
         </div>
@@ -151,7 +151,7 @@ function AssistantExtras({ meta }) {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5">
-                    <span className="truncate text-[13px] font-medium text-foreground">{card.title}</span>
+                    <span className="truncate text-[14px] font-medium text-foreground">{card.title}</span>
                     {card.flag === "support" && <Badge tone="rose">Support</Badge>}
                     {card.flag === "urgent" && <Badge tone="amber">Urgent</Badge>}
                   </span>

@@ -144,12 +144,12 @@ const SECTIONS = [
     ["well", "200 33.3% 98.2%", null, "Inset areas"],
   ]],
   ["text", "Text", "Four levels of ink, strongest to quietest.", [
-    ["foreground", "223.8 77.4% 12.2%", null, "Body text"],
-    ["card-foreground", "223.8 77.4% 12.2%", null, "Text on cards"],
+    ["foreground", "0 0% 0.4%", null, "Body text"],
+    ["card-foreground", "0 0% 0.4%", null, "Text on cards"],
     ["secondary-foreground", "223.8 33.3% 21.8%", null, "Text on secondary"],
     ["muted-foreground", "224.3 21.9% 37.6%", null, "Secondary text"],
     ["subtle-foreground", "223.8 15.9% 54.3%", null, "Hints and placeholders"],
-    ["accent-foreground", "223.8 77.4% 12.2%", null, "Text on accent"],
+    ["accent-foreground", "0 0% 0.4%", null, "Text on accent"],
   ]],
   ["lines", "Lines and focus", "Hairlines only. Tables use horizontal rules.", [
     ["line", "225 25% 93.7%", null, "Outlines: buttons, inputs, menus"],
@@ -176,7 +176,7 @@ const SECTIONS = [
   ]],
 ]
 const ALL = SECTIONS.flatMap((s) => s[3])
-const KEY = "ortex.palette.edits.v3"
+const KEY = "ortex.palette.edits.v4"
 let theme = "light"
 let edits = JSON.parse(localStorage.getItem(KEY) || '{"light":{},"dark":{}}')
 

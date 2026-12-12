@@ -47,8 +47,8 @@ export function VisitorIcon({ visitor, className = "h-10 w-10" }) {
 function Fact({ label, children }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-0.5 break-words text-[13px] text-foreground">{children}</div>
+      <div className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-0.5 break-words text-[14px] text-foreground">{children}</div>
     </div>
   )
 }
@@ -56,7 +56,7 @@ function Fact({ label, children }) {
 function Section({ title, children }) {
   return (
     <section className="space-y-2.5">
-      <h3 className="text-[13px] font-semibold text-foreground">{title}</h3>
+      <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
       {children}
     </section>
   )
@@ -70,12 +70,12 @@ function LeadCard({ lead, mask, access, onOpen }) {
     <div className="rounded-xl border border-success/30 bg-success/12 p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-[11px] font-medium uppercase tracking-wide text-success-text">
+          <div className="text-[12px] font-medium uppercase tracking-wide text-success-text">
             {voice ? "Spoke to Alisha" : "Sent an enquiry"} · {formatDateTime(lead.submittedAt || lead.createdAt)}
           </div>
           <div className="mt-1 text-sm font-semibold text-foreground">{c.name || c.company || "No name given"}</div>
-          {c.company && c.name && <div className="text-[13px] text-muted-foreground">{c.company}</div>}
-          <div className="mt-1 space-y-0.5 text-[13px] text-muted-foreground">
+          {c.company && c.name && <div className="text-[14px] text-muted-foreground">{c.company}</div>}
+          <div className="mt-1 space-y-0.5 text-[14px] text-muted-foreground">
             {c.phone && <div>{maskPhone(c.phone, mask)}</div>}
             {c.email && <div>{maskEmail(c.email, mask)}</div>}
             {lead.productInterest && <div className="text-foreground">Wants: {lead.productInterest}</div>}
@@ -133,7 +133,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
       }
     >
       <div className="space-y-6">
-        <p className="text-[13px] leading-5 text-muted-foreground">{ADVICE[v.interest]}</p>
+        <p className="text-[14px] leading-5 text-muted-foreground">{ADVICE[v.interest]}</p>
 
         {v.leads.length > 0 && (
           <div className="space-y-2.5">
@@ -180,7 +180,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
             {visits.map((visit) => (
               <li key={visit.start} className="rounded-xl border border-border">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-border px-4 py-2.5">
-                  <span className="text-[13px] font-semibold text-foreground">{formatDateTime(visit.start)}</span>
+                  <span className="text-[14px] font-semibold text-foreground">{formatDateTime(visit.start)}</span>
                   <span className="text-xs text-muted-foreground">
                     {visit.steps.length > 1 ? formatDuration(visit.duration) + " · " : ""}from {visit.source}
                   </span>
@@ -190,7 +190,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
                     <li key={step.id} className="flex items-start gap-3 py-1.5">
                       <span className="w-16 flex-none pt-px text-xs tabular text-muted-foreground">{clock(step.at)}</span>
                       <span className={`mt-1.5 h-2 w-2 flex-none rounded-full ${STEP_DOT[step.interest]}`} />
-                      <span className={`min-w-0 text-[13px] ${step.interest === "enquired" ? "font-semibold text-foreground" : "text-foreground"}`}>
+                      <span className={`min-w-0 text-[14px] ${step.interest === "enquired" ? "font-semibold text-foreground" : "text-foreground"}`}>
                         {step.label}
                         {step.count > 1 && <span className="text-muted-foreground"> ×{step.count}</span>}
                       </span>

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { ArrowLeft, ArrowDownLeft, FileText, Eye, FileCheck2, Trash2, AlertTriangle, Send, MessageCircle, Mail, Printer, MoreHorizontal, Clock, PhoneOutgoing, Calendar, Copy, CheckCircle2, ArrowRight } from "../components/ui/Icons"
+import { ArrowDownLeft, FileText, Eye, FileCheck2, Trash2, AlertTriangle, Send, MessageCircle, Mail, Printer, MoreHorizontal, Clock, PhoneOutgoing, Calendar, Copy, CheckCircle2, ArrowRight, UserCheck } from "../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { useCollection, useSettingsFor } from "../hooks/useCollection"
@@ -29,9 +29,10 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { Avatar, Button, Chip, Kbd, Modal, Banner, PageLoader } from "../components/ui/Ui"
+import { BackButton, Avatar, Button, Chip, Kbd, Modal, Banner, PageLoader } from "../components/ui/Ui"
 import { ActionMenu, StatusDropdown } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
+import DealChain from "../components/sales/DealChain"
 import QuotationList from "./quotations/QuotationList"
 import SendScreen from "./quotations/SendScreen"
 import { downloadPdf, duplicateDraft, extendValidity, setQuoteStatus, startWhatsAppShare } from "./quotations/actions"
@@ -618,11 +619,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     // At least one window tall, so the sticky action bar rests on the bottom edge.
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture} className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
       {/* Breadcrumb */}
-      <div className="flex items-center justify-between text-xs">
+      <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <button type="button" onClick={requestClose} aria-label="Back to quotations" title="Back to quotations" className="grid h-8 w-8 flex-none place-items-center rounded-full border border-line bg-card text-foreground transition-colors hover:border-primary/40 hover:text-primary">
-            <ArrowLeft variant="Linear" className="h-4 w-4" />
-          </button>
+          <BackButton label="Back to quotations" onClick={requestClose} />
           <button type="button" onClick={requestClose} className="hover:text-foreground">Quotations</button>
           <span>/</span>
           <span className="font-medium text-foreground">{isEdit ? draft.number : "New quotation"}</span>
@@ -638,6 +637,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </span>
       </div>
 
+      {isEdit && <DealChain anchor={{ quote: draft, lead }} current="quote" />}
+
       {/* Header. A new quotation (V3 builder) has no status or send history
           yet: its title, the company it is for and Preview; every create
           action lives with the total in the rail. */}
@@ -645,7 +646,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         <header className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">
             <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">New quotation</h1>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12.5px] text-muted-foreground">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
               <span>Its number is given when you create it</span>
               {lead && (
                 <>
@@ -686,7 +687,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                   <StatusDropdown value={status} statuses={PICKABLE} tones={QUOTE_TONE} onChange={changeStatus} />
                 ))}
             </div>
-            <p className="mt-1 truncate text-[13px] text-muted-foreground">
+            <p className="mt-1 truncate text-[14px] text-muted-foreground">
               {[partyLabel || "No customer yet", c.company && c.name, rupees(t.grandTotal) + " incl. GST", lead?.reference && `from ${lead.reference}`, form.sellerName].filter(Boolean).join(" · ")}
             </p>
           </div>
@@ -701,7 +702,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 <SegIcon icon={Printer} label="Download PDF" onClick={() => downloadPdf(liveDoc, settings)} />
               </div>
             )}
-            {status !== "invoiced" && status !== "rejected" && (
+            {/* Send, remind and convert live in the Next action card below; the header keeps one only when that card is not showing. */}
+            {status !== "invoiced" && status !== "rejected" && !(fu && fu.label && fu.group !== "closed") && (
               <Button onClick={status === "accepted" ? convert : saveThenSend} disabled={saving}>
                 {status === "accepted" ? <FileCheck2 className="h-4 w-4" /> : <Send className="h-4 w-4" />}
                 {status === "accepted" ? "Convert to invoice" : status === "draft" || !isEdit ? "Send" : "Send reminder"}
@@ -736,39 +738,51 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
       {/* Next action */}
       {fu && fu.label && fu.group !== "closed" && (
-        <section className="squircle relative flex flex-wrap items-center gap-4 overflow-hidden rounded-card bg-card py-4 pl-9 pr-4">
-          <span className={cn("absolute bottom-3 left-4 top-3 w-[3px] rounded-full", fu.overdue ? "bg-destructive" : fu.group === "needs" ? "bg-warning" : "bg-primary")} />
+        <section className="squircle flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
+          <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-full", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary")}>
+            <Calendar variant="Bold" className="h-6 w-6" />
+          </span>
           <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-              <span className={cn("text-[10px] font-semibold uppercase tracking-[0.06em]", fu.overdue ? "text-destructive-text" : "text-muted-foreground")}>Next action</span>
-              <span className="font-semibold text-foreground">
-                {fu.action === "send"
-                  ? "Send this quotation today."
-                  : fu.action === "invoice"
-                    ? "Accepted. Convert it to an invoice."
-                    : fu.overdue
-                      ? `Follow-up is ${dueLabel(fu.due).replace("Overdue ", "")} overdue.`
-                      : `Follow up ${dueLabel(fu.due).toLowerCase()}.`}
-                {form.sentAt && fu.action === "remind" ? ` Sent ${dm(form.sentAt)}${log.length > 1 ? `, ${log.length} times so far` : ""}.` : ""}
-              </span>
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {left != null && status === "sent" && (
-                <Pillish tone={left <= 3 ? "amber" : "slate"} icon={Calendar}>{left < 0 ? "Validity lapsed" : `Valid ${left} more day${left === 1 ? "" : "s"}`}</Pillish>
-              )}
-              {bad.map((x) => (
-                <Pillish key={x.key} tone="amber" icon={AlertTriangle}>{x.text}</Pillish>
-              ))}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Next action</span>
+              <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary")}>{fu.label}</span>
             </div>
+            <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
+              {fu.action === "send"
+                ? "Send this quotation"
+                : fu.action === "invoice"
+                  ? "Accepted. Convert it to an invoice"
+                  : fu.overdue
+                    ? `Follow-up is ${dueLabel(fu.due).replace("Overdue ", "")} overdue`
+                    : `Follow up ${dueLabel(fu.due).toLowerCase()}`}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] text-muted-foreground">
+              {form.sentAt && fu.action === "remind" && <span className="inline-flex items-center gap-1.5"><Send className="h-4 w-4" /> Sent {dm(form.sentAt)}{log.length > 1 ? `, ${log.length} times` : ""}</span>}
+              {left != null && status === "sent" && <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> {left < 0 ? "Validity lapsed" : `Valid ${left} more day${left === 1 ? "" : "s"}`}</span>}
+              {form.sellerName && <span className="inline-flex items-center gap-1.5"><UserCheck className="h-4 w-4" /> {form.sellerName}</span>}
+            </div>
+            {bad.length > 0 && (
+              <div className="squircle mt-3 rounded-xl bg-background px-3.5 py-2.5">
+                <p className="mb-1 text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Fix before sending</p>
+                <ul className="space-y-1">
+                  {bad.map((x) => (
+                    <li key={x.key} className="flex items-start gap-2 text-[14px] text-foreground">
+                      <span className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-warning" />
+                      {x.text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
-          <div className="flex flex-none items-center gap-2">
+          <div className="flex flex-none flex-wrap items-center gap-2">
             {fu.action === "remind" && (
-              <Button variant="outline" onClick={snooze}>
+              <Button variant="primaryTonal" onClick={snooze}>
                 <Clock className="h-4 w-4" /> Snooze
               </Button>
             )}
             {c.phone && (
-              <Button variant="outline" onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+              <Button variant="primaryTonal" onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
                 <PhoneOutgoing className="h-4 w-4" /> Call {c.name?.split(" ")[0] || ""}
               </Button>
             )}
@@ -793,7 +807,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 { key: "details", label: "Details" },
                 { key: "activity", label: "Activity" },
               ].map((x) => (
-                <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px h-12 border-b-2 text-[13px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+                <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px h-12 border-b-2 text-[14px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
                   {x.label}
                 </button>
               ))}
@@ -822,7 +836,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                     <Avatar name={partyLabel} className="h-10 w-10" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14px] font-semibold text-foreground">{c.company || c.name}</p>
-                      <p className="flex flex-wrap items-center gap-x-1.5 text-[12.5px] text-muted-foreground">
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground">
                         <span>{[c.company && c.name, c.phone, c.email].filter(Boolean).join(" · ") || "No phone or email yet"}</span>
                         {c.gstin && (
                           <span className="inline-flex items-center gap-1">
@@ -834,9 +848,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                     </div>
                   </div>
                 ) : (
-                  !open.customer && <p className="text-[13px] text-muted-foreground">No customer yet. Add one to set the place of supply.</p>
+                  !open.customer && <p className="text-[14px] text-muted-foreground">No customer yet. Add one to set the place of supply.</p>
                 )}
-                <div className="squircle mt-4 grid grid-cols-1 overflow-hidden rounded-xl bg-muted text-[12.5px] leading-5 md:grid-cols-2">
+                <div className="squircle mt-4 grid grid-cols-1 overflow-hidden rounded-xl bg-muted text-[12px] leading-5 md:grid-cols-2">
                   <div className="px-4 py-3 md:border-r md:border-line">
                     <p className="flex items-center justify-between text-muted-foreground">
                       Ship to <TextBtn onClick={() => toggle("ship")}>{open.ship ? "Done" : "Change"}</TextBtn>
@@ -902,8 +916,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
         {/* Rail */}
         <div className="space-y-4 xl:sticky xl:top-[72px] xl:self-start">
-          <RailCard title="Totals" action={supplyState && <span className="rounded-md bg-background px-2 py-0.5 text-[11px] font-medium text-muted-foreground">{interState ? "IGST · inter-state" : "CGST + SGST"}</span>}>
-            <dl className="space-y-2 text-[13px]">
+          <RailCard title="Totals" action={supplyState && <span className="rounded-md bg-background px-2 py-0.5 text-[12px] font-medium text-muted-foreground">{interState ? "IGST · inter-state" : "CGST + SGST"}</span>}>
+            <dl className="space-y-2 text-[14px]">
               <Line label={`Subtotal (${lineCount} line${lineCount === 1 ? "" : "s"})`} value={rupees2(t.subTotal)} />
               {t.lineDiscount > 0 && <Line label="Line discounts" value={`−${rupees2(t.lineDiscount)}`} good />}
               <div className="flex items-center justify-between gap-3">
@@ -937,7 +951,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               <span className="text-[14px] font-semibold text-foreground">Grand total</span>
               <span className="text-[28px] font-semibold tracking-[-0.02em] text-foreground tabular">{rupees(t.grandTotal)}</span>
             </div>
-            <p className="mt-1 text-right text-[11px] text-muted-foreground">{amountInWords(t.grandTotal)}</p>
+            <p className="mt-1 text-right text-[12px] text-muted-foreground">{amountInWords(t.grandTotal)}</p>
             {avgDisc > 0 && (
               <p className={cn("squircle mt-3 rounded-lg px-3 py-2 text-[12px] font-medium", form.lines.some((l) => Number(l.discountPercent) > guide) ? "bg-warning/10 text-warning-text" : "bg-success/[0.08] text-success-text")}>
                 Average discount {avgDisc}%
@@ -998,7 +1012,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
             <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={ready.length} aria-valuenow={readyOk} aria-label="Ready to send">
               <div className={cn("h-full rounded-full transition-[width]", ready.some((x) => x.tone === "bad") ? "bg-warning" : "bg-success")} style={{ width: `${ready.length ? (readyOk / ready.length) * 100 : 0}%` }} />
             </div>
-            <ul className="space-y-2 text-[12.5px]">
+            <ul className="space-y-2 text-[12px]">
               {ready.map((x) => (
                 <li key={x.key} className={cn("flex items-start gap-2", x.tone === "ok" ? "text-foreground" : x.tone === "warn" ? "text-warning-text" : "text-destructive-text")}>
                   {x.tone === "ok" ? <CheckCircle2 className="mt-px h-4 w-4 flex-none text-success-text" /> : <AlertTriangle className="mt-px h-4 w-4 flex-none" />}
@@ -1011,7 +1025,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11px] text-muted-foreground">Warnings never block. Errors stop Create and are listed here first.</p>
+            <p className="mt-3 text-[12px] text-muted-foreground">Warnings never block. Errors stop Create and are listed here first.</p>
           </RailCard>
 
           {isEdit && (
@@ -1019,11 +1033,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               {log.length ? (
                 <ul className="space-y-2.5">
                   {log.slice(0, 5).map((l, i) => (
-                    <li key={i} className="flex gap-2.5 text-[12.5px]">
+                    <li key={i} className="flex gap-2.5 text-[12px]">
                       {l.channel === "whatsapp" ? <MessageCircle className="mt-0.5 h-4 w-4 flex-none text-success-text" /> : <Mail className="mt-0.5 h-4 w-4 flex-none text-muted-foreground" />}
                       <span>
                         <b className="block font-semibold text-foreground">{l.channel === "whatsapp" ? "Sent on WhatsApp" : "Emailed with PDF"}</b>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-[12px] text-muted-foreground">
                           {savedAtLabel(l.at)}
                           {l.to ? ` · ${l.to}` : ""}
                         </span>
@@ -1032,25 +1046,25 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                   ))}
                 </ul>
               ) : (
-                <p className="text-[12.5px] text-muted-foreground">Not sent yet. Send it from here and every send is listed.</p>
+                <p className="text-[12px] text-muted-foreground">Not sent yet. Send it from here and every send is listed.</p>
               )}
             </RailCard>
           )}
 
           {isEdit && partyLabel && party.count > 0 && (
-            <RailCard title={partyLabel} action={party.master && <Link to={`/customers/${party.master.id}`} className="text-[12.5px] font-medium text-primary hover:underline">Open customer</Link>}>
+            <RailCard title={partyLabel} action={party.master && <Link to={`/customers/${party.master.id}`} className="text-[12px] font-medium text-primary hover:underline">Open customer</Link>}>
               <div className="grid grid-cols-3 gap-2">
                 <Mini label="Quotes" value={party.count} />
                 <Mini label="Won" value={`${party.won} · ${Math.round((party.won / party.count) * 100)}%`} />
                 <Mini label="Billed" value={compactRs(party.billed)} />
               </div>
               {!lead && suggestedLead && (
-                <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="mt-3 flex items-center gap-2 text-[12.5px] font-medium text-primary hover:underline">
+                <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="mt-3 flex items-center gap-2 text-[12px] font-medium text-primary hover:underline">
                   Link open lead {suggestedLead.reference || suggestedLead.customer?.name} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               )}
               {lead && (
-                <Link to={`/enquiries/${lead.id}`} className="mt-3 flex items-center gap-2 text-[12.5px] font-medium text-primary hover:underline">
+                <Link to={`/enquiries/${lead.id}`} className="mt-3 flex items-center gap-2 text-[12px] font-medium text-primary hover:underline">
                   From lead {lead.reference || lead.customer?.name} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               )}
@@ -1222,7 +1236,7 @@ function Box({ title, sub, action, attached, children }) {
     <section className={cn("squircle rounded-card bg-card p-[18px]", attached && "rounded-t-none")}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-5 text-foreground">{title}</h2>
+          <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
           {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
         </div>
         {action && <div className="flex flex-none items-center gap-2">{action}</div>}
@@ -1253,24 +1267,16 @@ const Line = ({ label, value, good }) => (
 
 const Mini = ({ label, value }) => (
   <div className="squircle min-w-0 rounded-xl bg-muted px-2.5 py-2">
-    <div className="truncate text-[11px] text-muted-foreground">{label}</div>
+    <div className="truncate text-[12px] text-muted-foreground">{label}</div>
     <div className="truncate text-[14px] font-semibold text-foreground tabular">{value}</div>
   </div>
 )
 
 const TextBtn = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="flex-none text-[12.5px] font-medium text-primary hover:underline">
+  <button type="button" onClick={onClick} className="flex-none text-[12px] font-medium text-primary hover:underline">
     {children}
   </button>
 )
-
-function Pillish({ tone, icon: Icon, children }) {
-  return (
-    <span className={cn("inline-flex h-5 items-center gap-1 rounded-full px-2 text-[11px] font-medium", tone === "amber" ? "bg-warning/12 text-warning-text" : "bg-background text-muted-foreground")}>
-      <Icon className="h-3 w-3" /> {children}
-    </span>
-  )
-}
 
 function SegIcon({ icon: Icon, label, onClick, green, className }) {
   return (

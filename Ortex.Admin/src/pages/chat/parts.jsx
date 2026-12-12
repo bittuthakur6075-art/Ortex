@@ -19,7 +19,7 @@ export function ConversationAvatar({ conv, meId, online, size = "h-11 w-11" }) {
     return (
       <span className={cn("relative inline-block flex-none", size)}>
         <img src={ANU_PHOTO} alt="Orty" className="h-full w-full rounded-full bg-primary/10 object-cover" />
-        <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-[9px] font-bold text-primary-foreground ring-2 ring-card">AI</span>
+        <span className="absolute -bottom-0.5 -right-0.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-primary text-[12px] font-bold text-primary-foreground ring-2 ring-card">AI</span>
       </span>
     )
   }
@@ -117,7 +117,7 @@ export function Attachment({ att, mine }) {
         <FileText className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13px] font-medium">{att?.name || "File"}</span>
+        <span className="block truncate text-[14px] font-medium">{att?.name || "File"}</span>
         <span className={cn("block text-xs", mine ? "text-primary-foreground/75" : "text-muted-foreground")}>
           {failed ? "Not available" : att?.uploading ? "Uploading…" : fileSize(att?.size)}
         </span>

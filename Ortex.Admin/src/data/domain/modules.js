@@ -5,6 +5,7 @@
 //
 //  - always:         every signed-in user can reach it (Dashboard, Attendance)
 //  - superAdminOnly: only the Super Admin (company settings)
+//  - ownerOnly: only the Owner (profiles.is_owner); everyone else, Super Admins included, loses it
 //  - adminOnly:      the Super Admin and Admins; never grantable
 //  - payrollOnly:    the Super Admin, and whoever holds the payroll grant
 //                    (is_payroll(), migration 0040); NOT every Admin
@@ -56,15 +57,16 @@ export const MODULES = [
   // The key stays `social` while the page is called Marketing: it is mirrored by
   // the phone app, and renaming it on one side takes the module away from
   // whoever holds it.
-  { key: "social", path: "/marketing", label: "Marketing", section: "Growth" },
-  { key: "telecaller", path: "/telecaller", label: "Call agent", section: "Growth" },
+  // Marketing and the Call agent open for the Owner only (owner's decision 2026-12-13): not even another Super Admin sees them.
+  { key: "social", path: "/marketing", label: "Marketing", section: "Growth", ownerOnly: true },
+  { key: "telecaller", path: "/telecaller", label: "Call agent", section: "Growth", ownerOnly: true },
   // One page, one key (0061). `growth` and `automation` were two keys for two
   // tabs of the same page, and both were adminOnly, so neither was ever a grant.
   { key: "insights", path: "/insights", label: "Insights", section: "Growth", adminOnly: true },
 ]
 
 // Modules the Super Admin can grant to a role, or an admin to one person.
-export const ASSIGNABLE_MODULES = MODULES.filter((m) => !m.always && !m.adminOnly && !m.superAdminOnly)
+export const ASSIGNABLE_MODULES = MODULES.filter((m) => !m.always && !m.adminOnly && !m.superAdminOnly && !m.ownerOnly)
 
 // Every grantable key. An admin implicitly has all of these.
 export const ALL_MODULE_KEYS = ASSIGNABLE_MODULES.map((m) => m.key)
@@ -132,6 +134,7 @@ export function canAccess(profile, key) {
   const m = MODULES.find((x) => x.key === key)
   if (!m) return false
   if (m.always) return true
+  if (m.ownerOnly) return profile.is_owner === true
   if (isSuperAdmin(profile)) return true
   if (m.superAdminOnly) return false
   // Switched off for the whole company on the Modules page: the Super Admin only.

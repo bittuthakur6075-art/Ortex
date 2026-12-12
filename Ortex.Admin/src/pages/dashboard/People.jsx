@@ -81,7 +81,7 @@ export function TeamToday({ ops, pendingLeave, pendingCorrections }) {
                 <Initials name={p.name} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium text-foreground">{p.name || p.email}</div>
-                  <div className="text-[11.5px] text-subtle-foreground">{roleLabel(p.role)}</div>
+                  <div className="text-[12px] text-subtle-foreground">{roleLabel(p.role)}</div>
                 </div>
                 {p.phone && (
                   <a
@@ -107,7 +107,7 @@ function Flag({ to, tone, value, label }) {
   return (
     <Link to={to} className={cn("squircle flex flex-col gap-1 rounded-xl px-3 py-2.5 transition-opacity hover:opacity-80", value ? t.soft : "bg-subtle")}>
       <div className={cn("text-lg font-semibold leading-[22px] tabular", value ? t.text : "text-subtle-foreground")}>{value}</div>
-      <div className="text-[11.5px] font-medium leading-[14px] text-muted-foreground">{label}</div>
+      <div className="text-[12px] font-medium leading-[14px] text-muted-foreground">{label}</div>
     </Link>
   )
 }
@@ -145,7 +145,7 @@ export function PayrollCard({ ops }) {
           <Tile label="Gross" value={run?.totals?.gross ? money(run.totals.gross) : "–"} />
           <Tile label="Net pay" value={run?.totals?.netPay ? money(run.totals.netPay) : "–"} sub={run?.totals?.employees ? `${run.totals.employees} employees` : null} />
         </div>
-        <p className="text-[12.5px] text-muted-foreground">{nextAction(run)}</p>
+        <p className="text-[12px] text-muted-foreground">{nextAction(run)}</p>
       </div>
     </Panel>
   )
@@ -165,7 +165,7 @@ export function PeopleAccess({ ops, superAdmin }) {
     <Panel title="People and access" description={superAdmin ? "Logins, roles and the payroll lock" : "Logins and roles. Permissions are set by the Super Admin"} action={<Pill tone="violet">{superAdmin ? "Super Admin" : "Users"}</Pill>}>
       <div className="flex items-baseline gap-2">
         <span className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-foreground tabular">{active.length}</span>
-        <span className="text-[13px] font-medium text-muted-foreground">active logins{off ? ` · ${off} deactivated` : ""}</span>
+        <span className="text-[14px] font-medium text-muted-foreground">active logins{off ? ` · ${off} deactivated` : ""}</span>
       </div>
       <SplitBar parts={byRole} />
       <Rows>
@@ -181,7 +181,7 @@ export function PeopleAccess({ ops, superAdmin }) {
         <div className="squircle flex items-center gap-2.5 rounded-xl bg-success/12 px-3.5 py-3">
           <ShieldCheck className="h-5 w-5 flex-none text-success-text" />
           <div className="min-w-0">
-            <div className="text-[13px] font-semibold text-success-text">{monthWords(lock.month)} is locked for payroll</div>
+            <div className="text-[14px] font-semibold text-success-text">{monthWords(lock.month)} is locked for payroll</div>
             <div className="mt-0.5 text-xs text-muted-foreground">Only you can unlock it, with a reason</div>
           </div>
         </div>
@@ -202,11 +202,11 @@ export function Activity({ entries, names }) {
             <li key={e.id} className="flex gap-3">
               <Initials name={e.actor ? who : "Automation"} tone={e.actor ? "slate" : "blue"} />
               <div className="min-w-0 flex-1">
-                <p className="text-[13px] leading-4 text-foreground">
+                <p className="text-[14px] leading-4 text-foreground">
                   <span className="font-semibold">{who}</span> {(ACTION_VERB[e.action] || e.action).toLowerCase()} {collectionLabel(e.collection).toLowerCase()}{" "}
                   {e.label && <span className="font-medium">{e.label}</span>}
                 </p>
-                <p className="mt-0.5 text-[11.5px] text-subtle-foreground">{relativeTime(e.at)}</p>
+                <p className="mt-0.5 text-[12px] text-subtle-foreground">{relativeTime(e.at)}</p>
               </div>
             </li>
           )

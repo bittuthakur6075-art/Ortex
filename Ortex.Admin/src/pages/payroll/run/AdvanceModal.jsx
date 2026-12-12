@@ -30,14 +30,14 @@ export default function AdvanceModal({ person, onSave, onClose }) {
     >
       <div className="space-y-4">
         {person.loans.length === 0 ? (
-          <p className="text-[13px] text-muted-foreground">No advance is being recovered this month.</p>
+          <p className="text-[14px] text-muted-foreground">No advance is being recovered this month.</p>
         ) : (
           person.loans.map((l) => {
             const v = recover[l.id] ?? ""
             const take = recoveryFor(l, v)
             return (
               <div key={l.id} className="space-y-2 rounded-lg border border-border p-3">
-                <div className="flex items-baseline justify-between gap-3 text-[13px]">
+                <div className="flex items-baseline justify-between gap-3 text-[14px]">
                   <span className="font-medium text-foreground">{l.name}</span>
                   <span className="tabular text-muted-foreground">
                     {money(l.balance)} left of {money(l.amount)}

@@ -47,7 +47,7 @@ const renderMetadata = (act, mask = true) => {
 
   if (items.length === 0) return <span className="text-muted-foreground">-</span>
   return (
-    <div className="flex flex-wrap gap-1 text-[11px]">
+    <div className="flex flex-wrap gap-1 text-[12px]">
       {items.map((item, idx) => (
         <span key={idx} className="bg-muted px-1.5 py-0.5 rounded border border-border/50 text-muted-foreground font-medium">
           {item}
@@ -242,8 +242,8 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
                           <div className="flex min-w-[220px] items-center gap-3">
                             <VisitorIcon visitor={v} className="h-9 w-9" />
                             <div className="min-w-0">
-                              <div className="truncate text-[13px] font-semibold text-foreground">{v.name}</div>
-                              <div className="truncate text-[11px] text-muted-foreground">
+                              <div className="truncate text-[14px] font-semibold text-foreground">{v.name}</div>
+                              <div className="truncate text-[12px] text-muted-foreground">
                                 {v.lead ? `${v.device}${v.place ? ` · ${v.place}` : ""}` : v.place ? v.device : "Location not shared"}
                                 <span className="font-mono"> · {v.id}</span>
                               </div>
@@ -254,19 +254,19 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
                           <Badge tone={INTEREST[v.interest].tone}>{INTEREST[v.interest].label}</Badge>
                         </td>
                         <td className="px-4 py-3 max-w-sm">
-                          <div className="truncate text-[13px] text-foreground" title={headline(v)}>{headline(v)}</div>
+                          <div className="truncate text-[14px] text-foreground" title={headline(v)}>{headline(v)}</div>
                           {v.searches.length > 0 && v.products.length > 0 && (
-                            <div className="truncate text-[11px] text-muted-foreground">Searched “{v.searches[0].value}”</div>
+                            <div className="truncate text-[12px] text-muted-foreground">Searched “{v.searches[0].value}”</div>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[13px]">
+                        <td className="whitespace-nowrap px-4 py-3 text-[14px]">
                           <div className="text-foreground">{plural(v.visits.length, "visit")}</div>
-                          <div className="text-[11px] text-muted-foreground">{plural(v.actions.length, "page")} opened</div>
+                          <div className="text-[12px] text-muted-foreground">{plural(v.actions.length, "page")} opened</div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-[13px] text-foreground">{v.source}</td>
+                        <td className="whitespace-nowrap px-4 py-3 text-[14px] text-foreground">{v.source}</td>
                         <td className="whitespace-nowrap px-4 py-3">
-                          <div className="text-[13px] text-foreground">{relativeTime(v.lastSeen)}</div>
-                          <div className="text-[11px] text-muted-foreground">{formatDateTime(v.lastSeen)}</div>
+                          <div className="text-[14px] text-foreground">{relativeTime(v.lastSeen)}</div>
+                          <div className="text-[12px] text-muted-foreground">{formatDateTime(v.lastSeen)}</div>
                         </td>
                       </tr>
                     ))
@@ -317,23 +317,23 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
                         >
                           {act.userId || (act.anonymous ? "Anonymous" : "")}
                         </button>
-                        <div className="font-mono text-[10px] text-muted-foreground">{act.sessionId}</div>
+                        <div className="font-mono text-[12px] text-muted-foreground">{act.sessionId}</div>
                       </td>
                       <td className="px-4 py-3">
                         <Badge tone={activityTone(act.activityType)}>{act.activityType}</Badge>
                       </td>
                       <td className="px-4 py-3 max-w-xs">
                         {act.metadata?.page && <div className="truncate text-xs font-medium text-foreground">{act.metadata.page}</div>}
-                        <div className="truncate font-mono text-[11px] text-muted-foreground">{act.pageUrl}</div>
-                        <div className="truncate text-[11px] text-muted-foreground" title={act.referrer || "Direct"}>via {shortReferrer(act.referrer)}</div>
+                        <div className="truncate font-mono text-[12px] text-muted-foreground">{act.pageUrl}</div>
+                        <div className="truncate text-[12px] text-muted-foreground" title={act.referrer || "Direct"}>via {shortReferrer(act.referrer)}</div>
                       </td>
                       <td className="px-4 py-3 max-w-[220px]">
                         <div className="text-xs text-foreground">{renderLocation(act)}</div>
-                        {act.ipAddress && <div className="truncate font-mono text-[10px] text-muted-foreground">{act.ipAddress}{act.isp ? ` · ${act.isp}` : ""}</div>}
+                        {act.ipAddress && <div className="truncate font-mono text-[12px] text-muted-foreground">{act.ipAddress}{act.isp ? ` · ${act.isp}` : ""}</div>}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3 text-xs">
                         <div className="text-foreground">{act.device || "Unknown"}</div>
-                        <div className="text-[11px] text-muted-foreground">{[act.operatingSystem, act.browser].filter(Boolean).join(" / ") || "Unknown"}</div>
+                        <div className="text-[12px] text-muted-foreground">{[act.operatingSystem, act.browser].filter(Boolean).join(" / ") || "Unknown"}</div>
                       </td>
                       <td className="px-4 py-3 max-w-md">{renderMetadata(act, maskSensitiveData)}</td>
                     </tr>

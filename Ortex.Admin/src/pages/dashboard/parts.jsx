@@ -30,7 +30,7 @@ export function Panel({ title, description, action, className, children, ...prop
         <header className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-base font-semibold leading-5 tracking-[-0.01em] text-foreground">{title}</h2>
-            {description && <p className="mt-1 text-[13px] leading-4 text-subtle-foreground">{description}</p>}
+            {description && <p className="mt-1 text-[14px] leading-4 text-subtle-foreground">{description}</p>}
           </div>
           {action && <div className="flex flex-none items-center gap-2">{action}</div>}
         </header>
@@ -42,14 +42,14 @@ export function Panel({ title, description, action, className, children, ...prop
 
 export function PanelLink({ to, children }) {
   return (
-    <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap text-[13px] font-semibold text-primary hover:underline">
+    <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap text-[14px] font-semibold text-primary hover:underline">
       {children} <span aria-hidden="true">→</span>
     </Link>
   )
 }
 
 export const Kicker = ({ children, className }) => (
-  <p className={cn("text-[11px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-subtle-foreground", className)}>{children}</p>
+  <p className={cn("text-[12px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-subtle-foreground", className)}>{children}</p>
 )
 
 /** Figma pill: 3px × 9px padding, radius 10, 11.5px medium. `size="md"` is the 12.5px header pill. */
@@ -59,7 +59,7 @@ export function Pill({ tone = "slate", size = "sm", className, children }) {
     <span
       className={cn(
         "squircle inline-flex items-center gap-1 whitespace-nowrap rounded-[10px] px-[9px] py-[3px] font-medium",
-        size === "md" ? "text-[12.5px] leading-[15px]" : "text-[11.5px] leading-[14px]",
+        size === "md" ? "text-[12px] leading-[15px]" : "text-[12px] leading-[14px]",
         t.soft,
         t.text,
         className,
@@ -85,14 +85,14 @@ export function Tile({ label, value, sub, extra, valueSize = 20, className }) {
         </span>
         {extra}
       </div>
-      {sub && <div className="truncate text-[11.5px] leading-[14px] text-subtle-foreground">{sub}</div>}
+      {sub && <div className="truncate text-[12px] leading-[14px] text-subtle-foreground">{sub}</div>}
     </div>
   )
 }
 
 /** Up / down / no change against the previous window: 2px × 7px, radius 10, 11px semibold. */
 export function Change({ d, unit = "%" }) {
-  const base = "squircle inline-flex items-center whitespace-nowrap rounded-[10px] px-[7px] py-[2px] text-[11px] font-semibold leading-[14px] tabular"
+  const base = "squircle inline-flex items-center whitespace-nowrap rounded-[10px] px-[7px] py-[2px] text-[12px] font-semibold leading-[14px] tabular"
   if (!d || d.dir === "flat") return <span className={cn(base, "bg-background text-muted-foreground")}>No change</span>
   const up = d.dir === "up"
   return <span className={cn(base, up ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>{up ? "↑" : "↓"} {d.pct == null ? "New" : `${Math.abs(d.pct)}${unit}`}</span>
@@ -104,7 +104,7 @@ export function Change({ d, unit = "%" }) {
  */
 export function Seg({ items, value, onChange, className }) {
   return (
-    <div className={cn("squircle inline-flex items-center gap-0.5 rounded-xl bg-[hsl(var(--table-head))] p-1", className)} role="group">
+    <div className={cn("squircle inline-flex items-center gap-0.5 rounded-xl bg-table-head p-1", className)} role="group">
       {items.map((it) => {
         const active = it.value === value
         return (
@@ -114,7 +114,7 @@ export function Seg({ items, value, onChange, className }) {
             aria-pressed={active}
             onClick={() => onChange(it.value)}
             className={cn(
-              "squircle whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12.5px] leading-[15px] transition-colors",
+              "squircle whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12px] leading-[15px] transition-colors",
               active ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
             )}
           >
@@ -155,12 +155,12 @@ export function Rows({ children, className }) {
   return <ul className={cn("divide-y divide-border", className)}>{children}</ul>
 }
 export function Row({ children, className }) {
-  return <li className={cn("flex items-center gap-2.5 py-2.5 text-[13px] leading-4", className)}>{children}</li>
+  return <li className={cn("flex items-center gap-2.5 py-2.5 text-[14px] leading-4", className)}>{children}</li>
 }
 
 export const Initials = ({ name, tone = "slate", className }) => {
   const t = TONE[tone] || TONE.slate
-  return <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-full text-[11px] font-semibold", t.soft, t.text, className)}>{initials(name)}</span>
+  return <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-full text-[12px] font-semibold", t.soft, t.text, className)}>{initials(name)}</span>
 }
 
 /** 14 thin bars, the last one solid: 6px wide, 3px apart, 28px tall. */
@@ -187,7 +187,7 @@ export function PairBars({ series, height = 220, format }) {
   const ticks = [top, (top * 2) / 3, top / 3, 0]
   return (
     <div className="flex gap-2" style={{ height }}>
-      <div className="flex w-8 flex-none flex-col justify-between text-[11px] leading-[13px] text-subtle-foreground" style={{ height: plot }}>
+      <div className="flex w-8 flex-none flex-col justify-between text-[12px] leading-[13px] text-subtle-foreground" style={{ height: plot }}>
         {ticks.map((t, i) => (
           <span key={i}>{i === 3 ? "0" : format(t)}</span>
         ))}
@@ -201,10 +201,22 @@ export function PairBars({ series, height = 220, format }) {
               <span className="w-1.5 rounded-t-[3px] bg-primary-soft sm:w-3.5 sm:rounded-t-[5px]" style={{ height: Math.max(2, (s.invoiced / top) * plot) }} />
               <span className={cn("w-1.5 rounded-t-[3px] bg-primary sm:w-3.5 sm:rounded-t-[5px]", i !== series.length - 1 && "opacity-90")} style={{ height: Math.max(2, (s.collected / top) * plot) }} />
             </div>
-            <span className={cn("whitespace-nowrap text-[11px] leading-[13px]", i === series.length - 1 ? "font-semibold text-foreground" : "text-subtle-foreground", (series.length - 1 - i) % 2 === 1 && "invisible sm:visible")}>{s.label}</span>
+            <span className={cn("whitespace-nowrap text-[12px] leading-[13px]", i === series.length - 1 ? "font-semibold text-foreground" : "text-subtle-foreground", (series.length - 1 - i) % 2 === 1 && "invisible sm:visible")}>{s.label}</span>
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+/** Month picker: back and forward by calendar month, the name between. Forward stops at the current month. */
+export function MonthNav({ label, onPrev, onNext, canNext, onToday, isCurrent }) {
+  const arrow = "grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+  return (
+    <div className="squircle inline-flex items-center gap-0.5 rounded-xl bg-table-head p-1" role="group" aria-label="Month">
+      <button type="button" onClick={onPrev} aria-label="Previous month" className={arrow}><span aria-hidden="true">‹</span></button>
+      <button type="button" onClick={onToday} disabled={isCurrent} title={isCurrent ? undefined : "Back to this month"} className="min-w-[128px] rounded-lg px-3 py-1.5 text-[14px] font-semibold text-foreground">{label}</button>
+      <button type="button" onClick={onNext} disabled={!canNext} aria-label="Next month" className={arrow}><span aria-hidden="true">›</span></button>
     </div>
   )
 }

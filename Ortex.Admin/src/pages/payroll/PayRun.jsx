@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
-import { AlertTriangle, ArrowLeft, CheckCircle2, IndianRupee, Plus, Wallet } from "../../components/ui/Icons"
-import { Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { AlertTriangle, CheckCircle2, IndianRupee, Plus, Wallet } from "../../components/ui/Icons"
+import { BackButton, Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { loadDirectory } from "../../hooks/useRecordHistory"
 import { isSuperAdmin } from "../../lib/roles"
@@ -222,20 +222,14 @@ export default function PayRun() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <Link
-            to="/payroll?tab=runs"
-            aria-label="Back to pay runs"
-            className="mt-0.5 inline-grid h-10 w-10 flex-none place-items-center rounded-full border border-border bg-card text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
+          <BackButton label="Back to pay runs" to="/payroll?tab=runs" className="mt-1" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold tracking-tight text-foreground">{runName(run)}</h1>
               <Badge tone={meta.tone}>{meta.label}</Badge>
               {run.kind !== "regular" && <Badge tone="violet">{KIND_LABEL[run.kind]}</Badge>}
             </div>
-            <p className="mt-1 text-[13px] text-muted-foreground">
+            <p className="mt-1 text-[14px] text-muted-foreground">
               {status === "paid"
                 ? `Paid on ${dayWords(run.pay_date)}${run.payment_mode ? ` by ${run.payment_mode}` : ""}${run.payment_ref ? `, reference ${run.payment_ref}` : ""}. Recorded by ${nameOf(run.paid_by)}.`
                 : `Pay day ${dayWords(run.pay_date) || "not set"}.`}
@@ -379,7 +373,7 @@ export default function PayRun() {
           />
           <ul className="divide-y divide-border border-t border-border">
             {flags.map((f) => (
-              <li key={`${f.user_id}-${f.kind}`} className="flex items-start gap-2.5 px-5 py-2.5 text-[13px]">
+              <li key={`${f.user_id}-${f.kind}`} className="flex items-start gap-2.5 px-5 py-2.5 text-[14px]">
                 <AlertTriangle className={cn("mt-0.5 h-4 w-4 flex-none", f.kind === "down" || f.kind === "gone" ? "text-warning" : "text-primary")} />
                 <span className="text-foreground">
                   <span className="font-medium">{f.name}</span>: {f.text.charAt(0).toLowerCase() + f.text.slice(1)}.
@@ -673,7 +667,7 @@ export default function PayRun() {
           <Field label="UTR or reference" hint="The bank's batch or transaction reference">
             <Input value={form.ref || ""} maxLength={60} onChange={(e) => setForm({ ...form, ref: e.target.value })} />
           </Field>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             {counts.included} payslips, net pay {rupees(t.netPay)}.{counts.withheld ? ` ${counts.withheld} withheld stay unpaid until released.` : ""}
           </p>
         </div>
@@ -700,7 +694,7 @@ export default function PayRun() {
         }
       >
         <div className="space-y-3">
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             {dialog === "cancel"
               ? "Nobody is paid from a cancelled run and it cannot be reopened. A new regular run for this month can then be created."
               : "The run goes back to draft so it can be changed and submitted again. The approval is cleared."}

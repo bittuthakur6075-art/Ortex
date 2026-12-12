@@ -36,7 +36,7 @@ export default function LivePreview({ doc, settings, type, onOpen }) {
     <div className="rounded-card bg-card shadow-card">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="min-w-0">
-          <h3 className="text-[13px] font-semibold text-foreground">Live preview</h3>
+          <h3 className="text-[14px] font-semibold text-foreground">Live preview</h3>
           <p className="text-xs text-muted-foreground">Updates as you type · what the customer receives</p>
         </div>
         {onOpen && (

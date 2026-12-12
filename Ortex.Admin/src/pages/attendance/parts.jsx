@@ -44,14 +44,14 @@ export function DayDrawer({ open, onClose, person, summary, selfId, canReview, o
           <Avatar name={person?.name || "?"} src={person?.avatarUrl} className="h-9 w-9" />
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold tracking-tight text-foreground">{person?.name || "Unknown"}</h2>
-            <p className="text-[13px] text-muted-foreground">{summary ? dayLabel(summary.day, true) : ""}</p>
+            <p className="text-[14px] text-muted-foreground">{summary ? dayLabel(summary.day, true) : ""}</p>
           </div>
         </div>
       }
     >
       {summary && (
         <div className="space-y-5">
-          <dl className="grid grid-cols-3 gap-3 text-[13px]">
+          <dl className="grid grid-cols-3 gap-3 text-[14px]">
             <div>
               <dt className="text-muted-foreground">First in</dt>
               <dd className="font-semibold text-foreground tabular">{summary.firstIn ? clockIST(summary.firstIn) : "-"}</dd>
@@ -71,7 +71,7 @@ export function DayDrawer({ open, onClose, person, summary, selfId, canReview, o
           {extra}
 
           {punches.length === 0 && (
-            <p className="rounded-xl border border-dashed border-border p-4 text-center text-[13px] text-muted-foreground">
+            <p className="rounded-xl border border-dashed border-border p-4 text-center text-[14px] text-muted-foreground">
               No clock-ins on this day.
             </p>
           )}
@@ -88,14 +88,14 @@ export function DayDrawer({ open, onClose, person, summary, selfId, canReview, o
                         </span>
                         <Badge tone={REVIEW_TONE[p.review] || "slate"}>{REVIEW_LABEL[p.review] || p.review}</Badge>
                       </div>
-                      <p className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+                      <p className="flex items-center gap-1.5 text-[14px] text-muted-foreground">
                         <MapPin className="h-3.5 w-3.5 flex-none" />
                         {p.mode === "field"
                           ? "Field visit"
                           : `${p.site_name || "Office"}${p.distance_m != null ? ` · ${Math.round(p.distance_m)} m away` : ""}`}
                         {p.accuracy_m != null && <span> · accurate to {Math.round(p.accuracy_m)} m</span>}
                       </p>
-                      {p.note && <p className="text-[13px] text-foreground">“{p.note}”</p>}
+                      {p.note && <p className="text-[14px] text-foreground">“{p.note}”</p>}
                       {(p.flags || []).length > 0 && <FlagBadges flags={p.flags} />}
                       {p.review_note && <p className="text-[12px] text-muted-foreground">Review note: {p.review_note}</p>}
                       {canReview && p.review === "flagged" && p.user_id !== selfId && (
@@ -177,7 +177,7 @@ export function StatStrip({ items, className }) {
       <div className="-mb-px -mr-px grid grid-cols-2 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))]">
         {items.filter(Boolean).map((it) => (
           <div key={it.label} className="flex min-w-0 flex-col gap-1.5 border-b border-r border-border px-4 py-3">
-            <span className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-1.5 text-[12px] text-muted-foreground">
               {it.icon && <it.icon className={cn("h-4 w-4 flex-none", it.tone || "text-primary")} />}
               <span className="truncate" title={it.label}>{it.label}</span>
             </span>

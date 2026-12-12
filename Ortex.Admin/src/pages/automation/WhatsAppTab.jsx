@@ -72,11 +72,11 @@ export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveDa
                         dial are one answer, not two columns. */}
                     <td className="px-4 py-3">
                       <div className="text-xs font-semibold">{log.customerName || "Unknown"}</div>
-                      <div className="font-mono text-[11px] text-muted-foreground">{maskPhone(log.phone, maskSensitiveData)}</div>
+                      <div className="font-mono text-[12px] text-muted-foreground">{maskPhone(log.phone, maskSensitiveData)}</div>
                     </td>
                     {/* What it says, under the template it came from. */}
                     <td className="px-4 py-3 max-w-md">
-                      {log.templateName && <div className="text-[11px] font-medium text-primary">{log.templateName}</div>}
+                      {log.templateName && <div className="text-[12px] font-medium text-primary">{log.templateName}</div>}
                       <div className="text-xs text-muted-foreground">{log.messageText}</div>
                     </td>
                     <td className="px-4 py-3">
@@ -90,7 +90,7 @@ export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveDa
                       {/* Only failed rows show their error; rows already
                           re-sent before this fix still carry a stale one. */}
                       {log.errorMessage && log.status === "failed" && (
-                        <div className="text-[10px] text-destructive mt-1 font-mono max-w-xs">{log.errorMessage}</div>
+                        <div className="text-[12px] text-destructive mt-1 font-mono max-w-xs">{log.errorMessage}</div>
                       )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-right">

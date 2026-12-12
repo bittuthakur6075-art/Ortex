@@ -1,0 +1,101 @@
+import { Fragment } from "react"
+import { cn } from "../../lib/cn"
+import { Tick } from "../ui/Icons"
+import Tooltip from "../ui/Tooltip"
+
+const CHIP = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
+
+// Small pieces the three CRM pages (Follow-ups, Pipeline, Customers) share, so
+// they read as one product: a stat strip and a row of filter pills.
+
+/** One white card of 2 to 5 figures split by hairlines. `alert` paints a figure red; `icon` (a Bulk icon) with `tone` draws a tinted disc before the figure. */
+export function StatStrip({ stats, className }) {
+  return (
+    <dl className={cn("squircle grid grid-cols-2 rounded-card border border-line bg-card sm:flex", className)}>
+      {stats.map((s, i) => (
+        <Fragment key={s.label}>
+          {/* The separator is 80% of the 40px icon disc, centred. */}
+          {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
+        <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
+          {s.icon && (
+            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", CHIP[s.tone] || CHIP.primary)}>
+              <s.icon className="h-5 w-5" />
+            </span>
+          )}
+          <div className="min-w-0">
+            <dt className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</dt>
+            <dd className="mt-0.5 flex items-baseline gap-1.5">
+              <span className={cn("text-[24px] font-semibold leading-8 tabular", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
+              {s.sub && <span className="truncate text-[12px] text-muted-foreground">{s.sub}</span>}
+            </dd>
+          </div>
+        </div>
+        </Fragment>
+      ))}
+    </dl>
+  )
+}
+
+/** Filter pills with counts. `items`: [{ key, label, count, dot }]. */
+export function Pills({ items, value, onChange, className }) {
+  return (
+    <div role="tablist" className={cn("flex flex-wrap items-center gap-2", className)}>
+      {items.map((p) => {
+        const on = p.key === value
+        return (
+          <button
+            key={p.key}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(p.key)}
+            className={cn(
+              "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors",
+              on ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary",
+            )}
+          >
+            {p.dot && <span className={cn("h-2 w-2 rounded-full", p.dot)} />}
+            {p.label}
+            {p.count != null && <span className={cn("tabular text-[12px]", on ? "text-primary-foreground/80" : "text-subtle-foreground")}>{p.count}</span>}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Where a deal has got to, as four small bars: lead, quotation, invoice, paid.
+ *  `done` is four booleans; `notes` (optional, four short strings) say what each step is.
+ *  Hovering opens a tooltip that names every step. Shared by the sales lists. */
+export function DealDots({ done = [], labels = ["Lead", "Quotation", "Invoice", "Paid"], notes = [], className }) {
+  const reached = done.lastIndexOf(true)
+  const tip = (
+    <div className="space-y-1.5">
+      <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">Deal progress</p>
+      {labels.map((l, i) => (
+        <div key={l} className="flex items-center gap-2">
+          <span className={cn("grid h-5 w-5 flex-none place-items-center rounded-full", done[i] ? (i === labels.length - 1 ? "bg-success/12 text-success-text" : "bg-primary/10 text-primary") : "bg-border text-subtle-foreground")}>
+            {done[i] ? <Tick variant="Bold" className="h-3 w-3" /> : <span className="h-1 w-1 rounded-full bg-current" />}
+          </span>
+          <span className={cn("font-medium", !done[i] && "text-muted-foreground")}>{l}</span>
+          <span className="ml-auto pl-3 text-[12px] text-muted-foreground">{notes[i] || (done[i] ? "Done" : "Not yet")}</span>
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <Tooltip content={tip}>
+      <span className={cn("inline-flex items-center gap-1", className)} tabIndex={0} role="img" aria-label={reached >= 0 ? `${labels[reached]} reached` : "Not started"}>
+        {labels.map((l, i) => (
+          <span key={l} className={cn("h-1.5 w-5 rounded-full", done[i] ? (i === labels.length - 1 ? "bg-success" : "bg-primary") : "bg-border")} />
+        ))}
+      </span>
+    </Tooltip>
+  )
+}
+
+/** A short coloured sentence for what to do next: tone is destructive, warning, info, primary, ok or muted. */
+export function MovePill({ tone = "muted", children, className }) {
+  const T = { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", info: "bg-info/10 text-info-text", primary: "bg-primary/10 text-primary", ok: "bg-success/12 text-success-text", muted: "bg-muted text-muted-foreground" }
+  return <span className={cn("inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold", T[tone] || T.muted, className)}>{children}</span>
+}

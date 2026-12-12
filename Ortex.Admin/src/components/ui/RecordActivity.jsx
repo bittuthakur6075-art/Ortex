@@ -86,7 +86,7 @@ const ACTION_VERB = { insert: "Created", update: "Edited", delete: "Deleted" }
 function Person({ actor, className = "" }) {
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`}>
-      <Avatar name={actor.name} src={actor.avatarUrl} className="h-5 w-5 text-[9px]" />
+      <Avatar name={actor.name} src={actor.avatarUrl} className="h-5 w-5 text-[12px]" />
       <span className={actor.known ? "font-medium text-foreground" : "text-muted-foreground"}>{actor.name}</span>
     </span>
   )
@@ -109,7 +109,7 @@ function Entry({ entry, directory, isLast }) {
           wrong element (this span is not its parent's last child). */}
       {!isLast && <span className="absolute bottom-0 left-[3px] top-4 w-px bg-border" aria-hidden="true" />}
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
         <Badge tone={ACTION_TONE[entry.action] || "slate"}>{ACTION_VERB[entry.action] || entry.action}</Badge>
         <span className="text-muted-foreground">by</span>
         <Person actor={actor} />
@@ -121,7 +121,7 @@ function Entry({ entry, directory, isLast }) {
       {keys.length > 0 && (
         <ul className="mt-1.5 space-y-1">
           {keys.map((k) => (
-            <li key={k} className="text-[13px] text-muted-foreground">
+            <li key={k} className="text-[14px] text-muted-foreground">
               <span className="font-medium text-foreground">{labelFor(k)}</span>{" "}
               <span className="line-through decoration-subtle-foreground">{valueText(k, entry.changes[k]?.from)}</span>
               {" → "}
@@ -160,7 +160,7 @@ export function RecordActivity({ collection, record, className = "", title = "Ac
         <dl className="mb-4 grid gap-3 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-subtle-foreground">Created</dt>
-            <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+            <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
               <Person actor={creator} />
               {record.createdAt && (
                 <span className="text-muted-foreground" title={formatDateTime(record.createdAt)}>
@@ -171,7 +171,7 @@ export function RecordActivity({ collection, record, className = "", title = "Ac
           </div>
           <div>
             <dt className="text-xs font-medium uppercase tracking-wide text-subtle-foreground">Last modified</dt>
-            <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+            <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
               {edited ? (
                 <>
                   <Person actor={editor} />
@@ -187,12 +187,12 @@ export function RecordActivity({ collection, record, className = "", title = "Ac
         </dl>
 
         {loading ? (
-          <p className="text-[13px] text-muted-foreground">Loading history…</p>
+          <p className="text-[14px] text-muted-foreground">Loading history…</p>
         ) : entries.length === 0 ? (
           // Two different nothings, and the distinction matters: a record made
           // before the audit trail existed has no history and never will, which
           // is not the same as one nobody has touched.
-          <p className="flex items-start gap-2 text-[13px] text-muted-foreground">
+          <p className="flex items-start gap-2 text-[14px] text-muted-foreground">
             <Clock className="mt-0.5 h-4 w-4 flex-none text-subtle-foreground" />
             <span>
               No change history. Records created before the audit trail was switched on carry none, and it cannot be

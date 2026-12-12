@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox } from "../../components/ui/Icons"
+import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox, Clock } from "../../components/ui/Icons"
 import { QUOTATION_STATUS, LOST_REASONS } from "../../data/domain/schema"
-import { formatDate, formatReceived } from "../../lib/format"
+import { formatReceived } from "../../lib/format"
 import { downloadListWorkbook } from "../../lib/excelExport"
 import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
@@ -12,10 +12,9 @@ import { QUOTE_GROUPS, QUOTE_TONE, rupees } from "../../lib/salesWork"
 import { Button, Chip, EmptyState, Modal, PageLoader } from "../../components/ui/Ui"
 import { CompanyChip } from "../../components/ui/CompanyChip"
 import {
-  ListHeader, SmartViews, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, ActionMenu, Pager, useListKeys,
+  ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, ActionMenu, Pager, useListKeys,
 } from "../../components/sales/ListParts"
-import { Track } from "../dashboard/parts"
-import { firstName } from "../leads/actions"
+import { DealDots, MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
 import { buildQuoteRow } from "./model"
 import { downloadPdf, duplicateDraft, extendValidity, sendQuotation, setQuoteStatus, startWhatsAppShare } from "./actions"
 import { useConvertConfirm } from "./ConvertDialog"
@@ -23,14 +22,6 @@ import { useConvertConfirm } from "./ConvertDialog"
 const COLS = 9
 const DAY = 86400000
 
-const STATUS_FILTER = [
-  { value: "open", label: "open" },
-  { value: "all", label: "all" },
-  { value: "draft", label: "draft" },
-  { value: "sent", label: "sent" },
-  { value: "accepted", label: "accepted" },
-  { value: "closed", label: "closed" },
-]
 const AMOUNT = [
   { value: "any", label: "any", test: () => true },
   { value: "s", label: "under ₹50K", test: (v) => v < 50000 },
@@ -69,7 +60,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
   const navigate = useNavigate()
   const [view, setView] = useState("all")
   const [query, setQuery] = useState("")
-  const [status, setStatus] = useState("all")
+  const [status] = useState("all")
   const [owner, setOwner] = useState("")
   const [amount, setAmount] = useState("any")
   const [groupBy, setGroupBy] = useState("none")
@@ -113,6 +104,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
       { key: "expiring", label: "Expiring in 7 days", tone: "amber", value: expiring.length, sub: `${compact(sum(expiring))} at risk`, match: (r) => r.st === "sent" && r.left != null && r.left >= 0 && r.left <= 7 },
       { key: "accepted", label: "Accepted, not invoiced", tone: "emerald", value: accepted.length, sub: `${compact(sum(accepted))} to bill`, match: (r) => r.st === "accepted" },
       { key: "won", label: `Won · ${month}`, tone: "emerald", value: compact(sum(won)), sub: `${won.length} of ${issued.length} · ${issued.length ? Math.round((won.length / issued.length) * 100) : 0}%`, match: (r) => monthKey(r.q.issueDate) === mk && ["accepted", "invoiced"].includes(r.st) },
+      { key: "lost", label: "Lost", value: rows.filter((r) => r.st === "rejected").length, match: (r) => r.st === "rejected" },
       { key: "all", label: "All quotations", value: rows.length, sub: "every status", match: () => true },
     ]
   }, [rows, now])
@@ -273,7 +265,27 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
         </Button>
       </ListHeader>
 
-      <SmartViews views={views} value={view} onChange={(v) => setView(v === view ? "all" : v)} className="md:grid-cols-4 xl:grid-cols-7" />
+      <StatStrip
+        stats={[
+          { icon: FileText, tone: "primary", label: "Open quotations", value: compact(open.reduce((n, r) => n + r.total, 0)), sub: `${open.length} waiting` },
+          { icon: Clock, tone: "warning", label: "Follow up", value: views.find((v) => v.key === "follow")?.value ?? 0, alert: (views.find((v) => v.key === "follow")?.value ?? 0) > 0, sub: views.find((v) => v.key === "follow")?.sub },
+          { icon: FileCheck2, tone: "info", label: "Accepted, to bill", value: views.find((v) => v.key === "accepted")?.value ?? 0, sub: views.find((v) => v.key === "accepted")?.sub },
+          { icon: CheckCircle2, tone: "success", label: "Won this month", value: views.find((v) => v.key === "won")?.value ?? 0, sub: winRate != null ? `${winRate}% win rate, 90 days` : views.find((v) => v.key === "won")?.sub },
+        ]}
+      />
+      <Pills
+        value={view}
+        onChange={setView}
+        items={[
+          { key: "needs", label: "Needs you", count: views.find((v) => v.key === "needs")?.value },
+          { key: "drafts", label: "Drafts", count: views.find((v) => v.key === "drafts")?.value },
+          { key: "follow", label: "Follow up", count: views.find((v) => v.key === "follow")?.value, dot: "bg-destructive" },
+          { key: "expiring", label: "Expiring soon", count: views.find((v) => v.key === "expiring")?.value, dot: "bg-warning" },
+          { key: "accepted", label: "Accepted", count: views.find((v) => v.key === "accepted")?.value, dot: "bg-success" },
+          { key: "lost", label: "Lost", count: views.find((v) => v.key === "lost")?.value },
+          { key: "all", label: "All", count: rows.length },
+        ]}
+      />
 
       <div id="quotes-table" className="squircle scroll-mt-4 overflow-hidden rounded-card bg-card">
         <div className="flex flex-wrap items-center gap-2 border-b border-border px-4 py-3">
@@ -281,9 +293,6 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
           <ToolButton count={(owner ? 1 : 0) + (amount !== "any" ? 1 : 0)} onClick={(e) => setFilterMenu(e.currentTarget)}>
             Filters
           </ToolButton>
-          <SelectPill label="Status" value={view === "all" ? status : "view"} options={view === "all" ? STATUS_FILTER : [{ value: "view", label: views.find((v) => v.key === view)?.label.toLowerCase() }, ...STATUS_FILTER]} onChange={(v) => (setView("all"), setStatus(v))} />
-          <SelectPill label="Owner" value={owner} options={[{ value: "", label: "anyone" }, ...owners.map((o) => ({ value: o, label: firstName(o) }))]} onChange={setOwner} />
-          <SelectPill label="Amount" value={amount} options={AMOUNT} onChange={setAmount} />
           <div className="ml-auto flex items-center gap-2">
             <InlineSelect label="Group" value={groupBy} onChange={setGroupBy} options={GROUP_BY} />
             <InlineSelect label="Sort" value={sortBy} onChange={setSortBy} options={SORT_BY} />
@@ -298,21 +307,21 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
           <EmptyState icon={Search} title="Nothing here" description={view === "needs" ? "No drafts, overdue follow-ups or acceptances to bill. Nice." : "Try another view, or clear the filters."} />
         ) : (
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[1160px] table-fixed text-left">
+            <table className="w-full min-w-[1180px] table-fixed text-left">
               <colgroup>
-                <col style={{ width: 40 }} />
-                <col style={{ width: 150 }} />
-                <col style={{ width: 190 }} />
-                <col style={{ width: 138 }} />
-                <col style={{ width: 100 }} />
-                <col style={{ width: 128 }} />
-                <col style={{ width: 100 }} />
-                <col style={{ width: 124 }} />
-                <col style={{ width: 172 }} />
+                <col className="w-[40px]" />
+                <col className="w-[150px]" />
+                <col className="w-[150px]" />
+                <col className="w-[130px]" />
+                <col className="w-[110px]" />
+                <col className="w-[140px]" />
+                <col className="w-[120px]" />
+                <col className="w-[140px]" />
+                <col className="w-[200px]" />
               </colgroup>
               <thead className="v2-head">
                 <tr>
-                  <th style={{ paddingLeft: 16 }}>
+                  <th>
                     <Check checked={allOn} label="Select all" onChange={(on) => setSelected(on ? new Set(shown.map((r) => r.id)) : new Set())} />
                   </th>
                   <th>Quotation</th>
@@ -320,9 +329,9 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
                   <th>Items</th>
                   <th className="text-right">Amount</th>
                   <th>Status</th>
-                  <th>Validity</th>
-                  <th>Follow-up</th>
-                  <th className="text-right" style={{ paddingRight: 16 }}>Quick actions</th>
+                  <th>Deal</th>
+                  <th>Next move</th>
+                  <th className="text-right">Quick actions</th>
                 </tr>
               </thead>
               <tbody className="v2-body">
@@ -424,21 +433,6 @@ function Group({ g, show, children }) {
   )
 }
 
-// "Status: open ⌄": an outline pill wrapping a native select.
-function SelectPill({ label, value, options, onChange }) {
-  return (
-    <label className="squircle relative inline-flex h-[34px] flex-none items-center gap-1 rounded-[10px] border border-line bg-card px-2.5 text-[13px] text-muted-foreground hover:bg-muted">
-      {label}:<span className="font-medium text-foreground">{options.find((o) => o.value === value)?.label}</span>
-      <span className="text-[10px]">▾</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label={label}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>{o.label}</option>
-        ))}
-      </select>
-    </label>
-  )
-}
-
 function statusLine(r) {
   const q = r.q
   switch (r.st) {
@@ -446,7 +440,7 @@ function statusLine(r) {
       return "Not sent yet"
     case "sent": {
       const sends = (q.sendLog || []).length
-      return q.sentAt ? `Sent ${dmt(q.sentAt)}${sends > 1 ? ` · ${sends}×` : ""}` : `Issued ${dm(q.issueDate)}`
+      return `${q.sentAt ? `Sent ${dm(q.sentAt)}${sends > 1 ? ` · ${sends}×` : ""}` : `Issued ${dm(q.issueDate)}`}${r.left != null ? (r.left < 0 ? " · lapsed" : ` · ${r.left}d left`) : ""}`
     }
     case "accepted":
       return q.statusAt?.accepted ? `Accepted ${dmt(q.statusAt.accepted)}` : "Accepted"
@@ -464,12 +458,10 @@ function statusLine(r) {
 function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, onWhatsApp, onMenu }) {
   const q = r.q
   const label = QUOTATION_STATUS.find((s) => s.id === r.st)?.label || r.st
-  const days = Number(q.validityDays) || 15
-  const pct = r.left == null ? 0 : Math.max(0, Math.min(100, (r.left / days) * 100))
   const action = { send: ["Send", true], remind: ["Remind", false], invoice: ["Invoice", false], revise: ["Revise", false] }[r.fu.action]
   return (
     <tr id={`quote-${r.id}`} className="v2-row" data-selected={checked} aria-current={active || undefined} onClick={onOpen}>
-      <td className="relative" style={{ paddingLeft: 16 }} onClick={(e) => e.stopPropagation()}>
+      <td className="relative" onClick={(e) => e.stopPropagation()}>
         <CursorBar on={active} />
         <Check checked={checked} onChange={onCheck} label={`Select ${q.number}`} />
       </td>
@@ -498,33 +490,25 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
       </td>
       <td className="text-right">
         <div className="font-semibold text-foreground tabular">{rupees(r.total)}</div>
-        <div className="mt-[3px] text-[11px] text-muted-foreground">incl. GST</div>
+        <div className="mt-[3px] text-[12px] text-muted-foreground">incl. GST</div>
       </td>
       <td>
         <StatusDot tone={QUOTE_TONE[r.st]}>{label}</StatusDot>
         <div className="mt-0.5 truncate pl-[14px] text-xs text-muted-foreground" title={statusLine(r)}>{statusLine(r)}</div>
       </td>
       <td>
-        {["draft", "sent"].includes(r.st) && r.left != null ? (
-          <>
-            <div className={cn("text-xs font-medium", r.left <= 2 ? "text-warning-text" : "text-foreground")}>{r.st === "draft" ? `${days} days` : r.left === 0 ? "Ends today" : `${r.left} day${r.left === 1 ? "" : "s"} left`}</div>
-            <Track pct={r.st === "draft" ? 100 : pct} tone={r.left <= 2 ? "amber" : "blue"} className="mt-1.5 w-[80px]" />
-          </>
-        ) : (
-          <span className="text-xs text-muted-foreground">{r.st === "accepted" ? "Accepted" : "Closed"}</span>
-        )}
+        <DealDots done={[Boolean(r.lead), true, Boolean(r.inv), r.inv?.status === "paid"]} notes={[r.lead?.reference || "", q.number || "Draft", r.inv?.number || "", r.inv?.status === "paid" ? "Paid" : ""]} />
+        <div className="mt-1 truncate text-[12px] text-muted-foreground">{r.inv ? (r.inv.status === "paid" ? "Paid" : `Invoice ${r.inv.number || ""}`) : r.lead ? "From a lead" : "Direct"}</div>
       </td>
       <td>
         {r.fu.label ? (
-          <>
-            <div className={cn("truncate text-xs font-semibold", r.fu.overdue ? "text-destructive-text" : r.fu.group === "needs" ? "text-warning-text" : "text-foreground")}>{r.fu.label}</div>
-            <div className="mt-px truncate text-xs text-muted-foreground">{q.sellerName || "No owner"}</div>
-          </>
+          <MovePill tone={r.fu.overdue ? "destructive" : r.fu.group === "needs" ? "warning" : "primary"}>{r.fu.label}</MovePill>
         ) : (
-          <span className="text-xs text-muted-foreground">{q.sellerName || ""}</span>
+          <MovePill tone={r.st === "invoiced" ? "ok" : "muted"}>{r.st === "invoiced" ? "Invoiced" : r.st === "rejected" ? "Closed" : "Waiting"}</MovePill>
         )}
+        <div className="mt-0.5 truncate text-[12px] text-muted-foreground">{q.sellerName || "No owner"}</div>
       </td>
-      <td style={{ paddingRight: 16 }} onClick={(e) => e.stopPropagation()}>
+      <td onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-end gap-1">
           {action && (
             <Button size="sm" variant={action[1] ? "primary" : "outline"} className="flex-none" onClick={onPrimary}>

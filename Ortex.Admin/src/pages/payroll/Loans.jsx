@@ -254,7 +254,7 @@ function LoanDetail({ loan, person }) {
         )}
         {person && (
           <div className="col-span-2">
-            <Link to={`/payroll/employees/${person.id}`} className="text-[13px] font-medium text-primary hover:underline">
+            <Link to={`/payroll/employees/${person.id}`} className="text-[14px] font-medium text-primary hover:underline">
               Open {person.name || person.email}'s pay profile
             </Link>
           </div>

@@ -113,7 +113,7 @@ export default function AiWriter({ value, onApply, purpose, context, format, max
         }
       >
         <div className="space-y-4">
-          <p className="text-[13px] text-muted-foreground">{purpose}</p>
+          <p className="text-[14px] text-muted-foreground">{purpose}</p>
 
           <div className="flex flex-wrap gap-1">
             {MODES.map((m) => {
@@ -148,7 +148,7 @@ export default function AiWriter({ value, onApply, purpose, context, format, max
           {result && (
             <div className="rounded-[16px] squircle border border-border bg-subtle px-3.5 py-3">
               <p className="mb-1.5 text-xs font-medium text-subtle-foreground">Suggestion</p>
-              <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-foreground">{result}</p>
+              <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-foreground">{result}</p>
             </div>
           )}
 

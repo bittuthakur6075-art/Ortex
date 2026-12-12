@@ -112,7 +112,7 @@ function GateTab({ gate, onFull }) {
               </div>
               <div className="w-[292px] space-y-2">
                 <Countdown left={gate.left} total={gate.rotateSec} tone={live ? "primary" : "warning"} />
-                <p className={cn("text-center text-[13px]", live ? "text-muted-foreground" : "font-medium text-warning-text")}>
+                <p className={cn("text-center text-[14px]", live ? "text-muted-foreground" : "font-medium text-warning-text")}>
                   {stale ? "Could not refresh the code. Trying again." : gate.left > 0 ? `New code in ${gate.left} s` : "Getting a new code"}
                 </p>
               </div>
@@ -120,7 +120,7 @@ function GateTab({ gate, onFull }) {
             </>
           )}
         </div>
-        <p className="flex items-start gap-2 border-t border-border px-5 py-3 text-[12.5px] text-muted-foreground">
+        <p className="flex items-start gap-2 border-t border-border px-5 py-3 text-[12px] text-muted-foreground">
           <ShieldCheck className="mt-px h-4 w-4 flex-none text-success-text" />
           Leave this open on the screen at the gate. Each code works once, for {gate.rotateSec} seconds, so a photo of it will not mark anyone present.
         </p>
@@ -151,7 +151,7 @@ function GateTab({ gate, onFull }) {
           <div className="px-5 pt-4">
             <div className="flex items-baseline gap-1.5">
               <span className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular">{scans.inToday}</span>
-              <span className="text-[13px] text-muted-foreground">{scans.total != null ? `of ${scans.total} in today` : "in today"}</span>
+              <span className="text-[14px] text-muted-foreground">{scans.total != null ? `of ${scans.total} in today` : "in today"}</span>
             </div>
             {scans.total ? (
               <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-secondary">
@@ -160,7 +160,7 @@ function GateTab({ gate, onFull }) {
             ) : null}
           </div>
           {scans.recent.length === 0 ? (
-            <p className="px-5 py-4 text-[13px] text-muted-foreground">No one has scanned yet today.</p>
+            <p className="px-5 py-4 text-[14px] text-muted-foreground">No one has scanned yet today.</p>
           ) : (
             <ul className="mt-3 border-t border-border">
               {scans.recent.map((p) => (
@@ -168,7 +168,7 @@ function GateTab({ gate, onFull }) {
                   <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">{initials(p.name)}</span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{p.name}</span>
                   <Badge tone={p.kind === "out" ? "slate" : "emerald"}>{p.kind === "out" ? "Out" : "In"}</Badge>
-                  <span className="w-[62px] text-right text-[13px] text-muted-foreground tabular">{scanTime(p.at)}</span>
+                  <span className="w-[62px] text-right text-[14px] text-muted-foreground tabular">{scanTime(p.at)}</span>
                 </li>
               ))}
             </ul>
@@ -181,7 +181,7 @@ function GateTab({ gate, onFull }) {
 
 function LiveChip({ stale }) {
   return (
-    <span className={cn("inline-flex h-[30px] items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium", stale ? "bg-warning/12 text-warning-text" : "bg-success/12 text-success-text")}>
+    <span className={cn("inline-flex h-[30px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium", stale ? "bg-warning/12 text-warning-text" : "bg-success/12 text-success-text")}>
       <span className={cn("h-2 w-2 rounded-full", stale ? "bg-warning" : "animate-pulse bg-success")} />
       {stale ? "Reconnecting" : "Live"}
     </span>
@@ -189,9 +189,9 @@ function LiveChip({ stale }) {
 }
 
 function LastScan({ scan, fresh }) {
-  if (!scan) return <p className="text-[13px] text-subtle-foreground">No one has scanned yet.</p>
+  if (!scan) return <p className="text-[14px] text-subtle-foreground">No one has scanned yet.</p>
   return (
-    <p className={cn("squircle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px]", fresh ? "bg-success/12 text-success-text" : "text-muted-foreground")}>
+    <p className={cn("squircle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px]", fresh ? "bg-success/12 text-success-text" : "text-muted-foreground")}>
       {fresh && <CheckCircle2 className="h-4 w-4" />}
       <span>
         <span className="font-semibold text-foreground">{scan.name}</span> {scan.kind === "out" ? "clocked out" : "clocked in"}
@@ -310,10 +310,10 @@ function GateDisplay({ gate, onExit }) {
           <div className="truncate text-xl font-semibold leading-tight">{station}</div>
           <div className="text-sm text-primary-foreground/60">Ortex Industries · Attendance</div>
         </div>
-        <span className={cn("squircle inline-flex h-11 items-center gap-2.5 rounded-xl px-4 text-[15px] font-semibold", stale ? "bg-warning/25 text-warning" : "bg-success/20 text-success")}>
+        <span className={cn("squircle inline-flex h-11 items-center gap-2.5 rounded-xl px-4 text-[16px] font-semibold", stale ? "bg-warning/25 text-warning" : "bg-success/20 text-success")}>
           <span className={cn("h-2.5 w-2.5 rounded-full", stale ? "bg-warning" : "animate-pulse bg-success")} /> {stale ? "Reconnecting" : "Live"}
         </span>
-        <button type="button" onClick={onExit} className="squircle inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary-foreground/25 px-4 text-[15px] font-medium transition-colors hover:bg-primary-foreground/10">
+        <button type="button" onClick={onExit} className="squircle inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary-foreground/25 px-4 text-[16px] font-medium transition-colors hover:bg-primary-foreground/10">
           Exit <kbd className="rounded-md bg-primary-foreground/15 px-2 py-0.5 text-xs font-medium">Esc</kbd>
         </button>
       </header>
@@ -398,7 +398,7 @@ function GateDisplay({ gate, onExit }) {
           <section className="squircle rounded-card bg-primary-foreground/[0.07] p-[clamp(16px,2.6vh,24px)]">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="mr-auto text-lg font-semibold">Today</span>
-              <span className="text-[15px] text-primary-foreground/70">
+              <span className="text-[16px] text-primary-foreground/70">
                 <span className="text-2xl font-semibold text-success tabular">{scans.inToday}</span>
                 {scans.total != null ? ` of ${scans.total} in` : " in"}
               </span>
@@ -418,7 +418,7 @@ function GateDisplay({ gate, onExit }) {
                       {initials(p.name)}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[17px] font-semibold">{p.name}</div>
+                      <div className="truncate text-[18px] font-semibold">{p.name}</div>
                       <div className="text-sm text-primary-foreground/60">
                         {p.kind === "out" ? "Out" : "In"} at {scanTime(p.at)}
                       </div>
@@ -431,7 +431,7 @@ function GateDisplay({ gate, onExit }) {
         </div>
       </main>
 
-      <footer className="flex items-center gap-2.5 text-[15px] text-primary-foreground/60 [@media(max-height:700px)]:hidden">
+      <footer className="flex items-center gap-2.5 text-[16px] text-primary-foreground/60 [@media(max-height:700px)]:hidden">
         <ShieldCheck className="h-[18px] w-[18px] flex-none" />
         Each code works once, for {gate.rotateSec} seconds, so a photo of this screen will not mark anyone present.
       </footer>

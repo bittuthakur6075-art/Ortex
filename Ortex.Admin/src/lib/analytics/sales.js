@@ -87,9 +87,9 @@ export const STATUS_ORDER = ["draft", "sent", "accepted", "invoiced", "rejected"
 
 export function computeSales({ enquiries = [], quotations = [] }, range = "30d", now = Date.now()) {
   const r = rangeFor(range)
-  const to = endOfToday(now)
-  const from = to - r.days * DAY
-  const prevFrom = from - r.days * DAY
+  const to = r.to ?? endOfToday(now)
+  const from = r.from ?? to - r.days * DAY
+  const prevFrom = r.prevFrom ?? from - r.days * DAY
 
   const leads = leadsFrom(enquiries)
   const inWindow = leads.filter((l) => l.at >= from && l.at < to)

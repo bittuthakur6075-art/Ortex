@@ -42,6 +42,7 @@ import { prefixProblems } from "../lib/numbering"
 import { companySettingsProblems } from "../lib/fieldRules"
 import { settingsFor } from "../data/domain/settingsDefaults"
 import { friendlyError } from "../lib/friendlyError"
+import { displayNameOf } from "../lib/companyName"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
 
 // Settings (Figma "V3 · Settings"): a section menu on the left, one section at
@@ -113,7 +114,8 @@ function mergePaths(to, from, paths) {
 const DRAFT_SECTIONS = ["company", "documents", "notifications", "integrations"]
 
 const PATH_LABEL = {
-  "company.name": "Company name",
+  "company.name": "Legal name",
+  "company.displayName": "Display name",
   "company.tagline": "Tagline",
   "company.gstin": "GSTIN",
   "company.stateCode": "State",
@@ -302,7 +304,7 @@ export default function Settings() {
     <div className="pb-24">
       <header className="mb-6">
         <h1 className="text-[28px] font-semibold leading-9 tracking-[-0.02em] text-foreground">Control centre</h1>
-        <p className="mt-1.5 text-[13.5px] text-subtle-foreground">Everything you configure, in one place. Only you can change these, and a change applies from the moment you save.</p>
+        <p className="mt-1.5 text-[14px] text-subtle-foreground">Everything you configure, in one place. Only you can change these, and a change applies from the moment you save.</p>
       </header>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -313,7 +315,7 @@ export default function Settings() {
             // where a heading between items reads as another item.
             <div
               key={`g-${group}`}
-              className="hidden px-2.5 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground first:pt-0 lg:block"
+              className="hidden px-2.5 pb-1 pt-4 text-[12px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground first:pt-0 lg:block"
             >
               {group}
             </div>,
@@ -327,7 +329,7 @@ export default function Settings() {
                 onClick={() => go(s.id)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "squircle flex h-10 flex-none items-center gap-2.5 rounded-[10px] px-2.5 text-[13.5px] transition-colors",
+                  "squircle flex h-10 flex-none items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors",
                   active ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:bg-card/70",
                 )}
               >
@@ -381,7 +383,7 @@ export default function Settings() {
       {allChanges.length > 0 && DRAFT_SECTIONS.includes(section) && (
         <div className="squircle fixed bottom-5 left-1/2 z-30 flex w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-foreground py-2.5 pl-[18px] pr-2.5 text-primary-foreground animate-pop-in lg:left-[calc(50%+116px)]">
           <span className="h-2 w-2 flex-none rounded-full bg-warning" />
-          <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">
+          <span className="min-w-0 flex-1 truncate text-[14px] font-medium">
             {allChanges.length === 1 ? "1 unsaved change" : `${allChanges.length} unsaved changes`}
             <span className="opacity-60"> · {changedWords.slice(0, 3).join(", ")}{changedWords.length > 3 ? "…" : ""}</span>
           </span>
@@ -407,7 +409,7 @@ function Pill({ tone = "slate", children }) {
     blue: "bg-primary/10 text-primary",
     red: "bg-destructive/10 text-destructive-text",
   }[tone]
-  return <span className={cn("squircle inline-flex items-center whitespace-nowrap rounded-[10px] px-[9px] py-[3px] text-[11.5px] font-medium leading-[14px]", t)}>{children}</span>
+  return <span className={cn("squircle inline-flex items-center whitespace-nowrap rounded-[10px] px-[9px] py-[3px] text-[12px] font-medium leading-[14px]", t)}>{children}</span>
 }
 
 function SectionHead({ title, description, children }) {
@@ -415,7 +417,7 @@ function SectionHead({ title, description, children }) {
     <section className="flex flex-col gap-5">
       <div>
         <h2 className="text-lg font-semibold tracking-[-0.01em] text-foreground">{title}</h2>
-        {description && <p className="mt-1 text-[13px] text-subtle-foreground">{description}</p>}
+        {description && <p className="mt-1 text-[14px] text-subtle-foreground">{description}</p>}
       </div>
       {children}
     </section>
@@ -426,8 +428,8 @@ function Group({ title, description, children, className }) {
   return (
     <div className={cn("squircle rounded-card bg-card", className)}>
       <div className="px-6 pb-1 pt-5">
-        <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
-        {description && <p className="mt-0.5 text-[12.5px] text-subtle-foreground">{description}</p>}
+        <h3 className="text-[16px] font-semibold text-foreground">{title}</h3>
+        {description && <p className="mt-0.5 text-[12px] text-subtle-foreground">{description}</p>}
       </div>
       <div className="divide-y divide-border px-6 pb-3">{children}</div>
     </div>
@@ -439,7 +441,7 @@ function Row({ label, hint, error, children }) {
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:gap-5">
       <div className="sm:w-[170px] sm:flex-none">
-        <div className="text-[13.5px] font-medium text-foreground">{label}</div>
+        <div className="text-[14px] font-medium text-foreground">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-subtle-foreground">{hint}</div>}
       </div>
       <div className="min-w-0 flex-1">
@@ -468,8 +470,11 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
       <div className="flex flex-col gap-6 xl:flex-row xl:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-5">
           <Group title="Business details" description="Printed at the top of every document.">
-            <Row label="Company name">
+            <Row label="Legal name" hint="The registered name, printed on every quotation, invoice and receipt. For example Ortex Industries Private Limited">
               <Input value={c.name} onChange={(e) => set("company", "name", e.target.value)} />
+            </Row>
+            <Row label="Display name" hint="The short name the console shows in the company switcher and headings. Leave it blank to use the legal name without Private Limited, Pvt. Ltd. or LLP">
+              <Input value={c.displayName || ""} placeholder={displayNameOf({ name: c.name })} onChange={(e) => set("company", "displayName", e.target.value)} className="max-w-[320px]" />
             </Row>
             {perCompany && (
               <Row label="Short name" hint="On the company tag in lists, and the logo text">
@@ -541,7 +546,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
                   <button
                     type="button"
                     onClick={() => setShowAcct((s) => !s)}
-                    className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] font-semibold text-primary hover:bg-primary/10"
+                    className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold text-primary hover:bg-primary/10"
                   >
                     {showAcct ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     {showAcct ? "Hide" : "Show"}
@@ -574,7 +579,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
 
         <aside className="flex flex-col gap-3 xl:sticky xl:top-20 xl:w-[312px] xl:flex-none">
           <DocumentPreview company={c} companyId={companyId} prefix={draft.numbering.quotationPrefix} />
-          <p className="squircle flex items-start gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[12.5px] font-medium text-primary">
+          <p className="squircle flex items-start gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium text-primary">
             <ShieldCheck className="mt-0.5 h-[18px] w-[18px] flex-none" />
             Only the Super Admin can change these. {perCompany ? "Everyone who works in this company can read them." : "Admins can read them."}
           </p>
@@ -679,17 +684,17 @@ function DocumentPreview({ company: c, companyId, prefix }) {
         <div className="flex gap-2.5">
           <CompanyMark companyId={companyId} company={c} className="h-[34px] w-auto max-w-[96px] flex-none object-contain" />
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-bold text-foreground">{c.name || "Company name"}</div>
-            {c.tagline && <div className="text-[10px] leading-snug text-subtle-foreground">{c.tagline}</div>}
+            <div className="truncate text-[14px] font-bold text-foreground">{c.name || "Company name"}</div>
+            {c.tagline && <div className="text-[12px] leading-snug text-subtle-foreground">{c.tagline}</div>}
           </div>
           <div className="flex-none text-right">
-            <div className="text-[10px] font-bold tracking-[0.06em] text-primary">QUOTATION</div>
-            <div className="text-[10px] font-medium text-muted-foreground">
+            <div className="text-[12px] font-bold tracking-[0.06em] text-primary">QUOTATION</div>
+            <div className="text-[12px] font-medium text-muted-foreground">
               {prefix || "QTN"}-{fyCode()}-0001
             </div>
           </div>
         </div>
-        {lines.length > 0 && <div className="whitespace-pre-line text-[10px] leading-relaxed text-muted-foreground">{lines.join("\n")}</div>}
+        {lines.length > 0 && <div className="whitespace-pre-line text-[12px] leading-relaxed text-muted-foreground">{lines.join("\n")}</div>}
         <div className="h-px bg-border" />
         {[0, 1, 2].map((i) => (
           <div key={i} className="flex gap-1.5">
@@ -699,11 +704,11 @@ function DocumentPreview({ company: c, companyId, prefix }) {
         ))}
         {(c.bankName || acct || c.upi) && (
           <div className="rounded-lg bg-subtle p-2.5">
-            <div className="text-[9px] font-bold tracking-[0.06em] text-subtle-foreground">PAY TO</div>
-            <div className="mt-0.5 text-[10px] font-medium text-foreground">
+            <div className="text-[12px] font-bold tracking-[0.06em] text-subtle-foreground">PAY TO</div>
+            <div className="mt-0.5 text-[12px] font-medium text-foreground">
               {[c.bankName, acct && `A/c ••${acct.slice(-4)}`, c.bankIfsc].filter(Boolean).join(" · ")}
             </div>
-            {c.upi && <div className="text-[10px] text-muted-foreground">UPI {c.upi}</div>}
+            {c.upi && <div className="text-[12px] text-muted-foreground">UPI {c.upi}</div>}
           </div>
         )}
       </div>
@@ -719,13 +724,13 @@ function CompanyPicker({ companies, value, onChange }) {
   return (
     <div className="squircle flex flex-col gap-2 rounded-card bg-card px-6 py-4 sm:flex-row sm:items-center sm:gap-5">
       <div className="sm:w-[170px] sm:flex-none">
-        <div className="text-[13.5px] font-medium text-foreground">Company</div>
+        <div className="text-[14px] font-medium text-foreground">Company</div>
         <div className="mt-0.5 text-xs text-subtle-foreground">Whose details you are editing</div>
       </div>
       <Select value={value} onChange={(e) => onChange(e.target.value)} className="sm:max-w-[320px]">
         {companies.map((c) => (
           <option key={c.id} value={c.id}>
-            {c.active === false ? `${c.name} (switched off)` : c.name}
+            {c.active === false ? `${displayNameOf(c)} (switched off)` : displayNameOf(c)}
           </option>
         ))}
       </Select>
@@ -847,11 +852,11 @@ function CompaniesSection({ companies, onEdit }) {
               <CompanyMark companyId={row.id} company={{ ...row.doc?.company, name: row.name }} className="h-11 w-auto max-w-[120px] flex-none object-contain" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="truncate text-[14px] font-semibold text-foreground">{row.name}</span>
+                  <span className="truncate text-[14px] font-semibold text-foreground">{displayNameOf(row)}</span>
                   {row.active === false && <Pill>Off</Pill>}
                 </div>
                 <div className="text-xs text-subtle-foreground">
-                  {row.id} · {logo ? "Own logo" : row.id === "ortex" ? "Ortex logo" : isMedinetix(row.id, row.name) ? "Medinetix logo" : isAman(row.id, row.name) ? "Aman logo" : "Initials until a logo is added"}
+                  {displayNameOf(row) !== row.name ? `${row.name} · ` : ""}{row.id} · {logo ? "Own logo" : row.id === "ortex" ? "Ortex logo" : isMedinetix(row.id, row.name) ? "Medinetix logo" : isAman(row.id, row.name) ? "Aman logo" : "Initials until a logo is added"}
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -929,7 +934,7 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
           <Row key={key} label={`${label} prefix`}>
             <div className="flex items-center gap-3">
               <Input value={n[key]} onChange={(e) => set("numbering", key, e.target.value.toUpperCase())} className="max-w-[160px]" />
-              <span className="text-[13px] text-subtle-foreground">
+              <span className="text-[14px] text-subtle-foreground">
                 Next looks like <span className="font-medium text-foreground tabular">{(n[key] || "?") + `-${fy}-0001`}</span>
               </span>
             </div>
@@ -1039,16 +1044,16 @@ function IntegrationCard({ icon: Icon, tone, title, description, status, facts, 
         <span className={cn("squircle grid h-10 w-10 flex-none place-items-center rounded-xl", well)}>
           <Icon className="h-5 w-5" />
         </span>
-        <span className="flex-1 text-[15px] font-semibold text-foreground">{title}</span>
+        <span className="flex-1 text-[16px] font-semibold text-foreground">{title}</span>
         <Pill tone={status[1]}>{status[0]}</Pill>
       </div>
-      <p className="text-[13px] text-muted-foreground">{description}</p>
+      <p className="text-[14px] text-muted-foreground">{description}</p>
       {facts && (
         <div className="grid grid-cols-2 gap-2">
           {facts.map(([k, v]) => (
             <div key={k} className="squircle rounded-xl bg-subtle px-3 py-2.5">
-              <div className="text-[11.5px] font-medium text-subtle-foreground">{k}</div>
-              <div className="mt-1 truncate text-[13px] font-semibold text-foreground" title={String(v)}>
+              <div className="text-[12px] font-medium text-subtle-foreground">{k}</div>
+              <div className="mt-1 truncate text-[14px] font-semibold text-foreground" title={String(v)}>
                 {v}
               </div>
             </div>
@@ -1097,7 +1102,7 @@ function IntegrationsSection({ settings }) {
             ["Tokens, all time", nf(ai.tokens)],
           ]}
         >
-          <a href="https://aistudio.google.com/usage" target="_blank" rel="noreferrer" className="text-[13px] font-semibold text-primary hover:underline">
+          <a href="https://aistudio.google.com/usage" target="_blank" rel="noreferrer" className="text-[14px] font-semibold text-primary hover:underline">
             Usage in Google AI Studio →
           </a>
         </IntegrationCard>
@@ -1113,7 +1118,7 @@ function IntegrationsSection({ settings }) {
             ["Daily cap", `${settings.telecaller?.dailyCap ?? 40} calls`],
           ]}
         >
-          <Link to="/telecaller?tab=agent" className="text-[13px] font-semibold text-primary hover:underline">
+          <Link to="/telecaller?tab=agent" className="text-[14px] font-semibold text-primary hover:underline">
             Open the agent's settings →
           </Link>
         </IntegrationCard>
@@ -1187,8 +1192,8 @@ function DataSection() {
           table. apiStore.clearAll() refuses as well. */}
       {!hasSupabase && (
         <div className="squircle rounded-card border border-destructive/30 bg-card p-5">
-          <h3 className="text-[15px] font-semibold text-destructive-text">Delete everything in this browser</h3>
-          <p className="mt-1 text-[13px] text-muted-foreground">Products, enquiries, quotations, invoices, payments and settings. Local demo only.</p>
+          <h3 className="text-[16px] font-semibold text-destructive-text">Delete everything in this browser</h3>
+          <p className="mt-1 text-[14px] text-muted-foreground">Products, enquiries, quotations, invoices, payments and settings. Local demo only.</p>
           <Button
             variant="danger"
             size="sm"

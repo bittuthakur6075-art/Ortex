@@ -1,6 +1,7 @@
 import { Children, Fragment, cloneElement, isValidElement, useCallback, useId, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { X, ArrowUpDown, ArrowDownLeft, CheckCircle2, Loader2, Search, Download, Pencil } from "./Icons"
+import { X, Cross, ArrowUpDown, ArrowDownLeft, Tick, Loader2, Search, Download, Pencil, BackArrow } from "./Icons"
+import { Link } from "react-router-dom"
 import { cn } from "../../lib/cn"
 import { statusMeta } from "../../data/domain/schema"
 import { initials, formatCurrency } from "../../lib/format"
@@ -19,6 +20,7 @@ const BTN_VARIANTS = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
   accent: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
   secondary: "bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20",
+  primaryTonal: "bg-primary/15 text-primary hover:bg-primary/20 active:bg-primary/25",
   outline: "border border-input bg-card text-foreground shadow-sm hover:bg-accent",
   ghost: "text-foreground hover:bg-accent",
   subtle: "bg-accent text-foreground hover:bg-border-strong/60",
@@ -119,7 +121,7 @@ export function CardHeader({ title, description, action, className }) {
     <div className={cn("flex flex-wrap items-center justify-between gap-2.5 border-b border-border p-5", className)}>
       <div className="min-w-0">
         <h3 className="text-lg font-semibold leading-none tracking-tight text-foreground">{title}</h3>
-        {description && <p className="mt-1.5 text-[13px] leading-4 text-muted-foreground">{description}</p>}
+        {description && <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="flex flex-none items-center gap-2.5">{action}</div>}
     </div>
@@ -150,7 +152,7 @@ export function Badge({ tone = "slate", className, children }) {
   return (
     <span
       className={cn(
-        "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[11px] font-medium leading-3",
+        "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[12px] font-medium leading-3",
         TONE[tone] || TONE.slate,
         className,
       )}
@@ -178,18 +180,20 @@ export function StatusBadge({ list, status, className }) {
 // `hint` is an optional line under the value ("3 payments").
 export function StatCard({ icon: Icon, label, value, hint, accent = "bg-primary/10 text-primary", className }) {
   return (
-    <Card className={cn("flex-row items-center gap-2.5 rounded-[24px]! squircle p-5", className)}>
+    <div className={cn("squircle flex items-center gap-3.5 rounded-card border border-line bg-card px-5 py-3.5", className)}>
       {Icon && (
-        <span className={cn("inline-grid h-[46px] w-[46px] flex-none place-items-center rounded-full", accent)}>
-          <Icon className="h-6 w-6" />
+        <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", accent)}>
+          <Icon className="h-5 w-5" />
         </span>
       )}
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="text-xs font-medium uppercase leading-none tracking-wide text-muted-foreground">{label}</span>
-        <span className="text-base font-semibold leading-none tracking-tight text-foreground tabular">{value}</span>
-        {hint && <span className="text-xs leading-none text-muted-foreground">{hint}</span>}
+      <div className="min-w-0">
+        <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
+        <div className="mt-0.5 flex items-baseline gap-1.5">
+          <span className="truncate text-[24px] font-semibold leading-8 tabular text-foreground">{value}</span>
+          {hint && <span className="truncate text-[12px] text-muted-foreground">{hint}</span>}
+        </div>
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -201,7 +205,7 @@ export function Delta({ value, suffix = "%", className }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded px-1.5 py-0.5 text-[11px] font-medium tabular",
+        "inline-flex items-center rounded px-1.5 py-0.5 text-[12px] font-medium tabular",
         flat ? "bg-secondary text-secondary-foreground" : up ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text",
         className,
       )}
@@ -252,7 +256,7 @@ export function Money({ value, className, compact = false }) {
 // ring-2 in the muted ring colour.
 // 45px tall, 16px squircle corners, the same shape language as the cards.
 const CONTROL =
-  "w-full h-[45px] rounded-[16px] squircle border border-input bg-field px-3.5 text-[13px] leading-normal text-foreground shadow-sm transition-[border-color,box-shadow] duration-[120ms] placeholder:text-subtle-foreground hover:not-focus:not-disabled:border-border-strong focus:border-ring focus:ring-2 focus:ring-ring/30 focus:outline-none read-only:bg-subtle read-only:text-muted-foreground read-only:shadow-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-subtle-foreground disabled:shadow-none aria-invalid:border-destructive aria-invalid:ring-destructive/20"
+  "w-full h-[45px] rounded-[16px] squircle border border-input bg-field px-3.5 text-[14px] leading-normal text-foreground shadow-sm transition-[border-color,box-shadow] duration-[120ms] placeholder:text-subtle-foreground hover:not-focus:not-disabled:border-border-strong focus:border-ring focus:ring-2 focus:ring-ring/30 focus:outline-none read-only:bg-subtle read-only:text-muted-foreground read-only:shadow-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-subtle-foreground disabled:shadow-none aria-invalid:border-destructive aria-invalid:ring-destructive/20"
 
 export function Input({ className, ...props }) {
   return <input className={cn(CONTROL, className)} {...props} />
@@ -444,10 +448,10 @@ export function Select({ className, children, value, onChange, disabled, placeho
             width: rect.width,
             ...(rect.flip ? { bottom: rect.bottom } : { top: rect.top }),
           }}
-          className={cn("squircle z-[60] overflow-y-auto rounded-[16px] border border-border bg-card p-1.5 shadow-overlay-lg scroll-thin animate-pop-in", searchable ? "max-h-80" : "max-h-64")}
+          className={cn("squircle z-[60] overflow-y-auto rounded-2xl bg-card py-2 shadow-menu scroll-thin animate-pop-in", searchable ? "max-h-80" : "max-h-64")}
         >
           {searchable && (
-            <div className="sticky -top-1.5 z-10 -mx-1.5 -mt-1.5 mb-1 border-b border-border bg-card p-1.5">
+            <div className="sticky top-0 z-10 -mt-2 mb-1 border-b border-border bg-card px-3 py-2">
               <label className="flex h-9 items-center gap-2 rounded-[10px] bg-muted px-2.5">
                 <Search variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground" />
                 <input
@@ -467,9 +471,9 @@ export function Select({ className, children, value, onChange, disabled, placeho
                   onKeyDown={onKeyDown}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
-                  className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-subtle-foreground"
+                  className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-subtle-foreground"
                 />
-                {query && <span className="flex-none text-[11px] text-muted-foreground tabular">{options.length}</span>}
+                {query && <span className="flex-none text-[12px] text-muted-foreground tabular">{options.length}</span>}
               </label>
             </div>
           )}
@@ -477,13 +481,13 @@ export function Select({ className, children, value, onChange, disabled, placeho
             <button
               type="button"
               onClick={create}
-              className="squircle mb-1 flex w-full items-center gap-2 rounded-[12px] px-3 py-2 text-left text-[13px] font-medium text-primary transition-colors hover:bg-primary/5"
+              className="mb-1 flex w-full items-center gap-2 rounded-none px-5 py-2.5 text-left text-[14px] font-medium text-primary transition-colors hover:bg-primary/5"
             >
               <Pencil variant="Linear" className="h-4 w-4 flex-none" />
               <span className="truncate">{createLabel ? createLabel(typed) : `Use "${typed}"`}</span>
             </button>
           )}
-          {options.length === 0 && !canCreate && <p className="px-3 py-2 text-[13px] text-muted-foreground">{q ? `Nothing matches "${query.trim()}"` : "No options"}</p>}
+          {options.length === 0 && !canCreate && <p className="px-5 py-2 text-[14px] text-muted-foreground">{q ? `Nothing matches "${query.trim()}"` : "No options"}</p>}
           {options.map((o, i) => {
             const isSelected = String(o.value) === String(value ?? "")
             return (
@@ -496,13 +500,13 @@ export function Select({ className, children, value, onChange, disabled, placeho
                 onMouseEnter={() => setHighlight(i)}
                 onClick={() => commit(o)}
                 className={cn(
-                  "squircle flex w-full items-center justify-between gap-2 rounded-[12px] px-3 py-2 text-left text-[13px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                  "flex min-h-11 w-full items-center justify-between gap-2 rounded-none px-5 py-2.5 text-left text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
                   isSelected ? "bg-primary/10 font-medium text-primary" : "text-foreground",
-                  highlight === i && !o.disabled && !isSelected && "bg-accent",
+                  highlight === i && !o.disabled && !isSelected && "bg-border",
                 )}
               >
                 <span className="truncate">{o.label}</span>
-                {isSelected && <CheckCircle2 className="h-4 w-4 flex-none" />}
+                {isSelected && <Tick variant="Bold" className="h-5 w-5 flex-none" />}
               </button>
             )
           })}
@@ -658,8 +662,8 @@ export function EmptyState({ icon: Icon, title, description, action, className }
           <Icon className="h-5 w-5" />
         </span>
       )}
-      <h3 className="text-[15px] font-semibold leading-5 text-foreground">{title}</h3>
-      {description && <p className="mt-1.5 max-w-sm text-[13px] text-muted-foreground">{description}</p>}
+      <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+      {description && <p className="mt-1.5 max-w-sm text-[14px] text-muted-foreground">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   )
@@ -683,16 +687,27 @@ export function TableSkeleton({ rows = 6, className }) {
   return (
     <div role="status" aria-busy="true" aria-live="polite" className={cn("w-full animate-fade-in", className)} style={{ animationDelay: "150ms" }}>
       <span className="sr-only">Loading</span>
+      <div className="flex h-10 items-center gap-6 bg-list-head px-4">
+        {[96, 128, 80, 72, 88].map((w, i) => <Skeleton key={i} className={cn("h-2.5 !bg-foreground/[0.05]", i > 1 && "hidden md:block")} style={{ width: w }} />)}
+      </div>
       {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="flex h-14 items-center gap-3 border-b border-border px-4 last:border-b-0">
-          <Skeleton className="h-8 w-8 flex-none rounded-full" />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <Skeleton className="h-3" style={{ width: `${widths[i % widths.length]}%` }} />
-            <Skeleton className="h-2.5 !bg-foreground/[0.045]" style={{ width: `${Math.max(24, widths[(i + 3) % widths.length] - 20)}%` }} />
+        <div key={i} className="flex h-[68px] items-center gap-4 border-t border-list-line px-4">
+          <div className="w-40 flex-none space-y-2">
+            <Skeleton className="h-3.5" style={{ width: `${widths[i % widths.length] + 20}%` }} />
+            <Skeleton className="h-3 w-20 !bg-foreground/[0.045]" />
           </div>
-          <Skeleton className="hidden h-3 w-20 flex-none sm:block" />
-          <Skeleton className="hidden h-3 w-16 flex-none md:block" />
-          <Skeleton className="h-6 w-16 flex-none rounded-full" />
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <Skeleton className="h-9 w-9 flex-none !rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton className="h-3.5" style={{ width: `${widths[(i + 2) % widths.length]}%` }} />
+              <Skeleton className="h-3 !bg-foreground/[0.045]" style={{ width: `${Math.max(24, widths[(i + 3) % widths.length] - 20)}%` }} />
+            </div>
+          </div>
+          <Skeleton className="hidden h-3.5 w-24 flex-none md:block" />
+          <Skeleton className="hidden h-6 w-24 flex-none !rounded-full md:block" />
+          <div className="hidden flex-none gap-2 sm:flex">
+            <Skeleton className="h-9 w-9 !rounded-full" /><Skeleton className="h-9 w-9 !rounded-full" />
+          </div>
         </div>
       ))}
     </div>
@@ -731,7 +746,7 @@ export function SortTh({ children, sortKey, sort, onSort, className, align = "le
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className={cn("inline-flex items-center gap-1.5 transition-colors hover:text-foreground", active ? "text-foreground" : "text-secondary-foreground")}
+        className={cn("inline-flex items-center gap-1.5 transition-colors hover:text-foreground", active ? "text-foreground" : "text-muted-foreground")}
       >
         {children}
         <ArrowUpDown variant="Linear" className={cn("h-3.5 w-3.5", active ? "opacity-100" : "opacity-50")} />
@@ -748,7 +763,7 @@ export function TableFooter({ page = 1, pageCount = 1, total = 0, pageSize = 10,
   const to = Math.min(page * pageSize, total)
   const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter((p) => Math.abs(p - page) <= 1 || p === 1 || p === pageCount)
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[13px] text-muted-foreground", className)}>
+    <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[14px] text-muted-foreground", className)}>
       {onPageSize ? (
         <span className="flex items-center gap-2">
           Rows per page
@@ -865,11 +880,11 @@ export function CloseButton({ onClick, className, label = "Close" }) {
       onClick={onClick}
       aria-label={label}
       className={cn(
-        "squircle grid h-[30px] w-[30px] flex-none place-items-center rounded-btn-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground",
+        "grid h-8 w-8 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
         className,
       )}
     >
-      <X variant="Linear" className="h-[18px] w-[18px]" />
+      <Cross className="h-[18px] w-[18px]" />
     </button>
   )
 }
@@ -921,7 +936,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
         <div className="flex min-h-14 items-start justify-between gap-3 border-b border-border px-5 py-3.5">
           <div className="min-w-0">
             {typeof title === "string" ? <h2 id={titleId} className="truncate text-base font-semibold tracking-tight text-foreground">{title}</h2> : <div id={titleId}>{title}</div>}
-            {subtitle && <p className="mt-0.5 text-[13px] text-muted-foreground">{subtitle}</p>}
+            {subtitle && <p className="mt-0.5 text-[14px] text-muted-foreground">{subtitle}</p>}
           </div>
           <CloseButton onClick={ask} />
         </div>
@@ -1008,14 +1023,14 @@ export function Segmented({ items, value, onChange, size = "sm", className }) {
             onClick={() => onChange(it.value)}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] font-medium transition-colors",
-              size === "sm" ? "h-7 px-2.5 text-[12.5px]" : "h-[30px] px-3 text-[13px]",
+              size === "sm" ? "h-7 px-2.5 text-[12px]" : "h-[30px] px-3 text-[14px]",
               active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
             )}
           >
             {it.icon && <it.icon className="h-3.5 w-3.5" />}
             {it.label}
             {it.count != null && (
-              <span className={cn("rounded px-1 text-[10.5px] font-semibold tabular", active ? "bg-card text-foreground" : "bg-accent text-muted-foreground")}>{it.count}</span>
+              <span className={cn("rounded px-1 text-[12px] font-semibold tabular", active ? "bg-card text-foreground" : "bg-accent text-muted-foreground")}>{it.count}</span>
             )}
           </button>
         )
@@ -1047,7 +1062,7 @@ export function Tabs({ items, value, onChange, className }) {
             {it.icon && <it.icon className={cn("h-4 w-4 flex-none", active ? "text-primary" : "text-muted-foreground")} />}
             {it.label}
             {it.count != null && (
-              <span className={cn("rounded-full px-1.5 py-px text-[11px] font-medium tabular", active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>{it.count}</span>
+              <span className={cn("rounded-full px-1.5 py-px text-[12px] font-medium tabular", active ? "bg-primary text-primary-foreground" : "bg-secondary text-muted-foreground")}>{it.count}</span>
             )}
           </button>
         )
@@ -1109,7 +1124,7 @@ const BANNER = {
 
 export function Banner({ tone = "info", className, children }) {
   return (
-    <div className={cn("flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[13px] font-medium", BANNER[tone] || BANNER.info, className)}>
+    <div className={cn("flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[14px] font-medium", BANNER[tone] || BANNER.info, className)}>
       {children}
     </div>
   )
@@ -1128,5 +1143,40 @@ export function PropertyRow({ label, children, className }) {
       <span className="w-40 flex-none text-secondary-foreground">{label}</span>
       <span className="min-w-0 flex-1 text-foreground">{children ?? <span className="text-subtle-foreground">-</span>}</span>
     </div>
+  )
+}
+
+/** The round back button every detail page opens with (the lead page's). One shape:
+ *  32px grey disc, a linear arrow, primary tint on hover. `to` renders a link. */
+export function BackButton({ label = "Back", onClick, to, className }) {
+  const cls = cn("grid h-8 w-8 flex-none place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary", className)
+  const icon = <BackArrow variant="Linear" className="h-4 w-4" />
+  return to ? (
+    <Link to={to} aria-label={label} title={label} className={cls}>{icon}</Link>
+  ) : (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className={cls}>{icon}</button>
+  )
+}
+
+export const ROUND_TONE = {
+  primary: "bg-primary/10 text-primary hover:bg-primary/20",
+  whatsapp: "bg-whatsapp/10 text-whatsapp hover:bg-whatsapp/20",
+  info: "bg-info/10 text-info-text hover:bg-info/20",
+  success: "bg-success/12 text-success-text hover:bg-success/20",
+  destructive: "bg-destructive/10 text-destructive-text hover:bg-destructive/20",
+  neutral: "bg-border text-foreground hover:bg-primary/10 hover:text-primary",
+}
+
+/** The round icon action every list row and card uses (call, WhatsApp, preview, edit, delete...).
+ *  `tone` picks the tint; the icon goes in as children (Bold, 18px). Its `aria-label` doubles as the tooltip. */
+export function RoundButton({ tone = "primary", size = "md", className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn("grid flex-none place-items-center rounded-full disabled:opacity-40", size === "sm" ? "h-8 w-8" : "h-9 w-9", ROUND_TONE[tone] || ROUND_TONE.primary, className)}
+    >
+      {children}
+    </button>
   )
 }

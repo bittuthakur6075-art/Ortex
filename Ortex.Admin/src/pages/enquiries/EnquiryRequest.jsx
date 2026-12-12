@@ -35,7 +35,7 @@ export default function EnquiryRequest({ items = [], artwork, message }) {
         ))}
       </ul>
       {artwork && <ArtworkNote artwork={artwork} />}
-      <p className="text-[11px] text-muted-foreground">
+      <p className="text-[12px] text-muted-foreground">
         Rates come from your catalogue when the quotation is made. The website never sends prices.
       </p>
     </div>
@@ -46,7 +46,7 @@ function ArtworkNote({ artwork }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-[13px] font-medium",
+        "flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-[14px] font-medium",
         artwork.failed ? "border-destructive/30 bg-destructive/8 text-destructive-text" : "border-success/30 bg-success/8 text-success-text",
       )}
     >

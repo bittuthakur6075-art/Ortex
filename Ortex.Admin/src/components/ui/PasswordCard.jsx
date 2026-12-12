@@ -38,8 +38,8 @@ export default function PasswordCard({ title = "Change password", description = 
           <KeyRound className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-5 text-foreground">{title}</h3>
-          {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
+          <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+          {description && <p className="mt-0.5 text-[14px] text-muted-foreground">{description}</p>}
         </div>
       </div>
       <form onSubmit={submit} className="grid max-w-md gap-3 px-5 py-5">

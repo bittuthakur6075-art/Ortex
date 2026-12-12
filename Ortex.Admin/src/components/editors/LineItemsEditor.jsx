@@ -90,7 +90,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
 
   // Visible, clean input styling for table cells so users immediately see editable fields
   const cellInput =
-    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-[13px] text-foreground shadow-2xs hover:border-border-strong focus:border-ring focus:bg-card focus:ring-1 focus:ring-ring/20 transition-all placeholder:text-muted-foreground/50"
+    "h-9 w-full rounded-lg border border-border bg-card px-2.5 text-[14px] text-foreground shadow-2xs hover:border-border-strong focus:border-ring focus:bg-card focus:ring-1 focus:ring-ring/20 transition-all placeholder:text-muted-foreground/50"
   const numInput = cn(
     cellInput,
     "text-right tabular [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
@@ -106,7 +106,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
             <Package className="h-7 w-7" />
           </div>
           <div className="mt-4">
-            <h4 className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h4 className="text-[16px] font-semibold tracking-tight text-foreground">
               No items added yet
             </h4>
             <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
@@ -129,7 +129,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                     onCreate={addCustom}
                     createLabel={(text) => `Custom item "${text}"`}
                     aria-label="Add item"
-                    className="h-9 w-full rounded-lg border-0 bg-transparent px-2 text-[13px] text-foreground focus:ring-0"
+                    className="h-9 w-full rounded-lg border-0 bg-transparent px-2 text-[14px] text-foreground focus:ring-0"
                   >
                     {live.map((p) => (
                       <option key={p.id} value={p.id} data-search={[p.sku, p.category, p.hsn].filter(Boolean).join(" ")}>
@@ -138,7 +138,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                     ))}
                   </Select>
                 </div>
-                <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-subtle-foreground shadow-2xs">
+                <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] font-medium text-subtle-foreground shadow-2xs">
                   /
                 </kbd>
               </div>
@@ -157,7 +157,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
       ) : (
         <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
           <table className="w-full min-w-[720px] table-fixed text-left text-sm">
-            <thead className="mt-head border-b border-border bg-subtle/50 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <thead className="mt-head border-b border-border bg-subtle/50 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-10 text-center py-2.5">#</th>
                 <th className="py-2.5 pl-2">Item & Description</th>
@@ -222,7 +222,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                         <div className="mt-1.5 flex flex-wrap items-center gap-2">
                           {custom && <Badge tone="blue">Custom item</Badge>}
                           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="text-[11px] font-medium text-subtle-foreground">HSN:</span>
+                            <span className="text-[12px] font-medium text-subtle-foreground">HSN:</span>
                             <Input
                               {...v("hsn")}
                               value={line.hsn}
@@ -237,7 +237,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                               type="button"
                               onClick={() => saveToCatalogue(i)}
                               disabled={savingAt === i}
-                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
                             >
                               <Save className="h-3.5 w-3.5" /> {savingAt === i ? "Saving..." : "Save to catalogue"}
                             </button>
@@ -278,7 +278,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           placeholder="0.00"
                         />
                         {noPrice && (
-                          <span className="block mt-1 text-[10px] text-warning-text text-right truncate">
+                          <span className="block mt-1 text-[12px] text-warning-text text-right truncate">
                             No base rate
                           </span>
                         )}
@@ -313,7 +313,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                       </td>
                       <td className="px-2.5 py-3.5 text-right">
                         <span className="block text-[14px] font-semibold text-foreground tabular">{formatCurrency(computed.total)}</span>
-                        <span className="block text-[11px] text-muted-foreground">incl. GST</span>
+                        <span className="block text-[12px] text-muted-foreground">incl. GST</span>
                       </td>
                       <td className="px-1 py-3 text-center">
                         <Button
@@ -366,7 +366,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                 onCreate={addCustom}
                 createLabel={(text) => `Custom item "${text}"`}
                 aria-label="Add item"
-                className="h-9 w-full rounded-lg border border-border bg-card px-3 text-[13px] text-foreground shadow-2xs hover:border-border-strong focus:border-ring focus:ring-1 focus:ring-ring/20"
+                className="h-9 w-full rounded-lg border border-border bg-card px-3 text-[14px] text-foreground shadow-2xs hover:border-border-strong focus:border-ring focus:ring-1 focus:ring-ring/20"
               >
                 {live.map((p) => (
                   <option key={p.id} value={p.id} data-search={[p.sku, p.category, p.hsn].filter(Boolean).join(" ")}>
@@ -375,7 +375,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                 ))}
               </Select>
             </div>
-            <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/70 px-2 py-1 font-mono text-[10px] text-muted-foreground shadow-2xs">
+            <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/70 px-2 py-1 font-mono text-[12px] text-muted-foreground shadow-2xs">
               /
             </kbd>
             <Button
@@ -404,7 +404,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
       {/* Totals - right half, hairline rows (Keystone document style) */}
       {showTotals && (
       <div className="flex flex-col items-end">
-        <div className="w-full max-w-sm text-[13px]">
+        <div className="w-full max-w-sm text-[14px]">
           <Row label="Subtotal">{formatCurrency(totals.subTotal)}</Row>
           {totals.totalDiscount > 0 && <Row label="Line discounts" tone="success">−{formatCurrency(totals.totalDiscount)}</Row>}
           <div className="flex items-center justify-between gap-3 border-t border-border py-1.5">
@@ -439,7 +439,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
             <span className="text-[14px] font-semibold text-foreground">Grand total</span>
             <span className="text-[18px] font-semibold tracking-[-0.02em] text-foreground tabular">{formatCurrency(totals.grandTotal)}</span>
           </div>
-          <p className="text-right text-[11px] text-subtle-foreground">{totals.interState ? "Inter-state supply · IGST" : "Intra-state supply · CGST + SGST"}</p>
+          <p className="text-right text-[12px] text-subtle-foreground">{totals.interState ? "Inter-state supply · IGST" : "Intra-state supply · CGST + SGST"}</p>
         </div>
       </div>
       )}

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
 import { formatReceived } from "../../lib/format"
-import { ArrowLeft, Download, Pencil, MessageCircle, Mail, Copy, CheckCircle2, AlertTriangle, Printer, Plus, Minus } from "../../components/ui/Icons"
+import { Download, Pencil, MessageCircle, Mail, Copy, CheckCircle2, AlertTriangle, Printer, Plus, Minus } from "../../components/ui/Icons"
 import DocumentSheet from "../../components/documents/DocumentSheet"
 import AiWriter from "../../components/ui/AiWriter"
 import { cn } from "../../lib/cn"
@@ -10,7 +10,7 @@ import { hasPhone, quotationFileName, quotationShareMessage } from "../../lib/qu
 import { quoteChecks, rupees } from "../../lib/salesWork"
 import { prettyPhone } from "../voice-leads/helpers"
 import { Initials } from "../../components/sales/ListParts"
-import { Button } from "../../components/ui/Ui"
+import { BackButton, Button } from "../../components/ui/Ui"
 import { downloadPdf, sendQuotation, startWhatsAppShare } from "./actions"
 import { useProfile } from "../../hooks/useProfile"
 
@@ -101,11 +101,9 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
       {/* Document */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="no-print flex h-14 flex-none items-center gap-3 border-b border-border bg-card px-4">
-          <button type="button" onClick={onClose} aria-label="Back" className="grid h-9 w-9 place-items-center rounded-full border border-line hover:bg-muted">
-            <ArrowLeft className="h-4 w-4" />
-          </button>
+          <BackButton label="Back" onClick={onClose} />
           <div className="min-w-0">
-            <div className="truncate text-[15px] font-semibold text-foreground">
+            <div className="truncate text-[16px] font-semibold text-foreground">
               {q.number || "Draft"} · {c.company || c.name || "No customer"}
             </div>
             <div className="truncate text-xs text-muted-foreground">A4 · what the customer will see</div>
@@ -125,7 +123,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
             {onEdit && <ToolbarBtn icon={Pencil} onClick={onEdit}>Edit</ToolbarBtn>}
           </div>
         </div>
-        <div className="doc-scroll flex-1 overflow-auto bg-[hsl(var(--table-head))] py-8">
+        <div className="doc-scroll flex-1 overflow-auto bg-table-head py-8">
           <div data-zoom className="mx-auto w-fit" style={{ zoom: zoom / 100 }}>
             <DocumentSheet doc={q} settings={settings} type="quotation" />
           </div>
@@ -152,7 +150,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
                 key={t.key}
                 type="button"
                 onClick={() => setChannel(t.key)}
-                className={cn("flex h-9 items-center justify-center gap-1.5 rounded-lg text-[13px]", channel === t.key ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground")}
+                className={cn("flex h-9 items-center justify-center gap-1.5 rounded-lg text-[14px]", channel === t.key ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground")}
               >
                 <t.icon className={cn("h-4 w-4", t.key === "whatsapp" && "text-success-text")} /> {t.label}
               </button>
@@ -160,9 +158,9 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
           </div>
 
           <div>
-            <p className="mb-1.5 text-[13px] font-medium text-foreground">To</p>
+            <p className="mb-1.5 text-[14px] font-medium text-foreground">To</p>
             <div className="squircle flex min-h-11 items-center gap-2 rounded-xl border border-line px-2.5">
-              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-muted py-1 pl-1 pr-2.5 text-[13px] font-medium text-foreground">
+              <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-muted py-1 pl-1 pr-2.5 text-[14px] font-medium text-foreground">
                 <Initials name={c.name || c.company} size={20} />
                 <span className="truncate">
                   {firstName(c.name) || c.company || "Customer"} · {channel === "email" ? c.email || "no email" : c.phone ? prettyPhone(c.phone) : "no phone"}
@@ -176,7 +174,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
           {channel !== "email" ? (
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <p className="text-[13px] font-medium text-foreground">Message</p>
+                <p className="text-[14px] font-medium text-foreground">Message</p>
                 <label className="relative text-xs text-muted-foreground">
                   Template: <span className="font-semibold text-primary">{TEMPLATES.find((t) => t.value === kind).label} ▾</span>
                   <select value={kind} onChange={(e) => setKind(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Template">
@@ -187,7 +185,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
                 </label>
               </div>
               <div className="squircle rounded-xl border border-line focus-within:border-primary">
-                <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} className="block w-full resize-none bg-transparent px-3.5 pt-3 text-[13.5px] leading-[21px] text-foreground outline-none" />
+                <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} className="block w-full resize-none bg-transparent px-3.5 pt-3 text-[14px] leading-[21px] text-foreground outline-none" />
                 <div className="flex justify-end px-2.5 pb-2.5">
                   <AiWriter
                     value={message}
@@ -206,18 +204,18 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
           )}
 
           <div>
-            <p className="mb-1.5 text-[13px] font-medium text-foreground">Attached</p>
+            <p className="mb-1.5 text-[14px] font-medium text-foreground">Attached</p>
             <div className="squircle flex items-center gap-3 rounded-xl bg-muted px-3 py-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg bg-destructive/10 text-[10px] font-bold text-destructive-text">PDF</span>
+              <span className="grid h-9 w-9 place-items-center rounded-lg bg-destructive/10 text-[12px] font-bold text-destructive-text">PDF</span>
               <div className="min-w-0">
-                <div className="truncate text-[13px] font-semibold text-foreground">{quotationFileName(q)}</div>
-                <div className="text-[11px] text-muted-foreground">A4 · {rupees(q.totals?.grandTotal)} incl. GST</div>
+                <div className="truncate text-[14px] font-semibold text-foreground">{quotationFileName(q)}</div>
+                <div className="text-[12px] text-muted-foreground">A4 · {rupees(q.totals?.grandTotal)} incl. GST</div>
               </div>
             </div>
           </div>
 
           <div>
-            <p className="mb-1.5 flex items-center justify-between text-[13px] font-medium text-foreground">
+            <p className="mb-1.5 flex items-center justify-between text-[14px] font-medium text-foreground">
               Before you send
               <span className="text-xs font-normal text-muted-foreground">
                 {checks.length - bad.length} of {checks.length} ready
@@ -235,7 +233,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
 
           {log.length > 0 && (
             <div>
-              <p className="mb-1.5 text-[13px] font-medium text-foreground">History</p>
+              <p className="mb-1.5 text-[14px] font-medium text-foreground">History</p>
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 {log.map((l, i) => (
                   <li key={i} className="flex items-center gap-2">

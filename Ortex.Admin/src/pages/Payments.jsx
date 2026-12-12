@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import {
-  MoneyIn, MoneyOut, WalletMoney, Bank, Cash, CreditCard, CardPos, Cheque, Smartphone, Wallet, ReceiptText, Trash2, Search, Pencil,
+  MoneyIn, MoneyOut, WalletMoney, AlertTriangle, Bank, Cash, CreditCard, CardPos, Cheque, Smartphone, Wallet, ReceiptText, Trash2, Search, Pencil,
 } from "../components/ui/Icons"
 import { useCollection, useSettingsFor, useSorting } from "../hooks/useCollection"
 import { CompanyChip } from "../components/ui/CompanyChip"
@@ -14,7 +14,10 @@ import { formatDate, formatCurrency, round2 } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
-import { Button, ExportButton, Card, CardHeader, SearchInput, StatCard, EmptyState, Money, Chip, ChipGroup, PageLoader, SortTh } from "../components/ui/Ui"
+import { Button, ExportButton, Card, CardHeader, SearchInput, EmptyState, PageLoader, SortTh, RoundButton } from "../components/ui/Ui"
+import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
+import { SortMenu } from "../components/sales/ListParts"
+import { cn } from "../lib/cn"
 import { friendlyError } from "../lib/friendlyError"
 
 // How the money moved, as an icon beside the method (PAYMENT_METHODS in schema.js).
@@ -35,11 +38,20 @@ function paymentSortValue(p, key) {
   return p[key]
 }
 
-const FILTERS = [
-  { id: "all", label: "All" },
-  { id: "inflow", label: "Received" },
-  { id: "payout", label: "Paid out" },
+// Money received that no invoice has claimed yet (an advance is deliberate, so it is left out).
+const PAYMENT_SORTS = [
+  { value: "newest", label: "Newest", sort: { key: "date", desc: true } },
+  { value: "oldest", label: "Oldest", sort: { key: "date", desc: false } },
+  { value: "largest", label: "Largest amount", sort: { key: "amount", desc: true } },
+  { value: "party", label: "Party A to Z", sort: { key: "party", desc: false } },
 ]
+
+const unlinked = (p) => p.type === "inflow" && !p.invoiceId && !p.advance
+const inThisMonth = (p) => {
+  const d = new Date(p.date || p.createdAt)
+  const n = new Date()
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth()
+}
 
 export default function Payments() {
   const { items, loading } = useCollection("payments")
@@ -60,7 +72,7 @@ export default function Payments() {
   }, [location.state, navigate, location.pathname, location.search])
   const [receiptFor, setReceiptFor] = useState(null)
   const [editing, setEditing] = useState(null)
-  const [sort, onSort] = useSorting("date", true, "payments")
+  const [sort, onSort, setSort] = useSorting("date", true, "payments")
 
   // Migration 0066 refuses a change to a payment already in Tally for anyone
   // but the Super Admin: say so instead of opening a form that cannot save.
@@ -70,7 +82,9 @@ export default function Payments() {
 
   const filtered = useMemo(() => {
     let rows = items
-    if (typeFilter !== "all") rows = rows.filter((p) => p.type === typeFilter)
+    if (typeFilter === "unlinked") rows = rows.filter(unlinked)
+    else if (typeFilter === "month") rows = rows.filter(inThisMonth)
+    else if (typeFilter !== "all") rows = rows.filter((p) => p.type === typeFilter)
     const s = query.trim().toLowerCase()
     if (s) {
       rows = rows.filter((p) =>
@@ -86,7 +100,10 @@ export default function Payments() {
     const outs = items.filter((p) => p.type === "payout")
     const inflow = round2(ins.reduce((s, p) => s + (Number(p.amount) || 0), 0))
     const payout = round2(outs.reduce((s, p) => s + (Number(p.amount) || 0), 0))
-    return { inflow, payout, net: round2(inflow - payout), count: { all: items.length, inflow: ins.length, payout: outs.length } }
+    const mIn = round2(ins.filter(inThisMonth).reduce((n, p) => n + (Number(p.amount) || 0), 0))
+    const mOut = round2(outs.filter(inThisMonth).reduce((n, p) => n + (Number(p.amount) || 0), 0))
+    const loose = items.filter(unlinked)
+    return { inflow, payout, net: round2(inflow - payout), mIn, mOut, loose: loose.length, looseSum: round2(loose.reduce((n, p) => n + (Number(p.amount) || 0), 0)), count: { all: items.length, inflow: ins.length, payout: outs.length, month: items.filter(inThisMonth).length } }
   }, [items])
 
   const plural = (n, one) => `${n} ${one}${n === 1 ? "" : "s"}`
@@ -131,27 +148,31 @@ export default function Payments() {
 
   return (
     <div>
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard icon={MoneyIn} label="Received" value={<Money value={totals.inflow} />} hint={plural(totals.count.inflow, "payment")} accent="bg-success/10 text-success-text" />
-        <StatCard icon={MoneyOut} label="Paid out" value={<Money value={totals.payout} />} hint={plural(totals.count.payout, "payout")} accent="bg-destructive/10 text-destructive-text" />
-        <StatCard icon={WalletMoney} label="Net" value={<Money value={totals.net} />} hint="Received minus paid out" accent="bg-primary/10 text-primary" />
-      </div>
+      <StatStrip
+        className="mb-4"
+        stats={[
+          { icon: MoneyIn, tone: "success", label: "Received this month", value: formatCurrency(totals.mIn, { compact: true }), sub: plural(items.filter((p) => p.type === "inflow" && inThisMonth(p)).length, "payment") },
+          { icon: MoneyOut, tone: "destructive", label: "Paid out this month", value: formatCurrency(totals.mOut, { compact: true }) },
+          { icon: WalletMoney, tone: "primary", label: "Net this month", value: formatCurrency(totals.mIn - totals.mOut, { compact: true }), sub: "Received minus paid out" },
+          { icon: AlertTriangle, tone: "warning", label: "Not matched to an invoice", value: totals.loose, alert: totals.loose > 0, sub: totals.loose ? formatCurrency(totals.looseSum, { compact: true }) : "All matched" },
+        ]}
+      />
 
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <ChipGroup className="min-w-0">
-          {FILTERS.map((f) => (
-            <Chip key={f.id} active={typeFilter === f.id} onClick={() => setTypeFilter(f.id)}>
-              {f.label} <span className="ml-1 tabular opacity-60">{totals.count[f.id]}</span>
-            </Chip>
-          ))}
-        </ChipGroup>
-        <div className="flex items-center gap-[10px] sm:ml-auto">
-          <SearchInput
-            className="w-full sm:w-[320px]"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search name, reference, invoice"
-          />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Pills
+          value={typeFilter}
+          onChange={setTypeFilter}
+          items={[
+            { key: "all", label: "All", count: totals.count.all },
+            { key: "month", label: "This month", count: totals.count.month },
+            { key: "inflow", label: "Received", count: totals.count.inflow, dot: "bg-success" },
+            { key: "payout", label: "Paid out", count: totals.count.payout, dot: "bg-destructive" },
+            { key: "unlinked", label: "Not matched", count: totals.loose, dot: "bg-warning" },
+          ]}
+        />
+        <div className="flex items-center gap-2.5">
+          <SearchInput className="w-full sm:w-[320px]" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, reference, invoice" />
+          <SortMenu presets={PAYMENT_SORTS} sort={sort} setSort={setSort} />
           <ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />
         </div>
       </div>
@@ -182,96 +203,89 @@ export default function Payments() {
           <EmptyState icon={Search} title="No matches" description="Try another search or filter." />
         ) : (
           <div className="relative overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="mt-head">
+            <table className="w-full min-w-[1000px] table-fixed text-left">
+              <colgroup>
+                <col className="w-[150px]" />
+                <col className="w-[250px]" />
+                <col className="w-[200px]" />
+                <col className="w-[170px]" />
+                <col className="w-[150px]" />
+                <col className="w-[130px]" />
+              </colgroup>
+              <thead className="v2-head">
                 <tr>
-                  <SortTh sortKey="date" sort={sort} onSort={onSort}>Date</SortTh>
+                  <SortTh sortKey="date" sort={sort} onSort={onSort}>Payment</SortTh>
                   <SortTh sortKey="party" sort={sort} onSort={onSort}>Party</SortTh>
                   <SortTh sortKey="method" sort={sort} onSort={onSort}>Method</SortTh>
                   <SortTh sortKey="invoiceNumber" sort={sort} onSort={onSort}>Invoice</SortTh>
                   <SortTh sortKey="amount" sort={sort} onSort={onSort} align="right">Amount</SortTh>
-                  <th className="w-32"><span className="sr-only">Actions</span></th>
+                  <th className="text-right">Quick actions</th>
                 </tr>
               </thead>
-              <tbody className="mt-body">
+              <tbody className="v2-body">
                 {filtered.map((p) => {
                   const inflow = p.type === "inflow"
                   const MethodIcon = METHOD_ICON[p.method] || Wallet
                   return (
-                    <tr
-                      key={p.id}
-                      className="group cursor-pointer transition-colors hover:bg-subtle"
-                      tabIndex={0}
-                      onClick={() => edit(p)}
-                      onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && edit(p)}
-                    >
-                      <td className="whitespace-nowrap px-4 py-3">
-                        <div className="text-foreground">{formatDate(p.date)}</div>
-                        <div className="flex items-center gap-1.5 text-xs tabular text-muted-foreground">
+                    <tr key={p.id} className="v2-row cursor-pointer" tabIndex={0} onClick={() => edit(p)} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && edit(p)}>
+                      <td>
+                        <div className="text-[14px] font-semibold text-foreground">{formatDate(p.date)}</div>
+                        <div className="flex items-center gap-1.5 text-[12px] tabular text-muted-foreground">
                           {p.number} <CompanyChip companyId={p.companyId} />
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <div className="font-medium text-foreground">{p.party || p.customer?.name || "-"}</div>
-                        {p.note && <div className="max-w-xs truncate text-xs text-muted-foreground">{p.note}</div>}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2.5">
-                          <span className="inline-grid h-8 w-8 flex-none place-items-center rounded-lg bg-muted text-muted-foreground">
-                            <MethodIcon className="h-4 w-4" />
+                      <td>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full", inflow ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>
+                            {inflow ? <MoneyIn variant="Bold" className="h-[18px] w-[18px]" /> : <MoneyOut variant="Bold" className="h-[18px] w-[18px]" />}
                           </span>
                           <div className="min-w-0">
-                            <div className="text-foreground">{p.method}</div>
-                            {p.reference && <div className="truncate text-xs tabular text-muted-foreground">{p.reference}</div>}
+                            <div className="truncate text-[14px] font-semibold text-foreground">{p.party || p.customer?.name || "-"}</div>
+                            <div className="truncate text-[12px] text-muted-foreground">{p.note || (inflow ? "Received" : "Paid out")}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td>
+                        <div className="flex items-center gap-2">
+                          <MethodIcon className="h-4 w-4 flex-none text-muted-foreground" />
+                          <div className="min-w-0">
+                            <div className="truncate text-[14px] text-foreground">{p.method}</div>
+                            {p.reference && <div className="truncate text-[12px] tabular text-muted-foreground">{p.reference}</div>}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
                         {p.invoiceId ? (
-                          <button
-                            type="button"
-                            className="font-medium tabular text-primary hover:underline"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              navigate("/billing?tab=invoices", { state: { openId: p.invoiceId } })
-                            }}
-                          >
+                          <button type="button" className="text-[14px] font-semibold tabular text-primary hover:underline" onClick={(e) => { e.stopPropagation(); navigate("/billing?tab=invoices", { state: { openId: p.invoiceId } }) }}>
                             {p.invoiceNumber}
                           </button>
+                        ) : unlinked(p) ? (
+                          <MovePill tone="warning">Not matched</MovePill>
                         ) : (
-                          <span className="text-subtle-foreground">-</span>
+                          <span className="text-[12px] text-muted-foreground">{p.advance ? "Advance" : "-"}</span>
                         )}
+                        {p.tally?.status === "synced" && <div className="text-[12px] text-muted-foreground">In Tally</div>}
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        <span className={`inline-flex items-center gap-1.5 font-semibold tabular ${inflow ? "text-success-text" : "text-destructive-text"}`}>
-                          {inflow ? "+" : "−"}
-                          {formatCurrency(p.amount)}
+                      <td className="text-right">
+                        <span className={cn("text-[14px] font-semibold tabular", inflow ? "text-success-text" : "text-destructive-text")}>
+                          {inflow ? "+" : "−"}{formatCurrency(p.amount)}
                         </span>
                       </td>
-                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-end gap-1 opacity-60 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                      <td onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
                           {inflow && (
-                            <Button onClick={() => setReceiptFor(p)} variant="ghost" size="sm" icon className="text-muted-foreground" title="Receipt" aria-label="Receipt">
-                              <ReceiptText className="h-4 w-4" />
-                            </Button>
+                            <RoundButton tone="info" onClick={() => setReceiptFor(p)} title="Receipt" aria-label={"Receipt " + p.number}>
+                              <ReceiptText variant="Bold" className="h-[18px] w-[18px]" />
+                            </RoundButton>
                           )}
-                          <Button
-                            onClick={() => edit(p)}
-                            disabled={locked(p)}
-                            variant="ghost"
-                            size="sm"
-                            icon
-                            className="text-muted-foreground"
-                            title={locked(p) ? LOCKED : "Edit"}
-                            aria-label={locked(p) ? LOCKED : "Edit"}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
+                          <RoundButton tone="primary" onClick={() => edit(p)} disabled={locked(p)} title={locked(p) ? LOCKED : "Edit"} aria-label={locked(p) ? LOCKED : "Edit " + p.number}>
+                            <Pencil variant="Bold" className="h-[18px] w-[18px]" />
+                          </RoundButton>
                           {/* Migration 0066 refuses it for anyone else: a payment in Tally is changed there. */}
                           {(p.tally?.status !== "synced" || superAdmin) && (
-                            <Button onClick={() => remove(p)} variant="dangerGhost" size="sm" icon className="text-muted-foreground" title="Delete" aria-label="Delete">
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
+                            <RoundButton tone="destructive" onClick={() => remove(p)} title="Delete" aria-label={"Delete " + p.number}>
+                              <Trash2 variant="Bold" className="h-[18px] w-[18px]" />
+                            </RoundButton>
                           )}
                         </div>
                       </td>

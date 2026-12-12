@@ -89,7 +89,7 @@ export default function ApplyLeaveModal({ open, onClose, ctx, balances, onApplie
       title="Apply for leave"
       footer={
         <div className="flex w-full items-center justify-between gap-3">
-          <span className="text-[13px] text-muted-foreground">
+          <span className="text-[14px] text-muted-foreground">
             {days > 0 ? (
               <>
                 <span className="font-semibold text-foreground">{daysWords(days)}</span>

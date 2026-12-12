@@ -1,7 +1,10 @@
 import { useState, useEffect, useMemo } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { ReceiptIndianRupee, Plus, Search } from "../components/ui/Icons"
+import { ReceiptIndianRupee, Plus, Search, Wallet, AlertTriangle, Calendar, CheckCircle2 } from "../components/ui/Icons"
+import { StatStrip } from "../components/sales/CrmParts"
+import { formatCurrency, daysUntil } from "../lib/format"
+import { isSettled } from "../lib/invoiceMoney"
 import { useCollection, useSettingsFor, useSorting } from "../hooks/useCollection"
 import { useCompany } from "../hooks/useCompany"
 import DocumentView from "../components/documents/DocumentView"
@@ -20,6 +23,7 @@ export default function Invoices() {
   const { items: products } = useCollection("products")
   const { items: customers } = useCollection("customers")
   const { items: readPayments } = useCollection("payments")
+  const { items: quotations } = useCollection("quotations")
   const settingsOf = useSettingsFor()
   const { defaultCompany } = useCompany()
   const settings = settingsOf?.(defaultCompany) ?? null
@@ -33,7 +37,7 @@ export default function Invoices() {
   const [statusFilter, setStatusFilter] = useState("all")
   const [editing, setEditing] = useState(null)
   const [preview, setPreview] = useState(null)
-  const [sort, onSort] = useSorting("issueDate", true, "invoices")
+  const [sort, onSort, setSort] = useSorting("issueDate", true, "invoices")
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -56,6 +60,22 @@ export default function Invoices() {
   }, [location.state, loading, items, navigate, location.pathname, location.search])
 
   const { rows, filtered } = useInvoiceList({ items, payments, query, statusFilter, sort })
+  const quoteById = useMemo(() => new Map(quotations.map((q) => [q.id, q])), [quotations])
+  const quoteOf = (i) => (i.quotationId ? quoteById.get(i.quotationId) : null)
+  const counts = useMemo(() => {
+    const by = { all: rows.length, overdue: 0, partial: 0, sent: 0, paid: 0, draft: 0, cancelled: 0 }
+    for (const i of rows) by[i._status] = (by[i._status] || 0) + 1
+    return by
+  }, [rows])
+  const stats = useMemo(() => {
+    const live = rows.filter((i) => !["draft", "cancelled"].includes(i._status) && !isSettled(i._balance) && i._balance > 0)
+    const sum = (l) => l.reduce((n, i) => n + i._balance, 0)
+    const overdue = live.filter((i) => i._status === "overdue")
+    const soon = live.filter((i) => i._status !== "overdue" && i.dueDate && daysUntil(i.dueDate) <= 7)
+    const month = Date.now() - 30 * 86400000
+    const collected = readPayments.filter((p) => p.type === "inflow" && new Date(p.date || p.createdAt).getTime() >= month).reduce((n, p) => n + (Number(p.amount) || 0), 0)
+    return { toCollect: sum(live), nLive: live.length, overdue: sum(overdue), nOverdue: overdue.length, soon: sum(soon), nSoon: soon.length, collected }
+  }, [rows, readPayments])
 
   const handleExport = () => {
     exportInvoicesXlsx(filtered, { filterLine: [statusFilter !== "all" && `Status: ${statusFilter}`, query.trim() && `Search: "${query.trim()}"`].filter(Boolean).join("  ·  ") })
@@ -85,7 +105,20 @@ export default function Invoices() {
 
   return (
     <div>
+      <StatStrip
+        className="mb-4"
+        stats={[
+          { icon: Wallet, tone: "primary", label: "To collect", value: formatCurrency(stats.toCollect, { compact: true }), sub: `${stats.nLive} invoice${stats.nLive === 1 ? "" : "s"}` },
+          { icon: AlertTriangle, tone: "destructive", label: "Overdue", value: formatCurrency(stats.overdue, { compact: true }), alert: stats.nOverdue > 0, sub: stats.nOverdue ? `${stats.nOverdue} invoice${stats.nOverdue === 1 ? "" : "s"}` : "" },
+          { icon: Calendar, tone: "warning", label: "Due this week", value: formatCurrency(stats.soon, { compact: true }), sub: stats.nSoon ? `${stats.nSoon} invoice${stats.nSoon === 1 ? "" : "s"}` : "" },
+          { icon: CheckCircle2, tone: "success", label: "Collected, 30 days", value: formatCurrency(stats.collected, { compact: true }) },
+        ]}
+      />
+
       <InvoiceFilters
+        counts={counts}
+        sort={sort}
+        setSort={setSort}
         query={query}
         setQuery={setQuery}
         statusFilter={statusFilter}
@@ -115,6 +148,7 @@ export default function Invoices() {
           onSort={onSort}
           onEdit={setEditing}
           onPreview={setPreview}
+          quoteOf={quoteOf}
           title="Invoices"
           action={<Button onClick={() => setEditing(blank())}>New invoice</Button>}
         />

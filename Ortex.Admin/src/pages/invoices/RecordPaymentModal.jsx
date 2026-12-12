@@ -307,7 +307,7 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
               {w}
             </Notice>
           ))}
-          <p className="text-[13px] text-muted-foreground">Save anyway, or go back and change it.</p>
+          <p className="text-[14px] text-muted-foreground">Save anyway, or go back and change it.</p>
         </div>
       ) : null}
       <div className={confirming ? "hidden" : "space-y-5"}>
@@ -426,7 +426,7 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
 
         {!isPayout && !linked && (
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[13px] text-foreground">
+            <span className="text-[14px] text-foreground">
               Advance against an order
               <span className="block text-xs text-muted-foreground">Its receipt prints as a Receipt Voucher</span>
             </span>
@@ -448,7 +448,7 @@ function Notice({ tone = "warning", action, children }) {
   return (
     <div
       className={cn(
-        "flex items-start gap-2 rounded-lg px-3 py-2 text-[13px]",
+        "flex items-start gap-2 rounded-lg px-3 py-2 text-[14px]",
         tone === "danger" ? "bg-destructive/8 text-destructive-text" : "bg-warning/10 text-warning-text",
       )}
     >
@@ -465,7 +465,7 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
   return (
     <div className="space-y-2">
       {!warnings.length ? (
-        <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+        <p className="flex items-center gap-2 text-[14px] text-muted-foreground">
           <Sparkles className="h-3.5 w-3.5 text-primary" />
           {filled.length ? "Filled from the screenshot. Check, then save." : "Nothing could be read."}
         </p>
@@ -488,7 +488,7 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
         {text && (
           <details className="text-muted-foreground">
             <summary className="cursor-pointer select-none hover:text-foreground">Show text read</summary>
-            <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-2.5 font-sans text-[11px] leading-relaxed">{text.trim()}</pre>
+            <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-2.5 font-sans text-[12px] leading-relaxed">{text.trim()}</pre>
           </details>
         )}
       </div>

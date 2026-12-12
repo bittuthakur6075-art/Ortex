@@ -1,6 +1,7 @@
 import { useMemo } from "react"
 import { Globe, Hash, Inbox, Mic, PhoneOutgoing } from "../../components/ui/Icons"
 import { formatNumber } from "../../lib/format"
+import { rangeFor } from "../../lib/analytics/today"
 import { computeVelocity } from "../../lib/analytics/velocity"
 import { VOICE_LABEL, computeSales, durationWords } from "../../lib/analytics/sales"
 import { cn } from "../../lib/cn"
@@ -22,7 +23,7 @@ export function Pipeline({ t, data, access }) {
   const days = (d) => (d == null ? "Not enough data" : durationWords(d * 24))
 
   return (
-    <Panel title="Pipeline" description={`What moved through each stage in the last ${t.days} days`} action={access.quotations && <PanelLink to="/quotations">Quotations</PanelLink>}>
+    <Panel title="Pipeline" description={`What moved through each stage in ${t.period}`} action={access.quotations && <PanelLink to="/quotations">Quotations</PanelLink>}>
       {/* One row of stages on a wide screen; two columns on a phone, where five
           side by side overlapped and cut the amounts short. */}
       <ol className="grid grid-cols-2 gap-1 sm:flex">
@@ -42,7 +43,7 @@ export function Pipeline({ t, data, access }) {
               <span className="text-xs font-medium leading-[15px] text-muted-foreground">{s.label}</span>
               <span className="text-2xl font-semibold leading-none tracking-[-0.015em] text-foreground tabular">{formatNumber(s.count)}</span>
               <span className="truncate text-xs leading-[15px] text-subtle-foreground tabular">{s.value != null ? money(s.value) : "All sources"}</span>
-              <Pill tone={i ? "blue" : "slate"} className="self-start text-[11px]">
+              <Pill tone={i ? "blue" : "slate"} className="self-start text-[12px]">
                 {i === 0 ? "Start" : conv == null ? "–" : `${conv}% of ${prev.label.toLowerCase()}`}
               </Pill>
             </li>
@@ -69,7 +70,7 @@ export function Pipeline({ t, data, access }) {
                   <Dot tone={AGE_TONE[b.tone]} />
                   <span className="flex-1 text-muted-foreground">{b.label}</span>
                   <span className="font-semibold text-foreground tabular">{b.count}</span>
-                  <span className="w-14 text-right text-[12.5px] text-subtle-foreground tabular">{money(b.value)}</span>
+                  <span className="w-14 text-right text-[12px] text-subtle-foreground tabular">{money(b.value)}</span>
                 </Row>
               ))}
             </Rows>
@@ -107,9 +108,9 @@ export function LeadSources({ data, range }) {
   const total = rows.reduce((s, r) => s + r.count, 0)
 
   return (
-    <Panel title="Lead sources" description={`${formatNumber(total)} leads in ${range === "7d" ? "7" : range === "90d" ? "90" : "30"} days, and how many became orders`} action={<PanelLink to="/insights?tab=sales">Insights</PanelLink>}>
+    <Panel title="Lead sources" description={`${formatNumber(total)} leads in ${rangeFor(range).month ? rangeFor(range).label : `the last ${rangeFor(range).days} days`}, and how many became orders`} action={<PanelLink to="/insights?tab=sales">Insights</PanelLink>}>
       {rows.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">No leads in this window yet.</p>
+        <p className="text-[14px] text-muted-foreground">No leads in this window yet.</p>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {rows.map((r) => {
@@ -118,9 +119,9 @@ export function LeadSources({ data, range }) {
               <li key={r.label}>
                 <div className="flex items-center gap-2.5">
                   <Icon className="h-[18px] w-[18px] flex-none text-primary" />
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">{r.label === VOICE_LABEL ? "Alisha voice" : r.label}</span>
-                  <span className="text-[13px] font-semibold text-foreground tabular">{r.count}</span>
-                  <Pill tone={best && r.label === best.label ? "emerald" : "slate"} className="text-[11px]">
+                  <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{r.label === VOICE_LABEL ? "Alisha voice" : r.label}</span>
+                  <span className="text-[14px] font-semibold text-foreground tabular">{r.count}</span>
+                  <Pill tone={best && r.label === best.label ? "emerald" : "slate"} className="text-[12px]">
                     {r.conv == null ? "–" : `${r.conv}%`}
                   </Pill>
                 </div>
@@ -130,7 +131,7 @@ export function LeadSources({ data, range }) {
           })}
         </ul>
       )}
-      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12.5px] font-medium leading-4 text-primary">{best.label === VOICE_LABEL ? "Alisha voice" : best.label} leads convert best, at {best.conv}%.</p>}
+      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium leading-4 text-primary">{best.label === VOICE_LABEL ? "Alisha voice" : best.label} leads convert best, at {best.conv}%.</p>}
     </Panel>
   )
 }

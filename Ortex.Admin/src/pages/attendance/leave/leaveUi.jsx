@@ -12,7 +12,7 @@ export function LeaveStatusBadge({ status }) {
 
 export function TypeChip({ code, className }) {
   return (
-    <span className={cn("inline-grid h-5 min-w-9 place-items-center rounded px-1.5 text-[11px] font-semibold", typeTone(code), className)}>
+    <span className={cn("inline-grid h-5 min-w-9 place-items-center rounded px-1.5 text-[12px] font-semibold", typeTone(code), className)}>
       {code}
     </span>
   )

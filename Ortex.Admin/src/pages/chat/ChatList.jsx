@@ -61,7 +61,7 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
           <div className="flex flex-col items-center px-6 py-12 text-center">
             <MessageCircle className="mb-3 h-8 w-8 text-subtle-foreground" />
             <p className="text-sm font-medium text-foreground">{query || filter !== "all" ? "No chats match" : "No chats yet"}</p>
-            <p className="mt-1 text-[13px] text-muted-foreground">{query || filter !== "all" ? "Try another search or filter." : "Start one with a colleague, or make a group."}</p>
+            <p className="mt-1 text-[14px] text-muted-foreground">{query || filter !== "all" ? "Try another search or filter." : "Start one with a colleague, or make a group."}</p>
           </div>
         )}
         {shown.map((c) => {
@@ -83,22 +83,22 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className="truncate text-sm font-semibold text-foreground">{conversationTitle(c, meId)}</span>
-                  <span className={cn("ml-auto flex-none text-[11px]", c.unread > 0 && !c.muted ? "font-semibold text-primary" : "text-muted-foreground")}>
+                  <span className={cn("ml-auto flex-none text-[12px]", c.unread > 0 && !c.muted ? "font-semibold text-primary" : "text-muted-foreground")}>
                     {inboxTime(last?.created_at || (c.kind === "assistant" ? null : c.activity_at))}
                   </span>
                 </span>
                 <span className="mt-0.5 flex items-center gap-1.5">
                   {typers.length > 0 ? (
-                    <span className="truncate text-[13px] font-medium text-success-text">typing…</span>
+                    <span className="truncate text-[14px] font-medium text-success-text">typing…</span>
                   ) : (
                     <>
                       {mineLast && <Ticks state={tickState(last, c, meId)} className="flex-none text-muted-foreground" />}
-                      <span className="truncate text-[13px] text-muted-foreground">{previewText(c, meId)}</span>
+                      <span className="truncate text-[14px] text-muted-foreground">{previewText(c, meId)}</span>
                     </>
                   )}
-                  {c.muted && <span className="ml-auto flex-none text-[11px] text-subtle-foreground">Muted</span>}
+                  {c.muted && <span className="ml-auto flex-none text-[12px] text-subtle-foreground">Muted</span>}
                   {c.unread > 0 && (
-                    <span className={cn("ml-auto grid h-5 min-w-5 flex-none place-items-center rounded-full px-1.5 text-[11px] font-semibold", c.muted ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>
+                    <span className={cn("ml-auto grid h-5 min-w-5 flex-none place-items-center rounded-full px-1.5 text-[12px] font-semibold", c.muted ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>
                       {c.unread > 99 ? "99+" : c.unread}
                     </span>
                   )}

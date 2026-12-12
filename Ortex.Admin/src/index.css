@@ -42,6 +42,9 @@
   --color-border: hsl(var(--border));
   --color-border-strong: hsl(var(--border-strong));
   --color-line: hsl(var(--line));
+  --color-table-head: hsl(var(--table-head));
+  --color-list-head: hsl(var(--list-head));
+  --color-list-line: hsl(var(--list-line));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-destructive: hsl(var(--destructive));
@@ -53,6 +56,7 @@
   --color-danger-hover: #E82646;
   --color-success: hsl(var(--success));
   --color-success-text: hsl(var(--success-text));
+  --color-whatsapp: hsl(var(--whatsapp));
   --color-warning: hsl(var(--warning));
   --color-warning-text: hsl(var(--warning-text));
   --color-info: hsl(var(--info));
@@ -80,15 +84,15 @@
   --radius-card: 16px;
 
   /* Type scale for UI text, so new code writes text-ui / text-meta rather than
-     another text-[13px]. Existing arbitrary sizes are left as they are. */
-  --text-meta: 11px;
-  --text-meta--line-height: 14px;
-  --text-caption: 12.5px;
+     another text-[14px]. Existing arbitrary sizes are left as they are. */
+  --text-meta: 12px;
+  --text-meta--line-height: 16px;
+  --text-caption: 12px;
   --text-caption--line-height: 16px;
-  --text-ui: 13px;
-  --text-ui--line-height: 18px;
-  --text-title: 15px;
-  --text-title--line-height: 20px;
+  --text-ui: 14px;
+  --text-ui--line-height: 20px;
+  --text-title: 16px;
+  --text-title--line-height: 22px;
 
 /* Surfaces are flat: no drop shadows anywhere. Cards separate from the page by
      their white fill alone. Floating UI (menus, modals, drawers) keeps only a
@@ -104,6 +108,8 @@
   --shadow-card: none;
   --shadow-overlay: 0 0 0 1px rgb(15 23 42 / 0.08);
   --shadow-overlay-lg: 0 0 0 1px rgb(15 23 42 / 0.08);
+  /* Dropdown menus: a soft lift, the way Uber Eats floats its menus. */
+  --shadow-menu: 0 0 0 1px rgb(15 23 42 / 0.05), 0 10px 32px rgb(15 23 42 / 0.14);
 
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-ui: cubic-bezier(0.32, 0.72, 0, 1);
@@ -130,8 +136,8 @@
    white canvas, hairline at 94% lightness, system sans. */
 :root {
   --background: 228 33.3% 97.1%;  /* #F5F6FA Dark BG: page canvas */
-  --foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
-  --subtle-foreground: 223.8 15.9% 54.3%;  /* #78829D Text 3 */
+  --foreground: 0 0% 0.4%;  /* #010101 Heading */
+  --subtle-foreground: 223.8 15.9% 46%;  /* #636D88 Text 3, 5.2:1 on white (was #78829D, 3.9:1) */
   --primary: 229 77% 54%;           /* #2F50E4 */
   --primary-hover: 229 74% 59%;     /* #4764E4 */
   --primary-pressed: 229 80% 50%;   /* #193EE4 */
@@ -140,7 +146,7 @@
   --secondary: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
   --secondary-foreground: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
   --accent: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
-  --accent-foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --accent-foreground: 0 0% 0.4%;  /* #010101 Heading */
   --muted: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
   --muted-foreground: 224.3 21.9% 37.6%;  /* #4B5675 Text 2 */
   --subtle: 200 33.3% 98.2%;  /* #F9FBFC Light BG: row hover */
@@ -149,11 +155,14 @@
      matched the page and the card looked like it began at row one. 94% reads
      as a band inside the card from either side. */
   --table-head: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
+  --list-head: 216 20% 97%;     /* V2 list header band */
+  --list-line: 220 20% 95%;     /* V2 list row hairline */
+  --list-select: 229 77% 54%;   /* V2 selected-row tint (brand) */
   --line: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
   --field: 0 0% 100%;  /* #FFFFFF white */
   --well: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
   --card: 0 0% 100%;  /* #FFFFFF white */
-  --card-foreground: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --card-foreground: 0 0% 0.4%;  /* #010101 Heading */
   --border: 210 22.2% 96.5%;  /* #F4F6F8 Light Border */
   --border-strong: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
   --input: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
@@ -164,11 +173,12 @@
   --destructive-foreground: 0 0% 100%;  /* #FFFFFF white */
   --success: 140.6 79.2% 43.3%;  /* #17C653 Success 100% */
   --success-text: 140.5 95.7% 36.1%;  /* #04B440 Success Active */
+  --whatsapp: 142.1 70.6% 45.3%;  /* #25D366 WhatsApp brand green */
   --warning: 43.2 100% 48.2%;  /* #F6B100 Warning 100% */
   --warning-text: 43 100% 43.7%;  /* #DFA000 Warning Active */
   --info: 212.4 100% 55.3%;  /* #1B84FF Info 100% */
   --info-text: 212.4 95.8% 46.7%;  /* #056EE9 Info Active */
-  --kiosk: 223.8 77.4% 12.2%;  /* #071437 Heading */
+  --kiosk: 223.8 77.4% 12.2%;  /* #071437 deep navy, the gate screen background */
   --kiosk-2: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
   --radius: 0.5rem;
 }
@@ -209,22 +219,45 @@
   input:focus-visible, select:focus-visible, textarea:focus-visible {
     outline: none;
   }
+  /* Pressed with a mouse or finger: no ring. The keyboard brings it back (main.jsx). */
+  :focus:not(:focus-visible),
+  html[data-pointer] :focus-visible {
+    outline: none;
+  }
 
-  /* Keystone scrollbars: thin, pill-shaped, muted. */
+  /* Scrollbars: thin and compact, invisible at rest, drawn only while something
+     scrolls (main.jsx sets data-scrolling on the scrolling box for a moment). */
   * {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--border-strong)) rgba(128, 140, 165, 0.16);
+    scrollbar-color: transparent transparent;
   }
-  ::-webkit-scrollbar { width: 12px; height: 12px; }
-  ::-webkit-scrollbar-track { background: rgba(128, 140, 165, 0.14); border-radius: 999px; }
+  [data-scrolling] {
+    scrollbar-color: hsl(var(--border-strong)) transparent;
+  }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--border-strong));
+    background: transparent;
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
-    min-height: 44px;
+    min-height: 40px;
   }
-  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--subtle-foreground)); background-clip: padding-box; }
+  [data-scrolling]::-webkit-scrollbar-thumb { background: hsl(var(--border-strong)); background-clip: padding-box; }
+
+  /* One motion language for every control: colour, border, shadow, opacity and
+     transform ease over 150ms, so hover, focus, press and toggle never snap.
+     Layout properties are left out on purpose (they cost a reflow). */
+  :where(button, a, input, select, textarea, summary, [role="tab"], [role="button"], [role="switch"], [role="menuitem"], [role="option"], .v2-row td, label) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  :where(button:not(:disabled), [role="button"]):active { transform: scale(0.97); }
+  :where(button, a, input, select, textarea):focus-visible { transition-duration: 80ms; }
+  /* A page eases in when the route changes. */
+  .page-enter { animation: ks-page-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  @keyframes ks-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -259,7 +292,7 @@
   & thead th {
     height: 40px;
     padding: 0 16px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     letter-spacing: 0.05em;
     text-transform: uppercase;
@@ -288,7 +321,7 @@
   border: 1px solid hsl(var(--border));
   background: hsl(var(--card));
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: hsl(var(--subtle-foreground));
   line-height: 1;
@@ -299,31 +332,33 @@
   position: relative;
 }
 
-/* Data table: 40px head row in 14px regular on --table-head, 14px cells,
+/* Data table: the same 40px uppercase head band as the V2 lists, 14px cells,
    row hover. Horizontal rules only, no vertical column dividers and no outer
    border, so the table reads as rows of content rather than a spreadsheet.
    Apply `mt-head` to <thead> and `mt-body` to <tbody>. */
 .mt-head th {
   height: 40px;
   padding: 0 16px;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 20px;
-  color: hsl(var(--secondary-foreground));
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
   text-align: left;
   white-space: nowrap;
   vertical-align: middle;
-  background: hsl(var(--table-head));
-  border-bottom: 1px solid hsl(var(--border));
+  background: hsl(var(--list-head));
 }
 .mt-head th.text-right { text-align: right; }
+.mt-head th button, .v2-head th button { font: inherit; letter-spacing: inherit; text-transform: inherit; }
 .mt-body td {
   font-size: 14px;
   line-height: 20px;
   vertical-align: middle;
-  border-bottom: 1px solid hsl(var(--border));
+  border-top: 1px solid hsl(var(--list-line));
 }
-.mt-body tr:last-child td { border-bottom: 0; }
+.mt-body tr:first-child td { border-top: 0; }
 .mt-body tr:hover td { background: hsl(var(--subtle)); }
 
 /* Checkboxes. The native control draws a heavy ~2px grey border that fights
@@ -420,7 +455,7 @@ input[type="search"]::-webkit-search-decoration {
 .lgn-botlinks a { font-size: clamp(12px, 1vw, 14px); font-weight: 500; color: hsl(var(--primary)); text-decoration: none; white-space: nowrap; background: none; border: 0; cursor: pointer; }
 .lgn-botlinks a:hover { text-decoration: underline; }
 .lgn-body { margin-top: auto; padding-top: clamp(20px, 4.5vh, 56px); max-width: 460px; width: 100%; align-self: center; text-align: center; }
-.lgn-title { font-family: var(--font-sans); font-size: 32px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; color: #071437; white-space: nowrap; }
+.lgn-title { font-family: var(--font-sans); font-size: 32px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; color: #010101; white-space: nowrap; }
 .lgn-sub { margin: 4px auto 0; max-width: none; font-size: 16px; font-weight: 400; line-height: 1.5; color: hsl(var(--secondary-foreground)); }
 .lgn-form { margin-top: clamp(20px, 4vh, 40px); text-align: left; }
 .lgn-form input { height: 50px; border-radius: 20px; corner-shape: squircle; }
@@ -439,27 +474,27 @@ input[type="search"]::-webkit-search-decoration {
    the content always fits 100dvh instead of clipping or scrolling. */
 .lgn-overlay { position: absolute; inset: 0; padding: clamp(24px, 3vw, 52px) 28px; display: flex; flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(14px, 2.2vh, 26px); overflow: hidden; }
 .lgn-stat { display: flex; flex-direction: column; justify-content: center; flex: 0 0 auto; width: min(440px, 100%); padding: clamp(18px, 3vw, 28px); background: rgba(255, 255, 255, .42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .7); border-radius: 32px; }
-.lgn-stat-l { font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; letter-spacing: -.01em; color: #071437; }
-.lgn-stat-v { margin-top: 8px; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; letter-spacing: -.02em; color: #071437; display: flex; align-items: center; gap: 10px; }
-.lgn-stat-d { display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px; font-size: clamp(12px, 1vw, 13px); font-weight: 700; color: #04B440; background: color-mix(in srgb, #17C653 14%, transparent); border-radius: 999px; }
+.lgn-stat-l { font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; letter-spacing: -.01em; color: #010101; }
+.lgn-stat-v { margin-top: 8px; font-size: clamp(26px, 2.2vw, 34px); font-weight: 700; letter-spacing: -.02em; color: #010101; display: flex; align-items: center; gap: 10px; }
+.lgn-stat-d { display: inline-flex; align-items: center; gap: 3px; padding: 4px 10px; font-size: clamp(12px, 1vw, 14px); font-weight: 700; color: #04B440; background: color-mix(in srgb, #17C653 14%, transparent); border-radius: 999px; }
 .lgn-stat-chart { margin-top: clamp(16px, 1.8vw, 22px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(14px, 1.6vw, 22px); }
 .lgn-donut { width: clamp(84px, 7vw, 104px); height: clamp(84px, 7vw, 104px); flex: none; border-radius: 50%; background: conic-gradient(hsl(var(--primary)) 0 42%, #17C653 42% 68%, #F6B100 68% 88%, #1B84FF 88% 100%); -webkit-mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); mask: radial-gradient(circle clamp(24px, 2vw, 30px) at center, transparent 98%, #000 100%); }
 .lgn-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1vw, 10px) clamp(12px, 1.4vw, 18px); }
 .lgn-legend li { display: flex; align-items: center; gap: 8px; font-size: clamp(13px, 1.1vw, 15px); color: #252F4A; }
 .lgn-legend i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
-.lgn-legend b { margin-left: auto; font-weight: 700; color: #071437; }
+.lgn-legend b { margin-left: auto; font-weight: 700; color: #010101; }
 .lgn-stat-foot { margin-top: clamp(16px, 2vw, 22px); padding-top: clamp(14px, 1.8vw, 18px); border-top: 1px solid rgba(7, 20, 55, .10); display: flex; flex-wrap: wrap; gap: clamp(12px, 2vw, 24px); }
 .lgn-stat-foot-item { display: flex; flex-direction: column; gap: 3px; }
 .lgn-stat-foot-l { font-size: clamp(11px, .9vw, 12px); font-weight: 500; color: #4B5675; }
-.lgn-stat-foot-v { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; letter-spacing: -.01em; color: #071437; }
+.lgn-stat-foot-v { font-size: clamp(13px, 1.1vw, 15px); font-weight: 700; letter-spacing: -.01em; color: #010101; }
 .lgn-stat-foot-ok { color: #04B440; }
 .lgn-acts { display: flex; flex-direction: column; gap: 14px; align-items: stretch; flex: 0 0 auto; width: min(440px, 100%); }
 .lgn-acts > * { flex: 1 1 auto; }
 .lgn-trust { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 16px 18px; background: rgba(255, 255, 255, .42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, .7); border-radius: 26px; }
-.lgn-trust-head { display: flex; align-items: center; gap: 14px; font-size: clamp(14px, 1.1vw, 15px); font-weight: 700; color: #071437; margin-bottom: 14px; }
+.lgn-trust-head { display: flex; align-items: center; gap: 14px; font-size: clamp(14px, 1.1vw, 15px); font-weight: 700; color: #010101; margin-bottom: 14px; }
 .lgn-trust-ic { flex: none; display: grid; place-items: center; width: clamp(38px, 3vw, 44px); height: clamp(38px, 3vw, 44px); border-radius: 50%; color: hsl(var(--primary)); background: color-mix(in srgb, hsl(var(--primary)) 16%, #fff); }
 .lgn-trust-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; }
-.lgn-trust-list li { display: flex; align-items: center; gap: 9px; font-size: clamp(12px, 1vw, 13px); font-weight: 500; color: #252F4A; }
+.lgn-trust-list li { display: flex; align-items: center; gap: 9px; font-size: clamp(12px, 1vw, 14px); font-weight: 500; color: #252F4A; }
 .lgn-trust-list li svg { color: hsl(var(--primary)); flex: none; }
 .lgn-caption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 50px; text-align: left; color: #fff; text-shadow: 0 2px 18px rgba(0, 0, 0, .55); background: linear-gradient(to top, rgba(0, 0, 0, .62) 0%, rgba(0, 0, 0, 0) 100%); }
 .lgn-caption h2 { margin: 0; max-width: none; white-space: nowrap; font-size: 28px; font-weight: 400; letter-spacing: -.01em; line-height: 1.2; color: #fff; }
@@ -746,35 +781,70 @@ input[type="search"]::-webkit-search-decoration {
 .leaflet-container { font-family: inherit; }
 
 /* V2 list tables (Figma "V2 · Leads · List", "V2 · Quotations · List"):
-   a 34px head in 10px uppercase on #F6F7F9, 56px rows split by #EEF0F4
+   a 40px head in 12px uppercase on #F6F7F9, 68px rows split by #EEF0F4
    hairlines, the selected row tinted brand. Use `v2-head` on <thead> and
    `v2-body` on <tbody> instead of the mt-* pair. */
 .v2-head th {
-  height: 34px;
-  padding: 0 12px;
-  font-size: 10px;
+  height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
   font-weight: 600;
-  line-height: 12px;
+  line-height: 16px;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
   text-align: left;
   white-space: nowrap;
-  background: hsl(216 20% 97%);
+  background: hsl(var(--list-head));
 }
 .v2-head th.text-right { text-align: right; }
 .v2-body td {
-  height: 56px;
-  padding: 0 12px;
-  font-size: 13px;
-  line-height: 16px;
+  height: 68px;
+  padding: 8px 14px;
+  font-size: 14px;
+  line-height: 20px;
   vertical-align: middle;
-  border-top: 1px solid hsl(220 20% 95%);
+  border-top: 1px solid hsl(var(--list-line));
 }
-.v2-body tr[data-selected="true"] td { background: hsl(229 77% 54% / 0.05); }
+.v2-head th:first-child, .v2-body td:first-child { padding-left: 16px; }
+.v2-head th:last-child, .v2-body td:last-child { padding-right: 16px; }
+.v2-body tr[data-selected="true"] td { background: hsl(var(--list-select) / 0.05); }
 .v2-body tr.v2-row:hover td { background: hsl(var(--subtle)); cursor: pointer; }
-.v2-body tr.v2-row[data-selected="true"]:hover td { background: hsl(229 77% 54% / 0.07); }
+.v2-body tr.v2-row[data-selected="true"]:hover td { background: hsl(var(--list-select) / 0.07); }
 
 /* A page with its own sticky action bar (components/sales/StatusTimeline.jsx)
    hides the site footer so it never ends in two footers. */
 html.own-footer .site-footer { display: none; }
+
+/* A scroll area with no visible bar (the sidebar menu): it still scrolls with the
+   wheel, touch and keyboard, it just does not draw the track. */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Orty's disc (components/anu/OrtyDisc.jsx): the colours turn once every 8s, the
+   band breathes. Still under reduced motion. */
+@keyframes orty-spin { to { transform: rotate(360deg); } }
+@keyframes orty-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.orty-spin { animation: orty-spin 8s linear infinite; }
+.orty-breathe { animation: orty-breathe 3.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .orty-spin, .orty-breathe { animation: none; } }
+
+/* Document viewer close: same bare cross on a round fill, tinted on hover. */
+.doc-tb-close:hover { background: rgba(255, 255, 255, 0.24); }
+
+/* The page's own scrollbar is hidden (wheel, touch and keyboard still scroll it).
+   Scrollable panels inside the page keep their thin bars. */
+html { scrollbar-width: none; -ms-overflow-style: none; }
+html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* No rubber-band: pulling past the top must not drag the sticky header (and the
+   page under it) away from its place. */
+html, body { overscroll-behavior: none; }
+
+/* A page can ask for a plain white canvas (the Pipeline board): its main area and footer go white. */
+html:has([data-white-page]) .min-h-screen.w-full.flex-col { background: hsl(var(--card)); }
+
+/* A page that fills the screen (the Pipeline board) never scrolls itself: its own
+   panels do. The footer steps aside and the page is exactly one screen tall. */
+html:has([data-fill-page]) { overflow: hidden; }
+html:has([data-fill-page]) .site-footer { display: none; }

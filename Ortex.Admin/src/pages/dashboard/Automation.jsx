@@ -25,7 +25,7 @@ export default function Automation({ access, data, settings, bot }) {
       <header className="flex items-center justify-between gap-3 px-1">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-[22px] tracking-[-0.01em] text-foreground">Automation health</h2>
-          <p className="mt-1 text-[13px] leading-4 text-subtle-foreground">Alisha (website voice), the Call agent and Orty, the team bot. Failures also land in Needs you.</p>
+          <p className="mt-1 text-[14px] leading-4 text-subtle-foreground">Alisha (website voice), the Call agent and Orty, the team bot. Failures also land in Needs you.</p>
         </div>
         {failing > 0 && <Pill tone="rose" className="text-xs">{failing} need{failing === 1 ? "s" : ""} attention</Pill>}
       </header>
@@ -43,8 +43,8 @@ function Shell({ icon: Icon, tone, title, subtitle, to, status, stats, foot, foo
           <Icon className="h-[22px] w-[22px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[15px] font-semibold leading-[18px] text-foreground">{title}</div>
-          <div className="mt-0.5 truncate text-[12.5px] leading-[15px] text-subtle-foreground">{subtitle}</div>
+          <div className="text-[16px] font-semibold leading-[18px] text-foreground">{title}</div>
+          <div className="mt-0.5 truncate text-[12px] leading-[15px] text-subtle-foreground">{subtitle}</div>
         </div>
         {status}
       </div>
@@ -54,7 +54,7 @@ function Shell({ icon: Icon, tone, title, subtitle, to, status, stats, foot, foo
         ))}
       </div>
       {foot && (
-        <p className="flex items-center gap-2 text-[12.5px] text-muted-foreground">
+        <p className="flex items-center gap-2 text-[12px] text-muted-foreground">
           <Dot tone={footTone} size={6} />
           <span className="truncate leading-4">{foot}</span>
         </p>

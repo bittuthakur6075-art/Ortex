@@ -291,7 +291,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
           note={form.active === false ? "Hidden from the site" : "Live on the site"}
           action={
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+              <label className="flex items-center gap-2 text-[14px] text-muted-foreground">
                 <input type="checkbox" checked={form.active !== false} onChange={(e) => set("active", e.target.checked)} />
                 Show on website
               </label>

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
-import { formatReceived } from "../lib/format"
+import { formatReceived, formatCurrency } from "../lib/format"
 import {
-  Inbox, ArrowLeft, PhoneOutgoing, MessageCircle, Mail, FileText, MoreHorizontal, Clock, UserCheck, Trash2, ImageIcon, ShieldCheck, Mic, Globe, ArrowRight, Calendar, Pencil, CheckCircle2, AlertTriangle,
+  Inbox, AlertTriangle, Timer, User, NavLeads, Contacted, ClipboardCheck, PhoneOutgoing, MessageCircle, Mail, FileText, MoreHorizontal, Clock, UserCheck, Trash2, ImageIcon, ShieldCheck, Mic, Globe, ArrowRight, Calendar, Pencil, CheckCircle2, Users, MapPin, Package, Wallet, Star,
 } from "../components/ui/Icons"
 import { repo } from "../data/store/repository"
 import { useCollection, useSettingsFor } from "../hooks/useCollection"
 import { useProfile } from "../hooks/useProfile"
 import { isAdmin } from "../lib/roles"
+import { OUTCOMES, TYPE_LABEL, attemptsOf, touchSummary, lastTouch, touchesOf } from "../lib/followUpLog"
 import { ENQUIRY_STATUS, LEAD_SOURCES, PRODUCT_CATEGORIES, QUOTATION_STATUS, newEnquiry } from "../data/domain/schema"
 import { sameCustomer } from "../data/domain/domain"
 import { enquiryAdvisories } from "../lib/advisories"
@@ -18,15 +19,15 @@ import { stateName } from "../lib/gstStates"
 import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
-import AiCallButton from "./telecaller/AiCallButton"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../components/ui/Ui"
+import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import { Pill } from "./dashboard/parts"
 import { buildLead, channelMeta, STATUS_TONE, gstRead, historyWith } from "./leads/model"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
 import { callContact } from "../components/sales/ContactCard"
+import DealChain from "../components/sales/DealChain"
 import { friendlyError } from "../lib/friendlyError"
 
 const TRACK = ["new", "contacted", "qualified", "quoted", "won"]
@@ -115,6 +116,7 @@ export default function EnquiryDetail() {
 
   const tabs = [
     { key: "overview", label: "Overview" },
+    { key: "followups", label: "Follow-ups", count: touchesOf(e).length + (e.followUpAt && l.open ? 1 : 0) },
     { key: "activity", label: "Activity", count: (e.activity || []).length },
     { key: "quotations", label: "Quotations", count: related.length },
     l.flags.artwork && { key: "files", label: "Files", count: 1 },
@@ -126,11 +128,9 @@ export default function EnquiryDetail() {
     // edge even when the lead is short (56px header + 20px top padding).
     <div className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
       {/* Breadcrumb */}
-      <div className="flex items-center justify-between text-xs">
+      <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
-          <button type="button" onClick={back} aria-label="Back to leads" title="Back to leads" className="grid h-8 w-8 flex-none place-items-center rounded-full border border-line bg-card text-foreground transition-colors hover:border-primary/40 hover:text-primary">
-            <ArrowLeft variant="Linear" className="h-4 w-4" />
-          </button>
+          <BackButton label="Back to leads" onClick={back} />
           <button type="button" onClick={back} className="hover:text-foreground">Leads</button>
           <span>/</span>
           <span className="font-medium text-foreground">{e.reference || l.name || "Lead"}</span>
@@ -138,7 +138,7 @@ export default function EnquiryDetail() {
         {pos >= 0 && siblings.length > 1 && (
           <div className="flex items-center gap-2 text-muted-foreground">
             {pos + 1} of {siblings.length}{listIds ? "" : " open"}
-            <button type="button" onClick={() => navigate(`/enquiries/${nextSibling.id}`, { state: location.state, replace: true })} title="Next lead" aria-label="Next lead" className="grid h-8 w-8 place-items-center rounded-full border border-line bg-card text-foreground hover:border-primary/40 hover:text-primary">
+            <button type="button" onClick={() => navigate(`/enquiries/${nextSibling.id}`, { state: location.state, replace: true })} title="Next lead" aria-label="Next lead" className="grid h-8 w-8 place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
               <ArrowRight variant="Linear" className="h-4 w-4" />
             </button>
           </div>
@@ -146,51 +146,63 @@ export default function EnquiryDetail() {
       </div>
 
       {/* Header */}
-      <section className="squircle rounded-card bg-card px-5 pb-4 pt-5">
-        <div className="flex flex-wrap items-start gap-4">
-          <Initials name={l.name} size={52} className="text-lg" />
+      <section className="-mx-6 -mt-4 bg-card px-6 pb-4 pt-2">
+        {/* Who it is, and the buttons to reach them or move the deal */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <Initials name={l.name} size={64} icon={NavLeads} />
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
-              <button type="button" title={e.starred ? "Remove star" : "Star"} aria-label="Star this lead" aria-pressed={!!e.starred} onClick={() => actions.patch(e, { starred: !e.starred })} className={cn("text-lg leading-none", e.starred ? "text-warning" : "text-muted-foreground hover:text-warning")}>
-                ★
-              </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
               <StatusDropdown value={status} statuses={ENQUIRY_STATUS} tones={STATUS_TONE} onChange={(s) => actions.setStatus(e, s)} />
             </div>
-            <p className="mt-1 truncate text-[13px] text-muted-foreground">
+            <p className="mt-1.5 truncate text-[14px] text-muted-foreground">
               {[c.designation, [c.company, c.city].filter(Boolean).join(" · "), `via ${l.flags.quote ? "Website RFQ" : ch.label}`, stamp(e.createdAt || now)].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <div className="flex flex-none items-center gap-2">
-            <div className="squircle flex overflow-hidden rounded-xl border border-line">
-              <button
-                type="button"
-                onClick={(ev) => callContact(ev, contactOf(e))}
-                disabled={!telHref(c.phone)}
-                title="Call"
-                aria-label="Call"
-                className="grid h-10 w-11 place-items-center bg-card text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40"
-              >
-                <PhoneOutgoing className="h-4 w-4" />
-              </button>
-              <IconLink icon={MessageCircle} label="WhatsApp" href={waHref(c.phone)} external green className="border-x border-line" />
-              <IconLink icon={Mail} label="Email" href={mailHref(c.email)} />
-            </div>
-            <AiCallButton
-              size="md"
-              target={{ kind: "followup", phone: c.phone, contactName: c.name || "", company: c.company || "", enquiryId: e.id, source: "enquiries", context: { productInterest: e.productInterest, quantity: e.quantity, summary: e.message } }}
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              title={e.starred ? "Starred. The Call agent may follow this lead up. Click to remove." : "Star this lead so the Call agent may follow it up"}
+              aria-label="Star this lead"
+              aria-pressed={!!e.starred}
+              onClick={() => actions.patch(e, { starred: !e.starred })}
+              className={cn("grid h-10 w-10 place-items-center rounded-full transition-colors", e.starred ? "bg-warning/20 text-warning hover:bg-warning/25" : "bg-border text-muted-foreground hover:bg-warning/10 hover:text-warning")}
+            >
+              <Star variant="Linear" className={cn("h-5 w-5", e.starred && "[&_path]:fill-current")} />
+            </button>
+            <button type="button" title={telHref(c.phone) ? "Call" : "No phone number"} aria-label="Call" disabled={!telHref(c.phone)} onClick={(ev) => callContact(ev, contactOf(e))} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-primary/10 text-primary hover:bg-primary/20">
+              <PhoneOutgoing variant="Bold" className="h-5 w-5" />
+            </button>
+            <button type="button" title={waHref(c.phone) ? "WhatsApp" : "No phone number"} aria-label="WhatsApp" disabled={!waHref(c.phone)} onClick={() => window.open(waHref(c.phone), "_blank", "noopener")} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-whatsapp/10 text-whatsapp hover:bg-whatsapp/20">
+              <MessageCircle variant="Bold" className="h-5 w-5" />
+            </button>
+            <button type="button" title={mailHref(c.email) ? "Email" : "No email on file"} aria-label="Email" disabled={!mailHref(c.email)} onClick={() => (window.location.href = mailHref(c.email))} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-info/10 text-info-text hover:bg-info/20">
+              <Mail variant="Bold" className="h-5 w-5" />
+            </button>
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />
+            <Button variant="primaryTonal" onClick={() => actions.logFollowUp(e)}>
+              <ClipboardCheck className="h-4 w-4" /> Follow up
+            </Button>
             <Button onClick={quote} disabled={status === "won" || status === "lost"}>
               <FileText className="h-4 w-4" /> Create quotation
             </Button>
-            <Button variant="outline" icon onClick={(ev) => setMenu(ev.currentTarget)} aria-label="More actions">
+            <Button variant="outline" icon onClick={(ev) => setMenu(ev.currentTarget)} aria-label="More actions" title="More actions">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </div>
         </div>
 
+        {/* The facts a caller needs before dialling: what they want, how much, what is due, what happened last. */}
+        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+          {l.asked && l.asked !== "Not given" && <FactTile icon={Package} tone="info" label="Wants" value={l.asked} sub={l.askedSub && !/not given/i.test(l.askedSub) ? l.askedSub : ""} />}
+          {l.value > 0 && <FactTile icon={Wallet} tone="success" label="Value" value={formatCurrency(l.value, { compact: true })} sub={l.valueNote} />}
+          {touchSummary(e, now) && <FactTile icon={Contacted} tone="info" label="Last contact" value={touchSummary(e, now)} />}
+          {e.owner && <FactTile icon={User} tone="primary" label="Owner" value={e.owner} />}
+          <FactTile icon={Timer} tone="warning" label="Age" value={ageText(e, now)} sub="since it came in" />
+        </div>
+
         {/* Status timeline New → Won, with Close as lost beside it */}
-        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3">
+        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3.5">
           <StatusTimeline
             label="Lead status timeline"
             steps={TRACK.map((s) => ({ id: s, label: ENQUIRY_STATUS.find((x) => x.id === s).label, when: s === "new" ? e.createdAt : e.statusAt?.[s] }))}
@@ -207,68 +219,96 @@ export default function EnquiryDetail() {
         </div>
       </section>
 
+      {/* Tabs: a full-width band joined to the header above it */}
+      <div className="-mx-6 -mt-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tab === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
+          >
+            {t.label}
+            {t.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{t.count}</span>}
+          </button>
+        ))}
+      </div>
+
+      <DealChain anchor={{ lead: enquiry }} current="lead" onCreateQuote={status === "won" || status === "lost" ? undefined : quote} />
+
       {/* Next action, said once, with the buttons to act on it */}
-      {l.step && (
-        <section className="squircle relative flex flex-wrap items-center gap-4 overflow-hidden rounded-card bg-card py-4 pl-9 pr-4">
-          <span className={cn("absolute bottom-3 left-4 top-3 w-[3px] rounded-full", l.step.overdue ? "bg-destructive" : l.step.today ? "bg-warning" : "bg-primary")} />
-          <div className="min-w-0 flex-1">
-            <p className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
-              <span className={cn("text-[10px] font-semibold uppercase tracking-[0.06em]", l.step.overdue ? "text-destructive-text" : "text-muted-foreground")}>Next action</span>
-              <span className="font-semibold text-foreground">
+      {l.step && (() => {
+        const urgent = l.step.overdue ? "bg-destructive/10 text-destructive-text" : l.step.today ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary"
+        const last = lastTouch(e)
+        const how = e.followUpAt && last?.nextType ? TYPE_LABEL[last.nextType] : ""
+        const exact = new Date(l.step.due).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
+        const tries = attemptsOf(e)
+        const asks = !ready ? advice.slice(0, 3) : []
+        return (
+          <section className="squircle flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
+            <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-full", urgent)}>
+              <Calendar className="h-6 w-6" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", urgent)}>{dueLabel(l.step.due, now)}</span>
+                {tries >= 2 && <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-[12px] font-semibold text-warning-text">{tries} tries, no contact</span>}
+              </div>
+              <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
                 {l.step.label}
-                {l.name ? ` to ${firstName(l.name)}` : ""} · {dueLabel(l.step.due, now).replace(/^Overdue (.*)/, "$1 overdue")}
-                {e.owner ? ` · ${e.owner}` : ""}
-              </span>
-            </p>
-            <div className="mt-1.5 flex flex-wrap gap-1.5">
-              {lastWin && (
-                <Tag tone="slate" className="h-5 gap-1">
-                  <FileText className="h-3 w-3" /> {c.company || firstName(c.name)} accepted {lastWin.number}, {rupees(lastWin.totals?.taxable)}, in {new Date(lastWin.issueDate).toLocaleDateString("en-IN", { month: "short" })}
-                </Tag>
+                {l.name ? <span className="font-medium text-muted-foreground"> · {firstName(l.name)}</span> : null}
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[12px] text-muted-foreground">
+                <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> {exact}</span>
+                {how && <span className="inline-flex items-center gap-1.5"><PhoneOutgoing className="h-4 w-4" /> By {how.toLowerCase()}</span>}
+                <span className="inline-flex items-center gap-1.5"><UserCheck className="h-4 w-4" /> {e.owner || "Unassigned"}</span>
+              </div>
+              {(lastWin || ready || asks.length > 0) && (
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {lastWin && (
+                    <Tag tone="slate" className="h-5 gap-1">
+                      <FileText className="h-3 w-3" /> {c.company || firstName(c.name)} accepted {lastWin.number}, {rupees(lastWin.totals?.taxable)}, in {new Date(lastWin.issueDate).toLocaleDateString("en-IN", { month: "short" })}
+                    </Tag>
+                  )}
+                  {ready && (
+                    <Tag tone="emerald" className="h-5 gap-1">
+                      <CheckCircle2 className="h-3 w-3" /> Ready to quote: {[l.flags.artwork === "attached" && "artwork", gst?.ok && "GSTIN", "all items in the catalogue"].filter(Boolean).join(", ")}
+                    </Tag>
+                  )}
+                </div>
               )}
-              {ready && (
-                <Tag tone="emerald" className="h-5 gap-1">
-                  <CheckCircle2 className="h-3 w-3" /> Ready to quote: {[l.flags.artwork === "attached" && "artwork", gst?.ok && "GSTIN", "all items in the catalogue"].filter(Boolean).join(", ")}
-                </Tag>
-              )}
-              {!ready && advice[0] && (
-                <Tag tone={advice[0].tone === "danger" ? "rose" : "amber"} className="h-auto min-h-5 gap-1 whitespace-normal py-0.5">
-                  <AlertTriangle className="h-3 w-3 flex-none" /> {advice[0].text}
-                </Tag>
+              {asks.length > 0 && (
+                <div className="squircle mt-3 rounded-xl bg-background px-3.5 py-2.5">
+                  <p className="mb-1 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Before you call, ask</p>
+                  <ul className="space-y-1">
+                    {asks.map((a) => (
+                      <li key={a.text} className="flex items-start gap-2 text-[12px] text-foreground">
+                        <span className={cn("mt-1.5 h-1.5 w-1.5 flex-none rounded-full", a.tone === "danger" ? "bg-destructive" : "bg-warning")} />
+                        {a.text}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
-          </div>
-          <div className="flex flex-none items-center gap-2">
-            <Button variant="outline" onClick={(ev) => actions.pickFollowUp(e, ev.currentTarget)}>
-              <Clock className="h-4 w-4" /> Snooze
-            </Button>
-            <Button variant="outline" onClick={(ev) => actions.pickOwner(e, ev.currentTarget)}>
-              <UserCheck className="h-4 w-4" /> {e.owner ? "Reassign" : "Assign"}
-            </Button>
-            <Button onClick={() => (setTab("overview"), document.getElementById("composer")?.scrollIntoView({ behavior: "smooth", block: "center" }), window.dispatchEvent(new CustomEvent("lead-composer", { detail: "call" })))}>
-              <PhoneOutgoing className="h-4 w-4" /> Log call
-            </Button>
-          </div>
-        </section>
-      )}
+            <div className="flex flex-none flex-wrap items-center gap-2">
+              <Button variant="primaryTonal" onClick={(ev) => actions.pickFollowUp(e, ev.currentTarget)}>
+                <Timer className="h-4 w-4" /> Snooze
+              </Button>
+              <Button variant="primaryTonal" onClick={(ev) => actions.pickOwner(e, ev.currentTarget)}>
+                <UserCheck className="h-4 w-4" /> {e.owner ? "Reassign" : "Assign"}
+              </Button>
+              <Button onClick={() => actions.logFollowUp(e)}>
+                <ClipboardCheck className="h-4 w-4" /> Follow up
+              </Button>
+            </div>
+          </section>
+        )
+      })()}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-4 [&>*:first-child]:!mb-0">
-          {/* Tabs, attached to the top of the card under them */}
-          <div className="squircle flex items-center gap-6 rounded-t-card border-b border-border bg-card px-[18px]">
-            {tabs.map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[13px] font-medium", tab === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-              >
-                {t.label}
-                {t.count > 0 && <span className="rounded-md bg-background px-1.5 text-[11px] text-muted-foreground tabular">{t.count}</span>}
-              </button>
-            ))}
-          </div>
-
+        <div className="min-w-0 space-y-4">
           {tab === "overview" && (
             <>
               <Box
@@ -280,26 +320,23 @@ export default function EnquiryDetail() {
                     <Button variant="outline" onClick={() => setEditing("request")}>
                       {l.items.length ? "Edit details" : "Edit items"}
                     </Button>
-                    <Button onClick={quote} disabled={status === "won" || status === "lost"}>
-                      <FileText className="h-4 w-4" /> Turn into quotation
-                    </Button>
                   </>
                 }
               >
                 <AskedTable l={l} lines={lines} gst={gst} />
                 {l.flags.artwork && (
                   <div className={cn("squircle mt-3 flex items-center gap-3 rounded-xl border px-3 py-2.5", l.flags.artwork === "attached" ? "border-success/30 bg-success/[0.05]" : "border-destructive/30 bg-destructive/[0.05]")}>
-                    <span className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-line bg-card text-[10px] font-semibold text-muted-foreground">
+                    <span className="grid h-9 w-9 flex-none place-items-center rounded-lg border border-line bg-card text-[12px] font-semibold text-muted-foreground">
                       <ImageIcon className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="truncate text-[13px] font-semibold text-foreground">{artworkName(e)}</div>
-                      <div className="text-[11px] text-muted-foreground">{l.flags.artwork === "attached" ? "Artwork uploaded with the request" : "The upload failed. Ask them to resend it."}</div>
+                      <div className="truncate text-[14px] font-semibold text-foreground">{artworkName(e)}</div>
+                      <div className="text-[12px] text-muted-foreground">{l.flags.artwork === "attached" ? "Artwork uploaded with the request" : "The upload failed. Ask them to resend it."}</div>
                     </div>
                   </div>
                 )}
                 {(l.summary.trim() || l.timeline) && (
-                  <div className="squircle mt-3 flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[13px] leading-5 text-muted-foreground">
+                  <div className="squircle mt-3 flex gap-2.5 rounded-xl bg-muted px-3.5 py-3 text-[14px] leading-5 text-muted-foreground">
                     {l.flags.voice ? <Mic className="mt-0.5 h-4 w-4 flex-none" /> : <Mail className="mt-0.5 h-4 w-4 flex-none" />}
                     <div className="min-w-0">
                       {l.summary.trim() && <p className="whitespace-pre-wrap">“{l.summary.trim()}”</p>}
@@ -308,9 +345,12 @@ export default function EnquiryDetail() {
                   </div>
                 )}
               </Box>
+              <FollowUpTimeline e={e} l={l} now={now} actions={actions} limit={3} onAll={() => setTab("followups")} />
               <ActivityBox e={e} l={l} related={related} anuCalls={anuCalls} actions={actions} />
             </>
           )}
+
+          {tab === "followups" && <FollowUpTimeline e={e} l={l} now={now} actions={actions} />}
 
           {tab === "activity" && (
             <Box attached title="Change history" sub="Who changed this lead, and when.">
@@ -326,7 +366,7 @@ export default function EnquiryDetail() {
 
           {tab === "files" && (
             <Box attached title="Files" sub="Sent with the enquiry.">
-              <p className="text-[13px] text-foreground">{artworkName(e)}</p>
+              <p className="text-[14px] text-foreground">{artworkName(e)}</p>
             </Box>
           )}
 
@@ -334,7 +374,7 @@ export default function EnquiryDetail() {
             <Box attached title="Alisha calls" sub="Calls from this number to the website assistant." action={<Button variant="outline" onClick={() => navigate("/crm?tab=voice")}>Open Voice calls</Button>}>
               <ul className="divide-y divide-border">
                 {anuCalls.map((r) => (
-                  <li key={r.id} className="flex items-start gap-3 py-2.5 text-[13px]">
+                  <li key={r.id} className="flex items-start gap-3 py-2.5 text-[14px]">
                     <Mic className="mt-0.5 h-4 w-4 flex-none text-info-text" />
                     <span className="min-w-0 flex-1 text-foreground">{r.message || r.productInterest || "Call captured"}</span>
                     <span className="flex-none text-xs text-muted-foreground">{stamp(r.createdAt)}</span>
@@ -357,7 +397,7 @@ export default function EnquiryDetail() {
               <Row label="GSTIN" value={c.gstin || null} />
             </Rows>
             {gst && (
-              <div className={cn("squircle mt-3 flex gap-2 rounded-lg px-3 py-2 text-[11.5px] leading-4", gst.ok ? "bg-success/[0.08] text-success-text" : "bg-warning/10 text-warning-text")}>
+              <div className={cn("squircle mt-3 flex gap-2 rounded-lg px-3 py-2 text-[12px] leading-4", gst.ok ? "bg-success/[0.08] text-success-text" : "bg-warning/10 text-warning-text")}>
                 <ShieldCheck className="h-4 w-4 flex-none" />
                 {gst.ok
                   ? `Valid · ${stateName(gst.state) || "State"} (${gst.state}). ${gst.inter ? `Interstate from ${stateName(settings?.company?.stateCode) || "your state"}, so IGST.` : "Same state, so CGST plus SGST."}`
@@ -366,27 +406,13 @@ export default function EnquiryDetail() {
             )}
           </RailCard>
 
-          <section className="squircle grid grid-cols-2 gap-2 rounded-card bg-card p-4">
-            <MiniTile label={l.quote ? "Quoted" : "Est. value"} value={l.value > 0 ? rupees(l.value) : "-"} sub={l.quote ? l.quote.number : "excl. GST"} />
-            <MiniTile label="Units" value={l.units ? l.units.toLocaleString("en-IN") : "-"} sub={l.items.length ? `${l.items.length} line${l.items.length === 1 ? "" : "s"}` : e.productInterest || "not given"} />
-            <MiniTile label="Age" value={ageText(e, now)} sub={l.step?.overdue ? "overdue" : "since it came in"} danger={l.step?.overdue} />
-            <MiniTile label="Buyer" value={history?.invoices.length ? "Repeat" : "New"} sub={history?.invoices.length ? `${history.invoices.length} invoice${history.invoices.length === 1 ? "" : "s"}` : "first order"} good={history?.invoices.length > 0} />
-          </section>
-
           <RailCard title="Lead details">
             <Rows>
-              <Row label="Reference" value={e.reference || null} />
+              {e.reference && <Row label="Reference" value={e.reference} />}
               <Row label="Channel" value={<Tag tone="blue" className="h-5 gap-1"><ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}</Tag>} />
-              <Row label="Product interest" value={e.productInterest || null} />
-              <Row label="Quantity" value={l.units ? `${l.units.toLocaleString("en-IN")} units` : l.qtyText || null} />
+              {(l.units || l.qtyText) && <Row label="Quantity" value={l.units ? `${l.units.toLocaleString("en-IN")} units` : l.qtyText} />}
               {l.timeline && <Row label="Timeline" value={l.timeline} />}
-              <Row label="Target rate" value={e.rate ? `₹${e.rate}` : null} />
-              <Row label="Owner" value={<TextBtn onClick={(ev) => actions.pickOwner(e, ev.currentTarget)} plain>{e.owner || "Assign"} ⌄</TextBtn>} />
-              <Row
-                label="Follow-up"
-                value={l.step ? <span className={cn(l.step.overdue && "text-destructive-text")}>{dueLabel(l.step.due, now)}</span> : null}
-                action={<TextBtn onClick={(ev) => actions.pickFollowUp(e, ev.currentTarget)}>{l.step ? "Change" : "Set"}</TextBtn>}
-              />
+              {e.rate && <Row label="Target rate" value={`₹${e.rate}`} />}
               <Row
                 label="Tags"
                 value={
@@ -396,7 +422,7 @@ export default function EnquiryDetail() {
                     {(e.tags || []).map((t) => (
                       <Tag key={t} tone="blue" className="h-5">{t}</Tag>
                     ))}
-                    <button type="button" onClick={(ev) => setMenu(ev.currentTarget)} className="h-5 rounded-full border border-line px-2 text-[11px] text-muted-foreground hover:text-primary">+ Add</button>
+                    <button type="button" onClick={(ev) => setMenu(ev.currentTarget)} className="h-5 rounded-full border border-line px-2 text-[12px] text-muted-foreground hover:text-primary">+ Add</button>
                   </span>
                 }
               />
@@ -452,9 +478,6 @@ export default function EnquiryDetail() {
           )
         }
       >
-        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-          <CheckCircle2 className="h-3.5 w-3.5 text-success-text" /> All changes save automatically
-        </span>
       </StickyActionBar>
 
       <ActionMenu open={!!menu} anchor={menu} onClose={() => setMenu(null)} sections={menu ? actions.menu(l, menu) : []} />
@@ -466,13 +489,138 @@ export default function EnquiryDetail() {
 
 // ---- main column ----------------------------------------------------------
 
-// `attached` joins the box to the tab bar above it.
-function Box({ title, sub, action, attached, children }) {
+const TILE = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
+
+function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
   return (
-    <section className={cn("squircle rounded-card bg-card p-[18px]", attached && "rounded-t-none")}>
+    <div className="squircle flex min-w-0 items-center gap-3 rounded-[30px] bg-background px-4 py-3">
+      <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", TILE[tone] || TILE.primary)}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</p>
+        <p className={cn("truncate text-[14px] font-semibold", alert ? TILE[tone].split(" ")[1] : "text-foreground")}>{value}</p>
+        {sub && <p className="truncate text-[12px] text-muted-foreground">{sub}</p>}
+      </div>
+    </div>
+  )
+}
+
+const TOUCH_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }
+// Disc and pill colours per outcome tone; the same four tones the dialog uses.
+const TOUCH_TONE = {
+  success: "bg-success/12 text-success-text",
+  info: "bg-info/10 text-info-text",
+  warning: "bg-warning/15 text-warning-text",
+  danger: "bg-destructive/10 text-destructive-text",
+}
+const clock = (iso) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
+const dayOf = (iso) => new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })
+// One reading of a moment: "Today, 11:57 pm", "Yesterday, 4:10 pm", else "Sat, 12 Dec, 11:57 pm".
+const whenFull = (iso, now = Date.now()) => {
+  const d = Math.round((new Date(new Date(iso).toDateString()) - new Date(new Date(now).toDateString())) / 86400000)
+  const day = d === 0 ? "Today" : d === -1 ? "Yesterday" : d === 1 ? "Tomorrow" : dayOf(iso)
+  return `${day}, ${clock(iso)}`
+}
+
+// Follow-ups as a timeline of cards: what is scheduled next on top (with the
+// button to act on it), then every logged touch, newest first, each with who
+// did it, who was spoken to, how long, the note and what was planned next.
+// Written by the Follow up dialog (lib/followUpLog.js).
+function FollowUpTimeline({ e, l, now, actions, limit, onAll }) {
+  const touches = touchesOf(e).slice().reverse()
+  const shown = limit ? touches.slice(0, limit) : touches
+  const scheduled = l.open && e.followUpAt ? { at: e.followUpAt, label: e.nextStep || l.step?.label || "Follow up", overdue: new Date(e.followUpAt).getTime() < now } : null
+  const tries = attemptsOf(e)
+  const last = touches[0]
+  return (
+    <Box
+      title="Follow-ups"
+      sub={touches.length ? `${touches.length} logged · last ${whenFull(last.at, now).toLowerCase()}` : "Every call, message and visit, with what was agreed next."}
+      action={limit ? null : <Button onClick={() => actions.logFollowUp(e)}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}
+    >
+      {tries >= 2 && (
+        <p className="squircle mb-3 flex items-center gap-2 rounded-xl bg-warning/12 px-3.5 py-2 text-[14px] font-medium text-warning-text">
+          <AlertTriangle variant="Bold" className="h-4 w-4 flex-none" /> {tries} tries in a row without reaching them. Try WhatsApp, or a different time of day.
+        </p>
+      )}
+
+      {scheduled && (
+        <div className={cn("squircle mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] p-4", scheduled.overdue ? "bg-destructive/8" : "bg-primary/8")}>
+          <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary")}>
+            <Calendar variant="Bold" className="h-6 w-6" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Up next</p>
+            <p className="truncate text-[16px] font-semibold leading-6 text-foreground">{scheduled.label}</p>
+            <p className="text-[14px] text-muted-foreground">
+              {whenFull(scheduled.at, now)}
+              {e.owner ? ` · ${e.owner}` : ""}
+            </p>
+          </div>
+          <span className={cn("rounded-full px-3 py-1 text-[12px] font-semibold", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary")}>{dueLabel(new Date(scheduled.at).getTime(), now)}</span>
+          <Button onClick={() => actions.logFollowUp(e)}>
+            <ClipboardCheck className="h-4 w-4" /> Log it
+          </Button>
+        </div>
+      )}
+
+      <ol className="relative">
+        {shown.map((t, i) => {
+          const o = OUTCOMES[t.outcome]
+          const Icon = TOUCH_ICON[t.type] || PhoneOutgoing
+          const body = t.text && t.text !== o?.label ? t.text : ""
+          const who = [t.by && `by ${t.by}`, t.spokeWith && `with ${t.spokeWith}`].filter(Boolean).join(" ")
+          return (
+            <li key={t.id} className="relative flex gap-3.5 pb-4 last:pb-0">
+              {i < shown.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[19px] top-11 w-px bg-line" />}
+              <span className={cn("relative z-10 grid h-10 w-10 flex-none place-items-center rounded-full", TOUCH_TONE[o?.tone] || TOUCH_TONE.info)}>
+                <Icon variant="Bold" className="h-5 w-5" />
+              </span>
+              <div className="squircle min-w-0 flex-1 rounded-[20px] bg-background px-4 py-3">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <p className="text-[14px] font-semibold text-foreground">{TYPE_LABEL[t.type] || "Follow-up"}</p>
+                  {o && <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TOUCH_TONE[o.tone])}>{o.label}</span>}
+                  <span className="ml-auto text-[12px] font-medium text-muted-foreground">{whenFull(t.at, now)}</span>
+                </div>
+                {(who || t.duration) && (
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 text-[14px] text-muted-foreground">
+                    {who && <span>{who}</span>}
+                    {t.duration && <span className="inline-flex items-center gap-1"><Timer className="h-4 w-4" /> {t.duration}</span>}
+                  </p>
+                )}
+                {body && <p className="mt-2 whitespace-pre-line border-l-2 border-line pl-3 text-[14px] leading-5 text-foreground">{body}</p>}
+                {t.nextAt && (
+                  <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[12px] font-medium text-primary">
+                    <ArrowRight variant="Bold" className="h-3.5 w-3.5" /> Next: {t.nextType ? TYPE_LABEL[t.nextType] : "Follow up"}, {whenFull(t.nextAt, now)}
+                  </p>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+
+      {!scheduled && !shown.length && (
+        <div className="rounded-[20px] border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">
+          No follow-ups yet. Log the first call or message and set what happens next.
+        </div>
+      )}
+      {limit && touches.length > limit && (
+        <button type="button" onClick={onAll} className="mt-3 text-[14px] font-medium text-primary hover:underline">
+          See all {touches.length} follow-ups
+        </button>
+      )}
+    </Box>
+  )
+}
+
+function Box({ title, sub, action, children }) {
+  return (
+    <section className="squircle rounded-card bg-card p-[18px]">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold leading-5 text-foreground">{title}</h2>
+          <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
           {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
         </div>
         {action && <div className="flex flex-none items-center gap-2">{action}</div>}
@@ -487,7 +635,7 @@ function AskedTable({ l, lines, gst }) {
   if (!l.items.length) {
     return (
       <div className="squircle relative overflow-x-auto rounded-xl border border-line">
-        <table className="w-full min-w-[480px] text-left text-[13px]">
+        <table className="w-full min-w-[480px] text-left text-[14px]">
           <thead className="v2-head">
             <tr>
               <th>Item</th>
@@ -501,7 +649,7 @@ function AskedTable({ l, lines, gst }) {
               <tr key={i}>
                 <td>
                   <div className="font-medium text-foreground">{it.product}</div>
-                  {it.notes && <div className="text-[11px] text-muted-foreground">{it.notes}</div>}
+                  {it.notes && <div className="text-[12px] text-muted-foreground">{it.notes}</div>}
                 </td>
                 <td className="text-right tabular">{it.quantity || "-"}</td>
                 <td className="text-right tabular">{e.rate ? `₹${e.rate}` : "-"}</td>
@@ -516,7 +664,7 @@ function AskedTable({ l, lines, gst }) {
   const total = lines.reduce((s, ln) => s + (ln.rate || 0) * (Number(ln.quantity) || 0), 0)
   return (
     <div className="squircle relative overflow-x-auto rounded-xl border border-line">
-      <table className="w-full min-w-[480px] text-left text-[13px]">
+      <table className="w-full min-w-[480px] text-left text-[14px]">
         <thead className="v2-head">
           <tr>
             <th>Item</th>
@@ -532,7 +680,7 @@ function AskedTable({ l, lines, gst }) {
               <tr key={i}>
                 <td>
                   <div className="font-medium text-foreground">{ln.description}</div>
-                  <div className="text-[11px] text-muted-foreground">{[it.sku, it.category].filter(Boolean).join(" · ") || "Not in the catalogue"}</div>
+                  <div className="text-[12px] text-muted-foreground">{[it.sku, it.category].filter(Boolean).join(" · ") || "Not in the catalogue"}</div>
                 </td>
                 <td className="text-right tabular">{Number(ln.quantity || 0).toLocaleString("en-IN")}</td>
                 <td className="text-right tabular">{ln.rate ? `₹${ln.rate.toFixed(2)}` : <span className="text-warning-text">No rate</span>}</td>
@@ -554,9 +702,7 @@ function AskedTable({ l, lines, gst }) {
 
 const COMPOSER = [
   { key: "note", label: "Note", placeholder: "Add a note for the team.", button: "Save" },
-  { key: "call", label: "Log call", placeholder: "What was said on the call?", button: "Log call" },
   { key: "whatsapp", label: "WhatsApp", placeholder: "Type the message. It opens in WhatsApp and is logged here.", button: "Open WhatsApp" },
-  { key: "followup", label: "Follow-up", placeholder: "What should happen next?", button: "Set follow-up" },
 ]
 const FEED = [
   { key: "all", label: "All" },
@@ -569,6 +715,10 @@ const KIND = {
   call: { icon: PhoneOutgoing, tone: "blue", title: "Call logged", filter: "calls" },
   whatsapp: { icon: MessageCircle, tone: "emerald", title: "WhatsApp sent", filter: "calls" },
   followup: { icon: Calendar, tone: "amber", title: "Follow-up set", filter: "notes" },
+  email: { icon: Mail, tone: "blue", title: "Email", filter: "calls" },
+  meeting: { icon: Users, tone: "violet", title: "Meeting", filter: "calls" },
+  visit: { icon: MapPin, tone: "violet", title: "Site visit", filter: "calls" },
+  sample: { icon: Package, tone: "amber", title: "Sample", filter: "calls" },
   anu: { icon: Mic, tone: "violet", title: "Alisha call", filter: "calls" },
   system: { icon: Globe, tone: "slate", title: "", filter: "system" },
   quote: { icon: FileText, tone: "blue", title: "", filter: "system" },
@@ -579,14 +729,15 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
   const [feed, setFeed] = useState("all")
   const [text, setText] = useState("")
 
-  useEffect(() => {
-    const on = (ev) => setMode(ev.detail)
-    window.addEventListener("lead-composer", on)
-    return () => window.removeEventListener("lead-composer", on)
-  }, [])
-
   const entries = useMemo(() => {
-    const out = (e.activity || []).map((a) => ({ ...a, kind: a.type }))
+    const out = (e.activity || []).filter((a) => !OUTCOMES[a.outcome]).map((a) => {
+      const o = OUTCOMES[a.outcome]
+      // A logged follow-up reads "Call · No answer" with what comes next under the note.
+      if (!o) return { ...a, kind: a.type }
+      const next = a.nextAt ? `Next: ${a.nextType ? TYPE_LABEL[a.nextType] : "follow up"}, ${stamp(a.nextAt)}` : ""
+      const body = a.text && a.text !== o.label ? a.text : ""
+      return { ...a, kind: a.type, title: `${TYPE_LABEL[a.type] || "Follow-up"} · ${o.label}${a.spokeWith ? ` · with ${a.spokeWith}` : ""}${a.duration ? ` · ${a.duration}` : ""}`, text: [body, next].filter(Boolean).join("\n") }
+    })
     for (const r of anuCalls) if (r.id !== e.id) out.push({ id: r.id, kind: "anu", at: r.createdAt, text: r.message || r.productInterest || "", by: "Alisha" })
     for (const q of related) out.push({ id: `q-${q.id}`, kind: "quote", at: q.createdAt || q.issueDate, title: `Quotation ${q.number} ${q.status === "draft" ? "drafted" : q.status}`, text: `${rupees(q.totals?.grandTotal)} incl. GST`, by: q.sellerName })
     out.push({
@@ -603,15 +754,8 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
   const shown = feed === "all" ? entries : entries.filter((x) => KIND[x.kind]?.filter === feed)
   const current = COMPOSER.find((m) => m.key === mode)
 
-  const submit = async (ev) => {
+  const submit = async () => {
     const t = text.trim()
-    if (mode === "followup") {
-      // The same follow-up menu as Snooze; the note rides along as the next step.
-      return actions.pickFollowUp(e, ev?.currentTarget, async (when) => {
-        await actions.logActivity(e, "followup", t || `Follow up on ${dayMonth(when)}`, { followUpAt: when, ...(t ? { nextStep: t } : {}) }, "Follow-up set")
-        setText("")
-      })
-    }
     if (!t) return toast.error("Write something first")
     if (mode === "whatsapp") {
       const href = waHref(e.customer?.phone)
@@ -619,21 +763,23 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
       window.open(`${href}?text=${encodeURIComponent(t)}`, "_blank", "noopener")
     }
     // A logged call answers the follow-up that was due, as the preview's does.
-    await actions.logActivity(e, mode, t, mode === "call" ? { followUpAt: null } : {}, mode === "call" ? "Call logged" : mode === "whatsapp" ? "Logged" : "Note saved")
+    await actions.logActivity(e, mode, t, {}, mode === "whatsapp" ? "Logged" : "Note saved")
     setText("")
   }
 
   return (
     <Box
-      title="Activity and conversations"
-      sub="The website, Alisha's calls, WhatsApp and your team, newest first."
+      title="Notes and messages"
+      sub="Team notes, WhatsApp and what the website and Alisha captured."
       action={
+        <div className="flex flex-wrap items-center gap-2">
         <div className="squircle flex rounded-[10px] bg-muted p-0.5">
           {FEED.map((f) => (
             <button key={f.key} type="button" onClick={() => setFeed(f.key)} className={cn("rounded-lg px-2.5 py-1 text-xs", feed === f.key ? "bg-card font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
               {f.label}
             </button>
           ))}
+        </div>
         </div>
       }
     >
@@ -651,10 +797,10 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
             onChange={(ev) => setText(ev.target.value)}
             placeholder={current.placeholder}
             rows={text.includes("\n") ? 3 : 1}
-            className="min-h-9 min-w-[200px] flex-1 resize-none bg-transparent py-2 text-[13px] text-foreground outline-none placeholder:text-subtle-foreground"
-            onKeyDown={(ev) => ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && mode !== "followup" && submit()}
+            className="min-h-9 min-w-[200px] flex-1 resize-none bg-transparent py-2 text-[14px] text-foreground outline-none placeholder:text-subtle-foreground"
+            onKeyDown={(ev) => ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && submit()}
           />
-          {mode !== "followup" && (
+          {(
             <AiWriter
               value={text}
               onApply={setText}
@@ -680,14 +826,14 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
               </span>
               <div className="min-w-0 flex-1 pt-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="text-[13px] font-semibold text-foreground">{x.title || k.title}</span>
-                  <span className="text-[11px] text-muted-foreground">
+                  <span className="text-[14px] font-semibold text-foreground">{x.title || k.title}</span>
+                  <span className="text-[12px] text-muted-foreground">
                     {stamp(x.at)}
                     {x.by ? ` · ${x.by}` : ""}
                   </span>
                 </div>
                 {x.text && (
-                  <p className={cn("mt-1 whitespace-pre-wrap text-[12.5px] leading-5", x.kind === "anu" ? "squircle rounded-xl bg-info/[0.06] px-3 py-2 text-foreground" : "text-muted-foreground")}>{x.text}</p>
+                  <p className={cn("mt-1 whitespace-pre-wrap text-[12px] leading-5", x.kind === "anu" ? "squircle rounded-xl bg-info/[0.06] px-3 py-2 text-foreground" : "text-muted-foreground")}>{x.text}</p>
                 )}
               </div>
             </li>
@@ -702,7 +848,7 @@ const toneBg = (t) =>
   ({ blue: "bg-primary/10 text-primary", emerald: "bg-success/12 text-success-text", amber: "bg-warning/12 text-warning-text", violet: "bg-info/10 text-info-text" })[t] || "bg-background text-muted-foreground"
 
 function QuoteList({ quotes, onOpen, compact }) {
-  if (!quotes.length) return compact ? null : <p className="text-[13px] text-muted-foreground">No quotations yet.</p>
+  if (!quotes.length) return compact ? null : <p className="text-[14px] text-muted-foreground">No quotations yet.</p>
   return (
     <ul className={cn("divide-y divide-border", compact && "mt-3")}>
       {quotes.map((q) => {
@@ -712,13 +858,13 @@ function QuoteList({ quotes, onOpen, compact }) {
             <button type="button" onClick={() => onOpen(q)} className="flex w-full items-center gap-2.5 py-2.5 text-left hover:opacity-80">
               <FileText className="h-4 w-4 flex-none text-muted-foreground" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-foreground">{q.number}</span>
-                <span className="block truncate text-[11px] text-muted-foreground">
+                <span className="block truncate text-[14px] font-semibold text-foreground">{q.number}</span>
+                <span className="block truncate text-[12px] text-muted-foreground">
                   {(q.lines || [])[0]?.description || "No lines"} · {dayMonth(q.issueDate)}
                 </span>
               </span>
               <span className="flex flex-none flex-col items-end gap-1">
-                <span className="text-[13px] font-semibold text-foreground tabular">{rupees(q.totals?.taxable)}</span>
+                <span className="text-[14px] font-semibold text-foreground tabular">{rupees(q.totals?.taxable)}</span>
                 {s && <Pill tone={s.tone === "cyan" ? "blue" : s.tone}>{s.label}</Pill>}
               </span>
             </button>
@@ -735,7 +881,7 @@ function RailCard({ title, action, children }) {
   return (
     <section className="squircle rounded-card bg-card p-[18px]">
       <header className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="text-[14px] font-semibold text-foreground">{title}</h2>
+        <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
         {action}
       </header>
       {children}
@@ -762,20 +908,20 @@ function Fold({ title, sub, children }) {
 function MiniTile({ label, value, sub, danger, good }) {
   return (
     <div className="squircle min-w-0 rounded-xl bg-muted px-3 py-2.5">
-      <div className="truncate text-[11px] text-muted-foreground">{label}</div>
-      <div className={cn("truncate text-[17px] font-semibold leading-6 tabular", danger ? "text-destructive-text" : good ? "text-success-text" : "text-foreground")}>{value}</div>
-      {sub && <div className="truncate text-[11px] text-muted-foreground">{sub}</div>}
+      <div className="truncate text-[12px] text-muted-foreground">{label}</div>
+      <div className={cn("truncate text-[18px] font-semibold leading-6 tabular", danger ? "text-destructive-text" : good ? "text-success-text" : "text-foreground")}>{value}</div>
+      {sub && <div className="truncate text-[12px] text-muted-foreground">{sub}</div>}
     </div>
   )
 }
 
-const Rows = ({ children }) => <dl className="space-y-2.5 text-[12.5px]">{children}</dl>
+const Rows = ({ children }) => <dl className="space-y-3 text-[14px]">{children}</dl>
 
 function Row({ label, value, copy, action }) {
   return (
     <div className="flex items-center gap-3">
-      <dt className="w-[110px] flex-none text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-foreground">{value ?? <span className="text-subtle-foreground">Not given</span>}</dd>
+      <dt className="w-[110px] flex-none text-[14px] text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{value || <span className="font-normal text-subtle-foreground">Not given</span>}</dd>
       {copy && (
         <TextBtn onClick={() => navigator.clipboard?.writeText(copy).then(() => toast.success(`${label} copied`))}>Copy</TextBtn>
       )}
@@ -785,25 +931,10 @@ function Row({ label, value, copy, action }) {
 }
 
 const TextBtn = ({ onClick, children, plain }) => (
-  <button type="button" onClick={onClick} className={cn("flex-none text-[12.5px] font-medium hover:underline", plain ? "text-foreground" : "text-primary")}>
+  <button type="button" onClick={onClick} className={cn("flex-none text-[14px] font-medium hover:underline", plain ? "text-foreground" : "text-primary")}>
     {children}
   </button>
 )
-
-function IconLink({ icon: Icon, label, href, external, green, className }) {
-  return (
-    <a
-      href={href || undefined}
-      title={href ? label : `No ${label.toLowerCase()} on file`}
-      aria-label={label}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className={cn("grid h-10 w-11 place-items-center bg-card transition-colors hover:bg-muted", green ? "text-success-text" : "text-muted-foreground", !href && "pointer-events-none opacity-40", className)}
-    >
-      <Icon className="h-4 w-4" />
-    </a>
-  )
-}
 
 // ---- edit dialogs ---------------------------------------------------------
 

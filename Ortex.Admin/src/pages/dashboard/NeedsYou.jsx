@@ -95,14 +95,14 @@ export default function NeedsYou({ items, onApprove }) {
           <span className="grid h-12 w-12 place-items-center rounded-full bg-success/12 text-success-text">
             <CheckCircle2 className="h-6 w-6" />
           </span>
-          <p className="mt-3 text-[15px] font-medium text-foreground">All clear</p>
-          <p className="mt-1 max-w-xs text-[13px] text-muted-foreground">Nothing is overdue, waiting or about to lapse, and no one is waiting on a decision.</p>
+          <p className="mt-3 text-[16px] font-medium text-foreground">All clear</p>
+          <p className="mt-1 max-w-xs text-[14px] text-muted-foreground">Nothing is overdue, waiting or about to lapse, and no one is waiting on a decision.</p>
         </div>
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
             <Seg items={tabs} value={active} onChange={(v) => { setGroup(v); setExpanded(false) }} />
-            <span className="hidden text-[12.5px] font-medium text-subtle-foreground sm:inline">Sorted by urgency</span>
+            <span className="hidden text-[12px] font-medium text-subtle-foreground sm:inline">Sorted by urgency</span>
           </div>
 
           <div className="flex flex-col gap-4">
@@ -121,13 +121,13 @@ export default function NeedsYou({ items, onApprove }) {
 
           <div className="flex items-center justify-between gap-3">
             {list.length > PREVIEW ? (
-              <button type="button" onClick={() => setExpanded((e) => !e)} className="text-[13px] font-semibold text-primary hover:underline">
+              <button type="button" onClick={() => setExpanded((e) => !e)} className="text-[14px] font-semibold text-primary hover:underline">
                 {expanded ? "Show fewer" : `Show all ${list.length} →`}
               </button>
             ) : (
               <PanelLink to="/crm">All leads</PanelLink>
             )}
-            {hasApprovals && <span className="text-[12.5px] text-subtle-foreground">Leave, corrections and pay runs now arrive here too</span>}
+            {hasApprovals && <span className="text-[12px] text-subtle-foreground">Leave, corrections and pay runs now arrive here too</span>}
           </div>
         </>
       )}
@@ -162,7 +162,7 @@ function QueueRow({ it, tone, onApprove }) {
       </span>
       <Link to={it.to} state={it.state} className="flex min-w-0 flex-[1_1_160px] flex-col gap-[3px]">
         <span className="truncate text-sm font-medium leading-[17px] text-foreground hover:underline">{it.title}</span>
-        <span className="truncate text-[12.5px] leading-[15px] text-subtle-foreground">{it.detail}</span>
+        <span className="truncate text-[12px] leading-[15px] text-subtle-foreground">{it.detail}</span>
       </Link>
       {it.amount > 0 && <span className="flex-none text-sm font-semibold text-foreground tabular">{money(it.amount)}</span>}
       <div className="ml-auto flex flex-none items-center gap-2">

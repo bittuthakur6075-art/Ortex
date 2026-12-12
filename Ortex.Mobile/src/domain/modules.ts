@@ -88,6 +88,8 @@ export type ModuleDef = {
   adminOnly?: boolean
   /** The Super Admin only; never grantable, not even to an Admin. */
   superAdminOnly?: boolean
+  /** The Owner only (profiles.is_owner): not even another Super Admin. */
+  ownerOnly?: boolean
   /** The Super Admin, and whoever holds the `payroll` grant (is_payroll(), 0040). Not every Admin. */
   payrollOnly?: boolean
 }
@@ -118,9 +120,9 @@ export const MODULES: ModuleDef[] = [
   { key: "categories", label: "Categories" },
   { key: "work", label: "Work gallery" },
   // Marketing: the console's view of posts, DMs, comments and follow-ups (console only).
-  { key: "social", label: "Marketing" },
+  { key: "social", label: "Marketing", ownerOnly: true },
   // Console-only pages; the keys mirror the registry so role grants read the same.
-  { key: "telecaller", label: "Call agent" },
+  { key: "telecaller", label: "Call agent", ownerOnly: true },
   { key: "insights", label: "Insights", adminOnly: true },
   { key: "quotations", label: "Quotations" },
   { key: "invoices", label: "Invoices" },
@@ -201,6 +203,7 @@ export function canAccess(profile: Profile | null | undefined, key: ModuleKey): 
   // An unknown key opens nothing, as on the console.
   if (!m) return false
   if (m.always) return true
+  if (m.ownerOnly) return isOwner(profile)
   if (isSuperAdmin(profile)) return true
   if (m.superAdminOnly) return false
   // Switched off for the whole company on the console's Modules page.

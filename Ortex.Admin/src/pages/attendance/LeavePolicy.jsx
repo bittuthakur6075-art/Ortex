@@ -122,7 +122,7 @@ export default function LeavePolicy() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4">
         <div className="min-w-0">
           <div className="text-sm font-medium text-foreground">Sandwich rule</div>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             When on, a weekly off or holiday that falls between two days of leave counts as leave too (Friday and Monday off
             makes Saturday and Sunday leave). Applies to requests made after the change.
           </p>

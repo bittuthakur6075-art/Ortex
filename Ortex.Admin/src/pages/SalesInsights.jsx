@@ -181,7 +181,7 @@ function Headline({ s, leadsAccess }) {
               <div className="mt-1.5 text-lg font-semibold leading-none tracking-tight text-foreground tabular">{k.value}</div>
               <div className="mt-1.5 flex min-h-5 flex-wrap items-center gap-1.5">
                 {k.change}
-                <span className="text-[11px] text-subtle-foreground">{k.hint}</span>
+                <span className="text-[12px] text-subtle-foreground">{k.hint}</span>
               </div>
             </div>
           ))}
@@ -204,7 +204,7 @@ function TimeToQuote({ s }) {
         </span>
         <span className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular">{durationWords(hours)}</span>
       </div>
-      <p className={cn("mt-3 text-[13px]", faster === "good" ? "text-success-text" : faster === "bad" ? "text-destructive-text" : "text-muted-foreground")}>
+      <p className={cn("mt-3 text-[14px]", faster === "good" ? "text-success-text" : faster === "bad" ? "text-destructive-text" : "text-muted-foreground")}>
         {speedWords(hours, prevHours, s.noun)}
       </p>
       <p className="mt-1 text-xs text-subtle-foreground">
@@ -215,10 +215,10 @@ function TimeToQuote({ s }) {
 }
 
 function Change({ d, unit = "%" }) {
-  if (d.dir === "flat") return <span className="inline-flex h-5 items-center rounded bg-secondary px-1.5 text-[11px] font-medium text-muted-foreground">No change</span>
+  if (d.dir === "flat") return <span className="inline-flex h-5 items-center rounded bg-secondary px-1.5 text-[12px] font-medium text-muted-foreground">No change</span>
   const up = d.dir === "up"
   return (
-    <span className={cn("inline-flex h-5 items-center gap-0.5 rounded px-1.5 text-[11px] font-medium tabular", up ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>
+    <span className={cn("inline-flex h-5 items-center gap-0.5 rounded px-1.5 text-[12px] font-medium tabular", up ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>
       <ArrowUpRight className={cn("h-3 w-3", !up && "rotate-90")} />
       {d.pct == null ? "New" : `${Math.abs(d.pct)}${unit}`}
     </span>
@@ -236,9 +236,9 @@ function RankedBars({ rows, tone = "primary", partLabel }) {
   const well = tone === "destructive" ? "bg-destructive/15" : "bg-primary/15"
   return (
     <ul className="flex flex-col gap-3.5">
-      {rows.map((r) => (
-        <li key={r.key}>
-          <div className="flex items-baseline justify-between gap-3 text-[13px]">
+      {rows.map((r, ri) => (
+        <li key={`${r.key}-${ri}`}>
+          <div className="flex items-baseline justify-between gap-3 text-[14px]">
             <span className="min-w-0 truncate text-foreground" title={r.label}>{r.label}</span>
             <span className="flex-none font-semibold text-foreground tabular">{r.display}</span>
           </div>
@@ -372,7 +372,7 @@ function StatusMix({ s }) {
       {count ? (
         <>
           <span className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular">{formatCurrency(total)}</span>
-          <p className="mt-1.5 text-[13px] text-muted-foreground">{plural(count, "quotation")}</p>
+          <p className="mt-1.5 text-[14px] text-muted-foreground">{plural(count, "quotation")}</p>
           {total > 0 && (
             <div className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full">
               {s.statusMix.filter((m) => m.value > 0).map((m) => (
@@ -387,7 +387,7 @@ function StatusMix({ s }) {
           )}
           <ul className="mt-4 divide-y divide-border">
             {s.statusMix.map((m) => (
-              <li key={m.id} className="flex items-center gap-2.5 py-2.5 text-[13px]">
+              <li key={m.id} className="flex items-center gap-2.5 py-2.5 text-[14px]">
                 <span className={cn("h-2 w-2 flex-none rounded-full", STATUS_FILL[m.id])} />
                 <span className="flex-1 text-foreground">{statusMeta(QUOTATION_STATUS, m.id).label}</span>
                 <span className="text-muted-foreground tabular">{m.count}</span>
@@ -416,14 +416,14 @@ function WhenLeadsArrive({ heatmap: h }) {
     >
       {h.total ? (
         <>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             Busiest: <span className="font-medium text-foreground">{h.peak.day} {h.peak.band}</span> with {plural(h.peak.count, "lead")} of {formatNumber(h.total)}.
           </p>
           <div className="relative mt-4 overflow-x-auto">
             <div className="grid min-w-[340px] gap-1" style={{ gridTemplateColumns: `2.5rem repeat(${h.bands.length}, minmax(0, 1fr))` }}>
               <span />
-              {h.bands.map((b) => (
-                <span key={b} className="pb-1 text-center text-xs text-muted-foreground">{b}</span>
+              {h.bands.map((b, bi) => (
+                <span key={`${b}-${bi}`} className="pb-1 text-center text-xs text-muted-foreground">{b}</span>
               ))}
               {h.days.map((day, di) => (
                 <Row key={day} day={day} cells={h.cells[di]} bands={h.bands} max={h.max} peak={h.peak} />
@@ -457,7 +457,7 @@ function Row({ day, cells, bands, max, peak }) {
             key={bi}
             title={`${day} ${bands[bi]}: ${plural(n, "lead")}`}
             className={cn(
-              "grid h-8 place-items-center rounded-md text-[11px] tabular",
+              "grid h-8 place-items-center rounded-md text-[12px] tabular",
               n ? "" : "bg-subtle",
               strength > 0.55 ? "text-primary-foreground" : "text-muted-foreground",
               isPeak && "ring-2 ring-foreground ring-offset-1 ring-offset-card",
@@ -516,5 +516,5 @@ function CategoryRevenue({ rows }) {
 }
 
 function Empty({ text = "No data yet." }) {
-  return <p className="py-4 text-[13px] text-muted-foreground">{text}</p>
+  return <p className="py-4 text-[14px] text-muted-foreground">{text}</p>
 }

@@ -63,7 +63,7 @@ export default function RowActions({ user, selfId, onEdit, onChanged }) {
   }
 
   if (!canManage) {
-    return <span className="block whitespace-nowrap text-right text-[11px] text-subtle-foreground">You cannot manage this account</span>
+    return <span className="block whitespace-nowrap text-right text-[12px] text-subtle-foreground">You cannot manage this account</span>
   }
 
   const item = "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-secondary-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
@@ -110,7 +110,7 @@ export default function RowActions({ user, selfId, onEdit, onChanged }) {
           >
             <Trash2 variant="Linear" className="h-4 w-4" /> Delete user
           </button>
-          {isSelf && <p className="px-2 pt-1 text-[11px] text-subtle-foreground">You can't disable or delete your own account.</p>}
+          {isSelf && <p className="px-2 pt-1 text-[12px] text-subtle-foreground">You can't disable or delete your own account.</p>}
         </div>
       )}
 

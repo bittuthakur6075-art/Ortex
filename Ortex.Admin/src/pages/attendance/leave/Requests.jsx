@@ -355,7 +355,7 @@ function RequestDrawer({ request: r, ctx, all, canDecide, deciding, selfId, onCl
       footer={
         r.status === "pending" && canDecide ? (
           own ? (
-            <span className="text-[13px] text-muted-foreground">Another admin reviews your own leave.</span>
+            <span className="text-[14px] text-muted-foreground">Another admin reviews your own leave.</span>
           ) : (
             <div className="flex w-full justify-end gap-2">
               <Button variant="outline" size="sm" onClick={() => onDecline(r)} disabled={deciding}>
@@ -438,8 +438,8 @@ function RequestDrawer({ request: r, ctx, all, canDecide, deciding, selfId, onCl
                   {r.decided_by ? `by ${nameOf(ctx, r.decided_by)}` : ""}
                 </div>
                 <div className="text-[12px] text-muted-foreground">{r.decided_at ? formatDateTime(r.decided_at) : ""}</div>
-                {r.decision_note && <div className="mt-1 text-[13px] text-muted-foreground">{r.decision_note}</div>}
-                {r.cancel_note && <div className="mt-1 text-[13px] text-muted-foreground">Cancelled: {r.cancel_note}</div>}
+                {r.decision_note && <div className="mt-1 text-[14px] text-muted-foreground">{r.decision_note}</div>}
+                {r.cancel_note && <div className="mt-1 text-[14px] text-muted-foreground">Cancelled: {r.cancel_note}</div>}
               </li>
             )}
           </ol>

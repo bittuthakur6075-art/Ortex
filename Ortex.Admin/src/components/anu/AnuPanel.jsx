@@ -188,7 +188,7 @@ function Welcome({ first }) {
                 <button
                   type="button"
                   onClick={() => ask("Aaj mere liye kya pending hai? Poora briefing do.")}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[13px] font-medium text-primary transition-colors hover:bg-primary/5"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[14px] font-medium text-primary transition-colors hover:bg-primary/5"
                 >
                   <Sparkles className="h-4 w-4" /> Full briefing for today
                 </button>
@@ -196,7 +196,7 @@ function Welcome({ first }) {
             ) : (
               <div className="flex items-center gap-3 rounded-2xl border border-border bg-well px-3.5 py-3">
                 <CheckCircle2 className="h-5 w-5 flex-none text-success" />
-                <p className="text-[13px] text-muted-foreground">Nothing waiting on you right now.</p>
+                <p className="text-[14px] text-muted-foreground">Nothing waiting on you right now.</p>
               </div>
             )}
           </Section>
@@ -212,7 +212,7 @@ function Welcome({ first }) {
                 className="group flex min-h-[72px] flex-col items-start justify-between gap-2 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-primary/5"
               >
                 <q.icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
-                <span className="text-[13px] font-medium leading-tight text-foreground">{q.label}</span>
+                <span className="text-[14px] font-medium leading-tight text-foreground">{q.label}</span>
               </button>
             ))}
           </div>
@@ -255,7 +255,7 @@ function SuggestionRow({ item, index, onClick }) {
       <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-xl", ROW_TONE[item.tone])}>
         <item.icon className="h-[18px] w-[18px]" />
       </span>
-      <span className="min-w-0 flex-1 text-[13px] font-medium text-foreground">{item.text}</span>
+      <span className="min-w-0 flex-1 text-[14px] font-medium text-foreground">{item.text}</span>
       <ArrowRight variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
     </button>
   )
@@ -302,7 +302,7 @@ function Conversation({ first }) {
           {session.partial.anu && <AnuLine text={session.partial.anu} partial />}
           {session.thinking && !session.partial.anu && session.status === "live" && <Thinking />}
           {session.status === "live" && !session.turns.length && !session.partial.anu && !session.thinking && (
-            <p className="text-center text-[13px] text-subtle-foreground">Orty {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
+            <p className="text-center text-[14px] text-subtle-foreground">Orty {first ? `${first} ji` : "aap"} ko greet kar rahi hai…</p>
           )}
         </div>
       </div>
@@ -350,7 +350,7 @@ function AnuLine({ text, partial }) {
 
 function Thinking() {
   return (
-    <div className="flex items-center gap-2.5 pl-[34px] text-[13px] text-muted-foreground animate-fade-in">
+    <div className="flex items-center gap-2.5 pl-[34px] text-[14px] text-muted-foreground animate-fade-in">
       <span className="flex gap-1">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${i * 120}ms` }} />
@@ -379,7 +379,7 @@ function ToolStep({ turn }) {
         <div className="mt-2 grid grid-cols-2 gap-1.5">
           {turn.stats.map((s) => (
             <div key={s.label} className="rounded-xl bg-well px-3 py-2">
-              <p className="text-[11px] text-muted-foreground">{s.label}</p>
+              <p className="text-[12px] text-muted-foreground">{s.label}</p>
               <p className="tabular text-sm font-semibold text-foreground">{s.value}</p>
             </div>
           ))}
@@ -427,7 +427,7 @@ function RecordCard({ card, onOpen, first }) {
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
-          <span className="truncate text-[13px] font-medium text-foreground">{card.title}</span>
+          <span className="truncate text-[14px] font-medium text-foreground">{card.title}</span>
           {card.flag === "support" && <Badge tone="rose">Support</Badge>}
           {card.flag === "urgent" && <Badge tone="amber">Urgent</Badge>}
         </span>
@@ -448,7 +448,7 @@ function PendingAction() {
           <AlertTriangle className="h-[18px] w-[18px]" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-semibold text-foreground">Orty wants to: {p.title}</p>
+          <p className="text-[14px] font-semibold text-foreground">Orty wants to: {p.title}</p>
           <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{p.detail}</p>
         </div>
       </div>
@@ -464,7 +464,7 @@ function ErrorBar() {
   const { session } = useAnu()
   return (
     <div className="flex-none space-y-3 border-t border-border px-5 py-4">
-      <div className="flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive-text">
+      <div className="flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[14px] text-destructive-text">
         <AlertTriangle className="mt-px h-4 w-4 flex-none" />
         <span>{session.error || "Something went wrong."}</span>
       </div>

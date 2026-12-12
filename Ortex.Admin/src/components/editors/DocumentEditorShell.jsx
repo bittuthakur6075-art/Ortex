@@ -1,5 +1,4 @@
-import { ArrowLeft } from "../ui/Icons"
-import { Card } from "../ui/Ui"
+import { BackButton, Card } from "../ui/Ui"
 import { cn } from "../../lib/cn"
 
 // Full-page editor chrome for quotations and invoices, modelled on the
@@ -11,21 +10,13 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border pb-4">
       <div className="flex min-w-0 items-center gap-3">
-        <button
-          type="button"
-          onClick={onBack}
-          title={backLabel}
-          aria-label={backLabel}
-          className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/15"
-        >
-          <ArrowLeft variant="Linear" className="h-5 w-5" />
-        </button>
+        <BackButton label={backLabel} onClick={onBack} />
         <div className="h-6 w-px bg-border" />
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <h1 className="truncate text-[20px] font-semibold leading-7 tracking-[-0.02em] text-foreground">{title}</h1>
             {trail.length > 0 && (
-              <span className="hidden items-center gap-2 text-[13px] font-medium text-muted-foreground sm:flex">
+              <span className="hidden items-center gap-2 text-[14px] font-medium text-muted-foreground sm:flex">
                 {trail.map((t, i) => (
                   <span key={i} className="flex items-center gap-2">
                     {i > 0 && <span aria-hidden="true">•</span>}
@@ -36,7 +27,7 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
             )}
             {badge}
           </div>
-          {meta && <p className="mt-0.5 text-[13px] text-muted-foreground">{meta}</p>}
+          {meta && <p className="mt-0.5 text-[14px] text-muted-foreground">{meta}</p>}
         </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -49,29 +40,36 @@ export function Tile({ icon: Icon, label, value, sub, tone = "primary", valueCla
   const tones = {
     primary: "bg-primary/10 text-primary",
     success: "bg-success/12 text-success-text",
-    warning: "bg-warning/12 text-warning-text",
+    warning: "bg-warning/15 text-warning-text",
     danger: "bg-destructive/10 text-destructive-text",
     info: "bg-info/10 text-info-text",
-    slate: "bg-muted text-muted-foreground",
+    slate: "bg-border text-muted-foreground",
   }
   return (
-    <Card className="flex-row items-center gap-4 p-4">
+    <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
       {Icon && (
-        <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full", tones[tone] || tones.primary)}>
+        <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", tones[tone] || tones.primary)}>
           <Icon className="h-5 w-5" />
         </span>
       )}
       <div className="min-w-0">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">{label}</div>
-        <div className={cn("mt-0.5 truncate text-[20px] font-semibold leading-6 tracking-[-0.02em] text-foreground tabular", valueClassName)}>{value}</div>
-        {sub && <div className="mt-0.5 text-xs font-medium text-muted-foreground">{sub}</div>}
+        <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
+        <div className="mt-0.5 flex items-baseline gap-1.5">
+          <span className={cn("truncate text-[24px] font-semibold leading-8 tabular text-foreground", valueClassName)}>{value}</span>
+          {sub && <span className="truncate text-[12px] text-muted-foreground">{sub}</span>}
+        </div>
       </div>
-    </Card>
+    </div>
   )
 }
 
+// One white card of figures split by hairlines: the same look as StatStrip.
 export function Tiles({ children, className }) {
-  return <div className={cn("mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4", className)}>{children}</div>
+  return (
+    <div className={cn("squircle mb-4 grid grid-cols-2 rounded-card border border-line bg-card sm:flex sm:[&>*+*]:border-l sm:[&>*+*]:border-line", className)}>
+      {children}
+    </div>
+  )
 }
 
 // Section card with a titled header row, as on Keystone's record pages.
@@ -80,8 +78,8 @@ export function Section({ title, description, action, children, className, bodyC
     <Card className={className}>
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-3.5">
         <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold leading-5 text-foreground">{title}</h3>
-          {description && <p className="mt-0.5 text-[13px] text-muted-foreground">{description}</p>}
+          <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+          {description && <p className="mt-0.5 text-[14px] text-muted-foreground">{description}</p>}
         </div>
         {action && <div className="flex flex-none items-center gap-2">{action}</div>}
       </div>

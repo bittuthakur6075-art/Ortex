@@ -15,7 +15,7 @@ export function StatusLegend({ className, codes = STATUS_ORDER }) {
     <div className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-muted-foreground", className)}>
       {codes.map((c) => (
         <span key={c} className="inline-flex items-center gap-1.5">
-          <span className={cn("inline-grid h-5 min-w-7 place-items-center rounded px-1 text-[11px] font-semibold", toneFor(c))}>{c}</span>
+          <span className={cn("inline-grid h-5 min-w-7 place-items-center rounded px-1 text-[12px] font-semibold", toneFor(c))}>{c}</span>
           {c === "MP" ? `${STATUS_LABEL[c]} (older records)` : STATUS_LABEL[c]}
         </span>
       ))}

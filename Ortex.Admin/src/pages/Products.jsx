@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { Package, Plus, Search } from "../components/ui/Icons"
+import { Package, Plus, Search, Eye, AlertTriangle, Wallet } from "../components/ui/Icons"
+import { StatStrip } from "../components/sales/CrmParts"
 import { toast } from "sonner"
 import { useCollection, useCategories, useSorting } from "../hooks/useCollection"
 import { exportCsv } from "../lib/csv"
@@ -23,8 +24,23 @@ export default function Products() {
   const [presetCategory, setPresetCategory] = useState(null) // category name for a new product
   const [viewing, setViewing] = useState(null) // product details viewing
   const [importing, setImporting] = useState(false)
-  const [sort, onSort] = useSorting("name", false, "products")
-  const filtered = useMemo(() => filterAndSortProducts(items, query, category, sort), [items, query, category, sort])
+  const [sort, onSort, setSort] = useSorting("name", false, "products")
+  const [status, setStatus] = useState("all")
+  const counts = useMemo(() => ({
+    all: items.length,
+    active: items.filter((p) => p.status === "active").length,
+    draft: items.filter((p) => p.status === "draft").length,
+    archived: items.filter((p) => p.status === "archived").length,
+    offsite: items.filter((p) => p.showOnWebsite === false).length,
+  }), [items])
+  const avgMargin = useMemo(() => {
+    const costed = items.filter((p) => Number(p.costPrice) > 0 && Number(p.basePrice) > 0)
+    return costed.length ? Math.round(costed.reduce((n, p) => n + ((p.basePrice - p.costPrice) / p.basePrice) * 100, 0) / costed.length) : null
+  }, [items])
+  const filtered = useMemo(() => {
+    const byStatus = status === "all" ? items : status === "offsite" ? items.filter((p) => p.showOnWebsite === false) : items.filter((p) => p.status === status)
+    return filterAndSortProducts(byStatus, query, category, sort)
+  }, [items, status, query, category, sort])
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -52,7 +68,22 @@ export default function Products() {
 
   return (
     <div>
+      <StatStrip
+        className="mb-4"
+        stats={[
+          { icon: Package, tone: "primary", label: "Products", value: counts.all, sub: `${counts.active} active` },
+          { icon: Eye, tone: "success", label: "On the website", value: counts.all - counts.offsite, sub: counts.offsite ? `${counts.offsite} hidden` : "All listed" },
+          { icon: AlertTriangle, tone: "warning", label: "Drafts", value: counts.draft, alert: false, sub: counts.draft ? "Not yet in quotations" : "None waiting" },
+          { icon: Wallet, tone: "info", label: "Average margin", value: avgMargin == null ? "-" : `${avgMargin}%`, sub: "Where cost is set" },
+        ]}
+      />
+
       <ProductFilters
+        status={status}
+        setStatus={setStatus}
+        counts={counts}
+        sort={sort}
+        setSort={setSort}
         query={query}
         setQuery={setQuery}
         category={category}

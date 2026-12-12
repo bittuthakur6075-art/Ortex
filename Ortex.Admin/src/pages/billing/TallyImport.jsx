@@ -53,7 +53,7 @@ async function inBatches(items, fn) {
 
 function HowToExport() {
   return (
-    <div className="space-y-3 text-[13px] text-muted-foreground">
+    <div className="space-y-3 text-[14px] text-muted-foreground">
       <div>
         <p className="font-medium text-foreground">Vouchers (sales, receipts, payments)</p>
         <ol className="mt-1 list-decimal space-y-0.5 pl-5">
@@ -265,7 +265,7 @@ export default function TallyImport({ open, onClose }) {
     </div>
   ) : (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[13px] text-muted-foreground">{busy || (plan ? `${toWrite} record(s) to create, update or link` : "No files yet")}</span>
+      <span className="text-[14px] text-muted-foreground">{busy || (plan ? `${toWrite} record(s) to create, update or link` : "No files yet")}</span>
       <div className="flex gap-2.5">
         <Button variant="outline" size="sm" onClick={reset} disabled={!files.length || !!busy}>Clear</Button>
         <Button size="sm" onClick={start} disabled={!toWrite || !!busy || blocked}>Import {toWrite || ""}</Button>
@@ -304,7 +304,7 @@ export default function TallyImport({ open, onClose }) {
               Choose one company in the header first. Each company has its own Tally books, and an import goes into the company in view.
             </Banner>
           ) : company ? (
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[14px] text-muted-foreground">
               Importing into <span className="font-medium text-foreground">{company.name}</span>{tallyName ? `, Tally company "${tallyName}"` : ""}.
             </p>
           ) : null}

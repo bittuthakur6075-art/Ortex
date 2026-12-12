@@ -388,7 +388,7 @@ function SalarySection({ person, current, upcoming, onRevise, onChanged }) {
       )}
       {person.revisions.length > 0 && (
         <div className="border-t border-border">
-          <div className="px-5 pb-1 pt-4 text-[13px] font-semibold text-foreground">History</div>
+          <div className="px-5 pb-1 pt-4 text-[14px] font-semibold text-foreground">History</div>
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="mt-head">
@@ -504,7 +504,7 @@ function LoansSection({ loans, onAdd }) {
       title="Advances"
       action={
         <span className="flex items-center gap-3">
-          <Link to="/payroll?tab=loans" className="text-[13px] font-medium text-primary hover:underline">
+          <Link to="/payroll?tab=loans" className="text-[14px] font-medium text-primary hover:underline">
             All advances
           </Link>
           <Button size="sm" variant="outline" onClick={onAdd}>

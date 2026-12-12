@@ -10,6 +10,7 @@ import { Tabs } from "../components/ui/Ui"
 import Enquiries from "./Enquiries"
 import VoiceLeads from "./VoiceLeads"
 import PipelineBoard from "./leads/PipelineBoard"
+import FollowUps from "./leads/FollowUps"
 
 // The Leads hub (/crm): two tabs over the same `enquiries` collection. Leads
 // is the V2 list (pages/Enquiries.jsx); Voice calls folds Anu's captures per
@@ -18,6 +19,7 @@ import PipelineBoard from "./leads/PipelineBoard"
 const TABS = [
   { value: "enquiries", moduleKey: "enquiries", label: "Leads", icon: Inbox, Page: Enquiries },
   { value: "pipeline", moduleKey: "enquiries", label: "Pipeline", icon: Inbox, Page: PipelineBoard, hidden: true },
+  { value: "followups", moduleKey: "enquiries", label: "Follow-ups", icon: Inbox, Page: FollowUps, hidden: true },
   { value: "voice", moduleKey: "voice-leads", label: "Voice calls", icon: Mic, Page: VoiceLeads },
 ]
 
@@ -45,8 +47,8 @@ export default function Crm() {
 
   const Page = current.Page
 
-  // The board has its own header and a way back to the list.
-  if (current.value === "pipeline") return <Page onList={() => setParams({}, { replace: true })} />
+  // The board and the follow-up queue have their own headers and a way back.
+  if (current.hidden) return <Page onList={() => setParams({}, { replace: true })} />
 
   // The Leads list (Figma V2) carries its own title, smart views and a link to
   // Voice calls, so it takes the page without the hub band.

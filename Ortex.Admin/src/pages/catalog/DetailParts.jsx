@@ -28,7 +28,7 @@ export function Pair({ label, value, mono, className }) {
 
 export function Empty({ children }) {
   return (
-    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[13px] leading-relaxed text-muted-foreground">
+    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
       {children}
     </p>
   )
@@ -41,9 +41,9 @@ export function Copy({ label, value, missing = "Not written yet" }) {
     <div>
       <div className="text-xs text-muted-foreground">{label}</div>
       {value ? (
-        <p className="mt-0.5 whitespace-pre-line text-[13px] leading-relaxed text-foreground">{value}</p>
+        <p className="mt-0.5 whitespace-pre-line text-[14px] leading-relaxed text-foreground">{value}</p>
       ) : (
-        <p className="mt-0.5 text-[13px] text-subtle-foreground">{missing}</p>
+        <p className="mt-0.5 text-[14px] text-subtle-foreground">{missing}</p>
       )}
     </div>
   )

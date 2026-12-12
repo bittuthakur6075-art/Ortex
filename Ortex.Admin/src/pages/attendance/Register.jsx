@@ -305,14 +305,14 @@ export default function Register() {
         <MonthSwitcher month={month} onChange={setMonth} max={thisMonth} />
         <div className="flex flex-wrap items-center gap-2">
           {locked ? (
-            <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground">
               <Lock className="h-4 w-4" />
               Locked on {dayLabel(String(state.lock.locked_at).slice(0, 10))} by {lockerName}
             </span>
           ) : past ? (
-            <span className="text-[13px] text-muted-foreground">Not locked yet</span>
+            <span className="text-[14px] text-muted-foreground">Not locked yet</span>
           ) : (
-            <span className="text-[13px] text-muted-foreground">This month is still running</span>
+            <span className="text-[14px] text-muted-foreground">This month is still running</span>
           )}
           {!locked && (
             <Button
@@ -430,7 +430,7 @@ export default function Register() {
         <div className="px-5 pb-4">
           <StatusLegend />
         </div>
-        {rows.length === 0 && <p className="px-5 pb-5 text-[13px] text-muted-foreground">Nobody to show for this filter.</p>}
+        {rows.length === 0 && <p className="px-5 pb-5 text-[14px] text-muted-foreground">Nobody to show for this filter.</p>}
         {rows.length > 0 && (
           <div className="relative overflow-x-auto pb-2">
             <table className="border-separate border-spacing-0 text-[12px]">
@@ -475,7 +475,7 @@ export default function Register() {
                             title={label}
                             aria-label={label}
                             className={cn(
-                              "relative grid h-8 w-8 place-items-center rounded text-[11px] font-semibold transition-opacity hover:opacity-80",
+                              "relative grid h-8 w-8 place-items-center rounded text-[12px] font-semibold transition-opacity hover:opacity-80",
                               s ? toneFor(s) : "text-subtle-foreground",
                             )}
                           >
@@ -631,10 +631,10 @@ function LockModal({ open, month, directory, onClose, onDone }) {
               <div key={g.label}>
                 <div className="flex items-baseline justify-between gap-3">
                   <span className="text-sm font-semibold text-foreground">{g.label} ({g.items.length})</span>
-                  <Link to={g.to} className="text-[13px] font-medium text-primary hover:underline" onClick={onClose}>Open</Link>
+                  <Link to={g.to} className="text-[14px] font-medium text-primary hover:underline" onClick={onClose}>Open</Link>
                 </div>
                 <p className="text-xs text-muted-foreground">{g.where}</p>
-                <ul className="mt-1 max-h-28 space-y-0.5 overflow-y-auto text-[13px] text-foreground">
+                <ul className="mt-1 max-h-28 space-y-0.5 overflow-y-auto text-[14px] text-foreground">
                   {g.items.map((t, i) => <li key={i}>{t}</li>)}
                 </ul>
               </div>

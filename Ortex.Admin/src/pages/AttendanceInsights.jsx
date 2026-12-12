@@ -152,7 +152,7 @@ function Tiles({ r, noun }) {
             >
               {k.change.text}
             </div>
-            <div className="mt-0.5 text-[11px] text-subtle-foreground">{k.hint}</div>
+            <div className="mt-0.5 text-[12px] text-subtle-foreground">{k.hint}</div>
           </div>
         ))}
       </div>
@@ -211,7 +211,7 @@ function LeaveUsage({ r }) {
           totalLabel="Days"
         />
       ) : (
-        <p className="text-[13px] text-muted-foreground">No leave taken in this period.</p>
+        <p className="text-[14px] text-muted-foreground">No leave taken in this period.</p>
       )}
     </SectionCard>
   )
@@ -223,7 +223,7 @@ function Upcoming({ r, names }) {
       {r.upcoming.length ? (
         <ul className="flex flex-col gap-3">
           {r.upcoming.map((q) => (
-            <li key={q.id} className="flex items-start justify-between gap-3 text-[13px]">
+            <li key={q.id} className="flex items-start justify-between gap-3 text-[14px]">
               <span className="min-w-0">
                 <span className="block truncate font-medium text-foreground">{names[q.user_id]?.name || "Former colleague"}</span>
                 <span className="text-muted-foreground">
@@ -237,7 +237,7 @@ function Upcoming({ r, names }) {
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted-foreground">No one is due to be off in the next 14 days.</p>
+        <p className="text-[14px] text-muted-foreground">No one is due to be off in the next 14 days.</p>
       )}
     </SectionCard>
   )
@@ -247,7 +247,7 @@ function Attention({ r }) {
   return (
     <SectionCard title="Worth a word" description="3 or more late marks, or 2 or more absences">
       {r.attention.length ? (
-        <ul className="flex flex-col gap-2.5 text-[13px] text-foreground">
+        <ul className="flex flex-col gap-2.5 text-[14px] text-foreground">
           {r.attention.map((a) => (
             <li key={a.userId} className="flex gap-2">
               <CalendarClock className="mt-0.5 h-4 w-4 flex-none text-warning" />
@@ -256,7 +256,7 @@ function Attention({ r }) {
           ))}
         </ul>
       ) : (
-        <p className="text-[13px] text-muted-foreground">Nobody stands out in this period.</p>
+        <p className="text-[14px] text-muted-foreground">Nobody stands out in this period.</p>
       )}
     </SectionCard>
   )
@@ -349,7 +349,7 @@ function People({ r, range }) {
           </table>
         </div>
       ) : (
-        <p className="px-5 pb-5 text-[13px] text-muted-foreground">No attendance recorded in this period.</p>
+        <p className="px-5 pb-5 text-[14px] text-muted-foreground">No attendance recorded in this period.</p>
       )}
     </Card>
   )

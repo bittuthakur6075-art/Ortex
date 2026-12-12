@@ -346,7 +346,7 @@ function VelocityCard({ v }) {
             <div className="mt-0.5 text-xl font-bold text-foreground">
               {v[s.key] === null ? "-" : `${v[s.key]}d`}
             </div>
-            <div className="text-[10px] text-muted-foreground">
+            <div className="text-[12px] text-muted-foreground">
               {v.samples[s.key]} sample{v.samples[s.key] === 1 ? "" : "s"}
             </div>
           </div>

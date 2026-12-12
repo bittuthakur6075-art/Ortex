@@ -152,7 +152,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
         <button type="button" onClick={isMultiPerson(conv) ? onInfo : undefined} className={cn("flex min-w-0 flex-1 items-center gap-3 text-left", !isMultiPerson(conv) && "cursor-default")}>
           <ConversationAvatar conv={conv} meId={meId} online={presence?.online} size="h-10 w-10" />
           <span className="min-w-0">
-            <span className="block truncate text-[15px] font-semibold text-foreground">{conversationTitle(conv, meId)}</span>
+            <span className="block truncate text-[16px] font-semibold text-foreground">{conversationTitle(conv, meId)}</span>
             <span className={cn("block truncate text-xs", typers.length ? "font-medium text-success-text" : "text-muted-foreground")}>{subtitle}</span>
           </span>
         </button>
@@ -203,14 +203,14 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
           <div className="flex h-full flex-col items-center justify-center py-10 text-center">
             <ConversationAvatar conv={conv} meId={meId} online={presence?.online} size="h-16 w-16" />
             <p className="mt-3 text-sm font-medium text-foreground">{conversationTitle(conv, meId)}</p>
-            <p className="mt-1 max-w-xs text-[13px] text-muted-foreground">Say hello. Messages here are visible only to the people in this chat.</p>
+            <p className="mt-1 max-w-xs text-[14px] text-muted-foreground">Say hello. Messages here are visible only to the people in this chat.</p>
           </div>
         )}
 
         {sections.map((s) => (
           <section key={s.key}>
             <div className="sticky top-0 z-[1] flex justify-center py-2">
-              <span className="rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium text-muted-foreground">{s.label}</span>
+              <span className="rounded-full border border-border bg-card px-3 py-1 text-[12px] font-medium text-muted-foreground">{s.label}</span>
             </div>
             {s.items.map((item) => (
               <MessageBubble
@@ -235,8 +235,8 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
         {isAnu && assistant.thinking && <AnuThinking steps={assistant.steps} />}
         {isAnu && assistant.pending && (
           <div className="mt-3 max-w-md rounded-2xl border border-warning/40 bg-card p-3.5 animate-row-in" role="alert">
-            <p className="text-[13px] font-semibold text-foreground">Send to {TEAM_TITLES[assistant.pending.team]}?</p>
-            <p className="mt-1 whitespace-pre-wrap rounded-lg bg-well px-3 py-2 text-[13px] text-foreground">{assistant.pending.body}</p>
+            <p className="text-[14px] font-semibold text-foreground">Send to {TEAM_TITLES[assistant.pending.team]}?</p>
+            <p className="mt-1 whitespace-pre-wrap rounded-lg bg-well px-3 py-2 text-[14px] text-foreground">{assistant.pending.body}</p>
             <p className="mt-1.5 text-xs text-muted-foreground">It goes out under your name.</p>
             <div className="mt-3 flex gap-2">
               <Button size="sm" onClick={assistant.confirmSend} className="flex-1">Send</Button>
@@ -245,7 +245,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
           </div>
         )}
         {isAnu && assistant.error && (
-          <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[13px] text-destructive-text">
+          <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[14px] text-destructive-text">
             <AlertTriangle className="mt-px h-4 w-4 flex-none" />
             <span className="flex-1">{assistant.error}</span>
             <button type="button" onClick={assistant.clearError} className="font-semibold hover:underline">Dismiss</button>
@@ -256,7 +256,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
 
       {/* The database refuses it too (chat_send, migration 0069). */}
       {conv.kind === "team" && conv.team === "everyone" && !isAdmin(profile) ? (
-        <p className="flex-none border-t border-border bg-card px-4 py-3.5 text-center text-[13px] text-muted-foreground">Only admins can post here.</p>
+        <p className="flex-none border-t border-border bg-card px-4 py-3.5 text-center text-[14px] text-muted-foreground">Only admins can post here.</p>
       ) : (
       <Composer
         key={conv.id}
@@ -282,7 +282,7 @@ function AnuWelcome({ name, onAsk, disabled }) {
     <div className="mx-auto flex max-w-md flex-col items-center py-10 text-center">
       <img src={ANU_PHOTO} alt="Orty" className="h-20 w-20 rounded-full object-cover" />
       <h3 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Namaste {name}, I'm Orty</h3>
-      <p className="mt-1.5 text-[13px] text-muted-foreground">
+      <p className="mt-1.5 text-[14px] text-muted-foreground">
         I read the Ortex database and answer straight from it: today's to-dos, who is in, your team's daily update, leads, quotations, customers, products and sales. I can also pass a message to another team, and explain how to use the console.
       </p>
       <div className="mt-5 grid w-full gap-2 sm:grid-cols-2">
@@ -292,7 +292,7 @@ function AnuWelcome({ name, onAsk, disabled }) {
             type="button"
             disabled={disabled}
             onClick={() => onAsk(q)}
-            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-3 text-left text-[13px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-3 text-left text-[14px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-60"
           >
             <Sparkles className="h-4 w-4 flex-none text-primary" /> {q}
           </button>

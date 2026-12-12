@@ -107,7 +107,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
             ) : (
               <div className="squircle flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-[16px] bg-muted text-muted-foreground">
                 <Package className="h-8 w-8 opacity-50" />
-                <span className="text-[11px]">No photo</span>
+                <span className="text-[12px]">No photo</span>
               </div>
             )}
           </div>
@@ -122,9 +122,9 @@ export default function ProductDetail({ open, product, quotations = [], invoices
                 <span className="text-[26px] font-semibold leading-none tracking-tight text-foreground tabular">
                   {formatCurrency(product.basePrice)}
                 </span>
-                <span className="text-[13px] text-muted-foreground">/ {product.unit || "pcs"} list</span>
+                <span className="text-[14px] text-muted-foreground">/ {product.unit || "pcs"} list</span>
               </div>
-              <p className="mt-1.5 text-[13px] text-muted-foreground">
+              <p className="mt-1.5 text-[14px] text-muted-foreground">
                 Costs {formatCurrency(product.costPrice)} ·{" "}
                 <span className={cn("font-medium", a.unitMargin > 0 ? "text-success-text" : "text-destructive-text")}>
                   {formatCurrency(a.unitMargin)} margin ({a.marginPct}%)
@@ -132,7 +132,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
               </p>
             </div>
 
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-dashed border-border pt-3 text-[13px]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-dashed border-border pt-3 text-[14px]">
               <Pair label="Min order" value={`${formatNumber(product.moq || 1)} ${product.unit || "pcs"}`} />
               <Pair label="Lead time" value={product.leadTimeDays ? `${product.leadTimeDays} days` : "Not set"} />
               <Pair label="HSN" value={product.hsn || "Not set"} mono />
@@ -151,7 +151,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
                 <Metric label="Units sold" value={formatNumber(a.units)} />
                 <Metric label="Gross profit" value={<Money value={a.grossProfit} compact />} tone={a.grossProfit > 0 ? "success" : "danger"} />
               </div>
-              <div className="squircle mt-2.5 flex items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 py-3 text-[13px]">
+              <div className="squircle mt-2.5 flex items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 py-3 text-[14px]">
                 <span className="text-muted-foreground">Average price achieved</span>
                 <span className="flex items-baseline gap-2">
                   <span className="font-semibold text-foreground tabular">{formatCurrency(a.avgRate)}</span>
@@ -190,7 +190,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
           <Section title="Who buys it">
             <ul className="divide-y divide-dashed divide-border">
               {a.topCustomers.map((c) => (
-                <li key={c.name} className="flex items-center justify-between gap-3 py-2.5 text-[13px]">
+                <li key={c.name} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
                   <div className="min-w-0">
                     <div className="truncate font-medium text-foreground">{c.name}</div>
                     <div className="text-xs text-muted-foreground">
@@ -215,7 +215,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
 
         {product.description && (
           <Section title="Description">
-            <p className="whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">{product.description}</p>
+            <p className="whitespace-pre-line text-[14px] leading-relaxed text-muted-foreground">{product.description}</p>
           </Section>
         )}
 
@@ -259,8 +259,8 @@ const TONES = {
 function Metric({ label, value, tone }) {
   return (
     <div className="squircle rounded-[14px] bg-subtle px-3.5 py-3">
-      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className={cn("mt-1 text-[17px] font-semibold leading-none tracking-tight tabular", TONES[tone] || "text-foreground")}>{value}</div>
+      <div className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className={cn("mt-1 text-[18px] font-semibold leading-none tracking-tight tabular", TONES[tone] || "text-foreground")}>{value}</div>
     </div>
   )
 }
@@ -278,7 +278,7 @@ function Pair({ label, value, mono, className }) {
 
 function Empty({ children }) {
   return (
-    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[13px] leading-relaxed text-muted-foreground">
+    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
       {children}
     </p>
   )
@@ -288,14 +288,14 @@ function DocList({ title, docs, to, total }) {
   if (!docs.length) return null
   return (
     <div className="squircle rounded-[14px] border border-border p-3">
-      <div className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
+      <div className="mb-1.5 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{title}</div>
       <ul className="space-y-1">
         {docs.map((d) => (
           <li key={d.id}>
             <Link
               to={to}
               state={{ openId: d.id }}
-              className="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[13px] text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
+              className="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[14px] text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
             >
               <span className="truncate font-medium">{d.number || "-"}</span>
               <span className="flex flex-none items-center gap-1 text-xs">

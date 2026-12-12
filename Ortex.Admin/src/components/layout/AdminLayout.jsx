@@ -1,37 +1,28 @@
 import { useState, useEffect, useRef, useMemo, Suspense } from "react"
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom"
 import {
-  Inbox,
-  LayoutDashboard,
   Users,
-  Package,
   FileText,
   ReceiptIndianRupee,
-  Settings,
-  UserTag,
   LogOut,
   Menu,
-  X,
-  TrendingUp,
-  IndianRupee,
-  Instagram,
-  PhoneOutgoing,
   Search,
   Sparkles,
-  CalendarClock,
-  MessageCircle,
   Plus,
   ArrowDownLeft,
   Wallet,
-  UserCheck,
-  Building2,
+  Companies,
+  Cross,
   CheckCircle2,
+  NavDashboard, NavChat, NavLeads, NavQuotations, NavBilling, NavCustomers, NavProducts, NavPipeline, NavFollowUps, NavCallAgent, NavMarketing, NavInsights, NavAttendance, NavPayroll, NavRecords, NavUsers, NavSettings,
 } from "../ui/Icons"
 import { useCompany, useCompanySync } from "../../hooks/useCompany"
+import { displayNameOf } from "../../lib/companyName"
 import { logout, useAuth, useAuthReady, currentEmail } from "../../lib/auth"
 import { useProfile, refreshProfile } from "../../hooks/useProfile"
 import { NotificationsDrawer } from "./NotificationsDrawer"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
+import { GlobalTooltips } from "../ui/Tooltip"
 import { Button, PageLoader, Scrim, useDialog } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
 import AnuPanel from "../anu/AnuPanel"
@@ -62,60 +53,50 @@ const SIDEBAR_PAD = "lg:pl-[232px]"
 // the work flows (lead, quote, bill, customer, and the call agent that works
 // the leads), then marketing, people and admin.
 const PRIMARY = [
-  { to: "/", end: true, key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/chat", key: "chat", label: "Team chat", icon: MessageCircle, badge: "chat" },
+  { to: "/", end: true, key: "dashboard", label: "Dashboard", icon: NavDashboard },
 ]
-// A section holds ONE kind of thing, so a person looking for something knows
-// which heading to open before they read the items. Selling, then what we sell,
-// then how we reach people, then people, then who administers it.
+// Three headings keep the whole menu on one screen. Sales is everything sold
+// and what is sold it with (lead, quote, bill, customer, the catalogue); Growth
+// is reaching people and what came of it; People is the team, their records
+// and who administers the console. Attendance and My records are two items
+// because they need different permissions, and a person hunting their own
+// payslip should not walk past the company's register.
 const SECTIONS = [
+  // The CRM keeps one row per working view: the lead list (which also holds
+  // Alisha's calls as a tab), the follow-up queue and the pipeline board.
+  {
+    section: "CRM",
+    items: [
+      { to: "/crm", tab: ["enquiries", "voice"], keys: ["enquiries", "voice-leads"], label: "Leads", icon: NavLeads, also: ["/enquiries/"] },
+      { to: "/crm?tab=followups", tab: "followups", key: "enquiries", label: "Follow-ups", icon: NavFollowUps },
+      { to: "/crm?tab=pipeline", tab: "pipeline", key: "enquiries", label: "Pipeline", icon: NavPipeline },
+      { to: "/customers", key: "customers", label: "Customers", icon: NavCustomers },
+    ],
+  },
   {
     section: "Sales",
     items: [
-      { to: "/crm", keys: ["enquiries", "voice-leads"], label: "Leads", icon: Inbox, also: ["/enquiries/"] },
-      { to: "/quotations", key: "quotations", label: "Quotations", icon: FileText },
-      { to: "/billing", keys: ["invoices", "payments"], label: "Billing", icon: ReceiptIndianRupee },
-      { to: "/customers", key: "customers", label: "Customers", icon: Users },
+      { to: "/quotations", key: "quotations", label: "Quotations", icon: NavQuotations },
+      { to: "/billing", keys: ["invoices", "payments"], label: "Billing", icon: NavBilling },
+      { to: "/catalog", keys: ["products", "categories", "work"], label: "Products & work", icon: NavProducts },
+      { to: "/telecaller", key: "telecaller", label: "Call agent", icon: NavCallAgent },
+      { to: "/marketing", key: "social", label: "Marketing", icon: NavMarketing },
+      { to: "/insights", keys: ["insights", "attendance-team"], label: "Insights", icon: NavInsights },
     ],
   },
-  // The catalogue is product data, not marketing. It used to sit under a
-  // "Marketing" heading beside the Instagram page, which is where nobody looked
-  // for a product.
-  {
-    section: "Catalogue",
-    items: [{ to: "/catalog", keys: ["products", "categories", "work"], label: "Products & work", icon: Package }],
-  },
-  // Reaching people, and what came of it. The call agent worked leads from under
-  // "Sales" while marketing sat elsewhere; both are outbound, and Insights is
-  // what they are judged by, so the three belong together.
-  {
-    section: "Growth",
-    items: [
-      { to: "/telecaller", key: "telecaller", label: "Call agent", icon: PhoneOutgoing },
-      { to: "/marketing", key: "social", label: "Marketing", icon: Instagram },
-      { to: "/insights", keys: ["insights", "attendance-team"], label: "Insights", icon: TrendingUp },
-    ],
-  },
-  // Three items, not one hub: everyone's attendance, the pay run (a different
-  // permission entirely, is_payroll(), never implied by admin), and your own
-  // records. They were stacked in one page where a person hunting their own
-  // payslip walked past the whole company's register.
   {
     section: "People",
     items: [
-      { to: "/attendance", key: "attendance", label: "Attendance", icon: CalendarClock },
-      { to: "/payroll", key: "payroll", label: "Payroll", icon: IndianRupee },
-      { to: "/my-records", key: "attendance", label: "My records", icon: UserCheck },
+      { to: "/attendance", key: "attendance", label: "Attendance", icon: NavAttendance },
+      { to: "/payroll", key: "payroll", label: "Payroll", icon: NavPayroll },
+      { to: "/my-records", key: "attendance", label: "My records", icon: NavRecords },
+      { to: "/users", key: "users", label: "Users", icon: NavUsers },
     ],
-  },
-  {
-    section: "Admin",
-    items: [{ to: "/users", key: "users", label: "Users", icon: UserTag }],
   },
 ]
 // Everything the Super Admin configures, in one place (was /settings plus
 // /modules plus two tabs inside Attendance).
-const SETTINGS_ITEM = { to: "/control", key: "settings", label: "Control centre", icon: Settings }
+const SETTINGS_ITEM = { to: "/control", key: "settings", label: "Control centre", icon: NavSettings }
 // Not in the sidebar, but still found by search (Ctrl K).
 const SEARCH_ONLY = [{ to: "/my-records?tab=payslips", key: "payslips", label: "My payslips", icon: ReceiptIndianRupee }]
 
@@ -157,11 +138,11 @@ function Brand() {
       <Link to="/" className="flex min-w-0 items-center">
         <img src="/img/logo.svg" alt="Ortex Industries" className="h-7 w-auto flex-none object-contain" />
       </Link>
-      {ENV_LABEL && <span className="rounded bg-warning/12 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-warning-text">{ENV_LABEL}</span>}
+      {ENV_LABEL && <span className="rounded bg-warning/12 px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wider text-warning-text">{ENV_LABEL}</span>}
       <Link
         to="/whats-new"
         title="What's new"
-        className="squircle ml-auto rounded-[10px] bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular hover:text-primary"
+        className="squircle ml-auto rounded-[10px] bg-secondary px-2 py-0.5 text-[12px] font-medium text-muted-foreground tabular hover:text-primary"
       >
         {APP_VERSION.replace(/\.0$/, "")}
       </Link>
@@ -171,9 +152,12 @@ function Brand() {
 
 // One 38px row, 10px radius; active is a soft primary tint. `also` lists other
 // path prefixes that belong to the same item (a lead's own page under Leads).
-function NavRow({ to, end, label, icon: Icon, count = 0, also, onNavigate }) {
-  const { pathname } = useLocation()
-  const alsoActive = Boolean(also?.some((p) => pathname.startsWith(p)))
+function NavRow({ to, end, label, icon: Icon, count = 0, also, tab, onNavigate }) {
+  const { pathname, search } = useLocation()
+  // Several items can share one path and differ by ?tab= (the CRM hub); the bare
+  // path is the first tab.
+  const here = tab ? pathname === to.split("?")[0] && [].concat(tab).includes(new URLSearchParams(search).get("tab") || "enquiries") : false
+  const alsoActive = here || Boolean(also?.some((p) => pathname.startsWith(p)))
   return (
     <NavLink
       to={to}
@@ -181,18 +165,19 @@ function NavRow({ to, end, label, icon: Icon, count = 0, also, onNavigate }) {
       onClick={onNavigate}
       className={({ isActive: hit }) =>
         cn(
-          "squircle group flex h-[38px] items-center gap-[11px] rounded-[10px] px-2.5 text-[13.5px] transition-colors",
-          hit || alsoActive ? "bg-primary/10 font-semibold text-primary" : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
+          "squircle group flex h-9 items-center gap-[11px] rounded-[10px] px-2.5 text-[14px] transition-colors",
+          (tab ? alsoActive : hit || alsoActive) ? "bg-primary/10 font-semibold text-primary" : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
         )
       }
     >
       {({ isActive: hit }) => (
         <>
-          <Icon className={cn("h-[19px] w-[19px] flex-none", hit || alsoActive ? "text-primary" : "text-subtle-foreground group-hover:text-foreground")} />
+          {/* Filled (Bulk) icons throughout: Text 2 colour at rest, brand colour when this is the page. */}
+          <Icon className={cn("h-[19px] w-[19px] flex-none", (tab ? alsoActive : hit || alsoActive) ? "text-primary" : "text-muted-foreground")} />
           <span className="flex-1 truncate">{label}</span>
           {count > 0 && (
             <span
-              className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1.5 text-[10.5px] font-semibold text-primary-foreground"
+              className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1.5 text-[12px] font-semibold text-primary-foreground"
               aria-label={`${count} unread`}
             >
               {count > 99 ? "99+" : count}
@@ -215,9 +200,9 @@ function NavList({ nav, onNavigate }) {
       ))}
       {nav.sections.map((g) => (
         <div key={g.section} className="flex flex-col gap-0.5">
-          <div className="px-2.5 pb-1 pt-4 text-[10.5px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground">{g.section}</div>
+          <div className="px-2.5 pb-1 pt-3 text-[12px] font-semibold uppercase tracking-[0.06em] text-subtle-foreground">{g.section}</div>
           {g.items.map((it) => (
-            <NavRow key={it.to} to={it.to} end={it.end} label={it.label} icon={it.icon} also={it.also} onNavigate={onNavigate} />
+            <NavRow key={it.to} to={it.to} end={it.end} label={it.label} icon={it.icon} also={it.also} tab={it.tab} onNavigate={onNavigate} />
           ))}
         </div>
       ))}
@@ -275,25 +260,26 @@ function NewMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="squircle flex h-9 items-center gap-1.5 rounded-xl bg-primary pl-2.5 pr-2 text-[13.5px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        className="flex h-11 items-center gap-1.5 rounded-full bg-primary py-1 pl-1 pr-5 text-[14px] font-semibold leading-none text-primary-foreground transition-colors hover:bg-primary-hover"
       >
-        <Plus variant="Linear" className="h-4 w-4" />
+        <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-card">
+          <Plus variant="Bold" className="h-5 w-5 text-primary" />
+        </span>
         <span className="hidden sm:inline">New</span>
-        <ArrowDownLeft className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")} />
       </button>
       {open && (
-        <div role="menu" className="squircle absolute right-0 z-30 mt-2 w-60 rounded-xl border border-border bg-card p-1.5 shadow-overlay-lg animate-pop-in">
+        <div role="menu" className="squircle absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-2xl bg-card py-2 shadow-menu animate-pop-in">
           {items.map((it) => (
             <button
               key={it.label}
               type="button"
               role="menuitem"
               onClick={() => go(it)}
-              className="squircle flex h-[38px] w-full items-center gap-[11px] rounded-[10px] px-2.5 text-left text-[13.5px] font-medium text-foreground hover:bg-accent"
+              className="flex h-12 w-full items-center gap-3 rounded-none px-5 text-left text-[14px] font-medium text-foreground transition-colors hover:bg-border"
             >
               <it.icon className="h-[18px] w-[18px] flex-none text-primary" />
               <span className="flex-1">{it.label}</span>
-              <kbd className="rounded-md bg-secondary px-1.5 text-[11px] font-semibold uppercase text-subtle-foreground">{it.hotkey}</kbd>
+              <kbd className="rounded-md bg-secondary px-1.5 text-[12px] font-semibold uppercase text-subtle-foreground">{it.hotkey}</kbd>
             </button>
           ))}
         </div>
@@ -311,7 +297,7 @@ function CompanySwitcher() {
   useDismiss(open, setOpen, ref)
   if (!multi) return null
   const options = [...(canAll ? [{ id: "all", name: "All companies" }] : []), ...companies]
-  const label = options.find((c) => c.id === current)?.name || "Company"
+  const label = displayNameOf(options.find((c) => c.id === current)) || "Company"
   return (
     <div ref={ref} className="relative">
       <button
@@ -321,21 +307,23 @@ function CompanySwitcher() {
         aria-haspopup="listbox"
         aria-label={`Company: ${label}`}
         className={cn(
-          "squircle flex h-9 max-w-[200px] items-center gap-2 rounded-xl border border-border bg-card px-2.5 text-[13px] font-medium text-foreground transition-colors hover:bg-accent",
-          open && "border-primary/40 bg-accent ring-2 ring-primary/20",
+          "group flex h-11 max-w-[60vw] flex-none items-center sm:max-w-none gap-2 rounded-full bg-background py-1 pl-1 pr-3.5 text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
+          open && "bg-primary/10",
         )}
       >
-        <Building2 variant="Bulk" className="h-4 w-4 flex-none text-primary" />
-        <span className="truncate">{label}</span>
-        <ArrowDownLeft className={cn("h-3.5 w-3.5 flex-none text-muted-foreground transition-transform duration-200", open && "rotate-180")} />
+        <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary">
+          <Companies variant="Bold" className="h-5 w-5 text-primary-foreground" />
+        </span>
+        <span className="truncate whitespace-nowrap">{label}</span>
+        <ArrowDownLeft variant="Bold" className={cn("h-3.5 w-3.5 flex-none text-foreground transition-[transform,color] duration-200 group-hover:text-primary", open && "rotate-180")} />
       </button>
       {open && (
         <div
           role="listbox"
           aria-label="Company"
-          className="squircle absolute right-0 z-40 mt-1.5 min-w-[220px] rounded-xl border border-border bg-card p-1.5 shadow-overlay-lg animate-pop-in"
+          className="squircle absolute right-0 z-40 mt-1.5 min-w-[240px] overflow-hidden rounded-2xl bg-card py-2 shadow-menu animate-pop-in"
         >
-          <div className="px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="px-5 pb-1.5 pt-2.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-muted-foreground">
             Switch Company
           </div>
           {options.map((c) => {
@@ -351,11 +339,11 @@ function CompanySwitcher() {
                   setOpen(false)
                 }}
                 className={cn(
-                  "squircle flex h-[38px] w-full items-center justify-between gap-2.5 rounded-[10px] px-2.5 text-left text-[13px] font-medium transition-colors hover:bg-accent",
+                  "flex h-12 w-full items-center justify-between gap-2.5 rounded-none px-5 text-left text-[14px] font-medium transition-colors hover:bg-border",
                   active ? "bg-primary/10 font-semibold text-primary" : "text-foreground",
                 )}
               >
-                <span className="truncate">{c.name}</span>
+                <span className="truncate">{displayNameOf(c)}</span>
                 {active && <CheckCircle2 className="h-4 w-4 flex-none text-primary" />}
               </button>
             )
@@ -395,8 +383,8 @@ function AccountMenu({ onSignOut, onNavigate }) {
           {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initial}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-semibold text-foreground">{name}</span>
-          {role && <span className="block truncate text-[11.5px] font-medium text-info-text">{role}</span>}
+          <span className="block truncate text-[14px] font-semibold text-foreground">{name}</span>
+          {role && <span className="block truncate text-[12px] font-medium text-info-text">{role}</span>}
         </span>
         <ArrowDownLeft className={cn("h-3.5 w-3.5 flex-none text-subtle-foreground transition-transform", !open && "rotate-180")} />
       </button>
@@ -442,6 +430,27 @@ function AccountLoadError() {
         </div>
       </div>
     </section>
+  )
+}
+
+// Team chat lives in the header: a round button with the unread count.
+function ChatHeaderButton() {
+  const { unread } = useChatInbox()
+  const { pathname } = useLocation()
+  const on = pathname.startsWith("/chat")
+  return (
+    <Link
+      to="/chat"
+      aria-label={`Team chat${unread ? ` (${unread} unread)` : ""}`}
+      title="Team chat"
+      className={cn(
+        "relative grid h-11 w-11 flex-none place-items-center rounded-full transition-colors [&>svg]:block",
+        on ? "bg-primary/10 text-primary" : "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary",
+      )}
+    >
+      <NavChat variant="Bulk" className="h-5 w-5" />
+      {unread > 0 && <span className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full border-2 border-card bg-destructive" aria-hidden="true" />}
+    </Link>
   )
 }
 
@@ -504,7 +513,7 @@ export default function AdminLayout() {
   }
 
   const sidebarBody = (onNavigate) => (
-    <div className="scroll-thin flex-1 overflow-y-auto px-3 pb-4 pt-2">
+    <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-3 pb-3 pt-1">
       <NavList nav={nav} onNavigate={onNavigate} />
     </div>
   )
@@ -522,7 +531,7 @@ export default function AdminLayout() {
       <div className="flex min-h-screen bg-background text-foreground">
         {/* Desktop sidebar */}
         <aside className={cn("no-print fixed inset-y-0 left-0 z-20 hidden shrink-0 flex-col items-stretch border-r border-border bg-card lg:flex", SIDEBAR_W)}>
-          <div className="flex h-14 flex-none items-center px-5">
+          <div className="flex h-17.5 flex-none items-center px-5">
             <Brand />
           </div>
           {sidebarBody()}
@@ -534,14 +543,14 @@ export default function AdminLayout() {
           <div className="fixed inset-0 z-40 lg:hidden">
             <Scrim onClick={() => setMobileOpen(false)} />
             <aside ref={mobileRef} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1} className={cn("absolute inset-y-0 left-0 flex flex-col bg-card shadow-overlay-lg outline-none", SIDEBAR_W)}>
-              <div className="flex h-14 items-center gap-2 px-5">
+              <div className="flex h-17.5 items-center gap-2 px-5">
                 <Brand />
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="squircle grid h-[30px] w-[30px] flex-none place-items-center rounded-btn-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+                  className="grid h-8 w-8 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                   aria-label="Close menu"
                 >
-                  <X className="h-4 w-4" />
+                  <Cross className="h-4 w-4" />
                 </button>
               </div>
               {sidebarBody(() => setMobileOpen(false))}
@@ -553,10 +562,10 @@ export default function AdminLayout() {
         {/* Main column */}
         {/* On a wide screen the page makes room for Anu instead of hiding under her. */}
         <div className={cn("flex min-h-screen w-full flex-col transition-[padding] duration-200", SIDEBAR_PAD, anu.open && "xl:pr-[400px]")}>
-          <header className="no-print sticky top-0 z-10 flex h-14 flex-none items-center gap-2.5 border-b border-border bg-card px-4 lg:px-6">
+          <header className="no-print sticky top-0 z-30 flex h-17.5 flex-none items-center gap-3 border-b border-line bg-card px-4 lg:px-6">
             <button
               onClick={() => setMobileOpen(true)}
-              className="squircle grid h-10 w-10 flex-none place-items-center rounded-btn-md text-muted-foreground hover:bg-accent hover:text-foreground lg:hidden"
+              className="grid h-11 w-11 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary lg:hidden [&>svg]:block"
               aria-label="Open menu"
             >
               <Menu variant="Linear" className="h-5 w-5" />
@@ -567,18 +576,27 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="squircle flex h-[38px] min-w-0 flex-1 items-center gap-2.5 rounded-xl bg-background px-3 text-left text-[13.5px] text-subtle-foreground transition-colors hover:bg-accent sm:max-w-[420px]"
+              className="group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-background px-4 text-left text-[14px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary sm:max-w-[520px]"
               aria-label={`Search (${SEARCH_SHORTCUT})`}
             >
-              <Search variant="Linear" className="h-[17px] w-[17px] flex-none" />
-              <span className="flex-1 truncate">Search customers, quotes, pages…</span>
-              <kbd className="hidden rounded-md bg-card px-1.5 py-0.5 text-[11px] font-medium sm:inline">{SEARCH_SHORTCUT}</kbd>
+              <Search variant="Linear" className="h-5 w-5 flex-none text-foreground transition-colors group-hover:text-primary" />
+              <span className="flex flex-1 items-center gap-1.5 truncate">
+                <span>Search by</span>
+                {["Name", "Phone", "Number"].map((w, i) => (
+                  <span key={w} className="flex items-center gap-1">
+                    {i > 0 && <span className="text-subtle-foreground/70 transition-colors group-hover:text-primary/50">/</span>}
+                    {w}
+                  </span>
+                ))}
+              </span>
+              <kbd className="hidden rounded-full bg-card px-2 py-0.5 text-[12px] font-semibold text-muted-foreground sm:inline">{SEARCH_SHORTCUT}</kbd>
             </button>
 
-            <div className="ml-auto flex items-center gap-1.5">
+            <div className="ml-auto flex items-center gap-2">
               <CompanySwitcher />
               <NewMenu />
               <AnuHeaderButton />
+              <ChatHeaderButton />
               <NotificationsDrawer />
             </div>
           </header>
@@ -594,14 +612,16 @@ export default function AdminLayout() {
             ) : (
               <RouteErrorBoundary key={location.pathname}>
                 <Suspense fallback={<PageLoader />}>
-                  <Outlet />
+                  <div className="page-enter">
+                    <Outlet />
+                  </div>
                 </Suspense>
               </RouteErrorBoundary>
             )}
           </main>
 
           {/* Hidden (html.own-footer) while a page shows its own StickyActionBar. */}
-          <footer className="site-footer mt-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[13px] text-muted-foreground">
+          <footer className="site-footer mt-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[14px] text-muted-foreground">
             <span>
               {new Date().getFullYear()} © <span className="text-foreground">Ortex Industries</span>
             </span>
@@ -611,6 +631,7 @@ export default function AdminLayout() {
           </footer>
         </div>
 
+        <GlobalTooltips />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={pages} />
         <AnuPanel />
         <AnuMiniCall />

@@ -29,17 +29,17 @@ export default function RulesTab({ rules, templateNameFor, onEdit, onDelete }) {
                 <tr key={rule.id} className="hover:bg-subtle align-top">
                   <td className="px-4 py-3 text-xs font-semibold text-foreground">
                     <div>{rule.name}</div>
-                    <div className="mt-0.5 text-[10px] font-normal text-muted-foreground">{rule.description}</div>
+                    <div className="mt-0.5 text-[12px] font-normal text-muted-foreground">{rule.description}</div>
                   </td>
                   {/* The trigger and the wait after it are one sentence: "on
                       quote_requested, 30 mins later". */}
                   <td className="px-4 py-3 text-xs">
                     <div className="font-mono text-primary">{rule.triggerEvent}</div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    <div className="mt-0.5 text-[12px] text-muted-foreground">
                       {rule.delayMinutes === 0 ? "Immediately" : `After ${rule.delayMinutes} mins`}
                     </div>
                     {!TRIGGER_EVENTS.some(ev => ev.value === rule.triggerEvent) && (
-                      <div className="mt-0.5 text-[10px] font-semibold text-destructive">
+                      <div className="mt-0.5 text-[12px] font-semibold text-destructive">
                         Unsupported event - never fires
                       </div>
                     )}
@@ -47,7 +47,7 @@ export default function RulesTab({ rules, templateNameFor, onEdit, onDelete }) {
                   {/* The channel and the template it puts on that channel. */}
                   <td className="px-4 py-3 text-xs">
                     <div className="font-bold uppercase text-success-text">{rule.actionType}</div>
-                    <div className="mt-0.5 text-[11px] text-muted-foreground">
+                    <div className="mt-0.5 text-[12px] text-muted-foreground">
                       {templateNameFor(rule.templateId) || <span className="italic">Built-in message</span>}
                     </div>
                   </td>

@@ -52,8 +52,8 @@ export default function SessionsCard() {
           <Monitor className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-5 text-foreground">Login sessions</h3>
-          <p className="mt-0.5 text-[13px] text-muted-foreground">
+          <h3 className="text-[16px] font-semibold leading-5 text-foreground">Login sessions</h3>
+          <p className="mt-0.5 text-[14px] text-muted-foreground">
             Devices signed in to your account. Sign out any you do not recognise, then change your password.
           </p>
         </div>
@@ -86,7 +86,7 @@ export default function SessionsCard() {
                     <span className="text-sm font-medium text-foreground">{device.label}</span>
                     {s.is_current && <Badge tone="emerald">This device</Badge>}
                   </div>
-                  <p className="mt-0.5 text-[13px] text-muted-foreground">
+                  <p className="mt-0.5 text-[14px] text-muted-foreground">
                     {[
                       s.ip && `IP ${s.ip}`,
                       `Signed in ${formatDateTime(s.created_at)}`,

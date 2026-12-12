@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ArrowLeft, ArrowRight, X } from "./Icons"
+import { ArrowLeft, ArrowRight, Cross } from "./Icons"
 import { cn } from "../../lib/cn"
 
 // The one full-screen photo viewer, the console's port of the phone's
@@ -96,7 +96,7 @@ export function ImageViewer({ open, images = [], index = 0, alt = "", onClose, o
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 animate-fade-in"
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <div className="absolute left-4 top-4 rounded-full bg-white/10 px-3 py-1 text-[13px] font-medium text-white tabular" aria-live="polite">
+      <div className="absolute left-4 top-4 rounded-full bg-white/10 px-3 py-1 text-[14px] font-medium text-white tabular" aria-live="polite">
         {count > 1 ? `${current + 1} / ${count}` : alt || "Photo"}
       </div>
 
@@ -107,7 +107,7 @@ export function ImageViewer({ open, images = [], index = 0, alt = "", onClose, o
         aria-label="Close photo viewer"
         className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-white"
       >
-        <X variant="Linear" className="h-5 w-5" />
+        <Cross className="h-5 w-5" />
       </button>
 
       <img

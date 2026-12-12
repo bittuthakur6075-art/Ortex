@@ -36,8 +36,8 @@ export default function UpcomingHolidays({ holidays, className }) {
                     i === 0 ? "bg-primary/10 text-primary" : "bg-subtle text-foreground",
                   )}
                 >
-                  <span className="text-[10px] font-semibold uppercase tracking-wide opacity-80">{date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>
-                  <span className="mt-1 text-[17px] font-semibold tabular">{d}</span>
+                  <span className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>
+                  <span className="mt-1 text-[18px] font-semibold tabular">{d}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-foreground" title={h.name}>{h.name}</span>

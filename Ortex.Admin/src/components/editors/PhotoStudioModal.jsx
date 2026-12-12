@@ -112,11 +112,11 @@ export default function PhotoStudioModal({ open, source, productName, canAdd = t
             <figcaption className="text-xs font-medium text-subtle-foreground">AI version</figcaption>
             <div className="flex aspect-square items-center justify-center overflow-hidden rounded-[16px] squircle border border-border bg-muted">
               {busy ? (
-                <span className="text-[13px] text-muted-foreground">Generating, this takes a few seconds…</span>
+                <span className="text-[14px] text-muted-foreground">Generating, this takes a few seconds…</span>
               ) : result ? (
                 <img src={result} alt="AI enhanced product" className="h-full w-full object-contain" />
               ) : (
-                <span className="px-6 text-center text-[13px] text-muted-foreground">Pick a style and press Generate.</span>
+                <span className="px-6 text-center text-[14px] text-muted-foreground">Pick a style and press Generate.</span>
               )}
             </div>
           </figure>

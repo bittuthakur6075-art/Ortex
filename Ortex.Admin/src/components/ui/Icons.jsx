@@ -95,12 +95,16 @@ import {
   Monitor as MonitorIcon,
   Global,
   Copy as CopyIcon,
-  More,
   UserTick,
   UserRemove,
   MicrophoneSlash1,
   Minus as MinusIcon,
   ArrowUp as ArrowUpIcon,
+  Timer1,
+  Profile as ProfileIcon,
+  MessageTick,
+  MoneyRecive,
+  ClipboardTick,
 } from "iconsax-react"
 
 function wrap(Cmp) {
@@ -183,7 +187,16 @@ export const Headset = wrap(Headphone)
 export const Mic = wrap(Microphone2)
 export const PlayIcon = wrap(Play)
 export const Camera = wrap(CameraIcon)
-export const MoreHorizontal = wrap(More)
+// Three solid dots, no square behind them (Iconsax's Bulk "More" draws a tile).
+export function MoreHorizontal({ size = 24, color = "currentColor", ...props }) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill={color} aria-hidden="true" {...props}>
+      <circle cx="5" cy="12" r="2" />
+      <circle cx="12" cy="12" r="2" />
+      <circle cx="19" cy="12" r="2" />
+    </svg>
+  )
+}
 export const UserCheck = wrap(UserTick)
 export const UserX = wrap(UserRemove)
 export const MicOff = wrap(MicrophoneSlash1)
@@ -221,3 +234,71 @@ export const CreditCard = wrap(Card)
 export const CardPos = wrap(CardPosIcon)
 export const Cash = wrap(Moneys)
 export const Cheque = wrap(Receipt2)
+
+// Sidebar icons: the closest Iconsax picture for each menu item. They live
+// apart from the names above because those are shared by many pages.
+import {
+  Element3 as NavDashboardIcon,
+  Messages2 as NavChatIcon,
+  ProfileAdd as NavLeadsIcon,
+  DocumentText1 as NavQuotationsIcon,
+  ReceiptItem as NavBillingIcon,
+  People as NavCustomersIcon,
+  Box as NavProductsIcon,
+  Headphone as NavCallAgentIcon,
+  Sound as NavMarketingIcon,
+  Chart1 as NavInsightsIcon,
+  CalendarTick as NavAttendanceIcon,
+  Wallet2 as NavPayrollIcon,
+  Personalcard as NavRecordsIcon,
+  ProfileCircle as NavUsersIcon,
+  Setting2 as NavSettingsIcon,
+} from "iconsax-react"
+export const NavDashboard = wrap(NavDashboardIcon)
+export const NavChat = wrap(NavChatIcon)
+export const NavLeads = wrap(NavLeadsIcon)
+export const NavQuotations = wrap(NavQuotationsIcon)
+export const NavBilling = wrap(NavBillingIcon)
+export const NavCustomers = wrap(NavCustomersIcon)
+export const NavProducts = wrap(NavProductsIcon)
+export const NavCallAgent = wrap(NavCallAgentIcon)
+export const NavMarketing = wrap(NavMarketingIcon)
+export const NavInsights = wrap(NavInsightsIcon)
+export const NavAttendance = wrap(NavAttendanceIcon)
+export const NavPayroll = wrap(NavPayrollIcon)
+export const NavRecords = wrap(NavRecordsIcon)
+export const NavUsers = wrap(NavUsersIcon)
+export const NavSettings = wrap(NavSettingsIcon)
+import { Kanban as NavPipelineIcon, Microphone2 as NavVoiceIcon } from "iconsax-react"
+export const NavPipeline = wrap(NavPipelineIcon)
+export const NavVoice = wrap(NavVoiceIcon)
+import { TaskSquare as NavFollowUpsIcon } from "iconsax-react"
+export const NavFollowUps = wrap(NavFollowUpsIcon)
+import { Buildings2 as CompanyIcon } from "iconsax-react"
+// Several buildings: the company switcher (one console, four companies).
+export const Companies = wrap(CompanyIcon)
+
+// A bare cross (no circle) for close buttons: two linear strokes in the current colour.
+export function Cross({ className, strokeWidth = 1.5, ...props }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" className={className} aria-hidden="true" {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
+
+// The "selected" mark in menus and checkboxes: Iconsax TickCircle, used as Bold.
+export const Tick = CheckCircle2
+
+// The long arrow for "back" buttons (Iconsax ArrowLeft); ArrowLeft above is the chevron.
+import { ArrowLeft as IconsaxArrowLeft } from "iconsax-react"
+export const BackArrow = wrap(IconsaxArrowLeft)
+
+// Specific meanings, so a screen does not borrow a near neighbour: a countdown
+// for age and snooze, one person for an owner, a ticked message for the last
+// contact, money coming in for a payment, a ticked clipboard for a follow-up.
+export const Timer = wrap(Timer1)
+export const User = wrap(ProfileIcon)
+export const Contacted = wrap(MessageTick)
+export const MoneyReceived = wrap(MoneyRecive)
+export const ClipboardCheck = wrap(ClipboardTick)

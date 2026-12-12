@@ -11,13 +11,13 @@ import { SLIP_STATUS, money } from "./shared"
 function Lines({ title, rows, total, totalLabel, empty = "None" }) {
   return (
     <section>
-      <h3 className="mb-1.5 text-[13px] font-semibold text-foreground">{title}</h3>
+      <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">{title}</h3>
       {rows.length === 0 ? (
-        <p className="text-[13px] text-muted-foreground">{empty}</p>
+        <p className="text-[14px] text-muted-foreground">{empty}</p>
       ) : (
         <div className="divide-y divide-border rounded-lg border border-border">
           {rows.map((r, i) => (
-            <div key={`${r.code}-${i}`} className="flex items-start justify-between gap-3 px-3 py-2 text-[13px]">
+            <div key={`${r.code}-${i}`} className="flex items-start justify-between gap-3 px-3 py-2 text-[14px]">
               <span className="min-w-0 text-foreground">
                 {r.name}
                 {r.note && ` (${r.note})`}
@@ -32,7 +32,7 @@ function Lines({ title, rows, total, totalLabel, empty = "None" }) {
             </div>
           ))}
           {totalLabel && (
-            <div className="flex justify-between gap-3 bg-subtle px-3 py-2 text-[13px] font-semibold text-foreground">
+            <div className="flex justify-between gap-3 bg-subtle px-3 py-2 text-[14px] font-semibold text-foreground">
               <span>{totalLabel}</span>
               <span className="tabular">{money(total)}</span>
             </div>
@@ -87,7 +87,7 @@ export default function SlipDrawer({ row, onClose, onPreview, onDownload, downlo
           <Tile label="Deductions" value={money(d.totalDeductions)} />
           <Tile label="Net pay" value={money(d.netPay)} strong />
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-muted-foreground">
           <Badge tone={meta.tone}>{meta.label}</Badge>
           <span>
             {d.payType ? `${PAY_TYPES[d.payType]} ${money(d.rate)}${d.payType === "daily" ? " a day" : " a month"} · ` : ""}
@@ -107,7 +107,7 @@ export default function SlipDrawer({ row, onClose, onPreview, onDownload, downlo
         )}
         {(d.employer || []).length > 0 && <Lines title="Employer contributions" rows={d.employer} total={d.employerTotal} totalLabel="Employer total" />}
         {d.overtime && (
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             Overtime worked: <span className="font-medium text-foreground">{hoursWords(d.overtime.minutes || 0)}</span>
             {d.overtime.mode === "manual" ? `, paid ${money(d.overtime.amount)} as entered by payroll.` : d.overtime.hourlyRate ? `, paid at ${money(d.overtime.hourlyRate)} an hour.` : "."}
           </p>
@@ -120,9 +120,9 @@ export default function SlipDrawer({ row, onClose, onPreview, onDownload, downlo
         )}
 
         <section>
-          <h3 className="mb-1.5 text-[13px] font-semibold text-foreground">Attendance when calculated</h3>
+          <h3 className="mb-1.5 text-[14px] font-semibold text-foreground">Attendance when calculated</h3>
           {att ? (
-            <div className="grid grid-cols-2 gap-x-4 rounded-lg border border-border px-3 py-1 text-[13px] sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-4 rounded-lg border border-border px-3 py-1 text-[14px] sm:grid-cols-3">
               {ATT.map(([k, label]) => (
                 <div key={k} className="flex justify-between gap-2 py-1">
                   <span className="text-muted-foreground">{label}</span>
@@ -131,7 +131,7 @@ export default function SlipDrawer({ row, onClose, onPreview, onDownload, downlo
               ))}
             </div>
           ) : (
-            <p className="text-[13px] text-muted-foreground">{d.payType === "monthly" ? "No attendance for this month, so the full month was paid." : "No attendance summary for this month."}</p>
+            <p className="text-[14px] text-muted-foreground">{d.payType === "monthly" ? "No attendance for this month, so the full month was paid." : "No attendance summary for this month."}</p>
           )}
         </section>
       </div>

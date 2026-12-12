@@ -131,7 +131,7 @@ export function BarChart({
         },
         xaxis: {
           categories,
-          labels: { formatter: (v) => fmt(v), style: { fontSize: "11px" } },
+          labels: { formatter: (v) => fmt(v), style: { fontSize: "12px" } },
           axisBorder: { show: false },
           axisTicks: { show: false },
         },
@@ -166,11 +166,11 @@ export function ColumnChart({
         plotOptions: { bar: { horizontal: false, borderRadius: 5, borderRadiusApplication: "end", columnWidth } },
         xaxis: {
           categories,
-          labels: { style: { fontSize: "11px" } },
+          labels: { style: { fontSize: "12px" } },
           axisBorder: { show: false },
           axisTicks: { show: false },
         },
-        yaxis: { labels: { formatter: (v) => fmt(v), style: { fontSize: "11px" } } },
+        yaxis: { labels: { formatter: (v) => fmt(v), style: { fontSize: "12px" } } },
         legend: { show: series.length > 1 },
         tooltip: { y: { formatter: (v) => fmt(v) } },
       }}
@@ -197,12 +197,12 @@ export function AreaChart({ categories, series, colors, height = 240, valueForma
         markers: { size: 0, strokeWidth: 0, hover: { size: 5 } },
         xaxis: {
           categories,
-          labels: { style: { fontSize: "11px" } },
+          labels: { style: { fontSize: "12px" } },
           axisBorder: { show: false },
           axisTicks: { show: false },
           tooltip: { enabled: false },
         },
-        yaxis: { labels: { formatter: (v) => fmt(v), style: { fontSize: "11px" } } },
+        yaxis: { labels: { formatter: (v) => fmt(v), style: { fontSize: "12px" } } },
         legend: { show: series.length > 1 },
         tooltip: { y: { formatter: (v) => fmt(v) } },
       }}

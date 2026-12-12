@@ -1,8 +1,9 @@
 import { Package, Pencil, EyeOff } from "../../components/ui/Icons"
+import { MovePill } from "../../components/sales/CrmParts"
 import { PRODUCT_STATUS } from "../../data/domain/schema"
 import { round2 } from "../../lib/format"
 
-import { Button, Card, CardHeader, StatusBadge, Money, SortTh } from "../../components/ui/Ui"
+import { RoundButton, Card, CardHeader, Money, SortTh } from "../../components/ui/Ui"
 
 export default function ProductTable({
   rows,
@@ -17,8 +18,8 @@ export default function ProductTable({
     <Card className="overflow-hidden">
     {(title || action) && <CardHeader title={title} action={action} />}
     <div className="relative overflow-x-auto">
-      <table className="w-full text-left text-sm">
-        <thead className="mt-head">
+      <table className="w-full min-w-[960px] text-left">
+        <thead className="v2-head">
           <tr>
             <SortTh sortKey="name" sort={sort} onSort={onSort}>Product</SortTh>
             <SortTh sortKey="category" sort={sort} onSort={onSort}>Category</SortTh>
@@ -27,10 +28,10 @@ export default function ProductTable({
             <SortTh sortKey="margin" sort={sort} onSort={onSort} align="right">Margin</SortTh>
             <SortTh sortKey="gstRate" sort={sort} onSort={onSort} align="right">GST</SortTh>
             <SortTh sortKey="status" sort={sort} onSort={onSort}>Status</SortTh>
-            <th className="px-4 py-3" />
+            <th><span className="sr-only">Edit</span></th>
           </tr>
         </thead>
-        <tbody className="mt-body">
+        <tbody className="v2-body">
           {rows.map((p) => {
             // No cost price, no margin to speak of: "-" rather than a 100% that isn't.
             const costed = Number(p.costPrice) > 0
@@ -39,12 +40,12 @@ export default function ProductTable({
             return (
               <tr
                 key={p.id}
-                className="cursor-pointer transition-colors hover:bg-subtle"
+                className="v2-row"
                 tabIndex={0}
                 onClick={() => onView(p)}
                 onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onView(p)}
               >
-                <td className="px-4 py-3">
+                <td>
                   <div className="flex items-center gap-3">
                     {p.images && p.images.length > 0 ? (
                       <img
@@ -70,22 +71,24 @@ export default function ProductTable({
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 text-muted-foreground">{p.category}</td>
-                <td className="px-4 py-3 tabular text-muted-foreground">{p.hsn || "-"}</td>
-                <td className="px-4 py-3 text-right font-medium text-foreground">
+                <td className="text-muted-foreground">{p.category}</td>
+                <td className="tabular text-muted-foreground">{p.hsn || "-"}</td>
+                <td className="text-right font-semibold text-foreground">
                   <Money value={p.basePrice} />
                 </td>
-                <td className="px-4 py-3 text-right text-muted-foreground">
-                  {costed ? <span className={margin > 0 ? "text-success" : ""}>{marginPct}%</span> : "-"}
+                <td className="text-right">
+                  {costed ? <span className={margin > 0 ? "font-medium text-success-text" : "text-muted-foreground"}>{marginPct}%</span> : <span className="text-subtle-foreground">-</span>}
                 </td>
-                <td className="px-4 py-3 text-right tabular text-muted-foreground">{p.gstRate}%</td>
-                <td className="px-4 py-3">
-                  <StatusBadge list={PRODUCT_STATUS} status={p.status} />
+                <td className="text-right tabular text-muted-foreground">{p.gstRate}%</td>
+                <td>
+                  <MovePill tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</MovePill>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  <Button variant="ghost" size="sm" icon className="ml-auto text-muted-foreground" title="Edit product" aria-label="Edit product" onClick={(e) => { e.stopPropagation(); onEdit(p) }}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
+                <td>
+                  <div className="flex justify-end">
+                    <RoundButton tone="primary" aria-label={"Edit " + p.name} onClick={(e) => { e.stopPropagation(); onEdit(p) }}>
+                      <Pencil variant="Bold" className="h-[18px] w-[18px]" />
+                    </RoundButton>
+                  </div>
                 </td>
               </tr>
             )

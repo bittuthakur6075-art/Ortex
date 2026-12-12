@@ -72,7 +72,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
       <aside className="relative flex h-full w-full max-w-[460px] flex-col bg-card shadow-overlay-lg animate-drawer-in">
         {/* Header */}
         <div className="flex h-[58px] flex-none items-center gap-2 border-b border-border pl-5 pr-4">
-          <span className="inline-flex h-5 flex-none items-center gap-1 rounded-md bg-primary/[0.08] px-2 text-[11px] font-medium text-primary">
+          <span className="inline-flex h-5 flex-none items-center gap-1 rounded-md bg-primary/[0.08] px-2 text-[12px] font-medium text-primary">
             <ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}
           </span>
           <span className="min-w-0 truncate text-xs text-muted-foreground">
@@ -142,12 +142,15 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
           {/* Next action, said once */}
           {l.step && (
             <div className={cn("squircle rounded-xl px-3.5 py-3.5", l.step.overdue ? "bg-destructive/[0.07]" : l.step.today ? "bg-warning/10" : "bg-muted")}>
-              <div className={cn("flex items-center gap-2 text-[13px] font-semibold", l.step.overdue ? "text-destructive-text" : l.step.today ? "text-warning-text" : "text-foreground")}>
+              <div className={cn("flex items-center gap-2 text-[14px] font-semibold", l.step.overdue ? "text-destructive-text" : l.step.today ? "text-warning-text" : "text-foreground")}>
                 <Clock className="h-4 w-4 flex-none" />
                 {l.step.label} {l.step.overdue ? `is ${dueLabel(l.step.due, now).replace("Overdue ", "")} overdue` : `· ${dueLabel(l.step.due, now)}`}
               </div>
               {advice.length > 0 && <p className="mt-1.5 text-xs leading-[18px] text-muted-foreground">{advice.slice(0, 2).map((a) => a.text).join(" ")}</p>}
               <div className="mt-3 flex gap-2">
+                <Button size="sm" onClick={() => actions.logFollowUp(e)}>
+                  <CheckCircle2 className="h-3.5 w-3.5" /> Follow up
+                </Button>
                 <Button variant="outline" size="sm" onClick={logCall}>
                   <PhoneOutgoing className="h-3.5 w-3.5" /> Log call
                 </Button>
@@ -160,14 +163,14 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
 
           {/* Asked for */}
           <div>
-            <div className="mb-2 flex items-center justify-between text-[13px]">
+            <div className="mb-2 flex items-center justify-between text-[14px]">
               <span className="font-semibold text-foreground">Asked for</span>
               {l.value > 0 && <span className="font-semibold text-foreground tabular">{rupees(l.value)} {l.quote ? "quoted" : "est."}</span>}
             </div>
             <div className="squircle divide-y divide-border overflow-hidden rounded-xl border border-line">
               {lines.length > 0 ? (
                 lines.map((ln, i) => (
-                  <div key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-[12.5px]">
+                  <div key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-[12px]">
                     <span className="min-w-0 flex-1 truncate text-foreground">{ln.description}</span>
                     <span className="flex-none text-muted-foreground tabular">{Number(ln.quantity || 0).toLocaleString("en-IN")} {l.items[i]?.unit || "pcs"}</span>
                     <span className="w-[72px] flex-none text-right font-semibold text-foreground tabular">{ln.rate ? rupees(ln.rate * ln.quantity) : "-"}</span>
@@ -175,13 +178,13 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
                 ))
               ) : l.askedItems.length ? (
                 l.askedItems.map((it, i) => (
-                  <div key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-[12.5px]">
+                  <div key={i} className="flex items-center gap-3 px-3.5 py-2.5 text-[12px]">
                     <span className="min-w-0 flex-1 truncate text-foreground">{it.product}</span>
                     <span className="flex-none text-muted-foreground tabular">{it.quantity ? `Qty ${it.quantity}` : "Qty not given"}</span>
                   </div>
                 ))
               ) : (
-                <div className="px-3.5 py-2.5 text-[12.5px] text-muted-foreground">Nothing specific asked for yet.</div>
+                <div className="px-3.5 py-2.5 text-[12px] text-muted-foreground">Nothing specific asked for yet.</div>
               )}
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -204,7 +207,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
           </div>
 
           {/* Contact */}
-          <div className="squircle space-y-2.5 rounded-xl bg-muted px-3.5 py-3 text-[12.5px]">
+          <div className="squircle space-y-2.5 rounded-xl bg-muted px-3.5 py-3 text-[12px]">
             {c.phone && (
               <ContactLine icon={PhoneOutgoing} text={prettyPhone(c.phone)} action="Copy" onAction={() => copy(c.phone, "Phone")} />
             )}
@@ -242,8 +245,8 @@ function Picker({ label, onClick, children }) {
   return (
     <button type="button" onClick={onClick} className="squircle flex min-w-0 items-center gap-1 rounded-[10px] border border-line px-2.5 py-1.5 text-left hover:border-primary/40">
       <span className="min-w-0 flex-1">
-        <span className="block text-[10px] leading-3 text-muted-foreground">{label}</span>
-        <span className="mt-0.5 flex items-center gap-1.5 truncate text-[13px] font-semibold leading-4 text-foreground">{children}</span>
+        <span className="block text-[12px] leading-3 text-muted-foreground">{label}</span>
+        <span className="mt-0.5 flex items-center gap-1.5 truncate text-[14px] font-semibold leading-4 text-foreground">{children}</span>
       </span>
       <Chevron className="h-3.5 w-3.5 flex-none text-muted-foreground" />
     </button>
@@ -252,15 +255,15 @@ function Picker({ label, onClick, children }) {
 
 function BigAction({ icon: Icon, label, k, href, external, onClick, primary, tone, disabled }) {
   const cls = cn(
-    "squircle flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl border text-[13px] font-medium transition-colors",
+    "squircle flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl border text-[14px] font-medium transition-colors",
     primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover" : "border-line bg-card text-foreground hover:border-primary/40",
     (disabled || (!href && !onClick)) && "pointer-events-none opacity-40",
   )
   const body = (
     <>
-      <Icon className={cn("mb-0.5 h-[18px] w-[18px]", primary ? "" : tone === "green" ? "text-success-text" : "text-muted-foreground")} />
+      <Icon className={cn("mb-0.5 h-[18px] w-[18px]", primary ? "" : tone === "green" ? "text-whatsapp" : "text-muted-foreground")} />
       {label}
-      <span className={cn("text-[10px] font-normal", primary ? "text-primary-foreground/70" : "text-muted-foreground")}>{k}</span>
+      <span className={cn("text-[12px] font-normal", primary ? "text-primary-foreground/70" : "text-muted-foreground")}>{k}</span>
     </>
   )
   if (href) {

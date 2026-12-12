@@ -118,7 +118,7 @@ export default function PayrollDashboard() {
             <div className="text-xl font-semibold text-foreground tabular">{view.onPayroll}</div>
           </div>
         </div>
-        <p className="mt-3 text-[13px] text-muted-foreground">
+        <p className="mt-3 text-[14px] text-muted-foreground">
           {view.monthly} on a monthly salary, {view.daily} on a daily wage.
           {(view.noSalary > 0 || view.noProfile > 0) &&
             ` ${[view.noSalary > 0 && `${view.noSalary} without pay set`, view.noProfile > 0 && `${view.noProfile} active logins without a pay profile`].filter(Boolean).join(", ")}: they are left out of pay runs.`}

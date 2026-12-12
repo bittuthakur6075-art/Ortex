@@ -7,7 +7,7 @@ export default function AiMessagesTab({ aiMessages }) {
     <div className="space-y-4">
       <div>
         <h3 className="text-lg font-semibold leading-none tracking-tight text-foreground">Suggested messages</h3>
-        <p className="mt-1.5 text-[13px] leading-4 text-muted-foreground">{`${aiMessages.length} ${aiMessages.length === 1 ? "draft" : "drafts"}`}</p>
+        <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{`${aiMessages.length} ${aiMessages.length === 1 ? "draft" : "drafts"}`}</p>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       {aiMessages.length === 0 ? (
@@ -31,7 +31,7 @@ export default function AiMessagesTab({ aiMessages }) {
                 <strong>Trigger context:</strong> {msg.context}
               </div>
               <div className="text-sm border border-border/80 bg-background p-3 rounded-lg text-foreground font-medium italic relative">
-                <span className="absolute -top-2 left-3 bg-card px-1.5 text-[9px] uppercase font-bold text-muted-foreground">Drafted Message</span>
+                <span className="absolute -top-2 left-3 bg-card px-1.5 text-[12px] uppercase font-bold text-muted-foreground">Drafted Message</span>
                 "{msg.generatedMessage}"
               </div>
             </div>

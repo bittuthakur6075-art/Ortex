@@ -37,7 +37,7 @@ function AmountCard({ amount }) {
   return (
     <div className="mt-2.5 flex items-center justify-between gap-3 rounded-xl squircle bg-subtle px-3.5 py-3">
       <div className="min-w-0">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{amount.label}</p>
+        <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{amount.label}</p>
         <p className="mt-0.5 text-base font-semibold text-foreground">{formatCurrency(amount.value || 0)}</p>
       </div>
       {amount.sub && <span className="text-xs text-muted-foreground">{amount.sub}</span>}
@@ -135,7 +135,7 @@ function LineTab({ active, label, count, onClick }) {
       {label}
       <span
         className={cn(
-          "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold leading-4 tabular",
+          "inline-flex min-w-5 items-center justify-center rounded-full px-1.5 text-[12px] font-semibold leading-4 tabular",
           active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground",
         )}
       >
@@ -203,12 +203,12 @@ export function NotificationsDrawer() {
         onClick={() => setOpen(true)}
         aria-label={`Notifications${count ? ` (${count} unread)` : ""}`}
         aria-expanded={open}
-        className="relative grid h-[38px] w-[38px] place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+        className="relative grid h-11 w-11 place-items-center rounded-full bg-background text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary [&>svg]:block"
       >
-        <Bell variant="Linear" className="h-5 w-5" />
+        <Bell variant="Bulk" className="h-5 w-5" />
         {count > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white">
-            {count > 9 ? "9+" : count}
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[12px] font-bold leading-none text-white">
+            {count}
           </span>
         )}
       </button>

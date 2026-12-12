@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState, useMemo } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { Users, Plus, AlertTriangle } from "../components/ui/Icons"
+import { Users, Plus, AlertTriangle, PhoneOutgoing, MessageCircle, Wallet, FileText, Trophy } from "../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { useCollection, useSorting } from "../hooks/useCollection"
 import { byNameAsc, dateValue, sortRows } from "../lib/listSort"
-import { InlineSelect } from "../components/sales/ListParts"
+import { SortMenu, ListHeader } from "../components/sales/ListParts"
+import { cn } from "../lib/cn"
+import { StatStrip, Pills } from "../components/sales/CrmParts"
+import { callContact } from "../components/sales/ContactCard"
+import { whatsappLink, hasPhone } from "../lib/quotationShare"
 import { sameCustomer, paymentsOrStored } from "../data/domain/domain"
 import { isSettled } from "../lib/invoiceMoney"
 import { useProfile } from "../hooks/useProfile"
@@ -22,7 +26,6 @@ import {
   Banner,
   Button,
   Card,
-  CardHeader,
   Input,
   SearchInput,
   ExportButton,
@@ -34,7 +37,8 @@ import {
   PageLoader,
   SortTh,
   StatusBadge,
-} from "../components/ui/Ui"
+  RoundButton,
+ } from "../components/ui/Ui"
 import { friendlyError } from "../lib/friendlyError"
 
 // Match a stored document customer snapshot to a master customer (email → phone).
@@ -59,10 +63,11 @@ const SORT_PRESETS = [
   { value: "recent", label: "Recently added", sort: { key: "createdAt", desc: true } },
   { value: "outstanding", label: "Most outstanding", sort: { key: "_outstanding", desc: true } },
   { value: "business", label: "Most business", sort: { key: "_business", desc: true } },
+  { value: "orders", label: "Most orders", sort: { key: "_orders", desc: true } },
+  { value: "quiet", label: "Longest quiet", sort: { key: "_lastOrderAt", desc: false } },
 ]
-const presetOf = (sort) => SORT_PRESETS.find((p) => p.sort.key === sort.key && p.sort.desc === sort.desc)?.value || "column"
 
-export default function Customers({ embedded = false }) {
+export default function Customers() {
   const { items, loading } = useCollection("customers")
   const { items: invoices } = useCollection("invoices")
   const { items: quotations } = useCollection("quotations")
@@ -71,6 +76,7 @@ export default function Customers({ embedded = false }) {
   const canPay = canAccess(profile, "payments")
   const payments = useMemo(() => paymentsOrStored(invoices, readPayments, canPay), [invoices, readPayments, canPay])
   const [query, setQuery] = useState("")
+  const [statusPick, setStatusPick] = useState(null)
   const [creating, setCreating] = useState(false)
   const location = useLocation()
   const navTo = useNavigate()
@@ -80,7 +86,7 @@ export default function Customers({ embedded = false }) {
     setCreating(true)
     navTo(location.pathname + location.search, { replace: true })
   }, [location.state, navTo, location.pathname, location.search])
-  const [sort, onSort, setSort] = useSorting("name", false, "customers")
+  const [sort, onSort, setSort] = useSorting("_business", true, "customers")
   const navigate = useNavigate()
 
   const enriched = useMemo(() => {
@@ -88,8 +94,21 @@ export default function Customers({ embedded = false }) {
       const invs = invoices.filter((i) => matches(c, i))
       const quotes = quotations.filter((q) => matches(c, q))
       const stats = customerStats(invs, payments)
+      const open = quotes.filter((x) => ["draft", "sent", "accepted"].includes(x.status))
+      const openValue = open.reduce((n, x) => n + (Number(x.totals?.grandTotal) || 0), 0)
+      // The one thing to do about this customer, most urgent first.
+      const move = !isSettled(stats.outstanding) && stats.status === "overdue"
+        ? { text: `Collect ${formatCurrency(stats.outstanding, { compact: true })}`, tone: "destructive" }
+        : stats.status === "dormant"
+          ? { text: "Ask for a repeat order", tone: "warning" }
+          : open.length
+            ? { text: `${open.length} open quote${open.length === 1 ? "" : "s"}, ${formatCurrency(openValue, { compact: true })}`, tone: "info" }
+            : !stats.orders
+              ? { text: "Send a quotation", tone: "muted" }
+              : { text: "On track", tone: "ok" }
       return {
         ...c,
+        _move: move,
         _quotes: quotes.length,
         _orders: stats.orders,
         _business: stats.business,
@@ -101,9 +120,13 @@ export default function Customers({ embedded = false }) {
     })
   }, [items, invoices, quotations, payments])
 
+  const buyerCount = useMemo(() => enriched.filter((c) => c._orders > 0).length, [enriched])
+  // The list opens on people who have bought; "No orders yet" are mostly leads.
+  const status = statusPick ?? (buyerCount ? "buyers" : "all")
+  const setStatus = setStatusPick
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    let rows = enriched
+    let rows = status === "all" ? enriched : status === "buyers" ? enriched.filter((c) => c._orders > 0) : enriched.filter((c) => c._status === status)
     if (q) {
       rows = rows.filter((c) =>
         [c.number, c.name, c.company, c.email, c.phone, c.gstin, stateName(c.stateCode)]
@@ -112,7 +135,21 @@ export default function Customers({ embedded = false }) {
       )
     }
     return sortRows(rows, sort, sortValue, byNameAsc(displayName))
-  }, [enriched, query, sort])
+  }, [enriched, query, sort, status])
+
+  const counts = useMemo(() => {
+    const by = { all: enriched.length, active: 0, overdue: 0, dormant: 0, new: 0 }
+    for (const c of enriched) by[c._status] = (by[c._status] || 0) + 1
+    return by
+  }, [enriched])
+  const owed = useMemo(() => enriched.reduce((n, c) => n + (isSettled(c._outstanding) ? 0 : c._outstanding), 0), [enriched])
+  const business = useMemo(() => enriched.reduce((n, c) => n + (c._business || 0), 0), [enriched])
+  const topBusiness = useMemo(() => Math.max(1, ...enriched.map((c) => c._business || 0)), [enriched])
+  const topShare = useMemo(() => {
+    const top = enriched.map((c) => c._business || 0).sort((a, b) => b - a).slice(0, 10).reduce((n, v) => n + v, 0)
+    return business > 0 ? Math.round((top / business) * 100) : 0
+  }, [enriched, business])
+  const repeat = useMemo(() => enriched.filter((c) => c._orders >= 2).length, [enriched])
 
   const handleExport = () => {
     const sum = (f) => filtered.reduce((s, c) => s + (Number(f(c)) || 0), 0)
@@ -140,28 +177,38 @@ export default function Customers({ embedded = false }) {
     })
   }
 
+  const pills = [
+    { key: "buyers", label: "Buyers", count: buyerCount },
+    { key: "all", label: "All", count: counts.all },
+    { key: "active", label: "Active", count: counts.active, dot: "bg-success" },
+    { key: "overdue", label: "Overdue", count: counts.overdue, dot: "bg-destructive" },
+    { key: "dormant", label: "Dormant", count: counts.dormant, dot: "bg-warning" },
+    { key: "new", label: "No orders yet", count: counts.new, dot: "bg-info" },
+  ]
+
   return (
-    <div>
-      {/* Toolbar above the table: search on the left, Export on the right.
-          The title and the create action sit in the table's own card header. */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <SearchInput
-          className="w-full md:w-[360px]"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search name, company, GSTIN or state"
-        />
-        <div className="flex items-center gap-2">
-          <InlineSelect
-            label="Sort"
-            value={presetOf(sort)}
-            onChange={(v) => {
-              const preset = SORT_PRESETS.find((p) => p.value === v)
-              if (preset) setSort(preset.sort)
-            }}
-            options={presetOf(sort) === "column" ? [...SORT_PRESETS, { value: "column", label: "By column" }] : SORT_PRESETS}
-          />
-          <ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />
+    <div className="space-y-5 pb-8">
+      <ListHeader title="Customers" summary="Who buys from you, what they owe, and who has gone quiet.">
+        <ExportButton label="Export to Excel" onClick={handleExport} disabled={!filtered.length} />
+        <Button onClick={() => setCreating(true)}>
+          <Plus className="h-4 w-4" /> New customer
+        </Button>
+      </ListHeader>
+
+      <StatStrip
+        stats={[
+          { icon: Users, tone: "primary", label: "Buyers", value: buyerCount, sub: `${repeat} repeat` },
+          { icon: Wallet, tone: "success", label: "Lifetime business", value: formatCurrency(business, { compact: true }) },
+          { icon: Trophy, tone: "info", label: "Top 10 customers", value: `${topShare}%`, sub: "of all business" },
+          { icon: AlertTriangle, tone: "warning", label: "Outstanding", value: formatCurrency(owed, { compact: true }), sub: counts.overdue ? `${counts.overdue} overdue` : "" },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Pills items={pills} value={status} onChange={setStatus} />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <SearchInput className="w-full md:w-[340px]" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone, GSTIN or state" />
+          <SortMenu presets={SORT_PRESETS} sort={sort} setSort={setSort} />
         </div>
       </div>
 
@@ -178,84 +225,82 @@ export default function Customers({ embedded = false }) {
             </Button>
           }
         />
+      ) : !filtered.length ? (
+        <EmptyState icon={Users} title="No customers match" description="Try another status or a different search." />
       ) : (
         <Card className="overflow-hidden">
-          <CardHeader
-            title={embedded ? "" : "Customers"}
-            description={embedded ? "" : `${filtered.length} of ${items.length}`}
-            action={<Button onClick={() => setCreating(true)}>New customer</Button>}
-          />
           <div className="relative overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="mt-head">
                 <tr>
                   <SortTh sortKey="name" sort={sort} onSort={onSort}>Customer</SortTh>
-                  <SortTh sortKey="phone" sort={sort} onSort={onSort}>Phone</SortTh>
-                  <SortTh sortKey="gstin" sort={sort} onSort={onSort}>GSTIN</SortTh>
-                  <SortTh sortKey="stateCode" sort={sort} onSort={onSort}>State</SortTh>
-                  <SortTh sortKey="_orders" sort={sort} onSort={onSort} align="right">Orders</SortTh>
-                  <SortTh sortKey="_lastOrderAt" sort={sort} onSort={onSort}>Last order</SortTh>
-                  <SortTh sortKey="_business" sort={sort} onSort={onSort} align="right">Lifetime business</SortTh>
-                  <SortTh sortKey="_outstanding" sort={sort} onSort={onSort} align="right">Outstanding</SortTh>
                   <SortTh sortKey="_status" sort={sort} onSort={onSort}>Status</SortTh>
+                  <th>Next move</th>
+                  <SortTh sortKey="_lastOrderAt" sort={sort} onSort={onSort}>Last order</SortTh>
+                  <SortTh sortKey="_business" sort={sort} onSort={onSort} align="right">Business</SortTh>
+                  <SortTh sortKey="_outstanding" sort={sort} onSort={onSort} align="right">Outstanding</SortTh>
+                  <th className="w-40 px-4" aria-label="Quick actions" />
                 </tr>
               </thead>
               <tbody className="mt-body">
-                {filtered.map((c) => (
-                  <tr
-                    key={c.id}
-                    className="cursor-pointer"
-                    onClick={() => navigate(`/customers/${c.id}`)}
-                    title={`Open ${c.company || c.name || "customer"}`}
-                  >
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <Avatar name={c.company || c.name} />
-                        <div className="min-w-0 max-w-[280px]">
-                          <Link to={`/customers/${c.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-medium text-foreground hover:underline">
-                            {c.company || c.name || "Unnamed"}
-                          </Link>
-                          <CompanyChip companyId={c.companyId} />
-                          <div className="truncate text-xs text-muted-foreground">
-                            {[c.number, c.company ? c.name : "", c.email].filter(Boolean).join(" · ") || "No contact details"}
+                {filtered.map((c) => {
+                  const phone = hasPhone(c.phone)
+                  return (
+                    <tr key={c.id} className="cursor-pointer" onClick={() => navigate(`/customers/${c.id}`)} title={`Open ${c.company || c.name || "customer"}`}>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <Avatar name={c.company || c.name} />
+                          <div className="min-w-0 max-w-[300px]">
+                            <Link to={`/customers/${c.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-semibold text-foreground hover:text-primary">
+                              {c.company || c.name || "Unnamed"}
+                            </Link>
+                            <CompanyChip companyId={c.companyId} />
+                            <div className="truncate text-[12px] text-muted-foreground">
+                              {[c.company ? c.name : "", c.phone, stateName(c.stateCode)].filter(Boolean).join(" · ") || "No contact details"}
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 tabular text-muted-foreground">{c.phone || "-"}</td>
-                    <td className="px-4 py-3 tabular text-muted-foreground">{c.gstin || "-"}</td>
-                    <td className="px-4 py-3 text-muted-foreground">{stateName(c.stateCode) || "-"}</td>
-                    <td className="px-4 py-3 text-right tabular text-muted-foreground">
-                      {c._orders}
-                      {c._quotes > 0 && <span className="ml-1 text-xs text-subtle-foreground">/ {c._quotes}q</span>}
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {c._lastOrderAt ? (
-                        <>
-                          <span className="tabular">{formatDate(c._lastOrderAt)}</span>
-                          {c._daysSinceOrder != null && (
-                            <span className="ml-1 text-xs text-subtle-foreground">{c._daysSinceOrder}d ago</span>
-                          )}
-                        </>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right font-medium text-foreground">
-                      <Money value={c._business} />
-                    </td>
-                    <td className="px-4 py-3 text-right tabular">
-                      {!isSettled(c._outstanding) ? (
-                        <span className="font-medium text-warning-text">{formatCurrency(c._outstanding)}</span>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge list={CUSTOMER_STATUS} status={c._status} />
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusBadge list={CUSTOMER_STATUS} status={c._status} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold", { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", info: "bg-info/10 text-info-text", muted: "bg-muted text-muted-foreground", ok: "bg-success/12 text-success-text" }[c._move.tone])}>{c._move.text}</span>
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {c._lastOrderAt ? (
+                          <>
+                            <span className="tabular">{formatDate(c._lastOrderAt)}</span>
+                            {c._daysSinceOrder != null && <span className="block text-xs text-subtle-foreground">{c._daysSinceOrder} days ago</span>}
+                          </>
+                        ) : (
+                          "-"
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <span className="block text-[14px] font-semibold text-foreground"><Money value={c._business} /></span>
+                        <span className="block text-[12px] text-muted-foreground">{c._orders} order{c._orders === 1 ? "" : "s"}{c._quotes > 0 ? ` · ${c._quotes} quote${c._quotes === 1 ? "" : "s"}` : ""}</span>
+                        {c._business > 0 && <span aria-hidden="true" className="mt-1 ml-auto block h-1 w-24 overflow-hidden rounded-full bg-border"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.round((c._business / topBusiness) * 100))}%` }} /></span>}
+                      </td>
+                      <td className="px-4 py-3 text-right tabular">
+                        {!isSettled(c._outstanding) ? <span className="font-semibold text-warning-text">{formatCurrency(c._outstanding)}</span> : <span className="text-subtle-foreground">-</span>}
+                      </td>
+                      <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-end gap-2">
+                          <RoundButton tone="primary" disabled={!phone} aria-label={`Call ${c.company || c.name}`} title={phone ? "Call" : "No phone number"} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+                            <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
+                          </RoundButton>
+                          <RoundButton tone="whatsapp" disabled={!phone} aria-label={`WhatsApp ${c.company || c.name}`} title={phone ? "WhatsApp" : "No phone number"} onClick={() => window.open(whatsappLink(c.phone, ""), "_blank", "noopener")}>
+                            <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
+                          </RoundButton>
+                          <RoundButton tone="info" aria-label={`New quotation for ${c.company || c.name}`} title="New quotation" onClick={() => navigate("/quotations", { state: { fromCustomer: c } })}>
+                            <FileText variant="Bold" className="h-[18px] w-[18px]" />
+                          </RoundButton>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>

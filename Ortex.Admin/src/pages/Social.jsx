@@ -59,7 +59,7 @@ const igProfile = (handle) => (/^@?[\w.]+$/.test(handle || "") ? `https://www.in
 function PlatformMark({ platform, className }) {
   if (platform === "instagram") return <Instagram className={cn("h-3.5 w-3.5 flex-none text-destructive-text", className)} />
   if (platform === "linkedin")
-    return <span className={cn("grid h-3.5 w-3.5 flex-none place-items-center rounded-[3px] bg-primary text-[8px] font-bold leading-none text-primary-foreground", className)}>in</span>
+    return <span className={cn("grid h-3.5 w-3.5 flex-none place-items-center rounded-[3px] bg-primary text-[12px] font-bold leading-none text-primary-foreground", className)}>in</span>
   return null
 }
 
@@ -181,10 +181,10 @@ function PostGrid({ rows, onOpen }) {
               </span>
             </div>
             <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-              <h3 className="line-clamp-2 text-[13px] font-semibold leading-[18px] text-foreground">{p.title || "Untitled post"}</h3>
+              <h3 className="line-clamp-2 text-[14px] font-semibold leading-[18px] text-foreground">{p.title || "Untitled post"}</h3>
               {p.campaign && <p className="truncate text-xs text-muted-foreground">{p.campaign}</p>}
               <p className="line-clamp-2 text-xs leading-[17px] text-muted-foreground">{p.text}</p>
-              <div className="mt-auto flex items-center justify-between gap-2 pt-1.5 text-[11px] text-muted-foreground">
+              <div className="mt-auto flex items-center justify-between gap-2 pt-1.5 text-[12px] text-muted-foreground">
                 <span className="tabular">{p.at ? formatDateTime(p.at) : "Not dated"}</span>
                 {p.cta && <Tag>{p.cta}</Tag>}
               </div>

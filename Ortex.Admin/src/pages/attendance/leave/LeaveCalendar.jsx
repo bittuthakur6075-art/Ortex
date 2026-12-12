@@ -94,7 +94,7 @@ export default function LeaveCalendar({ ctx }) {
                     <td className="sticky left-0 z-10 border-t border-border bg-card py-1.5 pr-3">
                       <div className="flex items-center gap-2">
                         <Avatar name={person.name || "?"} src={person.avatarUrl} className="h-6 w-6" />
-                        <span className="max-w-[140px] truncate text-[13px] text-foreground">{person.name || "Unknown"}</span>
+                        <span className="max-w-[140px] truncate text-[14px] text-foreground">{person.name || "Unknown"}</span>
                       </div>
                     </td>
                     {days.map((d) => {
@@ -107,7 +107,7 @@ export default function LeaveCalendar({ ctx }) {
                             <span
                               title={`${nameOf(ctx, id)} · ${r.type_code} · ${r.status === "approved" ? "approved" : "waiting"}`}
                               className={cn(
-                                "grid h-7 place-items-center rounded text-[10px] font-semibold",
+                                "grid h-7 place-items-center rounded text-[12px] font-semibold",
                                 typeTone(r.type_code),
                                 r.status === "pending" && "opacity-50 outline-1 outline-dashed outline-current",
                               )}

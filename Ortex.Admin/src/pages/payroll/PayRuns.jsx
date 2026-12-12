@@ -180,7 +180,7 @@ export default function PayRuns() {
                 <Input value={dialog.title} maxLength={60} placeholder="Diwali bonus" onChange={(e) => setDialog({ ...dialog, title: e.target.value })} />
               </Field>
             )}
-            <p className="text-[13px] text-muted-foreground">
+            <p className="text-[14px] text-muted-foreground">
               The run opens as a draft. Calculate it to build the payslips from pay and attendance, then submit it for approval.
             </p>
           </div>

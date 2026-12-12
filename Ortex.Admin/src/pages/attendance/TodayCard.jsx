@@ -117,7 +117,7 @@ export default function TodayCard({ day, punches, settings, holiday = false }) {
             >
               {words}
             </p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[13px] text-muted-foreground">
+            <p className="mt-0.5 flex items-center gap-1.5 text-[14px] text-muted-foreground">
               {!firstIn && <Smartphone className="h-4 w-4 flex-none" />}
               {line}
             </p>
@@ -153,9 +153,9 @@ function Ring({ ratio, tone, label, sub, live }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span className="text-lg font-semibold tabular text-foreground">{label}</span>
-        <span className="text-[11px] text-muted-foreground">{sub}</span>
+        <span className="text-[12px] text-muted-foreground">{sub}</span>
         {live && (
-          <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-success-text">
+          <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium text-success-text">
             <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" /> On duty
           </span>
         )}
@@ -179,7 +179,7 @@ function Timeline({ model, now, onDuty, tone }) {
         ))}
         {showNow && <rect x={Math.min(W - 3, Math.max(0, x(now) - 1.5))} y="2" width="3" height="24" rx="1.5" className="fill-foreground" />}
       </svg>
-      <div className="mt-1 flex justify-between text-[11px] tabular text-muted-foreground">
+      <div className="mt-1 flex justify-between text-[12px] tabular text-muted-foreground">
         <span>{clockIST(lo)}</span>
         <span>Shift {clockIST(start)} to {clockIST(end)}</span>
         <span>{clockIST(hi)}</span>

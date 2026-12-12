@@ -46,7 +46,7 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
         ) : (
           <div className="squircle flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-[16px] bg-muted text-muted-foreground">
             <LayoutGrid className="h-8 w-8 opacity-50" />
-            <span className="text-[11px]">No photo</span>
+            <span className="text-[12px]">No photo</span>
           </div>
         )}
 
@@ -64,7 +64,7 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
         <Section title="On the website">
           <div className="space-y-3">
             <Copy label="Caption" value={work.title} />
-            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px]">
               <Pair label="Sort order" value={String(Number(work.sortOrder) || 0)} mono />
               <Pair
                 label="Gallery position"

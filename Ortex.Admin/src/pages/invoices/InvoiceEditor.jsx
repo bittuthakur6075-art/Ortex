@@ -1,6 +1,9 @@
 import { useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Eye, Trash2, IndianRupee, Mail, ReceiptText, Wallet, CheckCircle2, CalendarClock, Database } from "../../components/ui/Icons"
+import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send } from "../../components/ui/Icons"
+import { messages } from "../../lib/followUps"
+import { whatsappLink, hasPhone } from "../../lib/quotationShare"
+import { callContact } from "../../components/sales/ContactCard"
 import { repo } from "../../data/store/repository"
 import {
   createInvoice,
@@ -23,7 +26,7 @@ import ShipToFields from "../../components/editors/ShipToFields"
 import LineItemsEditor from "../../components/editors/LineItemsEditor"
 import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
-import { EditorHeader, Tiles, Tile, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
+import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
 import { Button, Input, Textarea, Field, StatusBadge, Chip } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
@@ -33,6 +36,7 @@ import { errorsUnder, tidyDocument } from "../../lib/validateDocument"
 import useDocumentValidation from "../../hooks/useDocumentValidation"
 import FixSummary from "../../components/editors/FixSummary"
 import PaymentHistory from "./PaymentHistory"
+import DealChain from "../../components/sales/DealChain"
 import RecordPaymentModal from "./RecordPaymentModal"
 import { friendlyError } from "../../lib/friendlyError"
 import useLeaveGuard from "../../hooks/useLeaveGuard"
@@ -187,6 +191,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
 
   return (
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture}>
+      {isEdit && <DealChain anchor={{ invoice: draft }} current="invoice" className="mb-4" />}
       <EditorHeader
         onBack={leave}
         backLabel="Back to invoices"
@@ -199,20 +204,11 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             <Button variant="outline" size="md" onClick={() => onPreview(liveDoc)}>
               <Eye className="h-4 w-4" /> Preview
             </Button>
-            {isEdit && (
+      {isEdit && (
               <>
                 <Button variant="outline" size="md" onClick={emailCopy}>
                   <Mail className="h-4 w-4" /> Email copy
                 </Button>
-                {canPay && !settled && !["draft", "cancelled"].includes(derivedStatus) && (
-                  <>
-                    {/* The payment is checked against the SAVED total, so unsaved edits come first. */}
-                    {dirty && <span className="text-xs text-warning-text">Save first</span>}
-                    <Button variant="success" size="md" disabled={dirty} title={dirty ? "Save first: the payment is checked against the saved invoice" : undefined} onClick={() => setPayOpen(true)}>
-                      <IndianRupee className="h-4 w-4" /> Record payment
-                    </Button>
-                  </>
-                )}
               </>
             )}
             <Button size="md" onClick={save} disabled={saving || v.count > 0} title={v.count ? v.first : undefined}>
@@ -222,26 +218,62 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
         }
       />
 
-      {isEdit && (
-        <Tiles className={tally ? "xl:grid-cols-4" : "xl:grid-cols-3"}>
-          <Tile icon={ReceiptText} label="Invoice total" value={formatCurrency(grand)} />
-          <Tile
-            icon={settled ? CheckCircle2 : Wallet}
-            tone={settled ? "success" : "warning"}
-            label="Paid"
-            value={formatCurrency(paid)}
-            sub={settled ? "Settled" : `${formatCurrency(balance)} outstanding`}
-          />
-          <Tile
-            icon={CalendarClock}
-            tone={dueIn != null && dueIn < 0 && !settled ? "danger" : "info"}
-            label="Issued"
-            value={formatDate(form.issueDate)}
-            sub={form.dueDate ? `Due ${formatDate(form.dueDate)}${dueIn != null && !settled ? (dueIn < 0 ? ` · ${-dueIn}d overdue` : dueIn === 0 ? " · today" : ` · in ${dueIn}d`) : ""}` : undefined}
-          />
-          {tally && <Tile icon={Database} tone={tally === "synced" ? "success" : "slate"} label="Tally" value={tally === "synced" ? "Synced" : tally} sub={form.tally?.voucherNumber ? `Voucher ${form.tally.voucherNumber}` : undefined} />}
-        </Tiles>
-      )}
+      {isEdit && (() => {
+        const draftOrCancelled = ["draft", "cancelled"].includes(derivedStatus)
+        const overdue = !settled && !draftOrCancelled && dueIn != null && dueIn < 0
+        const tone = settled ? "ok" : draftOrCancelled ? "muted" : overdue ? "destructive" : dueIn != null && dueIn <= 3 ? "warning" : "primary"
+        const disc = { ok: "bg-success/12 text-success-text", muted: "bg-muted text-muted-foreground", destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary" }[tone]
+        const pct = grand > 0 ? Math.max(0, Math.min(100, (paid / grand) * 100)) : 0
+        const c = form.customer || {}
+        const dueText = settled ? "Settled" : derivedStatus === "cancelled" ? "Cancelled" : derivedStatus === "draft" ? "Draft" : dueIn == null ? "No due date" : dueIn < 0 ? `${-dueIn}d overdue` : dueIn === 0 ? "Due today" : `Due in ${dueIn} day${dueIn === 1 ? "" : "s"}`
+        const title = settled ? "Paid in full" : derivedStatus === "cancelled" ? "This invoice is cancelled" : derivedStatus === "draft" ? "Send this invoice" : `Collect ${formatCurrency(balance)}`
+        return (
+          <section className="squircle mb-4 flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
+            <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-full", disc)}>
+              {settled ? <CheckCircle2 variant="Bold" className="h-6 w-6" /> : <Wallet variant="Bold" className="h-6 w-6" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Next action</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", disc)}>{dueText}</span>
+                {tally && <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12px] font-semibold text-muted-foreground">Tally: {tally === "synced" ? "synced" : tally}</span>}
+              </div>
+              <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">{title}</p>
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] text-muted-foreground">
+                <span>Total <b className="font-semibold text-foreground">{formatCurrency(grand)}</b></span>
+                <span>Paid <b className="font-semibold text-foreground">{formatCurrency(paid)}</b></span>
+                <span>Issued {formatDate(form.issueDate)}</span>
+                {form.dueDate && <span>Due {formatDate(form.dueDate)}</span>}
+              </div>
+              <span aria-hidden="true" className="mt-3 block h-1.5 w-full max-w-md overflow-hidden rounded-full bg-border">
+                <span className={cn("block h-full rounded-full", settled ? "bg-success" : "bg-primary")} style={{ width: `${pct}%` }} />
+              </span>
+            </div>
+            <div className="flex flex-none flex-wrap items-center gap-2">
+              {!settled && !draftOrCancelled && c.phone && (
+                <Button variant="primaryTonal" onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+                  <PhoneOutgoing className="h-4 w-4" /> Call {c.name?.split(" ")[0] || ""}
+                </Button>
+              )}
+              {!settled && !draftOrCancelled && hasPhone(c.phone) && (
+                <Button variant="primaryTonal" onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, form.number, balance, overdue ? -dueIn : 0)), "_blank", "noopener")}>
+                  <MessageCircle className="h-4 w-4" /> Remind
+                </Button>
+              )}
+              {derivedStatus === "draft" && (
+                <Button variant="primaryTonal" onClick={() => setStatus("sent")}>
+                  <Send className="h-4 w-4" /> Mark as sent
+                </Button>
+              )}
+              {canPay && !settled && !draftOrCancelled && (
+                <Button disabled={dirty} title={dirty ? "Save first: the payment is checked against the saved invoice" : undefined} onClick={() => setPayOpen(true)}>
+                  <IndianRupee className="h-4 w-4" /> Record payment
+                </Button>
+              )}
+            </div>
+          </section>
+        )
+      })()}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="min-w-0 space-y-4">
@@ -273,7 +305,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             </div>
             {isEdit && (
               <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-4">
-                <span className="mr-1 text-[11px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">Mark as</span>
+                <span className="mr-1 text-[12px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">Mark as</span>
                 {["draft", "sent", "cancelled"].map((s) => (
                   <Chip key={s} active={form.status === s} onClick={() => setStatus(s)}>
                     {statusMeta(INVOICE_STATUS, s).label}
@@ -316,13 +348,13 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
           <div className="rounded-card bg-card shadow-card">
             <button type="button" onClick={() => setMoreOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left" aria-expanded={moreOpen}>
               <div>
-                <h3 className="text-[15px] font-semibold leading-5 text-foreground">Ship to & notes</h3>
-                <p className="mt-0.5 text-[13px] text-muted-foreground">
+                <h3 className="text-[16px] font-semibold leading-5 text-foreground">Ship to & notes</h3>
+                <p className="mt-0.5 text-[14px] text-muted-foreground">
                   {form.shipTo ? `Ships to ${form.shipTo.company || form.shipTo.name || "a different address"}` : "Ships to the customer address"}
                   {form.notes ? " · note added" : ""}
                 </p>
               </div>
-              <span className="text-[13px] font-medium text-primary">{moreOpen ? "Hide" : "Edit"}</span>
+              <span className="text-[14px] font-medium text-primary">{moreOpen ? "Hide" : "Edit"}</span>
             </button>
             {(moreOpen || shipShown) && (
               <div className="space-y-5 border-t border-border px-5 py-5">
@@ -369,7 +401,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
         }
         right={
           <>
-            {v.count && dirty ? <FixSummary v={v} /> : <span className="mr-2 hidden text-[13px] text-muted-foreground sm:inline">{summary}</span>}
+            {v.count && dirty ? <FixSummary v={v} /> : <span className="mr-2 hidden text-[14px] text-muted-foreground sm:inline">{summary}</span>}
             <Button variant="outline" size="sm" onClick={leave}>
               Cancel
             </Button>

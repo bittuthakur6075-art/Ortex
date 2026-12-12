@@ -65,7 +65,7 @@ export default function Balances({ ctx, canAdjust, ownId = null }) {
       <Card className="overflow-hidden">
         <CardHeader title="Leave balances" description="Available · taken this year · waiting. Click a figure for its ledger." />
         <div className="flex flex-wrap items-center gap-[10px] px-5 pb-4">
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             {canAdjust
               ? "Use Adjust for opening balances and comp-off. Every change is kept in the ledger with your note."
               : "Managing balances is given by the Super Admin on the Modules page."}

@@ -134,7 +134,7 @@ function Bubble({ role, text, name, agent, partial }) {
   return (
     <div className={cn("flex", customer ? "justify-start" : "justify-end")}>
       <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed", customer ? "bg-muted" : "bg-primary/10", partial && "opacity-70")}>
-        <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{customer ? name || "You (customer)" : agent || "Agent"}</span>
+        <span className="mb-0.5 block text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{customer ? name || "You (customer)" : agent || "Agent"}</span>
         {text}
       </div>
     </div>

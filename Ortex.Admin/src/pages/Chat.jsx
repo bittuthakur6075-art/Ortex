@@ -112,11 +112,11 @@ export default function Chat() {
               <MessageCircle className="h-8 w-8" />
             </span>
             <h2 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Team chat</h2>
-            <p className="mt-1.5 max-w-sm text-[13px] text-muted-foreground">
+            <p className="mt-1.5 max-w-sm text-[14px] text-muted-foreground">
               Message a colleague, make a group for a job, follow your team channel, or ask Orty for today's to-dos, attendance, a lookup or help with the console.
               Chats are private to the people in them.
             </p>
-            {inbox.error && <p className="mt-3 text-[13px] text-destructive-text">{inbox.error}</p>}
+            {inbox.error && <p className="mt-3 text-[14px] text-destructive-text">{inbox.error}</p>}
           </div>
         )}
       </div>

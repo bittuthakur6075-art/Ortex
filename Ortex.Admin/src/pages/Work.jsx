@@ -101,7 +101,7 @@ export default function Work({ embedded = false }) {
                   </div>
                 )}
                 {w.active === false && (
-                  <span className="absolute left-2 top-2 rounded bg-foreground/80 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-background">
+                  <span className="absolute left-2 top-2 rounded bg-foreground/80 px-1.5 py-0.5 text-[12px] font-semibold uppercase text-background">
                     Hidden
                   </span>
                 )}

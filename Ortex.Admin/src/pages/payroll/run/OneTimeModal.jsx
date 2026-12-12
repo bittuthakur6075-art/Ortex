@@ -54,7 +54,7 @@ export default function OneTimeModal({ person, onSave, onClose }) {
         {items.length > 0 ? (
           <div className="divide-y divide-border rounded-lg border border-border">
             {items.map((it, i) => (
-              <div key={`${it.code}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2 text-[13px]">
+              <div key={`${it.code}-${i}`} className="flex items-center justify-between gap-3 px-3 py-2 text-[14px]">
                 <span className="min-w-0">
                   <span className="font-medium text-foreground">{it.name}</span>
                   <span className="block text-[12px] text-muted-foreground">
@@ -71,7 +71,7 @@ export default function OneTimeModal({ person, onSave, onClose }) {
             ))}
           </div>
         ) : (
-          <p className="text-[13px] text-muted-foreground">Nothing added for this month yet.</p>
+          <p className="text-[14px] text-muted-foreground">Nothing added for this month yet.</p>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">

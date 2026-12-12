@@ -129,13 +129,13 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold text-foreground">{evt.title}</span>
-                    <span className="text-[10px] text-muted-foreground">{formatDateTime(evt.timestamp)}</span>
+                    <span className="text-[12px] text-muted-foreground">{formatDateTime(evt.timestamp)}</span>
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed italic bg-muted/20 p-2 rounded">
                     {evt.desc}
                   </p>
                   {evt.meta && (
-                    <div className="text-[10px] text-muted-foreground font-mono">
+                    <div className="text-[12px] text-muted-foreground font-mono">
                       {evt.meta}
                     </div>
                   )}

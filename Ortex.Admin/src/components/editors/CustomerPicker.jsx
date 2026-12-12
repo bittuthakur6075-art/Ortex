@@ -150,8 +150,8 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
     return (
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-[13px] text-muted-foreground">{hasCustomer ? "Editing details for this document only." : "New customer - details are saved with the document."}</p>
-          <button type="button" onClick={hasCustomer ? () => setEditing(false) : clear} className="text-[13px] font-medium text-primary hover:underline">
+          <p className="text-[14px] text-muted-foreground">{hasCustomer ? "Editing details for this document only." : "New customer - details are saved with the document."}</p>
+          <button type="button" onClick={hasCustomer ? () => setEditing(false) : clear} className="text-[14px] font-medium text-primary hover:underline">
             {hasCustomer ? "Done" : "Choose existing instead"}
           </button>
         </div>
@@ -202,14 +202,14 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
                 data-active={cursor === 0 ? "true" : undefined}
                 onMouseEnter={() => setCursor(0)}
                 onClick={createNew}
-                className={cn("flex w-full items-center gap-3 px-3 py-2 text-left text-[13px] font-medium text-primary", cursor === 0 && "bg-muted")}
+                className={cn("flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] font-medium text-primary", cursor === 0 && "bg-muted")}
               >
                 <span className="grid h-7 w-7 flex-none place-items-center rounded-md bg-primary/10"><Plus className="h-4 w-4" /></span>
                 {q.trim() ? <>Create “{q.trim()}” as a new customer</> : "Create new customer"}
               </button>
             </li>
             {matches.length > 0 && (
-              <li className="flex items-center justify-between px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">
+              <li className="flex items-center justify-between px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">
                 <span>{q.trim() ? "Matches" : "Customers"}</span>
                 <span className="font-normal lowercase tracking-normal text-muted-foreground">
                   {matches.length === totalCount
@@ -230,9 +230,9 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
                     onClick={() => pick(c)}
                     className={cn("flex w-full items-center gap-3 px-3 py-2 text-left", active && "bg-muted")}
                   >
-                    <Avatar name={title} className="h-7 w-7 text-[11px]" />
+                    <Avatar name={title} className="h-7 w-7 text-[12px]" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium text-foreground">{title}</span>
+                      <span className="block truncate text-[14px] font-medium text-foreground">{title}</span>
                       <span className="block truncate text-xs text-muted-foreground">{[c.company && c.name ? c.name : null, c.email || c.phone, c.gstin ? `GSTIN ${c.gstin}` : null].filter(Boolean).join(" · ")}</span>
                     </span>
                   </button>

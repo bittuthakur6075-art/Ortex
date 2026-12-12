@@ -72,7 +72,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
         ) : (
           <div className="squircle flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-[16px] bg-muted text-muted-foreground">
             <Tags className="h-8 w-8 opacity-50" />
-            <span className="text-[11px]">No category image</span>
+            <span className="text-[12px]">No category image</span>
           </div>
         )}
 
@@ -87,7 +87,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
         </div>
 
         <Section title="Tax defaults" note="Every new product on this shelf inherits these">
-          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[13px]">
+          <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px]">
             <Pair label="HSN" value={category.hsn || "Not set"} mono />
             <Pair label="GST" value={`${category.gstRate ?? 18}%`} />
           </dl>
@@ -135,12 +135,12 @@ export default function CategoryDetail({ open, category, products = [], onClose,
                       <button
                         type="button"
                         onClick={() => goTo({ openId: p.id })}
-                        className="flex w-full items-center gap-3 rounded-lg px-1.5 py-2.5 text-left text-[13px] transition-colors hover:bg-accent"
+                        className="flex w-full items-center gap-3 rounded-lg px-1.5 py-2.5 text-left text-[14px] transition-colors hover:bg-accent"
                       >
                         {row}
                       </button>
                     ) : (
-                      <div className="flex items-center gap-3 px-1.5 py-2.5 text-[13px]">{row}</div>
+                      <div className="flex items-center gap-3 px-1.5 py-2.5 text-[14px]">{row}</div>
                     )}
                   </li>
                 )
@@ -160,7 +160,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
 
         {category.description && (
           <Section title="Internal notes" note="Never shown on the website">
-            <p className="whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">{category.description}</p>
+            <p className="whitespace-pre-line text-[14px] leading-relaxed text-muted-foreground">{category.description}</p>
           </Section>
         )}
 

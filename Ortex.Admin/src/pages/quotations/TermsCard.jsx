@@ -14,7 +14,7 @@ const count = (text) => (text || "").split("\n").filter((l) => l.trim()).length
 // A chip in a row of choices, outlined so it reads as a button on a white card.
 function Choice({ active, onClick, children }) {
   return (
-    <Chip active={active} onClick={onClick} className={cn("h-9 rounded-xl border px-3.5 text-[13px]", active ? "border-primary/50" : "border-line")}>
+    <Chip active={active} onClick={onClick} className={cn("h-9 rounded-xl border px-3.5 text-[14px]", active ? "border-primary/50" : "border-line")}>
       {children}
     </Chip>
   )
@@ -47,11 +47,11 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
           <CheckCircle2 className="h-4 w-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="text-[15px] font-semibold leading-5 text-foreground">Terms and validity</h2>
+          <h2 className="text-[16px] font-semibold leading-5 text-foreground">Terms and validity</h2>
           <p className="mt-0.5 text-xs text-muted-foreground">Filled from your Quotation defaults. Change anything for this customer.</p>
         </div>
         {changed && (
-          <button type="button" onClick={reset} className="flex-none text-[12.5px] font-medium text-muted-foreground hover:text-foreground">
+          <button type="button" onClick={reset} className="flex-none text-[12px] font-medium text-muted-foreground hover:text-foreground">
             Reset to my defaults
           </button>
         )}
@@ -81,7 +81,7 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
               Custom
             </Choice>
             {customDays && (
-              <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+              <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground">
                 <Input type="number" min="1" autoFocus value={form.validityDays} onChange={(e) => set({ validityDays: Number(e.target.value) })} aria-label="Validity in days" className="h-9 w-20 text-right" />
                 days
               </span>
@@ -111,7 +111,7 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
         <Field label="Seller on the quotation">
           <Input value={form.sellerName || ""} onChange={(e) => set({ sellerName: e.target.value })} placeholder="Enter seller name" />
         </Field>
-        <label className="squircle flex h-[45px] items-center gap-3 rounded-[16px] bg-muted px-4 text-[13px] font-medium text-foreground">
+        <label className="squircle flex h-[45px] items-center gap-3 rounded-[16px] bg-muted px-4 text-[14px] font-medium text-foreground">
           <Switch checked={form.showSeller !== false} onChange={(on) => set({ showSeller: on })} label="Print seller name on the PDF" />
           Print seller name on the PDF
         </label>

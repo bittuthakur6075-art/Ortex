@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import {
   Users,
   Mail,
-  Phone,
+  PhoneOutgoing,
   MessageCircle,
   FileText,
   ReceiptIndianRupee,
@@ -28,8 +28,10 @@ import { customerStats, purchasedItems, whatsappNumber, CUSTOMER_STATUS, DORMANT
 import { formatCurrency, formatDate, formatNumber, relativeTime } from "../lib/format"
 import { stateLabel } from "../lib/gstStates"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
-import { EditorHeader, Tiles, Tile, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
+import { StatStrip } from "../components/sales/CrmParts"
+import { Initials } from "../components/sales/ListParts"
+import { Section, EditorFooter } from "../components/editors/DocumentEditorShell"
+import { BackButton, RoundButton, Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
 import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
@@ -142,48 +144,56 @@ export default function CustomerDetail() {
 
   return (
     <div>
-      <EditorHeader
-        onBack={() => navigate("/customers")}
-        backLabel="Back to customers"
-        title={title}
-        trail={["CRM", "Customers", "Details"]}
-        badge={<StatusBadge list={CUSTOMER_STATUS} status={stats.status} />}
-        meta={metaBits.join(" · ") || "No contact details yet"}
-        actions={
-          <>
-            {form.email && <QuickLink href={`mailto:${form.email}`} icon={Mail} label="Email" />}
-            {wa && (
-              <>
-                <QuickLink href={`tel:${form.phone}`} icon={Phone} label="Call" />
-                <QuickLink href={`https://wa.me/${wa}`} icon={MessageCircle} label="WhatsApp" external className="text-success-text" />
-              </>
-            )}
-            <Button size="md" onClick={startQuotation}>
-              <FileText className="h-4 w-4" /> New quotation
-            </Button>
-          </>
-        }
-      />
+      {/* Breadcrumb */}
+      <div className="-mx-6 -mt-5 mb-4 flex items-center bg-card px-6 py-3 text-xs">
+        <div className="flex items-center gap-2 text-muted-foreground">
+          <BackButton label="Back to customers" onClick={() => navigate("/customers")} />
+          <button type="button" onClick={() => navigate("/customers")} className="hover:text-foreground">Customers</button>
+          <span>/</span>
+          <span className="font-medium text-foreground">{title}</span>
+        </div>
+      </div>
 
-      <Tiles className="xl:grid-cols-5">
-        <Tile icon={TrendingUp} label="Lifetime business" value={formatCurrency(stats.business)} sub={`${linked.quotations.length} quotation${linked.quotations.length === 1 ? "" : "s"} raised`} />
-        <Tile
-          icon={Wallet}
-          tone={!isSettled(stats.overdue) ? "danger" : !isSettled(stats.outstanding) ? "warning" : "success"}
-          label="Outstanding"
-          value={formatCurrency(stats.outstanding)}
-          sub={!isSettled(stats.overdue) ? `${formatCurrency(stats.overdue)} past due` : "Nothing past due"}
-        />
-        <Tile icon={ReceiptText} tone="info" label="Orders" value={formatNumber(stats.orders)} sub="Invoices raised" />
-        <Tile icon={IndianRupee} tone="slate" label="Average order" value={formatCurrency(stats.avgOrder)} />
-        <Tile
-          icon={CalendarClock}
-          tone={stats.daysSinceOrder != null && stats.daysSinceOrder >= DORMANT_AFTER_DAYS ? "warning" : "slate"}
-          label="Last order"
-          value={stats.lastOrderAt ? formatDate(stats.lastOrderAt) : "Never"}
-          sub={stats.daysSinceOrder != null ? `${stats.daysSinceOrder} days ago` : "No invoice yet"}
-        />
-      </Tiles>
+      <header className="squircle mb-4 flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
+        <Initials name={form.company || form.name} size={64} icon={Users} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-[24px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
+            <StatusBadge list={CUSTOMER_STATUS} status={stats.status} />
+          </div>
+          <p className="mt-1 truncate text-[14px] text-muted-foreground">{metaBits.join(" · ") || "No contact details yet"}</p>
+        </div>
+        <div className="flex flex-none flex-wrap items-center gap-2">
+          {wa && (
+            <RoundButton tone="primary" aria-label="Call" onClick={() => (window.location.href = `tel:${form.phone}`)}>
+              <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+          )}
+          {wa && (
+            <RoundButton tone="whatsapp" aria-label="WhatsApp" onClick={() => window.open(`https://wa.me/${wa}`, "_blank", "noopener")}>
+              <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+          )}
+          {form.email && (
+            <RoundButton tone="info" aria-label="Email" onClick={() => (window.location.href = `mailto:${form.email}`)}>
+              <Mail variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+          )}
+          <Button size="md" onClick={startQuotation}>
+            <FileText className="h-4 w-4" /> New quotation
+          </Button>
+        </div>
+      </header>
+
+      <StatStrip
+        className="mb-4"
+        stats={[
+          { icon: TrendingUp, tone: "success", label: "Lifetime business", value: formatCurrency(stats.business, { compact: true }), sub: `${linked.quotations.length} quotation${linked.quotations.length === 1 ? "" : "s"}` },
+          { icon: Wallet, tone: !isSettled(stats.overdue) ? "destructive" : "warning", label: "Outstanding", value: formatCurrency(stats.outstanding, { compact: true }), alert: !isSettled(stats.overdue), sub: !isSettled(stats.overdue) ? `${formatCurrency(stats.overdue, { compact: true })} past due` : "Nothing past due" },
+          { icon: ReceiptText, tone: "info", label: "Orders", value: formatNumber(stats.orders), sub: stats.avgOrder ? `Average ${formatCurrency(stats.avgOrder, { compact: true })}` : "Invoices raised" },
+          { icon: CalendarClock, tone: stats.daysSinceOrder != null && stats.daysSinceOrder >= DORMANT_AFTER_DAYS ? "warning" : "primary", label: "Last order", value: stats.daysSinceOrder != null ? `${stats.daysSinceOrder} days` : "Never", sub: stats.lastOrderAt ? `ago, on ${formatDate(stats.lastOrderAt)}` : "No invoice yet" },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-4">
@@ -257,7 +267,7 @@ export default function CustomerDetail() {
             bodyClassName={buys.length ? "p-0" : "p-5"}
           >
             {buys.length === 0 ? (
-              <p className="text-[13px] text-muted-foreground">No line items yet. Raise a quotation to start the history.</p>
+              <p className="text-[14px] text-muted-foreground">No line items yet. Raise a quotation to start the history.</p>
             ) : (
               <div className="relative overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -334,7 +344,7 @@ export default function CustomerDetail() {
         <div className="min-w-0 space-y-4">
           <Section title="Payments received" description="Money in against this customer's invoices" bodyClassName="p-0">
             {linked.payments.length === 0 ? (
-              <p className="p-5 text-[13px] text-muted-foreground">No payments recorded yet.</p>
+              <p className="p-5 text-[14px] text-muted-foreground">No payments recorded yet.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {linked.payments.map((p) => (
@@ -343,7 +353,7 @@ export default function CustomerDetail() {
                       <IndianRupee className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[13px] font-medium text-foreground">
+                      <div className="truncate text-[14px] font-medium text-foreground">
                         {p.number || "Payment"}
                         {p.invoiceNumber ? ` · ${p.invoiceNumber}` : ""}
                       </div>
@@ -351,7 +361,7 @@ export default function CustomerDetail() {
                         {formatDate(p.date || p.createdAt)} · {p.method || "Payment"}
                       </div>
                     </div>
-                    <span className="flex-none text-[13px] font-medium text-foreground">
+                    <span className="flex-none text-[14px] font-medium text-foreground">
                       <Money value={p.amount} />
                     </span>
                   </li>
@@ -362,7 +372,7 @@ export default function CustomerDetail() {
 
           <Section title="Enquiries" description="Requests received from this customer" bodyClassName="p-0">
             {linked.enquiries.length === 0 ? (
-              <p className="p-5 text-[13px] text-muted-foreground">No enquiries from this customer.</p>
+              <p className="p-5 text-[14px] text-muted-foreground">No enquiries from this customer.</p>
             ) : (
               <ul className="divide-y divide-border">
                 {linked.enquiries.map((e) => (
@@ -372,7 +382,7 @@ export default function CustomerDetail() {
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="truncate text-[13px] font-medium text-foreground">{e.productInterest || e.reference || "Enquiry"}</span>
+                        <span className="truncate text-[14px] font-medium text-foreground">{e.productInterest || e.reference || "Enquiry"}</span>
                         <StatusBadge list={ENQUIRY_STATUS} status={e.status} />
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
@@ -402,7 +412,7 @@ export default function CustomerDetail() {
         }
         right={
           <>
-            <span className="mr-2 hidden text-[13px] text-muted-foreground sm:inline">Changes save as you type</span>
+            <span className="mr-2 hidden text-[14px] text-muted-foreground sm:inline">Changes save as you type</span>
             <Button variant="outline" size="sm" onClick={() => navigate("/customers")}>
               Back to customers
             </Button>
@@ -433,22 +443,9 @@ export default function CustomerDetail() {
 }
 
 // Header quick action styled to match a 40px outline button.
-function QuickLink({ href, icon: Icon, label, external, className }) {
-  return (
-    <a
-      href={href}
-      title={label}
-      {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className={`squircle inline-flex h-10 items-center gap-2 rounded-btn-md border border-border bg-card px-[20px] text-sm font-semibold text-foreground transition-colors hover:bg-subtle ${className || ""}`}
-    >
-      <Icon className="h-4 w-4" /> {label}
-    </a>
-  )
-}
-
 // Shared row list for the quotation and invoice histories.
 function DocList({ rows, empty, render }) {
-  if (!rows.length) return <p className="p-5 text-[13px] text-muted-foreground">{empty}</p>
+  if (!rows.length) return <p className="p-5 text-[14px] text-muted-foreground">{empty}</p>
   return (
     <ul className="divide-y divide-border">
       {rows.map((row) => {
@@ -460,13 +457,13 @@ function DocList({ rows, empty, render }) {
               <Icon className="h-4 w-4 flex-none text-muted-foreground" />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate text-[13px] font-medium text-foreground">{r.title}</span>
+                  <span className="truncate text-[14px] font-medium text-foreground">{r.title}</span>
                   {r.badge}
                 </div>
                 <div className="truncate text-xs text-muted-foreground">{r.sub}</div>
               </div>
               <div className="flex-none text-right">
-                <div className="text-[13px] font-medium text-foreground">
+                <div className="text-[14px] font-medium text-foreground">
                   <Money value={r.amount} />
                 </div>
                 {r.note && <div className="text-xs text-muted-foreground">{r.note}</div>}

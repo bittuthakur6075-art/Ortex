@@ -55,7 +55,7 @@ export function StatusTimeline({ steps, reached, end, onPick, canPick = () => tr
               </span>
               <span className="flex min-w-0 max-w-full items-baseline gap-1.5 text-xs">
                 <span className={cn("truncate font-semibold", n.end ? endTone : current ? "text-primary" : done ? "text-foreground" : "text-muted-foreground")}>{n.label}</span>
-                {n.when && (done || current) && <span className="flex-none text-[11px] text-muted-foreground">{day(n.when)}</span>}
+                {n.when && (done || current) && <span className="flex-none text-[12px] text-muted-foreground">{day(n.when)}</span>}
               </span>
             </button>
           </li>

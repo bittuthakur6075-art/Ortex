@@ -198,7 +198,7 @@ export default function Today() {
           <CardHeader title="Not in yet" description="Active accounts with no clock-in today, leaving out approved leave and always present" />
           <div className="flex flex-wrap gap-2 px-5 pb-5">
             {notInYet.map((p) => (
-              <span key={p.id} className="flex items-center gap-2 rounded-btn bg-muted px-2.5 py-1.5 text-[13px] text-foreground">
+              <span key={p.id} className="flex items-center gap-2 rounded-btn bg-muted px-2.5 py-1.5 text-[14px] text-foreground">
                 <Avatar name={p.name || p.email} src={p.avatar_url} className="h-6 w-6" />
                 {p.name || p.email}
               </span>
@@ -220,11 +220,11 @@ export default function Today() {
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-foreground">{d.name || "Unknown"}</span>
-                      <span className="text-[13px] text-muted-foreground tabular">
+                      <span className="text-[14px] text-muted-foreground tabular">
                         {p.kind === "in" ? "Clocked in" : "Clocked out"} · {dayLabel(p.day)} · {clockIST(p.at)}
                       </span>
                     </div>
-                    <p className="text-[13px] text-muted-foreground">
+                    <p className="text-[14px] text-muted-foreground">
                       {flagWords(p.flags).join(", ")}
                       {p.mode === "field" ? " · Field visit" : p.site_name ? ` · ${p.site_name}${p.distance_m != null ? ` · ${Math.round(p.distance_m)} m` : ""}` : ""}
                     </p>

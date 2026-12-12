@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { Avatar, Badge, Banner, Button, EmptyState, PageLoader } from "../../components/ui/Ui"
-import { EditorHeader, Section, Tile, Tiles } from "../../components/editors/DocumentEditorShell"
+import { StatStrip } from "../../components/sales/CrmParts"
+import { EditorHeader, Section } from "../../components/editors/DocumentEditorShell"
 import { Clock, FileText, Pencil, ShieldCheck, Users as UsersIcon } from "../../components/ui/Icons"
 import { formatDateTime, relativeTime } from "../../lib/format"
 import { canManageUser, isAdmin, isSuperAdmin, moduleLabel, roleLabel, ROLE_TONE } from "../../lib/roles"
@@ -43,7 +44,7 @@ function Entry({ entry, isLast }) {
       <span className="absolute left-0 top-1.5 h-2 w-2 rounded-full bg-subtle-foreground" aria-hidden="true" />
       {!isLast && <span className="absolute bottom-0 left-[3px] top-4 w-px bg-border" aria-hidden="true" />}
 
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
         <Badge tone={ACTION_TONE[entry.action] || "slate"}>{ACTION_VERB[entry.action] || entry.action}</Badge>
         <span className="text-muted-foreground">{collectionLabel(entry.collection).toLowerCase()}</span>
         {href ? (
@@ -57,7 +58,7 @@ function Entry({ entry, isLast }) {
       </div>
 
       {fields.length > 0 && (
-        <p className="mt-1 text-[13px] text-muted-foreground">
+        <p className="mt-1 text-[14px] text-muted-foreground">
           Changed <span className="text-foreground">{fields.join(", ")}</span>
         </p>
       )}
@@ -139,18 +140,15 @@ export default function UserDetail() {
         }
       />
 
-      <Tiles>
-        <Tile icon={ShieldCheck} label="Role" value={roleLabel(user)} sub={user.id === selfId ? "This is you" : undefined} />
-        <Tile icon={FileText} label="Records created" value={counts.insert} tone="success" />
-        <Tile icon={Pencil} label="Records edited" value={counts.update} tone="info" />
-        <Tile
-          icon={Clock}
-          label="Last activity"
-          value={entries[0] ? relativeTime(entries[0].at) : "None"}
-          sub={entries[0] ? formatDateTime(entries[0].at) : "Nothing audited yet"}
-          tone="slate"
-        />
-      </Tiles>
+      <StatStrip
+        className="mb-4"
+        stats={[
+          { icon: ShieldCheck, tone: "primary", label: "Role", value: roleLabel(user), sub: user.id === selfId ? "This is you" : undefined },
+          { icon: FileText, tone: "success", label: "Records created", value: counts.insert },
+          { icon: Pencil, tone: "info", label: "Records edited", value: counts.update },
+          { icon: Clock, tone: "warning", label: "Last activity", value: entries[0] ? relativeTime(entries[0].at) : "None", sub: entries[0] ? formatDateTime(entries[0].at) : "Nothing audited yet" },
+        ]}
+      />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <Section title="Account" description="Who this is and what they can reach." className="lg:col-span-1">
@@ -158,11 +156,11 @@ export default function UserDetail() {
             <Avatar name={user.name || user.email} src={user.avatar_url} className="h-14 w-14 text-base" />
             <div className="min-w-0">
               <div className="truncate font-medium text-foreground">{user.name || "No name set"}</div>
-              <div className="truncate text-[13px] text-muted-foreground">{user.email}</div>
+              <div className="truncate text-[14px] text-muted-foreground">{user.email}</div>
             </div>
           </div>
 
-          <dl className="mt-5 space-y-3 text-[13px]">
+          <dl className="mt-5 space-y-3 text-[14px]">
             <div className="flex items-center justify-between gap-3">
               <dt className="text-muted-foreground">Role</dt>
               <dd><Badge tone={ROLE_TONE[user.role] || "blue"}>{roleLabel(user)}</Badge></dd>
@@ -188,14 +186,14 @@ export default function UserDetail() {
           <div className="mt-5">
             <span className="text-xs font-semibold uppercase tracking-wide text-subtle-foreground">Module access</span>
             {everything ? (
-              <p className="mt-2 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2.5 text-[13px] text-muted-foreground">
+              <p className="mt-2 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2.5 text-[14px] text-muted-foreground">
                 <ShieldCheck className="h-4 w-4 text-primary" />
                 {isSuperAdmin(user) ? "Everything, including the Super Admin settings." : "Every module, by role."}
               </p>
             ) : modules.length === 0 ? (
               // Not the same as "no access": the Dashboard is always granted, so
               // say what they can actually see rather than leaving a blank.
-              <p className="mt-2 text-[13px] text-muted-foreground">No modules granted. They see the Dashboard only.</p>
+              <p className="mt-2 text-[14px] text-muted-foreground">No modules granted. They see the Dashboard only.</p>
             ) : (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {modules.map((k) => (
@@ -216,13 +214,13 @@ export default function UserDetail() {
           {activityError ? (
             <Banner tone="danger">{activityError}</Banner>
           ) : loadingActivity ? (
-            <p className="text-[13px] text-muted-foreground">Loading activity…</p>
+            <p className="text-[14px] text-muted-foreground">Loading activity…</p>
           ) : entries.length === 0 ? (
             // Three different nothings, and only one of them means idle: the
             // audit trail starts at migration 0023, it deliberately skips the
             // machine-written tables (page views, event logs, WhatsApp sends),
             // and this person may simply not have edited anything yet.
-            <p className="flex items-start gap-2 text-[13px] text-muted-foreground">
+            <p className="flex items-start gap-2 text-[14px] text-muted-foreground">
               <Clock className="mt-0.5 h-4 w-4 flex-none text-subtle-foreground" />
               <span>
                 Nothing audited for this account. Work done before the audit trail was switched on carries no record and

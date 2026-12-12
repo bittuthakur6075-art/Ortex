@@ -123,7 +123,7 @@ export default function Mine() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <MonthSwitcher month={month} onChange={setMonth} max={thisMonth} />
-        <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
+        <span className="flex items-center gap-1.5 text-[14px] text-muted-foreground">
           <Smartphone className="h-4 w-4" /> Clock in and out from the Ortex phone app
         </span>
       </div>
@@ -153,7 +153,7 @@ export default function Mine() {
           <div className="px-5 pb-5">
             <div className="grid grid-cols-7 gap-1 text-center">
               {WEEK.map((w) => (
-                <div key={w} className="pb-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{w}</div>
+                <div key={w} className="pb-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{w}</div>
               ))}
               {weeks.flat().map((c) => {
                 const s = c.entry ? effectiveStatus(c.entry) : null
@@ -168,7 +168,7 @@ export default function Mine() {
                     aria-label={c.inMonth ? `${dayLabel(c.day, true)}: ${s ? STATUS_LABEL[s] : "no record"}${c.entry && countsAsLate(c.entry) ? ", late" : ""}` : undefined}
                     aria-current={isToday ? "date" : undefined}
                     className={cn(
-                      "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[13px] transition-opacity",
+                      "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[14px] transition-opacity",
                       !c.inMonth && "invisible",
                       s ? toneFor(s) : "bg-subtle text-muted-foreground",
                       isToday && "ring-2 ring-primary",
@@ -176,7 +176,7 @@ export default function Mine() {
                     )}
                   >
                     <span className="font-semibold tabular">{c.date}</span>
-                    {s && <span className="text-[10px] font-semibold">{s}</span>}
+                    {s && <span className="text-[12px] font-semibold">{s}</span>}
                     {c.entry && countsAsLate(c.entry) && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />}
                   </button>
                 )
@@ -213,7 +213,7 @@ export default function Mine() {
                       <td className="font-medium text-foreground">{dayLabel(d.day, true)}</td>
                       <td>
                         {s ? (
-                          <span className={cn("inline-flex h-5 items-center rounded px-1.5 text-[11px] font-semibold", toneFor(s))}>
+                          <span className={cn("inline-flex h-5 items-center rounded px-1.5 text-[12px] font-semibold", toneFor(s))}>
                             {STATUS_LABEL[s]}
                           </span>
                         ) : (

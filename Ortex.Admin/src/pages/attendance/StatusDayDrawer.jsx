@@ -69,23 +69,23 @@ export default function StatusDayDrawer({ open, onClose, person, userId, day, en
   const extra = (
     <div className="space-y-3 rounded-xl border border-border p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[13px] text-muted-foreground">Counts as</span>
+        <span className="text-[14px] text-muted-foreground">Counts as</span>
         {shown ? (
           <span className={cn("inline-flex h-6 items-center rounded px-2 text-[12px] font-semibold", toneFor(shown))}>
             {shown} · {STATUS_LABEL[shown]}
           </span>
         ) : (
-          <span className="text-[13px] text-muted-foreground">Not worked out yet</span>
+          <span className="text-[14px] text-muted-foreground">Not worked out yet</span>
         )}
       </div>
       {entry && countsAsLate(entry) && (
-        <p className="text-[13px] text-warning-text">Late by {entry.late_min} min</p>
+        <p className="text-[14px] text-warning-text">Late by {entry.late_min} min</p>
       )}
       {(entry?.flags || []).length > 0 && (
-        <p className="text-[13px] text-muted-foreground">{entry.flags.map((f) => FLAG_LABEL[f] || f).join(", ")}</p>
+        <p className="text-[14px] text-muted-foreground">{entry.flags.map((f) => FLAG_LABEL[f] || f).join(", ")}</p>
       )}
       {entry?.override_status && (
-        <p className="text-[13px] text-muted-foreground">
+        <p className="text-[14px] text-muted-foreground">
           Overridden from {entry.status}: {entry.override_reason}
         </p>
       )}
@@ -121,7 +121,7 @@ export default function StatusDayDrawer({ open, onClose, person, userId, day, en
         </div>
       )}
       {canOverride && locked && (
-        <p className="border-t border-border pt-3 text-[13px] text-muted-foreground">This month is locked. Unlock it to change a day.</p>
+        <p className="border-t border-border pt-3 text-[14px] text-muted-foreground">This month is locked. Unlock it to change a day.</p>
       )}
     </div>
   )

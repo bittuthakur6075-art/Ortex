@@ -37,7 +37,7 @@ export function CashFlow({ data }) {
       <PairBars series={series} height={220} format={(v) => formatCurrency(v, { compact: true })} />
 
       {invoiced > 0 && (
-        <p className="squircle flex items-center gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[13px] font-medium leading-4 text-primary">
+        <p className="squircle flex items-center gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] font-medium leading-4 text-primary">
           <TrendingUp className="h-[18px] w-[18px] flex-none" />
           {ahead >= 3 && by === "week"
             ? `Collections ran ahead of invoicing in ${ahead} of the last 4 weeks. ${share}% of what was invoiced is already in.`
@@ -82,7 +82,7 @@ export function Receivables({ t, invoices, payments }) {
   return (
     <Panel title="Receivables" description="Invoiced, not yet received" action={<PanelLink to="/billing?tab=invoices">Billing</PanelLink>}>
       <div>
-        <div className="text-[12.5px] font-medium leading-4 text-muted-foreground">Outstanding</div>
+        <div className="text-[12px] font-medium leading-4 text-muted-foreground">Outstanding</div>
         <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
           <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-foreground tabular">{formatCurrency(total)}</span>
           {t.overdue > 0 && <Pill tone="rose">{money(t.overdue)} overdue</Pill>}
@@ -102,7 +102,7 @@ export function Receivables({ t, invoices, payments }) {
           </Rows>
         </>
       ) : (
-        <p className="text-[13px] text-muted-foreground">Every invoice is settled.</p>
+        <p className="text-[14px] text-muted-foreground">Every invoice is settled.</p>
       )}
       {worst.length > 0 && (
         <div>
@@ -112,10 +112,10 @@ export function Receivables({ t, invoices, payments }) {
               <li key={w.id} className="flex items-center gap-2.5">
                 <Initials name={w.name} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium text-foreground">{w.name}</div>
-                  <div className="text-[11.5px] text-subtle-foreground">{w.number} · {w.late} days late</div>
+                  <div className="truncate text-[14px] font-medium text-foreground">{w.name}</div>
+                  <div className="text-[12px] text-subtle-foreground">{w.number} · {w.late} days late</div>
                 </div>
-                <span className="text-[13px] font-semibold text-destructive-text tabular">{money(w.balance)}</span>
+                <span className="text-[14px] font-semibold text-destructive-text tabular">{money(w.balance)}</span>
               </li>
             ))}
           </ul>

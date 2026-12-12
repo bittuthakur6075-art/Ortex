@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { toast } from "sonner"
-import { PhoneOutgoing, MessageCircle, Mail, Copy, X } from "../ui/Icons"
+import { PhoneOutgoing, MessageCircle, Mail, Copy, Cross } from "../ui/Icons"
 import { initials } from "../../lib/format"
 import { waNumber, prettyPhone } from "../../pages/voice-leads/helpers"
 
@@ -80,13 +80,13 @@ function Card({ contact, rect, onClose }) {
       style={{ width: WIDTH, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-[13px] font-semibold text-primary">{initials(c.name || c.company)}</span>
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-[14px] font-semibold text-primary">{initials(c.name || c.company)}</span>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[15px] font-semibold text-foreground">{c.name || "Unnamed contact"}</div>
+          <div className="truncate text-[16px] font-semibold text-foreground">{c.name || "Unnamed contact"}</div>
           {c.company && <div className="truncate text-xs text-muted-foreground">{c.company}</div>}
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="grid h-7 w-7 flex-none place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground">
-          <X variant="Linear" className="h-4 w-4" />
+        <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+          <Cross className="h-4 w-4" />
         </button>
       </div>
 
@@ -95,7 +95,7 @@ function Card({ contact, rect, onClose }) {
           {numbers.map((n, i) => (
             <li key={n} className="squircle flex items-center gap-2 rounded-xl bg-muted px-3 py-2.5">
               <div className="min-w-0 flex-1">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{i === 0 ? "Mobile" : "Alternate"}</div>
+                <div className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{i === 0 ? "Mobile" : "Alternate"}</div>
                 <a href={`tel:${String(n).replace(/[^\d+]/g, "")}`} className="block select-all text-lg font-semibold tracking-[0.01em] text-foreground tabular hover:text-primary">
                   {prettyPhone(n)}
                 </a>
@@ -107,21 +107,21 @@ function Card({ contact, rect, onClose }) {
           ))}
         </ul>
       ) : (
-        <p className="mt-3 rounded-xl bg-muted px-3 py-2.5 text-[13px] text-muted-foreground">No phone number on this record.</p>
+        <p className="mt-3 rounded-xl bg-muted px-3 py-2.5 text-[14px] text-muted-foreground">No phone number on this record.</p>
       )}
 
       {c.email && (
-        <a href={`mailto:${c.email}`} className="mt-2 flex items-center gap-2 truncate px-1 text-[12.5px] text-muted-foreground hover:text-primary">
+        <a href={`mailto:${c.email}`} className="mt-2 flex items-center gap-2 truncate px-1 text-[12px] text-muted-foreground hover:text-primary">
           <Mail className="h-3.5 w-3.5 flex-none" /> {c.email}
         </a>
       )}
 
-      <p className="mt-3 text-[11px] leading-4 text-muted-foreground">Dial it from your phone, or open it in a calling app on this computer.</p>
+      <p className="mt-3 text-[12px] leading-4 text-muted-foreground">Dial it from your phone, or open it in a calling app on this computer.</p>
       <div className="mt-2 grid grid-cols-2 gap-2">
         <a
           href={c.phone ? `tel:${String(c.phone).replace(/[^\d+]/g, "")}` : undefined}
           onClick={onClose}
-          className="squircle flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-line text-[13px] font-medium text-foreground hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40"
+          className="squircle flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-line text-[14px] font-medium text-foreground hover:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-40"
           aria-disabled={!c.phone}
         >
           <PhoneOutgoing className="h-4 w-4 text-muted-foreground" /> Calling app
@@ -131,7 +131,7 @@ function Card({ contact, rect, onClose }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={onClose}
-          className="squircle flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-success-text text-[13px] font-medium text-white hover:opacity-90 aria-disabled:pointer-events-none aria-disabled:opacity-40"
+          className="squircle flex h-9 items-center justify-center gap-1.5 rounded-[10px] bg-success-text text-[14px] font-medium text-white hover:opacity-90 aria-disabled:pointer-events-none aria-disabled:opacity-40"
           aria-disabled={!c.phone}
         >
           <MessageCircle className="h-4 w-4" /> WhatsApp

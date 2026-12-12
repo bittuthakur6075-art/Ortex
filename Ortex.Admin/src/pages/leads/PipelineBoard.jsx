@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate, useSearchParams } from "react-router-dom"
-import { Inbox, MoreHorizontal } from "../../components/ui/Icons"
+import { Inbox, MoreHorizontal, PhoneOutgoing, MessageCircle, Calendar, AlertTriangle, FileText, Trophy } from "../../components/ui/Icons"
 import { useCollection } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { ENQUIRY_STATUS } from "../../data/domain/schema"
@@ -9,7 +9,11 @@ import { cn } from "../../lib/cn"
 import { dueLabel, DAY } from "../../lib/salesWork"
 import { Button, EmptyState, PageLoader } from "../../components/ui/Ui"
 import { Initials, ListSearch } from "../../components/sales/ListParts"
-import { buildLead, channelMeta } from "./model"
+import { StatStrip } from "../../components/sales/CrmParts"
+import { callContact } from "../../components/sales/ContactCard"
+import { whatsappLink, hasPhone } from "../../lib/quotationShare"
+import { touchSummary } from "../../lib/followUpLog"
+import { buildLead } from "./model"
 import { useLeadActions, useStaffNames, firstName } from "./actions"
 
 // The Pipeline board (/crm?tab=pipeline): the same enquiries as the Leads list,
@@ -19,7 +23,16 @@ import { useLeadActions, useStaffNames, firstName } from "./actions"
 // Won and lost columns show the last 30 days only, newest first.
 const COLUMNS = ENQUIRY_STATUS.map((s) => s.id)
 const CLOSED_DAYS = 30
-const COLUMN_TINT = { new: "bg-info", contacted: "bg-warning", qualified: "bg-primary", quoted: "bg-info", won: "bg-success", lost: "bg-destructive" }
+const COLUMN_TINT = { new: "bg-info", contacted: "bg-warning", qualified: "bg-primary", quoted: "bg-secondary-foreground", won: "bg-success", lost: "bg-destructive" }
+// The column header is colour-coded by stage: tinted bar, matching title and count.
+const COLUMN_HEAD = {
+  new: "bg-info/10 text-info-text",
+  contacted: "bg-warning/15 text-warning-text",
+  qualified: "bg-primary/10 text-primary",
+  quoted: "bg-secondary-foreground/10 text-secondary-foreground",
+  won: "bg-success/12 text-success-text",
+  lost: "bg-destructive/10 text-destructive-text",
+}
 
 export default function PipelineBoard({ onList }) {
   const { items, loading } = useCollection("enquiries")
@@ -39,7 +52,6 @@ export default function PipelineBoard({ onList }) {
   }, [])
 
   const query = (params.get("q") || "").trim().toLowerCase()
-  const mine = params.get("owner") === "me"
   const setParam = (k, v) =>
     setParams(
       (p) => {
@@ -54,9 +66,7 @@ export default function PipelineBoard({ onList }) {
   const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now })), [items, products, quotations, now])
 
   const columns = useMemo(() => {
-    const me = profile?.name || ""
     const match = (l) => {
-      if (mine && l.e.owner !== me) return false
       if (!query) return true
       return [l.name, l.org, l.asked, l.e.customer?.phone, l.e.reference].some((v) => String(v || "").toLowerCase().includes(query))
     }
@@ -73,12 +83,18 @@ export default function PipelineBoard({ onList }) {
       by[c].sort((a, b) => (c === "won" || c === "lost" ? at(b) - at(a) : (a.step?.due ?? Infinity) - (b.step?.due ?? Infinity)))
     }
     return by
-  }, [leads, query, mine, profile?.name, now])
+  }, [leads, query, now])
 
   if (loading) return <PageLoader />
 
+  // What to act on, not a head count: nearly every imported lead is long overdue,
+  // so "overdue" alone says nothing. Split it into what is still worth a call.
   const open = COLUMNS.filter((c) => c !== "won" && c !== "lost").flatMap((c) => columns[c])
-  const openValue = open.reduce((n, l) => n + l.value, 0)
+  const dueToday = open.filter((l) => l.step?.today).length
+  const recent = open.filter((l) => l.step?.overdue && now - l.step.due <= 14 * DAY).length
+  const stale = open.filter((l) => l.step?.overdue && now - l.step.due > 30 * DAY).length
+  const quotedValue = columns.quoted.reduce((n, l) => n + l.value, 0)
+  const wonValue = columns.won.reduce((n, l) => n + l.value, 0)
 
   const drop = (col) => {
     const l = leads.find((x) => x.id === dragId)
@@ -89,29 +105,35 @@ export default function PipelineBoard({ onList }) {
   }
 
   return (
-    <div className="space-y-4 pb-8">
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="mr-auto">
-          <h1 className="text-xl font-semibold">Pipeline</h1>
-          <p className="text-[13px] text-muted-foreground">
-            {open.length} open {open.length === 1 ? "lead" : "leads"} · {formatCurrency(openValue, { compact: true })} in play. Drag a card to move it.
-          </p>
+    <div data-white-page data-fill-page className="flex h-[calc(100dvh-110px)] min-h-[420px] flex-col gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground">Pipeline</h1>
+          <p className="mt-1 text-[14px] leading-4 text-muted-foreground">Every lead by stage. Drag a card to the next stage, or use its menu.</p>
         </div>
-        <div className="w-60">
-          <ListSearch value={params.get("q") || ""} onChange={(e) => setParam("q", e.target.value)} placeholder="Search the board" aria-label="Search the board" />
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="w-60">
+            <ListSearch className="md:w-full" value={params.get("q") || ""} onChange={(e) => setParam("q", e.target.value)} placeholder="Search the board" aria-label="Search the board" />
+          </div>
+          <Button variant="outline" onClick={onList}>
+            Back to leads
+          </Button>
         </div>
-        <Button variant={mine ? "primary" : "outline"} onClick={() => setParam("owner", mine ? "" : "me")}>
-          Mine
-        </Button>
-        <Button variant="outline" onClick={onList}>
-          Back to list
-        </Button>
-      </div>
+      </header>
+
+      <StatStrip
+        stats={[
+          { icon: Calendar, tone: "warning", label: "Due today", value: dueToday, sub: dueToday ? "call these first" : "all clear" },
+          { icon: AlertTriangle, tone: "destructive", label: "Overdue, last 14 days", value: recent, alert: recent > 0, sub: stale ? `${stale.toLocaleString("en-IN")} older than 30 days` : "" },
+          { icon: FileText, tone: "info", label: "Quotes awaiting reply", value: columns.quoted.length, sub: quotedValue > 0 ? formatCurrency(quotedValue, { compact: true }) : "" },
+          { icon: Trophy, tone: "success", label: "Won, last 30 days", value: columns.won.length, sub: wonValue > 0 ? formatCurrency(wonValue, { compact: true }) : "" },
+        ]}
+      />
 
       {!leads.length ? (
         <EmptyState icon={Inbox} title="No leads yet" description="Website enquiries, Alisha's calls and imported sheets appear here." />
       ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2">
+        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
           {COLUMNS.map((col) => {
             const meta = ENQUIRY_STATUS.find((s) => s.id === col)
             const rows = columns[col]
@@ -130,15 +152,15 @@ export default function PipelineBoard({ onList }) {
                   ev.preventDefault()
                   drop(col)
                 }}
-                className={cn("flex w-72 flex-none flex-col rounded-card bg-muted/40 p-2 transition-colors", overCol === col && "bg-primary/10 ring-2 ring-primary/40")}
+                className={cn("squircle flex h-full w-[292px] flex-none flex-col rounded-card bg-line/60 p-2 transition-colors", overCol === col && "bg-primary/10 ring-2 ring-primary/40")}
               >
-                <header className="flex items-center gap-2 px-2 pb-2 pt-1">
-                  <span className={cn("h-2 w-2 rounded-full", COLUMN_TINT[col])} />
-                  <h2 className="text-[13px] font-semibold">{meta.label}</h2>
-                  <span className="text-[12px] text-muted-foreground">{rows.length}</span>
-                  {total > 0 && <span className="ml-auto text-[12px] font-medium text-muted-foreground">{formatCurrency(total, { compact: true })}</span>}
+                <header className={cn("squircle mb-2 flex items-center gap-2 rounded-xl px-3 py-2.5", COLUMN_HEAD[col])}>
+                  <span className={cn("h-2 w-2 flex-none rounded-full", COLUMN_TINT[col])} />
+                  <h2 className="text-[14px] font-semibold uppercase leading-none tracking-[0.06em]">{meta.label}</h2>
+                  <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-card px-2 text-[12px] font-semibold leading-none tabular">{rows.length}</span>
+                  {total > 0 && <span className="ml-auto text-[12px] font-semibold tabular">{formatCurrency(total, { compact: true })}</span>}
                 </header>
-                <div className="flex max-h-[68vh] min-h-24 flex-col gap-2 overflow-y-auto">
+                <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
                   {rows.map((l) => (
                     <Card
                       key={l.id}
@@ -149,9 +171,10 @@ export default function PipelineBoard({ onList }) {
                       onDragEnd={() => (setDragId(null), setOverCol(null))}
                       onOpen={() => navigate(`/enquiries/${l.id}`)}
                       onMenu={(anchor) => actions.pickStatus(l.e, anchor)}
+                      onLog={() => actions.logFollowUp(l.e)}
                     />
                   ))}
-                  {!rows.length && <p className="px-2 py-6 text-center text-[12px] text-muted-foreground">{overCol === col ? "Drop here" : "Nothing here"}</p>}
+                  {!rows.length && <p className="squircle grid h-20 place-items-center rounded-xl border border-dashed border-border-strong text-[12px] text-muted-foreground">{overCol === col ? "Drop here" : "Empty"}</p>}
                 </div>
               </section>
             )
@@ -163,9 +186,16 @@ export default function PipelineBoard({ onList }) {
   )
 }
 
-function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu }) {
+function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu, onLog }) {
   const { e, step } = l
-  const ch = channelMeta(l.channel)
+  const tone = step ? (step.overdue ? "bg-destructive/10 text-destructive-text" : step.today ? "bg-warning/15 text-warning-text" : "bg-background text-muted-foreground") : ""
+  // Only what helps the next call: who, what they want, when we last spoke, what is due.
+  const product = l.asked && l.asked !== "Not given" ? l.asked : ""
+  const qty = l.askedSub && !/not given/i.test(l.askedSub) ? l.askedSub : ""
+  const touch = touchSummary(e, now) || ((e.status || "new") === "new" ? "Not contacted yet" : "")
+  const phone = hasPhone(e.customer?.phone)
+  const who = { name: l.name, company: e.customer?.company, phone: e.customer?.phone, email: e.customer?.email }
+  const quick = "grid h-7 w-7 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
   return (
     <article
       draggable
@@ -178,30 +208,40 @@ function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu }) {
       onClick={onOpen}
       onKeyDown={(ev) => ev.key === "Enter" && onOpen()}
       tabIndex={0}
-      className={cn("squircle cursor-grab rounded-xl bg-card p-3 outline-none transition focus-visible:ring-2 focus-visible:ring-primary active:cursor-grabbing", dragging && "opacity-40")}
+      className={cn("group squircle cursor-grab rounded-xl bg-card p-3.5 transition active:cursor-grabbing", dragging && "opacity-40")}
     >
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="truncate text-[13.5px] font-semibold">{l.name || e.customer?.phone || "Unnamed lead"}</p>
+          <p className="truncate text-[14px] font-semibold text-foreground">{l.name || e.customer?.phone || "Unnamed lead"}</p>
           {l.org && <p className="truncate text-[12px] text-muted-foreground">{l.org}</p>}
         </div>
-        <button
-          type="button"
-          aria-label="Move to another status"
-          onClick={(ev) => (ev.stopPropagation(), onMenu(ev.currentTarget))}
-          className="grid h-6 w-6 flex-none place-items-center rounded-md text-muted-foreground hover:bg-muted"
-        >
-          <MoreHorizontal className="h-4 w-4" />
+        <button type="button" aria-label="Move to another stage" onClick={(ev) => (ev.stopPropagation(), onMenu(ev.currentTarget))} className={cn(quick, "scale-90 opacity-0 transition-[opacity,transform,background-color,color] duration-300 ease-out focus-visible:scale-100 focus-visible:opacity-100 group-hover:scale-100 group-hover:opacity-100 pointer-coarse:scale-100 pointer-coarse:opacity-100")}>
+          <MoreHorizontal className="h-4 w-4 rotate-90" />
         </button>
       </div>
-      <p className="mt-2 truncate text-[12.5px]">{l.asked}</p>
-      <p className="truncate text-[11.5px] text-muted-foreground">{l.askedSub}</p>
-      <div className="mt-2 flex items-center gap-2">
-        {l.value > 0 && <span className="text-[12.5px] font-semibold">{formatCurrency(l.value, { compact: true })}</span>}
-        <span className="truncate text-[11.5px] text-muted-foreground">{ch.label}</span>
-        {e.owner && <Initials name={e.owner} size={22} className="ml-auto" title={firstName(e.owner)} />}
+      {(product || qty) && (
+        <p className="mt-2 truncate text-[14px] text-foreground">
+          {product}
+          {qty && <span className="text-muted-foreground">{product ? " · " : ""}{qty}</span>}
+        </p>
+      )}
+      {step && (
+        <button type="button" title="Follow up on this lead" onClick={(ev) => (ev.stopPropagation(), onLog())} className={cn("squircle mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition-colors hover:brightness-95", tone)}>
+          <span className="truncate font-semibold">{step.label}</span>
+          <span className="flex-none">{dueLabel(step.due, now)}</span>
+        </button>
+      )}
+      {touch && <p className="mt-1.5 truncate text-[12px] text-subtle-foreground">{touch}</p>}
+      <div className="mt-2 flex items-center gap-0.5 border-t border-line pt-2">
+        <button type="button" disabled={!phone} title={phone ? "Call" : "No phone number"} aria-label={`Call ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), callContact(ev, who))} className={quick}>
+          <PhoneOutgoing className="h-4 w-4" />
+        </button>
+        <button type="button" disabled={!phone} title={phone ? "WhatsApp" : "No phone number"} aria-label={`WhatsApp ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), window.open(whatsappLink(e.customer?.phone, ""), "_blank", "noopener"))} className={cn(quick, "text-whatsapp hover:bg-whatsapp/10 hover:text-whatsapp")}>
+          <MessageCircle className="h-4 w-4" />
+        </button>
+        {l.value > 0 && <span className="ml-2 text-[12px] font-semibold tabular text-foreground">{formatCurrency(l.value, { compact: true })}</span>}
+        {e.owner && <Initials name={e.owner} size={22} className="ml-auto flex-none" title={firstName(e.owner)} />}
       </div>
-      {step && <p className={cn("mt-2 truncate text-[11.5px] font-medium", step.overdue ? "text-destructive-text" : step.today ? "text-warning-text" : "text-muted-foreground")}>{step.label} · {dueLabel(step.due, now)}</p>}
     </article>
   )
 }

@@ -169,13 +169,13 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
             <ImportFile className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 className="text-[17px] font-semibold text-foreground">Import leads from Excel</h2>
+            <h2 className="text-[18px] font-semibold text-foreground">Import leads from Excel</h2>
             <ol className="mt-1 flex items-center gap-2 text-xs">
               {["Choose file", "Review", "Import"].map((label, i) => (
                 <li key={label} className="flex items-center gap-2">
                   {i > 0 && <span className="h-px w-5 bg-line" />}
                   <span className={cn("flex items-center gap-1.5", i === stepIndex ? "font-semibold text-primary" : i < stepIndex ? "text-foreground" : "text-muted-foreground")}>
-                    <span className={cn("grid h-4 w-4 place-items-center rounded-full text-[10px] font-bold", i < stepIndex || step === "done" ? "bg-primary text-primary-foreground" : i === stepIndex ? "ring-2 ring-primary" : "ring-1 ring-line")}>
+                    <span className={cn("grid h-4 w-4 place-items-center rounded-full text-[12px] font-bold", i < stepIndex || step === "done" ? "bg-primary text-primary-foreground" : i === stepIndex ? "ring-2 ring-primary" : "ring-1 ring-line")}>
                       {i < stepIndex || step === "done" ? "✓" : i + 1}
                     </span>
                     {label}
@@ -211,15 +211,15 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                 <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
                   <FileSpreadsheet className="h-7 w-7" />
                 </span>
-                <span className="text-[15px] font-semibold text-foreground">{reading ? "Reading the file…" : drag ? "Drop it here" : "Drop your Excel file here, or click to choose"}</span>
+                <span className="text-[16px] font-semibold text-foreground">{reading ? "Reading the file…" : drag ? "Drop it here" : "Drop your Excel file here, or click to choose"}</span>
                 <span className="text-xs text-muted-foreground">.xlsx, .xls or .csv · up to 20 MB · the first sheet is read</span>
                 <input type="file" accept=".xlsx,.xls,.csv" className="sr-only" disabled={reading} onChange={(e) => readFile(e.target.files?.[0])} />
               </label>
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-[13px] font-semibold text-foreground">Columns it reads</p>
-                  <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary hover:underline">
+                  <p className="text-[14px] font-semibold text-foreground">Columns it reads</p>
+                  <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-primary hover:underline">
                     <Download className="h-4 w-4" /> Download template
                   </button>
                 </div>
@@ -240,7 +240,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
 
           {step === "review" && result?.error && (
             <div className="space-y-4">
-              <div className="squircle flex gap-3 rounded-xl bg-destructive/[0.07] px-4 py-3 text-[13px] text-destructive-text">
+              <div className="squircle flex gap-3 rounded-xl bg-destructive/[0.07] px-4 py-3 text-[14px] text-destructive-text">
                 <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
                 <div>
                   <b className="block">This file could not be read as a leads sheet</b>
@@ -264,7 +264,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               </div>
 
               {inDb > 0 && (
-                <div className="squircle flex items-start gap-3 rounded-xl bg-primary/[0.07] px-4 py-3 text-[13px] text-primary">
+                <div className="squircle flex items-start gap-3 rounded-xl bg-primary/[0.07] px-4 py-3 text-[14px] text-primary">
                   <Info className="mt-0.5 h-4 w-4 flex-none" />
                   <div className="min-w-0 flex-1">
                     <b className="block">
@@ -280,7 +280,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               )}
 
               {repeatOf.size > 0 && (
-                <div className="squircle flex items-start gap-3 rounded-xl bg-warning/12 px-4 py-3 text-[13px] text-warning-text">
+                <div className="squircle flex items-start gap-3 rounded-xl bg-warning/12 px-4 py-3 text-[14px] text-warning-text">
                   <AlertTriangle className="mt-0.5 h-4 w-4 flex-none" />
                   <div className="min-w-0 flex-1">
                     <b className="block">
@@ -307,7 +307,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
 
               {/* Columns found */}
               <div>
-                <p className="mb-2 text-[13px] font-semibold text-foreground">Columns found</p>
+                <p className="mb-2 text-[14px] font-semibold text-foreground">Columns found</p>
                 <div className="flex flex-wrap gap-1.5">
                   {FIELDS.map(([key, label]) => {
                     const col = result.columns?.[key]
@@ -328,7 +328,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                 <Pick label="Assign to" value={owner} onChange={setOwner} options={[["", "No one yet"], ...(me ? [[me, `Me (${me})`]] : []), ...staff.filter((n) => n !== me).map((n) => [n, n])]} />
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-muted-foreground">Tag every lead (optional)</span>
-                  <input value={tag} maxLength={24} onChange={(e) => setTag(e.target.value)} placeholder="e.g. Expo Sep 2026" className="squircle h-10 w-full rounded-[10px] border border-line bg-card px-3 text-[13px] text-foreground outline-none placeholder:text-subtle-foreground focus:border-primary" />
+                  <input value={tag} maxLength={24} onChange={(e) => setTag(e.target.value)} placeholder="e.g. Expo Sep 2026" className="squircle h-10 w-full rounded-[10px] border border-line bg-card px-3 text-[14px] text-foreground outline-none placeholder:text-subtle-foreground focus:border-primary" />
                 </label>
               </div>
 
@@ -347,7 +347,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               <div className="squircle overflow-hidden rounded-xl border border-line">
                 <div className="flex items-center gap-3 border-b border-border px-3 py-2">
                   <Search className="h-4 w-4 text-subtle-foreground" />
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a row" className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-subtle-foreground" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a row" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle-foreground" />
                   <span className="text-xs text-muted-foreground">
                     {formatNumber(chosen.length)} of {formatNumber(all.length)} ticked
                   </span>
@@ -356,7 +356,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                   <table className="w-full text-left">
                     <thead className="v2-head sticky top-0 z-10">
                       <tr>
-                        <th style={{ width: 36 }}>
+                        <th className="w-9">
                           <input
                             type="checkbox"
                             aria-label="Tick every row"
@@ -396,7 +396,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                             <td className="whitespace-nowrap tabular">
                               {e.customer.phone || "-"}
                               {repeatOf.has(e.imported.row) && (
-                                <span title={`Already a lead: ${repeatOf.get(e.imported.row)}`} className="ml-1.5 inline-flex h-[17px] items-center rounded-full bg-warning/12 px-2 text-[11px] font-medium text-warning-text">
+                                <span title={`Already a lead: ${repeatOf.get(e.imported.row)}`} className="ml-1.5 inline-flex h-[17px] items-center rounded-full bg-warning/12 px-2 text-[12px] font-medium text-warning-text">
                                   Already a lead
                                 </span>
                               )}
@@ -427,7 +427,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
 
           {step === "importing" && (
             <div className="flex flex-col items-center py-12 text-center">
-              <p className="text-[15px] font-semibold text-foreground">
+              <p className="text-[16px] font-semibold text-foreground">
                 Importing {formatNumber(done)} of {formatNumber(chosen.length)}…
               </p>
               <div className="mt-4 h-2 w-full max-w-md overflow-hidden rounded-full bg-background">
@@ -443,7 +443,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                 <CheckCircle2 variant="Bold" className="h-8 w-8" />
               </span>
               <p className="mt-4 text-lg font-semibold text-foreground">{formatNumber(imported)} leads imported</p>
-              <p className="mt-1 text-[13px] text-muted-foreground">
+              <p className="mt-1 text-[14px] text-muted-foreground">
                 From {fileName}
                 {owner ? `, assigned to ${owner}` : ""}
                 {tag.trim() ? `, tagged "${tag.trim()}"` : ""}. Imported leads send no alerts.
@@ -493,7 +493,7 @@ function LeftOut({ skipped }) {
   if (!skipped.length) return null
   return (
     <div className="space-y-2">
-      <p className="text-[13px] font-semibold text-foreground">
+      <p className="text-[14px] font-semibold text-foreground">
         {formatNumber(skipped.length)} {skipped.length === 1 ? "row is" : "rows are"} left out
       </p>
       {LEFT_OUT.map(([reason, title, why]) => {
@@ -501,7 +501,7 @@ function LeftOut({ skipped }) {
         if (!list.length) return null
         return (
           <details key={reason} className="squircle overflow-hidden rounded-xl border border-line">
-            <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[13px]">
+            <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px]">
               <span className="font-semibold text-foreground">{title}</span>
               <span className="rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground tabular">{formatNumber(list.length)}</span>
               <span className="truncate text-xs text-muted-foreground">{why}</span>
@@ -547,10 +547,10 @@ function FileCard({ name, rows, onChange }) {
         <FileSpreadsheet className="h-5 w-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold text-foreground">{name}</div>
+        <div className="truncate text-[14px] font-semibold text-foreground">{name}</div>
         <div className="text-xs text-muted-foreground">{formatNumber(Math.max(0, rows))} rows under the header</div>
       </div>
-      <button type="button" onClick={onChange} className="flex-none text-[13px] font-medium text-primary hover:underline">
+      <button type="button" onClick={onChange} className="flex-none text-[14px] font-medium text-primary hover:underline">
         Change file
       </button>
     </div>
@@ -570,7 +570,7 @@ function Pick({ label, value, onChange, options }) {
   return (
     <label className="block">
       <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="squircle h-10 w-full cursor-pointer rounded-[10px] border border-line bg-card px-3 text-[13px] text-foreground outline-none focus:border-primary">
+      <select value={value} onChange={(e) => onChange(e.target.value)} className="squircle h-10 w-full cursor-pointer rounded-[10px] border border-line bg-card px-3 text-[14px] text-foreground outline-none focus:border-primary">
         {options.map(([v, l]) => (
           <option key={v} value={v}>{l}</option>
         ))}

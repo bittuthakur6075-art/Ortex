@@ -87,7 +87,7 @@ export function Holidays() {
                   <td className="font-medium text-foreground">{h.name}</td>
                   <td><Badge tone={KIND_TONE[h.kind] || "slate"}>{KIND_LABEL[h.kind] || h.kind}</Badge></td>
                   <td>
-                    <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                    <label className="flex items-center gap-2 text-[14px] text-muted-foreground">
                       <input
                         id={`holiday-active-${h.id}`}
                         type="checkbox"
@@ -206,7 +206,7 @@ export function Maintenance() {
       <div className="grid grid-cols-1 gap-4 px-5 pb-5">
         <div className="space-y-2 rounded-xl border border-border p-4">
           <h4 className="font-semibold text-foreground">Recalculate this month</h4>
-          <p className="text-[13px] text-muted-foreground">
+          <p className="text-[14px] text-muted-foreground">
             Work out every day of this month again with the current rules. Use it after changing the shift, grace period or
             holidays. Locked months are never touched.
           </p>

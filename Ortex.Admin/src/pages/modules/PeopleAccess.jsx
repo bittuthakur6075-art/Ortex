@@ -149,8 +149,8 @@ export default function PeopleAccess({ people, reload }) {
                             </Link>
                             <div className="flex items-center gap-1.5">
                               <Badge tone={ROLE_TONE[p.role] || "slate"}>{roleLabel(p.role)}</Badge>
-                              {p.active === false && <span className="text-[11px] text-muted-foreground">Deactivated</span>}
-                              {changed && <span className="text-[11px] font-medium text-primary">Edited</span>}
+                              {p.active === false && <span className="text-[12px] text-muted-foreground">Deactivated</span>}
+                              {changed && <span className="text-[12px] font-medium text-primary">Edited</span>}
                             </div>
                           </div>
                         </div>

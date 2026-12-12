@@ -721,7 +721,7 @@ function PersonRow({ person, row, sites, onSaved, autoPresent, onAutoPresent }) 
           switch with nothing to get wrong, and leaving it half-set while the
           rest of the row is dirty would be its own trap. */}
       <td>
-        <label className="flex items-start gap-2 text-[13px] text-foreground">
+        <label className="flex items-start gap-2 text-[14px] text-foreground">
           <input
             id={`auto-present-${person.id}`}
             type="checkbox"

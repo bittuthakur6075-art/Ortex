@@ -129,7 +129,7 @@ export default function CallDrawer({ call, onClose }) {
               {call.transcript.map((t, i) => (
                 <div key={i} className={cn("flex", t.role === "customer" ? "justify-start" : "justify-end")}>
                   <div className={cn("max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed", t.role === "customer" ? "bg-muted text-foreground" : "bg-primary/10 text-foreground")}>
-                    <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t.role === "customer" ? call.contactName || "Customer" : "Agent"}</span>
+                    <span className="mb-0.5 block text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{t.role === "customer" ? call.contactName || "Customer" : "Agent"}</span>
                     {t.text}
                   </div>
                 </div>

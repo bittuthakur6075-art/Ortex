@@ -6,7 +6,7 @@ export default function TemplatesTab({ templates, onEdit, onDelete }) {
     <div className="space-y-4">
       <div>
         <h3 className="text-lg font-semibold leading-none tracking-tight text-foreground">Message templates</h3>
-        <p className="mt-1.5 text-[13px] leading-4 text-muted-foreground">{`${templates.length} ${templates.length === 1 ? "template" : "templates"}`}</p>
+        <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{`${templates.length} ${templates.length === 1 ? "template" : "templates"}`}</p>
       </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
       {templates.length === 0 ? (
@@ -17,14 +17,14 @@ export default function TemplatesTab({ templates, onEdit, onDelete }) {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <Badge tone="blue">{tmpl.category}</Badge>
-                <span className="text-[10px] text-muted-foreground font-mono">{tmpl.name}</span>
+                <span className="text-[12px] text-muted-foreground font-mono">{tmpl.name}</span>
               </div>
               <div className="p-3 bg-muted/60 text-xs rounded-lg text-foreground font-medium mb-3 italic">
                 "{tmpl.body}"
               </div>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {tmpl.placeholders?.map(p => (
-                  <span key={p} className="text-[9px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono">
+                  <span key={p} className="text-[12px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono">
                     {`{${p}}`}
                   </span>
                 ))}

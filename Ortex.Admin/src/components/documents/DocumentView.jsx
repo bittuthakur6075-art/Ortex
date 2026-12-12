@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
-import { Printer, X, Download, MessageCircle } from "../ui/Icons"
+import { Cross, Printer, Download, MessageCircle } from "../ui/Icons"
 import DocumentSheet from "./DocumentSheet"
 import { buildSheetPdf, settingsUnloaded, SETTINGS_NOT_LOADED } from "./documentPdf"
 
@@ -93,7 +93,7 @@ export default function DocumentView({ open, onClose, doc, settings, type, onSha
           <Download className="h-4 w-4" /> {busy ? "Preparing…" : "Download PDF"}
         </button>
         <button type="button" className="doc-tb-close" onClick={onClose} aria-label="Close">
-          <X className="h-[18px] w-[18px]" />
+          <Cross className="h-[18px] w-[18px]" />
         </button>
       </div>
 

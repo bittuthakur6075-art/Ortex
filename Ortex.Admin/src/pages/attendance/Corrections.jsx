@@ -153,7 +153,7 @@ export default function Corrections() {
                         {r.status !== "pending" ? (
                           <Badge tone={TONE[r.status] || "slate"}>{REGULARISATION_LABEL[r.status] || r.status}</Badge>
                         ) : own ? (
-                          <span className="text-[13px] text-muted-foreground">Another admin reviews this</span>
+                          <span className="text-[14px] text-muted-foreground">Another admin reviews this</span>
                         ) : (
                           <div className="flex justify-end gap-2">
                             <Button size="sm" onClick={() => approve(r)} disabled={approving === r.id}>
@@ -191,7 +191,7 @@ function RecordedVsRequested({ request: r, recorded }) {
   const said = (at, kind) => (at ? `${clockIST(at)} ${kind}` : `no ${kind}`)
   const asked = [r.in_at && `${clockIST(r.in_at)} in`, r.out_at && `${clockIST(r.out_at)} out`].filter(Boolean).join(", ")
   return (
-    <div className="space-y-0.5 text-[13px]">
+    <div className="space-y-0.5 text-[14px]">
       <div className="text-muted-foreground">Recorded {said(rec.in, "in")}, {said(rec.out, "out")}</div>
       <div className="font-medium text-foreground">Requested {asked || "no times"}</div>
     </div>

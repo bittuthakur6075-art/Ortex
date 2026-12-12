@@ -144,7 +144,7 @@ function Schedule({ settings, onSave }) {
         <Field label="Pay day" hint="Day of the following month. The Code on Wages requires pay by the 7th.">
           <Input id="sched-payday" type="number" min={1} max={28} value={d.payDay} onChange={(e) => set("payDay", e.target.value)} />
         </Field>
-        <p className="text-[13px] text-muted-foreground md:col-span-3">
+        <p className="text-[14px] text-muted-foreground md:col-span-3">
           {d.basis === "fixed"
             ? `A month's pay covers ${d.fixedDays} days; each unpaid day costs 1/${d.fixedDays} of the monthly salary. Common in factories.`
             : "A month's pay covers every day of that month; each unpaid day costs 1/30 of September, 1/31 of October. The easiest to defend, because pay is exactly in proportion."}{" "}

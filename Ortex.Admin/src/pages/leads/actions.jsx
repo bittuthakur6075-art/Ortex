@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { PhoneOutgoing, MessageCircle, Mail, Send, RefreshCw, UserCheck, Calendar, Clock, UserTag, Sparkles, AlertTriangle, FileText } from "../../components/ui/Icons"
+import { ClipboardCheck, PhoneOutgoing, MessageCircle, Mail, Send, RefreshCw, UserCheck, Calendar, Clock, UserTag, Sparkles, AlertTriangle, FileText } from "../../components/ui/Icons"
 import { repo } from "../../data/store/repository"
 import { ENQUIRY_STATUS, LOST_REASONS, newLine } from "../../data/domain/schema"
 import { parseQuantity } from "../../lib/enquiryImport"
@@ -13,6 +13,8 @@ import { callContact } from "../../components/sales/ContactCard"
 import { STATUS_TONE } from "./model"
 import { Button, Chip, Input, Modal } from "../../components/ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
+import LogFollowUp from "../../components/sales/LogFollowUp"
+import { planLog } from "../../lib/followUpLog"
 
 // People a lead can be assigned to. `owner` on an enquiry is a display name
 // (it always was), so this is a list of names: the staff directory where the
@@ -70,6 +72,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
   const [tag, setTag] = useState("")
   const [when, setWhen] = useState("")
   const [busy, setBusy] = useState(false)
+  const [logging, setLogging] = useState(null) // the lead the Log follow-up dialog is for
 
   const patch = async (e, changes, message) => {
     try {
@@ -159,6 +162,24 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
     return patch(e, { activity: [...(e.activity || []), entry], ...moved, ...extra }, message)
   }
 
+  // One logged follow-up (lib/followUpLog.js): the activity entry, the next
+  // follow-up and the stage together, with Undo putting the lead's old fields back.
+  const saveFollowUp = async (e, input) => {
+    const { patch: changes } = planLog(e, { ...input, by: me })
+    const keys = Object.keys(changes)
+    const before = Object.fromEntries(keys.map((k) => [k, e[k] ?? (k === "activity" ? [] : null)]))
+    try {
+      await repo.update("enquiries", e.id, changes)
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not save the follow-up"))
+      throw err
+    }
+    toast.success(changes.status === "lost" ? "Logged. Lead closed as lost" : changes.status === "won" ? "Logged. Lead marked won" : changes.followUpAt ? "Logged. Next follow-up set" : "Follow-up logged", {
+      action: { label: "Undo", onClick: () => repo.update("enquiries", e.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
+    })
+  }
+  const logFollowUp = (e) => setLogging(e)
+
   const followUp = (e, at = tomorrowAt10()) => patch(e, { followUpAt: at }, at ? "Follow-up set" : "Follow-up cleared")
 
   // The one follow-up control (lead page, preview, row menu, composer): the
@@ -230,6 +251,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
         : { icon: FileText, label: "Create quotation", key: "Q", onSelect: () => quote({ ...e, rfqItems: l.items }) },
       { icon: RefreshCw, label: "Change status", hint: ENQUIRY_STATUS.find((s) => s.id === e.status)?.label, key: "S", onSelect: () => pickStatus(e, anchor) },
       { icon: UserCheck, label: "Assign to", hint: e.owner ? firstName(e.owner) : "No one", key: "A", onSelect: () => pickOwner(e, anchor) },
+      { icon: ClipboardCheck, label: "Follow up", key: "L", onSelect: () => logFollowUp(e) },
       { icon: Calendar, label: "Set follow-up", key: "F", onSelect: () => pickFollowUp(e, anchor) },
       { icon: UserTag, label: "Add tag", key: "T", onSelect: () => (setTag(""), setDialog({ type: "tag", e })) },
       { icon: Sparkles, label: e.starred ? "Remove star" : "Star", key: "*", onSelect: () => patch(e, { starred: !e.starred }) },
@@ -237,7 +259,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
     return [
       { title: "Contact", items: contact },
       { title: "Move it along", items: along },
-      { items: [{ icon: AlertTriangle, label: "Mark as lost", key: "L", danger: true, disabled: e.status === "lost", onSelect: () => setDialog({ type: "lost", rows: [e] }) }] },
+      { items: [{ icon: AlertTriangle, label: "Mark as lost", key: "X", danger: true, disabled: e.status === "lost", onSelect: () => setDialog({ type: "lost", rows: [e] }) }] },
     ]
   }
 
@@ -296,6 +318,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
       >
         <Input type="datetime-local" autoFocus aria-label="Follow-up date and time" value={when} min={localInput(Date.now())} onChange={(ev) => setWhen(ev.target.value)} onKeyDown={(ev) => ev.key === "Enter" && saveDate()} />
       </Modal>
+      {logging && <LogFollowUp lead={logging} open onClose={() => setLogging(null)} onSave={(input) => saveFollowUp(logging, input)} />}
       <Modal
         open={dialog?.type === "delete"}
         onClose={busy ? () => {} : () => setDialog(null)}
@@ -321,7 +344,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
     </>
   )
 
-  return { patch, logActivity, setStatus, quote, openQuote, pickStatus, pickOwner, pickFollowUp, followUp, confirmDelete, menu, element }
+  return { patch, logActivity, logFollowUp, saveFollowUp, setStatus, quote, openQuote, pickStatus, pickOwner, pickFollowUp, followUp, confirmDelete, menu, element }
 }
 
 // A timestamp as a datetime-local input's value, in the browser's own zone.

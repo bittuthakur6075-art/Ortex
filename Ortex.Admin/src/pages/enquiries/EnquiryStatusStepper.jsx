@@ -24,7 +24,7 @@ export default function EnquiryStatusStepper({ status, onChange, disabled }) {
             aria-current={active ? "step" : undefined}
             onClick={() => !active && onChange(s.id)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium transition-colors disabled:opacity-60",
+              "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[14px] font-medium transition-colors disabled:opacity-60",
               active
                 ? "border-primary bg-primary text-primary-foreground"
                 : done

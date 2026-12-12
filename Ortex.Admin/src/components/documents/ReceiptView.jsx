@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { toast } from "sonner"
-import { Printer, X, CheckCircle2, Download } from "../ui/Icons"
+import { Cross, Printer, CheckCircle2, Download } from "../ui/Icons"
 import { formatCurrency, formatDate, amountInWords } from "../../lib/format"
 import { registeredLines } from "../../lib/address"
 import CompanyMark from "./CompanyMark"
@@ -92,7 +92,7 @@ export default function ReceiptView({ open, onClose, payment, invoice, settings,
           <Download className="h-4 w-4" /> {busy ? "Preparing…" : "Download PDF"}
         </button>
         <button type="button" className="doc-tb-close" onClick={onClose} aria-label="Close">
-          <X className="h-[18px] w-[18px]" />
+          <Cross className="h-[18px] w-[18px]" />
         </button>
       </div>
 
