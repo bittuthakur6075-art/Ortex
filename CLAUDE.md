@@ -92,7 +92,7 @@ Security lives in the database (RLS, security-definer RPCs, triggers). A client-
 * **Imports**: relative paths are the norm; `@/` -> `src/` exists in all three apps for new code. No barrel `index.js` files.
 * **On-screen text**: no em dashes (a full stop, comma or colon instead). Indian English.
 * **Never commit** build archives, screenshots or `.env*` (except `*.example`). `Ortex.Mobile/` keeps its own `.gitignore` for Gradle/Xcode/CocoaPods output.
-* **What's new**: a version bump adds a release at the top of `Ortex.Admin/src/data/domain/whatsNew.js` or `Ortex.Mobile/src/constants/whatsNew.ts`, written for the people using the app.
+* **What's new**: a version bump adds a release at the top of `Ortex.Admin/src/data/domain/whatsNew.js` or `Ortex.Mobile/src/constants/whatsNew.ts`, written for the people using the app. **Product tour**: any new feature or visible change to the console also updates `TOUR_STEPS` in `Ortex.Admin/src/components/layout/ProductTour.jsx` in the same change.
 * Keep these `CLAUDE.md` files and the root `README.md` in sync when adding modules, routes, dependencies or commands.
 
 ## CI

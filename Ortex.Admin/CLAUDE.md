@@ -105,3 +105,5 @@ Tokens in `src/index.css` (Tailwind v4 `@theme` over HSL vars); kit in `componen
 ## What's new
 
 `/whats-new` renders `data/domain/whatsNew.js`. Add a release at the top with every `package.json` version bump, written for the people using the console.
+
+**Product tour** (`components/layout/ProductTour.jsx`, `TOUR_STEPS`): a spotlight tour that starts once per person after sign-in and replays from the account menu ("Product tour"). A step points at a real control by CSS selector and is skipped when that control is not on screen (no access, or a phone). **Every time a feature or a visible change ships, update `TOUR_STEPS` in the same change** (add a step, reword one, delete one for a removed feature), alongside the `whatsNew.js` release. Keep the selectors in step with `aria-label`s and sidebar links in `AdminLayout.jsx`; if the tour should show again to everyone after a big release, change the `KEY` prefix.

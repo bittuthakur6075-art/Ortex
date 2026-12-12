@@ -10,6 +10,19 @@
 
 export const RELEASES = [
   {
+    id: "1.61.0",
+    version: "1.61.0",
+    date: "2026-12-13",
+    title: "A product tour, a calmer look and a faster console",
+    items: [
+      { kind: "new", title: "Product tour", detail: "A short guided tour of the console shows where things are and what is new. It starts once after you sign in, and you can replay it any time from your account menu." },
+      { kind: "improved", title: "Pipeline board", detail: "Each column shows the freshest leads first, long-cold leads wait at the bottom, and a Show more button replaces hundreds of cards at once." },
+      { kind: "improved", title: "Notifications", detail: "Grouped by Today, Yesterday and Earlier, with filled tabs, a coloured edge on unread items and one-click mark as read." },
+      { kind: "improved", title: "Record pages look alike", detail: "Customers, leads, quotations, invoices and users share one header, one row of figures and the same deal chain. Team chat now uses the whole screen." },
+      { kind: "improved", title: "Smoother and faster", detail: "Pages fade in, scrolling eases, loading screens look like the page that is coming, and the console opens faster because the voice assistant loads only when you use it." },
+    ],
+  },
+  {
     id: "1.60.0",
     version: "1.60.0",
     date: "2026-11-28",

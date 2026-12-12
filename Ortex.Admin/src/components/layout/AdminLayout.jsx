@@ -21,6 +21,7 @@ import { displayNameOf } from "../../lib/companyName"
 import { logout, useAuth, useAuthReady, currentEmail } from "../../lib/auth"
 import { useProfile, refreshProfile } from "../../hooks/useProfile"
 import { NotificationsDrawer } from "./NotificationsDrawer"
+import { ProductTour, startProductTour } from "./ProductTour"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
 import { Button, PageLoader, Scrim, useDialog } from "../ui/Ui"
@@ -255,7 +256,7 @@ function NewMenu() {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <button data-tour="new"
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
@@ -397,6 +398,12 @@ function AccountMenu({ onSignOut, onNavigate }) {
           <NavLink to="/whats-new" onClick={close} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent">
             <Sparkles variant="Linear" className="h-4 w-4 text-muted-foreground" /> What's new
           </NavLink>
+          <button
+            onClick={() => (close(), startProductTour())}
+            className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-secondary-foreground hover:bg-accent"
+          >
+            <Sparkles variant="Linear" className="h-4 w-4 text-muted-foreground" /> Product tour
+          </button>
           <div className="my-1.5 h-px bg-border" />
           <button
             onClick={() => {
@@ -634,6 +641,7 @@ export default function AdminLayout() {
         </div>
 
         <GlobalTooltips />
+        <ProductTour />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={pages} />
         <AnuPanel />
         <AnuMiniCall />
