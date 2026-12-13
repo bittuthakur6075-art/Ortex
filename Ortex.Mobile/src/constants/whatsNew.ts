@@ -29,8 +29,8 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
-    id: "1.13.0",
-    version: "1.13.0",
+    id: "1.14.0",
+    version: "1.14.0",
     date: "2026-12-13",
     title: "Follow-ups",
     summary: "Log a follow-up the same way on the phone and in the console, on leads and on quotations.",
@@ -41,6 +41,21 @@ export const RELEASES: Release[] = [
         detail: "Open a quotation, choose Log follow-up from the menu, or call or WhatsApp the customer and answer How did it go? when you return. The next follow-up shows on the quotation. Order confirmed marks it accepted, and Not interested marks it rejected.",
       },
       {
+        kind: "improved",
+        title: "Light look only",
+        detail: "The app now always uses the light look, whatever your phone is set to, and the Theme setting is gone.",
+      },
+      {
+        kind: "improved",
+        title: "Loading placeholders",
+        detail: "The grey blocks shown while a page loads now match the console in colour.",
+      },
+      {
+        kind: "new",
+        title: "Upcoming follow-ups on Home",
+        detail: "Home now lists the follow-ups you planned, soonest first, with overdue ones in red. Tap one to open the lead, call or quotation.",
+      },
+      {
         kind: "new",
         title: "Follow-up timeline",
         detail: "Every lead, call and quotation now has a Follow-ups section: what is due next (in red when overdue), then each call, message, meeting or visit you logged, with what happened, your note and what you planned after it. Tap Log to add one.",
@@ -48,7 +63,7 @@ export const RELEASES: Release[] = [
       {
         kind: "improved",
         title: "Log follow-up, redesigned",
-        detail: "The old Log call button is now Log follow-up. Choose how you reached them in one line, tap what happened, and the next date and step are filled in for you. It fits on one screen.",
+        detail: "The old Log call button is now Log follow-up. Switch how you reached them (call, WhatsApp, email, meeting, visit or sample), tap what happened, and the next date and step are filled in for you. Need a different day or time? Pick any date on a calendar and set the time on scroll wheels.",
       },
       {
         kind: "improved",

@@ -80,7 +80,7 @@ function useSharedPulse() {
     }
   }, [])
 
-  return pulse.interpolate({ inputRange: [0, 1], outputRange: [0.45, 0.95] })
+  return pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] })
 }
 
 // ---- the primitive ---------------------------------------------------------
@@ -100,7 +100,7 @@ function Skeleton({ width = "100%", height = 16, radius: r = 8, style }: BlockPr
   const opacity = useSharedPulse()
 
   return (
-    <Animated.View style={[{ width, height, borderRadius: r, backgroundColor: t.fieldBg, opacity }, style]} />
+    <Animated.View style={[{ width, height, borderRadius: r, backgroundColor: t.skeleton, opacity }, style]} />
   )
 }
 

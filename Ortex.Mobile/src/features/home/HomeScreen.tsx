@@ -35,6 +35,7 @@ import {
   InsetTile,
   LeaveBalanceGrid,
   NeedsYouCard,
+  FollowUpsCard,
   PayCard,
   QuickActionsCard,
   RequestsCard,
@@ -103,6 +104,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
     d,
     month,
     attention,
+    followUps,
     now,
     access,
     profile,
@@ -389,6 +391,15 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
                 onAll={() => navigation.navigate("Leads")}
               />
             )
+          ) : null}
+
+          {!staff && !loading ? (
+            <FollowUpsCard
+              items={followUps}
+              now={now}
+              limit={admin ? 3 : 5}
+              onOpen={(it) => navigation.navigate(it.target.screen, { id: it.target.id })}
+            />
           ) : null}
 
           <QuickActionsCard items={actions} />

@@ -263,6 +263,80 @@ export function attentionItems(
   return out.sort((a, b) => a.priority - b.priority || (b.amount || 0) - (a.amount || 0))
 }
 
+export type FollowUpItem = {
+  id: string
+  /** When it is due (ISO). */
+  at: string
+  overdue: boolean
+  title: string
+  /** What was planned ("Call back", "Send quotation"), or "". */
+  step: string
+  /** What it is attached to: a lead, a voice call or a quotation. */
+  kind: "lead" | "call" | "quote"
+  /** What they asked for, or the quotation number. */
+  detail: string
+  phone: string
+  target: { screen: "EnquiryDetail" | "VoiceCallDetail" | "QuotationDetail"; id: string }
+}
+
+/**
+ * Every follow-up still to do, soonest first (overdue ones lead): a lead, a
+ * voice call or a quotation whose `followUpAt` is set and which has not been
+ * won, lost, accepted or rejected. These are the dates "Log follow-up" writes
+ * (domain/followUpLog.ts), so Home and the record pages cannot disagree.
+ */
+export function upcomingFollowUps(
+  {
+    enquiries = [],
+    quotations = [],
+    now = Date.now(),
+  }: { enquiries?: Enquiry[]; quotations?: Quotation[]; now?: number },
+  access: { enquiries: boolean; voice: boolean; quotations: boolean } = {
+    enquiries: true,
+    voice: true,
+    quotations: true,
+  },
+): FollowUpItem[] {
+  const out: FollowUpItem[] = []
+  const at = (row: unknown) => String((row as { followUpAt?: string | null })?.followUpAt || "")
+  const step = (row: unknown) => String((row as { nextStep?: string })?.nextStep || "")
+  const item = (
+    id: string,
+    due: string,
+    row: unknown,
+    kind: FollowUpItem["kind"],
+    title: string,
+    detail: string,
+    phone: string,
+    target: FollowUpItem["target"],
+  ) => {
+    if (!due || Number.isNaN(ms(due))) return
+    out.push({ id, at: due, overdue: ms(due) < now, title, step: step(row), kind, detail, phone, target })
+  }
+
+  if (access.voice) {
+    for (const call of voiceCallsFrom(enquiries)) {
+      if (call.status === "won" || call.status === "lost") continue
+      const row = (call.rows as unknown[]).find((r) => at(r))
+      if (!row) continue
+      item(`fu-call-${call.id}`, at(row), row, "call", call.name, askOf(call.productInterest, call.quantity) || "Called Alisha", call.customer.phone || "", { screen: "VoiceCallDetail", id: call.id })
+    }
+  }
+  if (access.enquiries) {
+    for (const e of enquiries) {
+      if (e.source === VOICE_SOURCE || e.status === "won" || e.status === "lost") continue
+      item(`fu-enq-${e.id}`, at(e), e, "lead", partyName(e.customer), askOf(e.productInterest || e.items?.[0]?.product, e.quantity || e.items?.[0]?.quantity) || "Enquiry", e.customer?.phone || "", { screen: "EnquiryDetail", id: e.id })
+    }
+  }
+  if (access.quotations) {
+    for (const q of quotations) {
+      if (q.status === "accepted" || q.status === "rejected" || q.status === "invoiced") continue
+      item(`fu-quote-${q.id}`, at(q), q, "quote", partyName(q.customer), q.number, q.customer?.phone || "", { screen: "QuotationDetail", id: q.id })
+    }
+  }
+  return out.sort((a, b) => ms(a.at) - ms(b.at))
+}
+
 /** "Lanyards · 5000": the product and how many, whichever the lead gave. */
 function askOf(product?: unknown, quantity?: unknown): string | undefined {
   const p = String(product ?? "").trim()

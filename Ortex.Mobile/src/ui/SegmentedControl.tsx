@@ -5,16 +5,21 @@ import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothVie
 import { useTheme } from "@/store/ThemeContext"
 import { motion, radius } from "@/theme/tokens"
 import { font } from "@/theme/typography"
+import Icon, { type IconName } from "@/ui/Icon"
 
 export type SegmentOption<T extends string = string> = {
   key: T
   label: string
+  /** Drawn instead of the label when the control is `iconOnly`. */
+  icon?: IconName
 }
 
 type Props<T extends string> = {
   options: SegmentOption<T>[]
   value: T
   onChange: (next: T) => void
+  /** Show each option's `icon` (the label stays as its accessibility name): for rows too narrow for words. */
+  iconOnly?: boolean
 }
 
 /**
@@ -38,7 +43,7 @@ type Props<T extends string> = {
  * depth in this app comes from layered planes and hairlines. The tab capsule's
  * The tab capsule's `barShadow` is the only shadow in the app; see theme/tokens.ts `elevation()`.
  */
-function SegmentedControl<T extends string>({ options, value, onChange }: Props<T>) {
+function SegmentedControl<T extends string>({ options, value, onChange, iconOnly }: Props<T>) {
   const t = useTheme()
   const [width, setWidth] = useState(0)
   const index = Math.max(
@@ -97,9 +102,21 @@ function SegmentedControl<T extends string>({ options, value, onChange }: Props<
             key={option.key}
             onPress={() => onChange(option.key)}
             accessibilityRole="button"
+            accessibilityLabel={option.label}
             accessibilityState={{ selected: active }}
             style={styles.segment}
           >
+            {iconOnly && option.icon ? (
+              <>
+                <Animated.View style={{ opacity: Animated.subtract(1, on) }}>
+                  <Icon name={option.icon} size={22} color={t.textSecondary} />
+                </Animated.View>
+                <Animated.View pointerEvents="none" style={[styles.labelActive, { opacity: on }]}>
+                  <Icon name={option.icon} size={22} color={t.primary} variant="Bold" />
+                </Animated.View>
+              </>
+            ) : (
+              <>
             {/* Both weights are laid out in the same box, the bold one absolutely
                 positioned over the medium, so the crossfade cannot reflow the
                 label — a font swap mid-animation would jog the text sideways. */}
@@ -116,6 +133,8 @@ function SegmentedControl<T extends string>({ options, value, onChange }: Props<
             >
               {option.label}
             </Animated.Text>
+              </>
+            )}
           </Pressable>
         )
       })}

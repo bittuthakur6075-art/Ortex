@@ -2,12 +2,14 @@ import React from "react"
 import { StyleSheet, Text } from "react-native"
 import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
-import type { AttentionItem, Delta } from "@/domain/dashboard"
+import type { AttentionItem, Delta, FollowUpItem } from "@/domain/dashboard"
+import { dayLabel as followDay, timeLabel } from "@/features/leads/followUpFormat"
 import { formatCurrency } from "@/domain/format"
 import { dayLabel } from "@/features/attendance/format"
 import { money as payMoney, monthLabel, type Payslip } from "@/features/pay/payFormat"
 import { decideCorrection, pendingCorrections } from "@/lib/attendance"
 import { useCardLoad } from "@/features/home/cardLoad"
+import { callNumber } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
 import * as leaveLib from "@/lib/leave"
 import { latestPayslip } from "@/lib/pay"
@@ -212,6 +214,125 @@ export function NeedsYouCard({
           />
         ))}
       </CardRows>
+    </Card>
+  )
+}
+
+const HOUR_MS = 3600000
+
+/** How long ago something was due: "2h late", "3d late". */
+function lateBy(iso: string, now: number): string {
+  const ms = Math.max(0, now - new Date(iso).getTime())
+  if (ms < HOUR_MS) return "Just due"
+  if (ms < 24 * HOUR_MS) return `${Math.floor(ms / HOUR_MS)}h late`
+  return `${Math.floor(ms / (24 * HOUR_MS))}d late`
+}
+
+/** The heading a follow-up sits under: Overdue, Today, Tomorrow, then its date. */
+function followGroup(it: FollowUpItem, now: number): string {
+  if (it.overdue) return "Overdue"
+  return followDay(it.at, now)
+}
+
+/**
+ * Follow-ups still to do, grouped by when (Overdue, Today, Tomorrow, then dates).
+ * Each row is the time, who, what you planned, and a Call button when there is a
+ * number; the row opens the record. The card opens on what needs doing now
+ * (everything overdue and today) and "All" adds the rest.
+ */
+export function FollowUpsCard({
+  items,
+  now,
+  limit,
+  onOpen,
+}: {
+  items: FollowUpItem[]
+  now: number
+  limit: number
+  onOpen: (it: FollowUpItem) => void
+}) {
+  const t = useTheme()
+  const [all, setAll] = React.useState(false)
+  const late = items.filter((i) => i.overdue).length
+  const nowCount = items.filter((i) => i.overdue || followDay(i.at, now) === "Today").length
+  const cut = Math.max(limit, Math.min(nowCount, limit + 3))
+  const shown = all ? items : items.slice(0, cut)
+  let last = ""
+  return (
+    <Card style={styles.headed}>
+      <CardHead
+        title="Follow-Ups"
+        count={late || undefined}
+        countTone="danger"
+        action={items.length > cut ? (all ? "Less" : `All ${items.length}`) : undefined}
+        onAction={() => setAll((v) => !v)}
+      />
+      {items.length ? (
+        <View style={styles.fuList}>
+          {shown.map((it) => {
+            const group = followGroup(it, now)
+            const head = group !== last
+            last = group
+            return (
+              <View key={it.id}>
+                {head ? (
+                  <Text
+                    style={[styles.fuGroup, { color: group === "Overdue" ? t.dangerText : t.textTertiary }]}
+                  >
+                    {group.toUpperCase()}
+                  </Text>
+                ) : null}
+                <Pressable
+                  onPress={() => {
+                    feedback.tap()
+                    onOpen(it)
+                  }}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${it.title}, ${followDay(it.at, now)} ${timeLabel(it.at)}`}
+                  style={({ pressed }) => [styles.fuRow, { opacity: pressed ? 0.6 : 1 }]}
+                >
+                  <View style={styles.fuWhen}>
+                    <Text style={[styles.fuTime, { color: it.overdue ? t.dangerText : t.text }]}>
+                      {timeLabel(it.at)}
+                    </Text>
+                    {it.overdue ? (
+                      <Text style={[styles.fuDay, { color: t.dangerText }]}>{lateBy(it.at, now)}</Text>
+                    ) : null}
+                  </View>
+                  <View style={styles.fuBody}>
+                    <Text style={[styles.fuTitle, { color: t.text }]} numberOfLines={1}>
+                      {it.title}
+                    </Text>
+                    <Text style={[styles.fuSub, { color: t.textSecondary }]} numberOfLines={1}>
+                      {[it.step || "Follow up", it.detail].filter(Boolean).join(" · ")}
+                    </Text>
+                  </View>
+                  {it.phone ? (
+                    <Pressable
+                      onPress={() => void callNumber(it.phone)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Call ${it.title}`}
+                      hitSlop={6}
+                      style={({ pressed }) => [
+                        styles.fuCall,
+                        { backgroundColor: t.primary10, opacity: pressed ? 0.6 : 1 },
+                      ]}
+                    >
+                      <Icon name="call" size={18} color={t.primary} variant="Bold" />
+                    </Pressable>
+                  ) : (
+                    <Icon name="forward" size={16} color={t.textTertiary} />
+                  )}
+                </Pressable>
+              </View>
+            )
+          })}
+        </View>
+      ) : (
+        <Text style={[styles.needsSummary, { color: t.textSecondary }]}>
+          Nothing planned. Log a follow-up on a lead or quote and it shows here.
+        </Text>
+      )}
     </Card>
   )
 }
@@ -758,6 +879,16 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   head: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: gutter, paddingBottom: 8 },
+  fuList: { paddingHorizontal: gutter, paddingBottom: 6 },
+  fuGroup: { fontFamily: fontFamily.semibold, fontSize: 11, lineHeight: 14, letterSpacing: 0.6, paddingTop: 12 },
+  fuRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 10 },
+  fuCall: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  fuWhen: { width: 62, gap: 2 },
+  fuTime: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 18 },
+  fuDay: { fontFamily: fontFamily.regular, fontSize: 12, lineHeight: 16 },
+  fuBody: { flex: 1, minWidth: 0, gap: 2 },
+  fuTitle: { fontFamily: fontFamily.medium, fontSize: 16, lineHeight: 21 },
+  fuSub: { fontFamily: fontFamily.regular, fontSize: 13, lineHeight: 18 },
   headTitle: { fontFamily: fontFamily.medium, fontSize: 20, lineHeight: 26 },
   headActionRow: { flexDirection: "row", alignItems: "center", gap: 2 },
   headAction: { fontFamily: fontFamily.semibold, fontSize: 14, lineHeight: 18 },

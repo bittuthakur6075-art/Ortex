@@ -11,7 +11,7 @@ import test from "node:test"
 
 import { loadTs } from "./loadTs.mjs"
 
-const { computeDashboard, computeWebTraffic, attentionItems, delta, channelOf, durationWords, leadsFrom } =
+const { computeDashboard, computeWebTraffic, attentionItems, upcomingFollowUps, delta, channelOf, durationWords, leadsFrom } =
   await loadTs("domain/dashboard.ts")
 const { VOICE_SOURCE } = await loadTs("domain/voice.ts")
 
@@ -326,4 +326,26 @@ test("monthSales counts the calendar month so far, drafts left out", async () =>
   assert.equal(m.quoted, 7000)
   assert.equal(m.won, 6000)
   assert.equal(m.invoiced, 4000)
+})
+
+test("upcoming follow-ups: soonest first, overdue ahead, closed ones left out", () => {
+  const rows = [
+    enquiry({ id: "late", followUpAt: ago(1), nextStep: "Call back" }),
+    enquiry({ id: "soon", followUpAt: inDays(1) }),
+    enquiry({ id: "far", followUpAt: inDays(5) }),
+    enquiry({ id: "won", status: "won", followUpAt: inDays(1) }),
+    enquiry({ id: "none" }),
+  ]
+  const quotes = [
+    { id: "q1", number: "QTN-1", status: "sent", customer: customer({ name: "Asha" }), followUpAt: inDays(2), lines: [] },
+    { id: "q2", number: "QTN-2", status: "accepted", customer: customer(), followUpAt: inDays(2), lines: [] },
+  ]
+  const items = upcomingFollowUps({ enquiries: rows, quotations: quotes, now: NOW })
+  assert.deepEqual(items.map((i) => i.target.id), ["late", "soon", "q1", "far"])
+  assert.equal(items[0].overdue, true)
+  assert.equal(items[0].step, "Call back")
+  assert.equal(items[1].overdue, false)
+  assert.equal(items[2].kind, "quote")
+  // No access, no rows.
+  assert.deepEqual(upcomingFollowUps({ enquiries: rows, quotations: quotes, now: NOW }, { enquiries: false, voice: false, quotations: false }), [])
 })

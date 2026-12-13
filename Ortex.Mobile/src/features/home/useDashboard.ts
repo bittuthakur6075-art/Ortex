@@ -1,6 +1,6 @@
 import React from "react"
 
-import { attentionItems, computeDashboard, type RangeKey, monthSales } from "@/domain/dashboard"
+import { attentionItems, computeDashboard, upcomingFollowUps, type RangeKey, monthSales } from "@/domain/dashboard"
 import { canAccess, isAdmin } from "@/domain/modules"
 import type { Enquiry, Quotation } from "@/domain/schema"
 import { VOICE_SOURCE } from "@/domain/voice"
@@ -68,6 +68,15 @@ export function useDashboard(range: RangeKey, { withWeb = false }: { withWeb?: b
     [visibleEnquiries, visibleQuotes, access.enquiries, access.voice, access.quotes, now],
   )
 
+  const followUps = React.useMemo(
+    () =>
+      upcomingFollowUps(
+        { enquiries: visibleEnquiries, quotations: visibleQuotes, now },
+        { enquiries: access.enquiries, voice: access.voice, quotations: access.quotes },
+      ),
+    [visibleEnquiries, visibleQuotes, access.enquiries, access.voice, access.quotes, now],
+  )
+
   const loading = (leadsAccess && enquiries.loading) || (access.quotes && quotations.loading)
   const cachedAt = Math.min(enquiries.cachedAt || Infinity, quotations.cachedAt || Infinity)
 
@@ -83,6 +92,7 @@ export function useDashboard(range: RangeKey, { withWeb = false }: { withWeb?: b
     d,
     month,
     attention,
+    followUps,
     now,
     web,
     access: { ...access, leads: leadsAccess },

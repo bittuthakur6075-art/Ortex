@@ -18,7 +18,7 @@
  * role, module access — moved to AccountDetailsScreen, one tap away, because a
  * record you read and correct and a set of device switches you flip are two
  * different jobs and they were sharing one scroll. What stays here is what is
- * true of THIS HANDSET: the photo, the fingerprint lock, the theme, signing out.
+ * true of THIS HANDSET: the photo, the fingerprint lock, signing out.
  */
 
 import AsyncStorage from "@react-native-async-storage/async-storage"
@@ -45,10 +45,10 @@ import { useNotificationStore } from "@/lib/notificationStore"
 import { useQuotationDefaults } from "@/lib/quotationDefaults"
 import type { StackScreenProps } from "@/navigation/types"
 import { useAuth } from "@/store/AuthContext"
-import { useThemePref, type ThemePref } from "@/store/ThemeContext"
+import { useTheme } from "@/store/ThemeContext"
 import { gutter, spacing } from "@/theme/tokens"
 import { fontFamily, textVariants } from "@/theme/typography"
-import { AppScreen, Avatar, Dialog, SegmentedControl, SectionRow, Sheet, Switch, useToast } from "@/ui"
+import { AppScreen, Avatar, Dialog, SectionRow, Sheet, Switch, useToast } from "@/ui"
 
 const SINCE_DAY = new Intl.DateTimeFormat("en-IN", {
   day: "numeric",
@@ -59,15 +59,8 @@ const SINCE_DAY = new Intl.DateTimeFormat("en-IN", {
 /** The version whose release notes were last opened: the New tag shows until this one is. */
 const WHATS_NEW_SEEN_KEY = "@ortex/whats-new-seen"
 
-const THEMES: { key: ThemePref; short: string }[] = [
-  { key: "system", short: "Auto" },
-  { key: "light", short: "Light" },
-  { key: "dark", short: "Dark" },
-]
-
 export default function ProfileScreen({ navigation }: StackScreenProps<"Profile">) {
-  const { theme, pref, setPref } = useThemePref()
-  const t = theme.colors
+  const t = useTheme()
   const toast = useToast()
   const [sharing, setSharing] = React.useState(false)
 
@@ -347,24 +340,6 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
                 />
               }
             />
-            {/* Three choices, always visible: one tap instead of a sheet. */}
-            <CardRow
-              icon="swatch"
-              title="Theme"
-              chevron={false}
-              trailing={
-                <View style={styles.theme}>
-                  <SegmentedControl
-                    options={THEMES.map((o) => ({ key: o.key, label: o.short }))}
-                    value={pref}
-                    onChange={(next) => {
-                      feedback.select()
-                      setPref(next)
-                    }}
-                  />
-                </View>
-              }
-            />
           </CardRows>
         </Card>
 
@@ -497,7 +472,6 @@ export default function ProfileScreen({ navigation }: StackScreenProps<"Profile"
 
 const styles = StyleSheet.create({
   content: { paddingTop: 0, paddingBottom: spacing.md },
-  theme: { width: 184 },
   nudgeWell: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   addBtn: {
     borderRadius: 999,

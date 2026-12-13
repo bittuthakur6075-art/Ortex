@@ -228,8 +228,8 @@ export const lightColors: Colors = {
   // brand ground rather than dirt.
   barShadow:
     "0px 1px 2px rgba(7, 20, 55, 0.04), 0px 3px 6px rgba(7, 20, 55, 0.04), 0px 8px 16px rgba(7, 20, 55, 0.06), 0px 18px 36px rgba(7, 20, 55, 0.08)",
-  skeleton: "#EBEDF3",
-  skeletonHighlight: "#F5F6FA",
+  skeleton: "#E7E9F1",
+  skeletonHighlight: "#F6F8FB",
   statusBar: "dark",
 
   tones: lightTones,

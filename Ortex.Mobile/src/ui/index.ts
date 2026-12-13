@@ -50,5 +50,5 @@ export { default as ListRow, RowRule, RowSeparator, ROW_SEPARATOR_HEIGHT } from 
 export { SquircleBackground, type SquircleCorners } from "@/ui/Squircle"
 export { default as Fab } from "@/ui/Fab"
 
-export { useTheme, useThemePref, type ThemePref } from "@/store/ThemeContext"
+export { useTheme } from "@/store/ThemeContext"
 export type { Theme } from "@/theme/theme"
