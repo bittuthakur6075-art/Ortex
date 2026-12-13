@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { useCollection, useSorting } from "../hooks/useCollection"
 import { byNameAsc, dateValue, sortRows } from "../lib/listSort"
-import { SortMenu, ListHeader } from "../components/sales/ListParts"
+import { SortMenu, ListHeader, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
 import { StatStrip, Pills } from "../components/sales/CrmParts"
 import { callContact } from "../components/sales/ContactCard"
@@ -229,7 +229,36 @@ export default function Customers() {
         <EmptyState icon={Users} title="No customers match" description="Try another status or a different search." />
       ) : (
         <Card className="overflow-hidden">
-          <div className="relative overflow-x-auto">
+          <>
+<div className="sm:hidden">
+{filtered.map((c) => {
+  const phone = hasPhone(c.phone)
+  return (
+    <PhoneCard
+      key={c.id}
+      onOpen={() => navigate(`/customers/${c.id}`)}
+      avatar={<Avatar name={c.company || c.name} />}
+      title={c.company || c.name || "Unnamed"}
+      sub={[c.company ? c.name : "", c.phone, stateName(c.stateCode)].filter(Boolean).join(" · ") || "No contact details"}
+      amount={formatCurrency(c._business)}
+      amountSub={`${c._orders} order${c._orders === 1 ? "" : "s"}`}
+      status={<StatusBadge list={CUSTOMER_STATUS} status={c._status} />}
+      next={!isSettled(c._outstanding) ? `${formatCurrency(c._outstanding)} due` : null}
+      actions={
+        <>
+          <RoundButton tone="primary" disabled={!phone} aria-label={`Call ${c.company || c.name}`} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+            <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
+          </RoundButton>
+          <RoundButton tone="whatsapp" disabled={!phone} aria-label={`WhatsApp ${c.company || c.name}`} onClick={() => window.open(whatsappLink(c.phone, ""), "_blank", "noopener")}>
+            <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
+          </RoundButton>
+        </>
+      }
+    />
+  )
+})}
+</div>
+<div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full text-left text-sm">
               <thead className="mt-head">
                 <tr>
@@ -304,6 +333,7 @@ export default function Customers() {
               </tbody>
             </table>
           </div>
+</>
         </Card>
       )}
 

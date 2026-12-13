@@ -531,7 +531,7 @@ export function PhoneCard({ avatar, title, sub, amount, amountSub, status, next,
           <div className="truncate text-[16px] font-semibold leading-5 text-foreground">{title}</div>
           {sub && <div className="mt-0.5 truncate text-[12px] leading-4 text-muted-foreground">{sub}</div>}
         </div>
-        {amount != null && (
+        {amount != null && amount !== false && (
           <div className="flex-none text-right">
             <div className="text-[16px] font-semibold leading-5 text-foreground tabular">{amount}</div>
             {amountSub && <div className="mt-0.5 text-[12px] leading-4 text-muted-foreground">{amountSub}</div>}

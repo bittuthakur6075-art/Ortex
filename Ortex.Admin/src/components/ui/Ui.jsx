@@ -123,7 +123,7 @@ export function CardHeader({ title, description, action, className }) {
         <h3 className="text-lg font-semibold leading-none tracking-tight text-foreground">{title}</h3>
         {description && <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{description}</p>}
       </div>
-      {action && <div className="flex flex-none items-center gap-2.5">{action}</div>}
+      {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">{action}</div>}
     </div>
   )
 }

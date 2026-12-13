@@ -5,6 +5,7 @@ import { messages } from "../../lib/followUps"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { Card, CardHeader, Money, SortTh, RoundButton } from "../../components/ui/Ui"
 import { DealDots, MovePill } from "../../components/sales/CrmParts"
+import { PhoneCard } from "../../components/sales/ListParts"
 import { callContact } from "../../components/sales/ContactCard"
 import TallyBadge from "./TallyBadge"
 import { CompanyChip } from "../../components/ui/CompanyChip"
@@ -38,7 +39,40 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
   return (
     <Card className="overflow-hidden">
       {(title || action) && <CardHeader title={title} action={action} />}
-      <div className="relative overflow-x-auto">
+      <>
+<div className="sm:hidden">
+{rows.map((iv) => {
+  const due = dueRead(iv)
+  const c = iv.customer || {}
+  const phone = hasPhone(c.phone)
+  const total = Number(iv.totals?.grandTotal) || 0
+  const owes = iv._status !== "draft" && iv._status !== "cancelled" && iv._balance > SETTLE_TOLERANCE
+  return (
+    <PhoneCard
+      key={iv.id}
+      onOpen={() => onEdit({ ...iv })}
+      title={c.company || c.name || "No customer"}
+      sub={[iv.number, formatDate(iv.issueDate)].filter(Boolean).join(" · ")}
+      amount={formatCurrency(total)}
+      amountSub={owes ? `${formatCurrency(iv._balance, { compact: true })} due` : iv._status === "paid" ? "Settled" : null}
+      status={<MovePill tone={due.tone}>{due.text}</MovePill>}
+      actions={
+        owes && (
+          <>
+            <RoundButton tone="primary" disabled={!phone} aria-label={`Call ${c.company || c.name}`} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
+              <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+            <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, iv.number, iv._balance)), "_blank", "noopener")}>
+              <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+          </>
+        )
+      }
+    />
+  )
+})}
+</div>
+<div className="relative hidden overflow-x-auto sm:block">
         <table className="w-full min-w-[1220px] table-fixed text-left">
           <colgroup>
             <col className="w-[170px]" />
@@ -135,6 +169,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
           </tbody>
         </table>
       </div>
+</>
     </Card>
   )
 }

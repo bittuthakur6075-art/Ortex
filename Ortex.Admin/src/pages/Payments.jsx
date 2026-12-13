@@ -16,7 +16,7 @@ import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
 import { Button, ExportButton, Card, CardHeader, SearchInput, EmptyState, PageLoader, SortTh, RoundButton } from "../components/ui/Ui"
 import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
-import { SortMenu } from "../components/sales/ListParts"
+import { SortMenu, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
 import { friendlyError } from "../lib/friendlyError"
 
@@ -181,7 +181,7 @@ export default function Payments() {
         <CardHeader
           title="Payments"
           action={
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <Button variant="dangerTonal" onClick={() => setNewPayment("payout")}>
                 <MoneyOut className="h-4 w-4" /> Record payout
               </Button>
@@ -202,7 +202,41 @@ export default function Payments() {
         ) : filtered.length === 0 ? (
           <EmptyState icon={Search} title="No matches" description="Try another search or filter." />
         ) : (
-          <div className="relative overflow-x-auto">
+          <>
+<div className="sm:hidden">
+{filtered.map((p) => {
+  const inflow = p.type === "inflow"
+  return (
+    <PhoneCard
+      key={p.id}
+      onOpen={() => edit(p)}
+      avatar={
+        <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full", inflow ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>
+          {inflow ? <MoneyIn variant="Bold" className="h-[18px] w-[18px]" /> : <MoneyOut variant="Bold" className="h-[18px] w-[18px]" />}
+        </span>
+      }
+      title={p.party || p.customer?.name || "-"}
+      sub={[formatDate(p.date), p.method, p.invoiceNumber].filter(Boolean).join(" · ")}
+      amount={`${inflow ? "+" : "−"}${formatCurrency(p.amount)}`}
+      amountSub={inflow ? "Received" : "Paid out"}
+      status={p.invoiceId ? <span className="text-[14px] font-semibold tabular text-primary">{p.invoiceNumber}</span> : unlinked(p) ? <MovePill tone="warning">Not matched</MovePill> : <span className="text-[12px] text-muted-foreground">{p.advance ? "Advance" : p.number}</span>}
+      actions={
+        <>
+          {inflow && (
+            <RoundButton tone="info" onClick={() => setReceiptFor(p)} aria-label={"Receipt " + p.number}>
+              <ReceiptText variant="Bold" className="h-[18px] w-[18px]" />
+            </RoundButton>
+          )}
+          <RoundButton tone="primary" onClick={() => edit(p)} disabled={locked(p)} aria-label={locked(p) ? LOCKED : "Edit " + p.number}>
+            <Pencil variant="Bold" className="h-[18px] w-[18px]" />
+          </RoundButton>
+        </>
+      }
+    />
+  )
+})}
+</div>
+<div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[1000px] table-fixed text-left">
               <colgroup>
                 <col className="w-[150px]" />
@@ -295,6 +329,7 @@ export default function Payments() {
               </tbody>
             </table>
           </div>
+</>
         )}
       </Card>
 

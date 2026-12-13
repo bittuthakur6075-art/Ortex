@@ -1,5 +1,6 @@
 import { Package, Pencil, EyeOff } from "../../components/ui/Icons"
 import { MovePill } from "../../components/sales/CrmParts"
+import { PhoneCard } from "../../components/sales/ListParts"
 import { PRODUCT_STATUS } from "../../data/domain/schema"
 import { round2 } from "../../lib/format"
 
@@ -17,7 +18,28 @@ export default function ProductTable({
   return (
     <Card className="overflow-hidden">
     {(title || action) && <CardHeader title={title} action={action} />}
-    <div className="relative overflow-x-auto">
+    <>
+<div className="sm:hidden">
+{rows.map((p) => (
+  <PhoneCard
+    key={p.id}
+    onOpen={() => onView(p)}
+    avatar={p.images && p.images.length > 0 ? <img src={p.images[0]} alt="" className="h-10 w-10 flex-none rounded-lg border border-border bg-muted object-cover" /> : <div className="flex h-10 w-10 flex-none items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground"><Package className="h-5 w-5" /></div>}
+    title={p.name}
+    sub={[p.category, p.sku].filter(Boolean).join(" · ")}
+    amount={<Money value={p.basePrice} />}
+    amountSub={`GST ${p.gstRate}%`}
+    status={<MovePill tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</MovePill>}
+    next={p.showOnWebsite === false ? "Off website" : null}
+    actions={
+      <RoundButton tone="primary" aria-label={"Edit " + p.name} onClick={() => onEdit(p)}>
+        <Pencil variant="Bold" className="h-[18px] w-[18px]" />
+      </RoundButton>
+    }
+  />
+))}
+</div>
+<div className="relative hidden overflow-x-auto sm:block">
       <table className="w-full min-w-[960px] text-left">
         <thead className="v2-head">
           <tr>
@@ -96,6 +118,7 @@ export default function ProductTable({
         </tbody>
       </table>
     </div>
+</>
     </Card>
   )
 }
