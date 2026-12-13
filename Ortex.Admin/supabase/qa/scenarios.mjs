@@ -1294,7 +1294,8 @@ await scenario("Companies (0075, 0076)", async () => {
   // History.
   eq("the move is in the log", await val(null, "select array[changes#>>'{company_id,from}', changes#>>'{company_id,to}'] from audit_log where row_id = $1 and action = 'update' order by id desc limit 1", [oEnq]), ["ortex", "aman"])
   eq("audit rows carry the company", await val(null, "select company_id from audit_log where row_id = $1 and action = 'insert'", [aEnq]), "aman")
-  eq("Aman reads Aman's history", await val(AMAN, "select count(*)::int from audit_log where row_id = $1", [aEnq]), 1)
+  // Two rows: the insert, and 0094 giving the ownerless enquiry its default owner.
+  eq("Aman reads Aman's history", await val(AMAN, "select count(*)::int from audit_log where row_id = $1", [aEnq]), 2)
   eq("Ortex does not", await val(U.SALES, "select count(*)::int from audit_log where row_id = $1", [aEnq]), 0)
   eq("Aman does not read Ortex's", await val(AMAN, "select count(*)::int from audit_log where row_id = $1", [nInv]), 0)
 

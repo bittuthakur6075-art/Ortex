@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
+import { DEFAULT_LEAD_OWNER } from "../lib/leadOwner"
 import { cleanPhoneInput } from "../lib/validateCustomer"
 import { indianPhoneProblem } from "../lib/validateDocument"
 import { personNameProblem } from "../lib/fieldRules"
@@ -486,14 +487,14 @@ export default function Enquiries() {
         onClose={() => setPreviewId(null)}
       />
       <EnquiryImport open={importing} onClose={() => setImporting(false)} existing={items} staff={staff} me={me} />
-      <NewLeadDrawer open={creating} onClose={() => setCreating(false)} me={me} onCreated={(id) => navigate(`/enquiries/${id}`)} />
+      <NewLeadDrawer open={creating} onClose={() => setCreating(false)} onCreated={(id) => navigate(`/enquiries/${id}`)} />
     </div>
   )
 }
 
 // "New lead": a phone enquiry typed in by hand. Nothing is written until Save,
 // so an abandoned form never leaves an empty lead behind.
-function NewLeadDrawer({ open, onClose, me, onCreated }) {
+function NewLeadDrawer({ open, onClose, onCreated }) {
   const { defaultCompany } = useCompany()
   // The company (0075): the one in view; chosen here in All mode.
   const blank = { name: "", phone: "", productInterest: "", companyId: defaultCompany }
@@ -527,7 +528,7 @@ function NewLeadDrawer({ open, onClose, me, onCreated }) {
     setSaving(true)
     try {
       const base = newEnquiry()
-      const row = await repo.create("enquiries", newEnquiry({ ...(form.companyId ? { companyId: form.companyId } : {}), source: "Phone", owner: me, productInterest: form.productInterest, customer: { ...base.customer, name, phone } }))
+      const row = await repo.create("enquiries", newEnquiry({ ...(form.companyId ? { companyId: form.companyId } : {}), source: "Phone", owner: DEFAULT_LEAD_OWNER, productInterest: form.productInterest, customer: { ...base.customer, name, phone } }))
       toast.success("Lead added")
       close()
       onCreated(row.id)
