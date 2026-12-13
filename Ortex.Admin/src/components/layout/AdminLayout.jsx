@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, Suspense } from "react"
+import { useState, useEffect, useRef, useMemo, Suspense, lazy } from "react"
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom"
 import {
   Users,
@@ -26,7 +26,8 @@ import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
 import { Button, PageLoader, Scrim, Skeleton, useDialog } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
-import AnuPanel from "../anu/AnuPanel"
+// The assistant panel is not needed to draw the page: it loads after it.
+const AnuPanel = lazy(() => import("../anu/AnuPanel"))
 import { AnuHeaderButton, AnuMiniCall } from "../anu/AnuLauncher"
 import ChatNotifier from "../chat/ChatNotifier"
 import RouteErrorBoundary from "./RouteErrorBoundary"
@@ -652,7 +653,9 @@ export default function AdminLayout() {
         <GlobalTooltips />
         <ProductTour />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={pages} />
-        <AnuPanel />
+        <Suspense fallback={null}>
+          <AnuPanel />
+        </Suspense>
         <AnuMiniCall />
         <ChatNotifier />
       </div>

@@ -10,6 +10,16 @@
 
 export const RELEASES = [
   {
+    id: "1.63.1",
+    version: "1.63.1",
+    date: "2026-12-13",
+    title: "Faster pages",
+    items: [
+      { kind: "improved", title: "Pages open faster", detail: "A list you have just seen shows at once and refreshes quietly, big lists load in less time, and the console refreshes every minute instead of every 30 seconds." },
+      { kind: "improved", title: "Quicker start and updates", detail: "The notification bell and the assistant now load after the page is on screen, and the console downloads less again after each update." },
+    ],
+  },
+  {
     id: "1.63.0",
     version: "1.63.0",
     date: "2026-12-13",

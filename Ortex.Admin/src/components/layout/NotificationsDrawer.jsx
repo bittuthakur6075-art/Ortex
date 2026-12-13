@@ -139,8 +139,17 @@ function dayGroups(items) {
 // inbox) driven by real signals, new and cold enquiries, Anu calls and
 // complaints, due/overdue follow-ups, expiring quotations, overdue invoices and
 // recent payments.
+const BELL_TABLES = ["enquiries", "leads", "quotations", "invoices", "payments"]
+const NO_TABLES = []
 export function NotificationsDrawer() {
-  const { data } = useCollections(["enquiries", "leads", "quotations", "invoices", "payments"])
+  // The bell reads five whole tables just for its badge, so it waits until the
+  // page in front has drawn (and reuses whatever that page already loaded).
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 2500)
+    return () => clearTimeout(t)
+  }, [])
+  const { data } = useCollections(ready ? BELL_TABLES : NO_TABLES)
   const profile = useProfile()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)

@@ -13,6 +13,20 @@ export default defineConfig({
     // "@/…" resolves to src/ (mirrored in jsconfig.json for editor intellisense).
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than the console, so they get their own
+        // files: after a release the browser keeps them and fetches only app code.
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return "vendor-react"
+          if (id.includes("@supabase")) return "vendor-supabase"
+          if (id.includes("iconsax-react")) return "vendor-icons"
+        },
+      },
+    },
+  },
   server: {
     port: 5180,
   },
