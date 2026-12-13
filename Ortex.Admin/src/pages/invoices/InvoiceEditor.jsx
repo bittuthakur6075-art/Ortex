@@ -370,6 +370,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
                 format: "lines",
                 maxChars: 900,
               }}
+              aria-label="Terms and conditions"
               value={form.terms || ""}
               onChange={(e) => set({ terms: e.target.value })}
               className="min-h-[110px]"

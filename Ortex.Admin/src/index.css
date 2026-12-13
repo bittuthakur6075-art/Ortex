@@ -901,3 +901,9 @@ html:has([data-fill-page]) .site-footer { display: none; }
   :where(button, [role="tab"], a.inline-flex):not([role="checkbox"], [data-compact]) { min-height: 40px; }
   :where(button, [role="tab"]):not([role="checkbox"], [data-compact]):where(.grid, .inline-flex) { min-width: 40px; }
 }
+
+/* iOS zooms the page when a field under 16px takes focus. On a touch screen
+   every text field reads 16px (the 14px look stays on a desktop). */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]), select, textarea { font-size: 16px; }
+}

@@ -256,8 +256,17 @@ export function Money({ value, className, compact = false }) {
 const CONTROL =
   "w-full h-[45px] rounded-[16px] squircle border border-input bg-field px-3.5 text-[14px] leading-normal text-foreground shadow-sm transition-[border-color,box-shadow] duration-[120ms] placeholder:text-subtle-foreground hover:not-focus:not-disabled:border-border-strong focus:border-ring focus:ring-2 focus:ring-ring/30 focus:outline-none read-only:bg-subtle read-only:text-muted-foreground read-only:shadow-none disabled:cursor-not-allowed disabled:bg-muted disabled:text-subtle-foreground disabled:shadow-none aria-invalid:border-destructive aria-invalid:ring-destructive/20"
 
-export function Input({ className, ...props }) {
-  return <input className={cn(CONTROL, className)} {...props} />
+// The keyboard a phone opens follows the field: digits for a phone number or an
+// amount, an @ keyboard with no auto-capital for an email. A page can override any of it.
+const KEYBOARD = {
+  tel: { inputMode: "tel", autoComplete: "tel-national" },
+  email: { inputMode: "email", autoComplete: "email", autoCapitalize: "none", spellCheck: false },
+  number: { inputMode: "decimal" },
+  url: { inputMode: "url", autoCapitalize: "none", spellCheck: false },
+}
+
+export function Input({ className, type, ...props }) {
+  return <input type={type} className={cn(CONTROL, className)} {...(KEYBOARD[type] || null)} {...props} />
 }
 
 // `ai={{ purpose, context, format, maxChars }}` adds a "Write with AI" trigger in
@@ -1074,7 +1083,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
           <CloseButton onClick={ask} />
         </div>
         <div className={cn("scroll-thin flex-1 overflow-y-auto p-5", bodyClassName)}>{children}</div>
-        {footer && <div className="border-t border-border px-5 py-3.5">{typeof footer === "function" ? footer(close) : footer}</div>}
+        {footer && <div className="border-t border-border px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{typeof footer === "function" ? footer(close) : footer}</div>}
       </div>
     </div>,
     document.body,
@@ -1098,7 +1107,7 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[calc(100vh-40px)] w-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-overlay-lg outline-none animate-pop-in",
+          "relative flex max-h-[calc(100dvh-40px)] w-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-overlay-lg outline-none animate-pop-in",
           width,
         )}
       >
@@ -1109,7 +1118,7 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
           </div>
         )}
         <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-5 pt-4">{children}</div>
-        {footer && <div className="flex justify-end gap-2.5 border-t border-border px-5 py-3.5">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2.5 border-t border-border px-5 py-3.5 max-sm:flex-col-reverse max-sm:[&>*]:w-full">{footer}</div>}
       </div>
     </div>,
     document.body,

@@ -29,6 +29,30 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.13.0",
+    version: "1.13.0",
+    date: "2026-12-13",
+    title: "Follow-ups",
+    summary: "Log a follow-up the same way on the phone and in the console, on leads and on quotations.",
+    items: [
+      {
+        kind: "new",
+        title: "Follow-ups on quotations",
+        detail: "Open a quotation, choose Log follow-up from the menu, or call or WhatsApp the customer and answer How did it go? when you return. The next follow-up shows on the quotation. Order confirmed marks it accepted, and Not interested marks it rejected.",
+      },
+      {
+        kind: "improved",
+        title: "How did it go?",
+        detail: "Choose how you reached them (call, WhatsApp, email, meeting, site visit or sample), then what happened. The next follow-up date and step are suggested for you, and three missed calls in a row suggest WhatsApp. One tap adds the notes people write most.",
+      },
+      {
+        kind: "fixed",
+        title: "Team page",
+        detail: "The Team page no longer stays on its loading skeleton when you open it from Home.",
+      },
+    ],
+  },
+  {
     id: "1.12.1",
     version: "1.12.1",
     date: "2026-12-06",

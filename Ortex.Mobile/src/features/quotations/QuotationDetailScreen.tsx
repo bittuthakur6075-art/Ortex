@@ -40,6 +40,8 @@ import {
   useToast,
 } from "@/ui"
 import ActionButton from "@/ui/ActionButton"
+import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
+import { useAfterContact } from "@/features/leads/leadWrites"
 import { isAdmin } from "@/domain/modules"
 
 /**
@@ -109,6 +111,8 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   const [askSent, setAskSent] = React.useState<null | "whatsapp" | "sheet">(null)
   const [deleting, setDeleting] = React.useState(false)
   const [sharing, setSharing] = React.useState(false)
+  // Back from a call or WhatsApp, "How did it go?" opens, as on a lead.
+  const outcome = useAfterContact()
 
   const load = React.useCallback(async () => {
     try {
@@ -231,6 +235,13 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   const lines = doc.lines || []
   const left = doc.validUntil ? daysUntil(doc.validUntil) : null
   const validity = validityNote(doc.validUntil, doc.issueDate, left)
+  // The next follow-up logged on this quotation (Log follow-up, as the console's).
+  const fu = doc as Quotation & { followUpAt?: string | null; nextStep?: string }
+  const followUp = {
+    at: fu.followUpAt || "",
+    step: fu.nextStep || "",
+    overdue: !!fu.followUpAt && new Date(fu.followUpAt).getTime() < Date.now(),
+  }
   const status = statusMeta(QUOTATION_STATUS, doc.status)
   const who = doc.customer?.company || doc.customer?.name || "-"
   const pitch = `Hello${doc.customer?.name ? ` ${doc.customer.name}` : ""}, here is quotation ${
@@ -343,14 +354,14 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
               label="Call"
               tone="blue"
               disabled={!hasPhone}
-              onPress={() => void callNumber(phone)}
+              onPress={() => void outcome.reach("call", () => callNumber(phone))}
             />
             <ActionButton
               icon="whatsapp"
               label="WhatsApp"
               tone="emerald"
               disabled={!hasPhone}
-              onPress={() => void whatsapp(phone, pitch)}
+              onPress={() => void outcome.reach("whatsapp", () => whatsapp(phone, pitch))}
             />
             <ActionButton
               icon="print"
@@ -370,6 +381,15 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
             />
           </View>
         </View>
+
+        {followUp.at ? (
+          <View style={[styles.followUp, { borderTopColor: t.divider }]}>
+            <Text style={[styles.dateLabel, { color: t.textTertiary }]}>NEXT FOLLOW-UP</Text>
+            <Text style={[styles.dateValue, { color: followUp.overdue ? t.tones.rose.fg : t.text }]}>
+              {`${formatDate(followUp.at)}${followUp.step ? ` · ${followUp.step}` : ""}${followUp.overdue ? " · Overdue" : ""}`}
+            </Text>
+          </View>
+        ) : null}
 
         <SectionTitle text="Items" meta={lines.length ? String(lines.length) : undefined} />
         {lines.map((line, i) => {
@@ -507,6 +527,13 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         />
       </View>
 
+      <CallOutcomeSheet
+        channel={outcome.open}
+        rows={[]}
+        quotation={doc as never}
+        me={profile?.name || ""}
+        onClose={() => outcome.setOpen(null)}
+      />
       <PopupMenu
         visible={menuOpen}
         onClose={() => setMenuOpen(false)}
@@ -528,6 +555,15 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
             onPress: () => {
               setMenuOpen(false)
               setPreviewOpen(true)
+            },
+          },
+          {
+            key: "followup",
+            label: "Log follow-up",
+            icon: "call" as const,
+            onPress: () => {
+              setMenuOpen(false)
+              outcome.setOpen("call")
             },
           },
           {
@@ -740,6 +776,7 @@ const styles = StyleSheet.create({
   },
   dateCol: { flex: 1, gap: 2 },
   dateRule: { width: StyleSheet.hairlineWidth, marginHorizontal: 16 },
+  followUp: { paddingHorizontal: gutter, paddingVertical: spacing.md, borderTopWidth: RULE, gap: 2 },
   dateLabel: { ...textVariants.captionStrong, letterSpacing: 0.4 },
   dateValue: { fontFamily: font.semibold, fontSize: 17, lineHeight: 23 },
   dateSub: { ...textVariants.small, fontFamily: font.medium },

@@ -359,6 +359,8 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
                 clearError("amount")
               }}
               placeholder="0"
+              inputMode="decimal"
+              aria-label="Amount in rupees"
               aria-invalid={!!errors.amount}
               className="pl-9 text-lg font-semibold tabular"
               autoFocus

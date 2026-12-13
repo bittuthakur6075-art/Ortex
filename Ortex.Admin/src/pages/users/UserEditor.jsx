@@ -186,7 +186,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
               hint={notify ? "Emailed to them; they change it in Settings" : "Share securely; they can change it in Settings"}
             >
               <div className="flex gap-2">
-                <Input value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Input aria-label="Temporary password" autoComplete="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} />
                 <Button type="button" variant="outline" size="sm" onClick={() => setPassword(randomPassword())}>New</Button>
               </div>
             </Field>

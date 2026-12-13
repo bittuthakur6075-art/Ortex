@@ -44,6 +44,7 @@ Never run destructive SQL, a test write or a bulk import against it casually.
 | `settingsFor()` in `Ortex.Admin/src/data/domain/settingsDefaults.js` | `settingsFor()` in `Ortex.Mobile/src/domain/settings.ts` (the console also passes through its global-only blocks) |
 | `Ortex.Admin/src/lib/companyMark.js` (a company's fallback monogram) | `Ortex.Mobile/src/domain/companyMark.ts` (line for line; parity test in `test/companies.test.mjs`) |
 | `Ortex.Admin/src/lib/enquiryImport.js` (Excel import of enquiries) | `Ortex.Mobile/src/domain/enquiryImport.ts` (parity test `test/enquiryImport.test.mjs`) |
+| `Ortex.Admin/src/lib/followUpLog.js` (follow-up types, outcomes, suggested next step, lead and quotation log writes) | `Ortex.Mobile/src/domain/followUpLog.ts` (the entry id is passed in; parity test `test/followUpLog.test.mjs`) |
 | `Ortex.Admin/src/lib/sessions.js` (Login sessions device names) | `Ortex.Mobile/src/domain/sessions.ts` (parity test `test/sessions.test.mjs`) |
 | `Ortex.Admin/src/lib/validateDocument.js` (quotation and invoice field rules, GSTIN check digit) | `Ortex.Mobile/src/domain/validateDocument.ts` (parity test `test/validateDocument.test.mjs`) |
 | `Ortex.Admin/src/lib/address.js` (company registered / dispatch address on documents) | `Ortex.Mobile/src/domain/address.ts` (parity test `test/address.test.mjs`) |

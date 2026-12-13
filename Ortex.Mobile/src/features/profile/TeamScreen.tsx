@@ -100,9 +100,14 @@ export default function TeamScreen({ navigation }: StackScreenProps<"Team">) {
     }
   }, [toast])
 
-  // Load on every focus: coming back from a user's page after deactivating them
-  // should show the new standing without a pull. The first focus is the mount.
-  React.useEffect(() => navigation.addListener("focus", () => void load()), [navigation, load])
+  // Load on mount, then on every later focus: coming back from a user's page
+  // after deactivating them should show the new standing without a pull. The
+  // mount load is needed because the page is built by `deferred()` AFTER its
+  // slide, so the first `focus` event has already fired before this runs.
+  React.useEffect(() => {
+    void load()
+    return navigation.addListener("focus", () => void load())
+  }, [navigation, load])
 
   const roster = React.useMemo(
     () =>

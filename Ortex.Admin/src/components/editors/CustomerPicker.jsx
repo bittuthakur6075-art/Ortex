@@ -172,6 +172,7 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
           onFocus={() => setOpen(true)}
           onKeyDown={onKey}
           placeholder="Search customers by name, company, email, phone or GSTIN…"
+          aria-label="Search customers"
           className="h-10 pl-8"
           role="combobox"
           autoComplete="off"

@@ -216,6 +216,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                             value={line.description}
                             onChange={(e) => update(i, { description: e.target.value })}
                             placeholder="Description as it prints on the document"
+                            aria-label={`Description of item ${i + 1}`}
                             className={subInput}
                           />
                         </div>

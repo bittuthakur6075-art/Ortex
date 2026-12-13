@@ -65,7 +65,7 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
         <Field label="Issue date" data-path="issueDate" error={v.shown.issueDate}>
           <div className="relative">
             <Calendar className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input type="date" value={toDateInput(form.issueDate)} onChange={(e) => set({ issueDate: e.target.value ? new Date(e.target.value).toISOString() : "" })} className="pl-10" />
+            <Input type="date" aria-label="Issue date" value={toDateInput(form.issueDate)} onChange={(e) => set({ issueDate: e.target.value ? new Date(e.target.value).toISOString() : "" })} className="pl-10" />
           </div>
         </Field>
         <Field
