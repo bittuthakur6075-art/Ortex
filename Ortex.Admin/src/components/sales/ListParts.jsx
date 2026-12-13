@@ -19,7 +19,7 @@ export function ListHeader({ title, summary, children }) {
         <h1 className="text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground">{title}</h1>
         {summary && <p className="mt-1 text-[14px] leading-4 text-muted-foreground">{summary}</p>}
       </div>
-      {children && <div className="flex flex-wrap items-center gap-2.5">{children}</div>}
+      {children && <div className="phone-actions flex flex-wrap items-center gap-2.5">{children}</div>}
     </header>
   )
 }

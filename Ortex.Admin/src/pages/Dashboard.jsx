@@ -218,7 +218,7 @@ export default function Dashboard() {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="phone-actions flex flex-wrap items-center gap-2.5">
           <MonthNav label={rangeFor(range).label} onPrev={() => setRange(shiftMonthValue(range, -1))} onNext={() => setRange(shiftMonthValue(range, 1))} canNext={range !== monthValue()} isCurrent={range === monthValue()} onToday={() => setRange(monthValue())} />
           {actions.map((a) => (
             <Button key={a.to} variant={a.primary ? "primary" : "outline"} onClick={() => navigate(a.to, a.create ? { state: { create: true } } : undefined)}>

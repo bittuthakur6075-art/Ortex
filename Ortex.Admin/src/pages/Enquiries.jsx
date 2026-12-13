@@ -324,12 +324,14 @@ export default function Enquiries() {
             <Mic className="h-4 w-4 text-primary" /> Voice calls
           </Button>
         </nav>
+        <div className="flex items-center gap-2">
         <Button variant="outline" icon onClick={() => (companiesOn && companyNow === "all" ? toast.error("Choose one company in the header to import into") : setImporting(true))} aria-label="Import leads" title="Import enquiries from an Excel sheet">
           <ImportFile className="h-5 w-5" />
         </Button>
         <Button variant="outline" icon onClick={handleExport} disabled={!filtered.length} aria-label="Export leads" title="Download the leads in this view as an Excel file">
           <ExportFile className="h-5 w-5" />
         </Button>
+        </div>
         <Button onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" /> New lead
         </Button>

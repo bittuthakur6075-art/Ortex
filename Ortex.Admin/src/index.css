@@ -883,3 +883,21 @@ html:has([data-fill-page]) .site-footer { display: none; }
 @keyframes ks-shimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
 
+
+/* Phones: a page header's actions sit in an even grid instead of stacking one
+   per line (ListHeader and the Dashboard header carry `phone-actions`). */
+@media (max-width: 639px) {
+  .phone-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); width: 100%; gap: 8px; }
+  .phone-actions > * { min-width: 0; }
+  .phone-actions > nav { grid-column: 1 / -1; display: flex; }
+  .phone-actions > nav > * { flex: 1 1 0; justify-content: center; }
+  .phone-actions > button, .phone-actions > a { justify-content: center; }
+}
+
+/* A finger needs about 40px: on a touch screen every button, tab and link that
+   draws small keeps its look but gets a 40px target. Checkboxes and the dense
+   in-text controls opt out with `data-compact`. */
+@media (pointer: coarse) {
+  :where(button, [role="tab"], a.inline-flex):not([role="checkbox"], [data-compact]) { min-height: 40px; }
+  :where(button, [role="tab"]):not([role="checkbox"], [data-compact]):where(.grid, .inline-flex) { min-width: 40px; }
+}
