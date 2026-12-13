@@ -10,6 +10,23 @@
 
 export const RELEASES = [
   {
+    id: "1.62.0",
+    version: "1.62.0",
+    date: "2026-12-13",
+    title: "Made for phones, and clearer forms",
+    items: [
+      { kind: "improved", title: "Lists on a phone", detail: "Leads, Quotations, Customers, Invoices, Payments and Products show one card per row on a phone, with the amount, status and Call or WhatsApp buttons, so nothing is cut off." },
+      { kind: "improved", title: "Easier to tap", detail: "On a touch screen every button, tab and link is at least 40px tall, page buttons sit in a tidy grid, and figures no longer get cut short." },
+      { kind: "improved", title: "Forms", detail: "Phone, email and amount fields open the right keyboard, the page no longer zooms in on an iPhone when you tap a field, and every field has a label." },
+      { kind: "new", title: "Add user, step by step", detail: "Add user is now a side panel in plain steps: who they are, first sign-in, their job, companies and any extra access." },
+      { kind: "new", title: "Follow-ups on quotations", detail: "Log a follow-up on a quotation like on a lead. Marking it won or lost updates the quotation too." },
+      { kind: "improved", title: "Invoice and customer pages", detail: "The invoice page has the same header, figures and tabs as leads and quotations. Contact and GST on a customer is read-only until you press Edit." },
+      { kind: "improved", title: "Terms and conditions", detail: "Terms are edited clause by clause, with suggested clauses and a clearer standard wording. Companies that already saved their own terms keep them." },
+      { kind: "improved", title: "Import from Tally", detail: "Remove a file before importing, drag files in, and check them again after an import." },
+      { kind: "improved", title: "New leads go to S L Thakur", detail: "A lead you add by hand is assigned to S L Thakur unless you change it." },
+    ],
+  },
+  {
     id: "1.61.0",
     version: "1.61.0",
     date: "2026-12-13",

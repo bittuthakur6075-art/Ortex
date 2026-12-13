@@ -41,6 +41,16 @@ export const RELEASES: Release[] = [
         detail: "Open a quotation, choose Log follow-up from the menu, or call or WhatsApp the customer and answer How did it go? when you return. The next follow-up shows on the quotation. Order confirmed marks it accepted, and Not interested marks it rejected.",
       },
       {
+        kind: "new",
+        title: "Follow-up timeline",
+        detail: "Every lead, call and quotation now has a Follow-ups section: what is due next (in red when overdue), then each call, message, meeting or visit you logged, with what happened, your note and what you planned after it. Tap Log to add one.",
+      },
+      {
+        kind: "improved",
+        title: "Log follow-up, redesigned",
+        detail: "The old Log call button is now Log follow-up. Choose how you reached them in one line, tap what happened, and the next date and step are filled in for you. It fits on one screen.",
+      },
+      {
         kind: "improved",
         title: "How did it go?",
         detail: "Choose how you reached them (call, WhatsApp, email, meeting, site visit or sample), then what happened. The next follow-up date and step are suggested for you, and three missed calls in a row suggest WhatsApp. One tap adds the notes people write most.",
