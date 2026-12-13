@@ -12,7 +12,7 @@ import { buildFollowUps, summarize, nextDate, GROUPS, KIND_LABEL, STALE_DAYS } f
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
 import { cn } from "../../lib/cn"
-import { Button, EmptyState, PageLoader, SearchInput } from "../../components/ui/Ui"
+import { Button, Drawer, EmptyState, PageLoader, SearchInput } from "../../components/ui/Ui"
 import { ListHeader, ActionMenu, Initials } from "../../components/sales/ListParts"
 import { StatStrip, Pills } from "../../components/sales/CrmParts"
 import { formatCurrency } from "../../lib/format"
@@ -57,6 +57,8 @@ export default function FollowUps({ onList }) {
   const setView = (v) => { setViewState(v); try { localStorage.setItem("ortex.followups.view", v) } catch { /* private window */ } }
   const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
   const [day, setDay] = useState(() => dayKey(new Date()))
+  const [dayOpen, setDayOpen] = useState(false) // the right-hand panel for the picked day
+  const [dayLimit, setDayLimit] = useState(100)
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(t)
@@ -230,18 +232,7 @@ export default function FollowUps({ onList }) {
 
       {view === "calendar" ? (
         <>
-          <FollowUpCalendar items={shown} month={month} onMonth={setMonth} today={new Date(now)} selected={day} onSelect={(k) => { setDay(k); const d = new Date(`${k}T12:00:00`); if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1)) }} />
-          <section aria-label="Selected day">
-            <h2 className="mb-2 flex items-center gap-2 px-1 text-[14px] font-semibold text-foreground">
-              {new Date(`${day}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
-              <span className="text-[12px] font-medium text-muted-foreground">{dayItems.length}</span>
-            </h2>
-            {dayItems.length ? (
-              <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">{dayItems.map(renderRow)}</ul>
-            ) : (
-              <p className="squircle rounded-card bg-card px-4 py-3 text-[14px] text-muted-foreground">No follow-ups on this day. Pick another day on the calendar.</p>
-            )}
-          </section>
+          <FollowUpCalendar items={shown} month={month} onMonth={setMonth} today={new Date(now)} selected={day} onSelect={(k) => { setDay(k); setDayOpen(true); setDayLimit(100); const d = new Date(`${k}T12:00:00`); if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1)) }} />
         </>
       ) : !shown.length ? (
         <EmptyState
@@ -276,6 +267,27 @@ export default function FollowUps({ onList }) {
           )
         })
       )}
+      <Drawer
+        open={view === "calendar" && dayOpen}
+        onClose={() => setDayOpen(false)}
+        width="max-w-2xl"
+        title={new Date(`${day}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+        subtitle={dayItems.length ? `${dayItems.length.toLocaleString("en-IN")} follow-up${dayItems.length === 1 ? "" : "s"}, most urgent first` : "Nothing is due this day"}
+        bodyClassName="bg-background"
+      >
+        {dayItems.length ? (
+          <div className="space-y-3">
+            <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">{dayItems.slice(0, dayLimit).map(renderRow)}</ul>
+            {dayItems.length > dayLimit && (
+              <Button variant="outline" className="w-full" onClick={() => setDayLimit((n) => n + 100)}>
+                Show {Math.min(100, dayItems.length - dayLimit).toLocaleString("en-IN")} more ({(dayItems.length - dayLimit).toLocaleString("en-IN")} left)
+              </Button>
+            )}
+          </div>
+        ) : (
+          <EmptyState icon={CheckCircle2} title="No follow-ups on this day" description="Pick another day on the calendar." />
+        )}
+      </Drawer>
       {actions.element}
       <ActionMenu open={!!menu} anchor={menu?.anchor} sections={menu?.sections || []} onClose={() => setMenu(null)} />
     </div>
