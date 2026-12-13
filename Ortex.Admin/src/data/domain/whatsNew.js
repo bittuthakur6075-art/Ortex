@@ -19,6 +19,7 @@ export const RELEASES = [
       { kind: "improved", title: "Easier to tap", detail: "On a touch screen every button, tab and link is at least 40px tall, page buttons sit in a tidy grid, and figures no longer get cut short." },
       { kind: "improved", title: "Forms", detail: "Phone, email and amount fields open the right keyboard, the page no longer zooms in on an iPhone when you tap a field, and every field has a label." },
       { kind: "new", title: "Add user, step by step", detail: "Add user is now a side panel in plain steps: who they are, first sign-in, their job, companies and any extra access." },
+      { kind: "new", title: "Follow-ups calendar", detail: "Switch the Follow-ups queue between List and Calendar. Every follow-up sits on the day it is due; tap a day to see and work its follow-ups." },
       { kind: "new", title: "Follow-ups on quotations", detail: "Log a follow-up on a quotation like on a lead. Marking it won or lost updates the quotation too." },
       { kind: "improved", title: "Invoice and customer pages", detail: "The invoice page has the same header, figures and tabs as leads and quotations. Contact and GST on a customer is read-only until you press Edit." },
       { kind: "improved", title: "Terms and conditions", detail: "Terms are edited clause by clause, with suggested clauses and a clearer standard wording. Companies that already saved their own terms keep them." },

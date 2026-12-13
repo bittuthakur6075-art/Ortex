@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { Star, ClipboardCheck, AlertTriangle, CheckCircle2, Clock, Calendar, Inbox, FileText, Wallet, Users, MessageCircle, PhoneOutgoing, MoreHorizontal } from "../../components/ui/Icons"
+import { Star, ClipboardCheck, List, AlertTriangle, CheckCircle2, Clock, Calendar, Inbox, FileText, Wallet, Users, MessageCircle, PhoneOutgoing, MoreHorizontal } from "../../components/ui/Icons"
 import { useCollection } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
@@ -18,6 +18,8 @@ import { StatStrip, Pills } from "../../components/sales/CrmParts"
 import { formatCurrency } from "../../lib/format"
 import { callContact } from "../../components/sales/ContactCard"
 import { useLeadActions } from "./actions"
+import FollowUpCalendar from "./FollowUpCalendar"
+import { dayKey } from "../../lib/followUpCalendar"
 
 // Follow-ups (/crm?tab=followups): one queue of everyone the team owes a call,
 // a quote decision, a payment or a repeat-order check-in, soonest first.
@@ -51,6 +53,10 @@ export default function FollowUps({ onList }) {
   const [showCold, setShowCold] = useState(false)
   const [menu, setMenu] = useState(null) // { id, anchor }
   const [now, setNow] = useState(Date.now)
+  const [view, setViewState] = useState(() => { try { return localStorage.getItem("ortex.followups.view") === "calendar" ? "calendar" : "list" } catch { return "list" } })
+  const setView = (v) => { setViewState(v); try { localStorage.setItem("ortex.followups.view", v) } catch { /* private window */ } }
+  const [month, setMonth] = useState(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1) })
+  const [day, setDay] = useState(() => dayKey(new Date()))
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 60000)
     return () => clearInterval(t)
@@ -74,6 +80,7 @@ export default function FollowUps({ onList }) {
   const counts = useMemo(() => summarize(items), [items])
   const q = query.trim().toLowerCase()
   const shown = items.filter((x) => (kind === "all" || (kind === "today" ? x.group === "today" : x.kind === kind)) && (!q || [x.name, x.company, x.detail, x.action, x.phone, x.owner].some((v) => String(v || "").toLowerCase().includes(q))))
+  const dayItems = shown.filter((x) => dayKey(x.due) === day)
   const key = (x) => `${x.collection}:${x.id}`
 
   if (loading) return <PageLoader />
@@ -134,67 +141,7 @@ export default function FollowUps({ onList }) {
       ],
     })
 
-  const pills = [
-    { key: "all", label: "All", count: counts.all },
-    { key: "today", label: "Due today", count: counts.today, dot: "bg-warning" },
-    { key: "lead", label: "Leads to call", count: counts.lead },
-    { key: "quote", label: "Quotes to chase", count: counts.quote },
-    { key: "invoice", label: "Payments to collect", count: counts.invoice },
-    { key: "customer", label: "Repeat orders", count: counts.customer },
-  ]
-  const owed = items.filter((x) => x.kind === "invoice").reduce((n, x) => n + (x.amount || 0), 0)
-  const quoted = items.filter((x) => x.kind === "quote").reduce((n, x) => n + (x.amount || 0), 0)
-
-  return (
-    <div className="space-y-5 pb-8">
-      <ListHeader title="Follow-ups" summary={counts.all ? "Everyone the team owes a call, a decision or a payment. Work from the top." : "Nothing is waiting on you."}>
-        <Button variant="outline" onClick={onList}>
-          Back to leads
-        </Button>
-      </ListHeader>
-
-      <StatStrip
-        stats={[
-          { icon: AlertTriangle, tone: "destructive", label: "Overdue", value: counts.overdue, alert: counts.overdue > 0, sub: counts.stale ? `${counts.stale.toLocaleString("en-IN")} older than ${STALE_DAYS} days` : counts.overdue ? "call first" : "" },
-          { icon: Calendar, tone: "warning", label: "Due today", value: counts.today },
-          { icon: Wallet, tone: "success", label: "Payments to collect", value: formatCurrency(owed, { compact: true }), sub: counts.invoice ? `${counts.invoice} invoice${counts.invoice === 1 ? "" : "s"}` : "" },
-          { icon: FileText, tone: "info", label: "Quotes waiting", value: formatCurrency(quoted, { compact: true }), sub: counts.quote ? `${counts.quote} open` : "" },
-        ]}
-      />
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Pills items={pills} value={kind} onChange={setKind} />
-        <SearchInput value={query} onChange={(ev) => setQuery(ev.target.value)} placeholder="Search name, company or item" aria-label="Search follow-ups" className="w-full sm:w-72" />
-      </div>
-
-      {!shown.length ? (
-        <EmptyState
-          icon={CheckCircle2}
-          title={kind === "all" ? "All caught up" : "Nothing here"}
-          description="Leads, quotations, payments and customers who need a call show here when their follow-up is due."
-        />
-      ) : (
-        GROUPS.map((g) => {
-          const all = shown.filter((x) => x.group === g.key)
-          if (!all.length) return null
-          const cold = g.key === "stale"
-          // A cold group is collapsed; a long one shows its first 50 until asked.
-          const rows = cold && !showCold ? [] : all.slice(0, cold ? 50 : 200)
-          return (
-            <section key={g.key} aria-label={g.label}>
-              <h2 className="mb-2 flex items-center gap-2 px-1 text-[14px] font-semibold text-foreground">
-                <span className={cn("h-2 w-2 rounded-full", GROUP_DOT[g.key])} />
-                {g.label}
-                <span className="text-[12px] font-medium text-muted-foreground">{all.length.toLocaleString("en-IN")}</span>
-                {cold && (
-                  <button type="button" onClick={() => setShowCold((v) => !v)} className="ml-1 text-[14px] font-medium text-primary hover:underline">
-                    {showCold ? "Hide" : "Review"}
-                  </button>
-                )}
-              </h2>
-              {cold && !showCold && <p className="squircle rounded-card bg-card px-4 py-3 text-[14px] text-muted-foreground">These have waited over {STALE_DAYS} days, so they are kept out of the way. Review them to follow up once more, or close them as lost from Leads.</p>}
-              <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">
-                {rows.map((x) => {
+  const renderRow = (x) => {
                   const Icon = KIND_ICON[x.kind]
                   const phone = hasPhone(x.phone)
                   return (
@@ -240,7 +187,90 @@ export default function FollowUps({ onList }) {
                       </div>
                     </li>
                   )
-                })}
+  }
+
+  const pills = [
+    { key: "all", label: "All", count: counts.all },
+    { key: "today", label: "Due today", count: counts.today, dot: "bg-warning" },
+    { key: "lead", label: "Leads to call", count: counts.lead },
+    { key: "quote", label: "Quotes to chase", count: counts.quote },
+    { key: "invoice", label: "Payments to collect", count: counts.invoice },
+    { key: "customer", label: "Repeat orders", count: counts.customer },
+  ]
+  const owed = items.filter((x) => x.kind === "invoice").reduce((n, x) => n + (x.amount || 0), 0)
+  const quoted = items.filter((x) => x.kind === "quote").reduce((n, x) => n + (x.amount || 0), 0)
+
+  return (
+    <div className="space-y-5 pb-8">
+      <ListHeader title="Follow-ups" summary={counts.all ? "Everyone the team owes a call, a decision or a payment. Work from the top." : "Nothing is waiting on you."}>
+        <Button variant="outline" onClick={onList}>
+          Back to leads
+        </Button>
+      </ListHeader>
+
+      <StatStrip
+        stats={[
+          { icon: AlertTriangle, tone: "destructive", label: "Overdue", value: counts.overdue, alert: counts.overdue > 0, sub: counts.stale ? `${counts.stale.toLocaleString("en-IN")} older than ${STALE_DAYS} days` : counts.overdue ? "call first" : "" },
+          { icon: Calendar, tone: "warning", label: "Due today", value: counts.today },
+          { icon: Wallet, tone: "success", label: "Payments to collect", value: formatCurrency(owed, { compact: true }), sub: counts.invoice ? `${counts.invoice} invoice${counts.invoice === 1 ? "" : "s"}` : "" },
+          { icon: FileText, tone: "info", label: "Quotes waiting", value: formatCurrency(quoted, { compact: true }), sub: counts.quote ? `${counts.quote} open` : "" },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Pills items={pills} value={kind} onChange={setKind} />
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <div role="group" aria-label="View" className="squircle flex items-center gap-0.5 rounded-btn-md border border-input bg-card p-[3px]">
+          <Button variant={view === "list" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "list"} onClick={() => setView("list")}><List className="h-4 w-4" /> List</Button>
+          <Button variant={view === "calendar" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><Calendar className="h-4 w-4" /> Calendar</Button>
+        </div>
+        <SearchInput value={query} onChange={(ev) => setQuery(ev.target.value)} placeholder="Search name, company or item" aria-label="Search follow-ups" className="w-full sm:w-72" />
+        </div>
+      </div>
+
+      {view === "calendar" ? (
+        <>
+          <FollowUpCalendar items={shown} month={month} onMonth={setMonth} today={new Date(now)} selected={day} onSelect={(k) => { setDay(k); const d = new Date(`${k}T12:00:00`); if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1)) }} />
+          <section aria-label="Selected day">
+            <h2 className="mb-2 flex items-center gap-2 px-1 text-[14px] font-semibold text-foreground">
+              {new Date(`${day}T12:00:00`).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+              <span className="text-[12px] font-medium text-muted-foreground">{dayItems.length}</span>
+            </h2>
+            {dayItems.length ? (
+              <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">{dayItems.map(renderRow)}</ul>
+            ) : (
+              <p className="squircle rounded-card bg-card px-4 py-3 text-[14px] text-muted-foreground">No follow-ups on this day. Pick another day on the calendar.</p>
+            )}
+          </section>
+        </>
+      ) : !shown.length ? (
+        <EmptyState
+          icon={CheckCircle2}
+          title={kind === "all" ? "All caught up" : "Nothing here"}
+          description="Leads, quotations, payments and customers who need a call show here when their follow-up is due."
+        />
+      ) : (
+        GROUPS.map((g) => {
+          const all = shown.filter((x) => x.group === g.key)
+          if (!all.length) return null
+          const cold = g.key === "stale"
+          // A cold group is collapsed; a long one shows its first 50 until asked.
+          const rows = cold && !showCold ? [] : all.slice(0, cold ? 50 : 200)
+          return (
+            <section key={g.key} aria-label={g.label}>
+              <h2 className="mb-2 flex items-center gap-2 px-1 text-[14px] font-semibold text-foreground">
+                <span className={cn("h-2 w-2 rounded-full", GROUP_DOT[g.key])} />
+                {g.label}
+                <span className="text-[12px] font-medium text-muted-foreground">{all.length.toLocaleString("en-IN")}</span>
+                {cold && (
+                  <button type="button" onClick={() => setShowCold((v) => !v)} className="ml-1 text-[14px] font-medium text-primary hover:underline">
+                    {showCold ? "Hide" : "Review"}
+                  </button>
+                )}
+              </h2>
+              {cold && !showCold && <p className="squircle rounded-card bg-card px-4 py-3 text-[14px] text-muted-foreground">These have waited over {STALE_DAYS} days, so they are kept out of the way. Review them to follow up once more, or close them as lost from Leads.</p>}
+              <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">
+                {rows.map(renderRow)}
               </ul>
             </section>
           )
