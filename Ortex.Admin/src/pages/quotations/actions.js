@@ -5,6 +5,7 @@ import { notifyMessage, notifyQuotationSent } from "../../services/notify"
 import { beginWhatsAppShare, renderDocumentPdf, shareQuotationOnWhatsApp } from "../../components/documents/documentPdf"
 import { hasPhone, quotationFileName, quotationShareMessage, whatsappLink } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
+import { planQuoteLog } from "../../lib/followUpLog"
 
 // Every outward action a quotation takes, shared by the list, the editor and
 // the preview-and-send screen. A send stamps `sentAt` and appends to
@@ -131,4 +132,22 @@ export function duplicateDraft(q) {
   const copy = { ...q }
   for (const k of ["number", "sentAt", "sendLog", "statusAt", "invoiceId", "createdAt", "updatedAt", "createdBy", "updatedBy", "totals", "validUntil", "lostReason"]) delete copy[k]
   return { ...copy, id: null, status: "draft", issueDate: stamp() }
+}
+
+// One logged follow-up on a quotation (lib/followUpLog.js planQuoteLog): the
+// activity entry, the next follow-up and, for "order confirmed" or "not
+// interested", the status, with Undo putting the old fields back.
+export async function saveQuoteFollowUp(q, input, by = "") {
+  const { patch } = planQuoteLog(q, { ...input, by })
+  const before = Object.fromEntries(Object.keys(patch).map((k) => [k, q[k] ?? (k === "activity" ? [] : null)]))
+  try {
+    await repo.update("quotations", q.id, patch)
+  } catch (err) {
+    toast.error(friendlyError(err, "Could not save the follow-up"))
+    throw err
+  }
+  toast.success(patch.status === "rejected" ? "Logged. Quotation marked rejected" : patch.status === "accepted" ? "Logged. Quotation marked accepted" : patch.followUpAt ? "Logged. Next follow-up set" : "Follow-up logged", {
+    action: { label: "Undo", onClick: () => repo.update("quotations", q.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
+  })
+  return patch
 }

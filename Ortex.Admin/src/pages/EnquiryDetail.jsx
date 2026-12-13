@@ -23,6 +23,7 @@ import { RecordActivity } from "../components/ui/RecordActivity"
 import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
+import { FactTile } from "../components/sales/CrmParts"
 import { Pill } from "./dashboard/parts"
 import { buildLead, channelMeta, STATUS_TONE, gstRead, historyWith } from "./leads/model"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
@@ -489,22 +490,6 @@ export default function EnquiryDetail() {
 
 // ---- main column ----------------------------------------------------------
 
-const TILE = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
-
-function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
-  return (
-    <div className="squircle flex min-w-0 items-center gap-3 rounded-[30px] bg-background px-4 py-3">
-      <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", TILE[tone] || TILE.primary)}>
-        <Icon className="h-5 w-5" />
-      </span>
-      <div className="min-w-0">
-        <p className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</p>
-        <p className={cn("truncate text-[14px] font-semibold", alert ? TILE[tone].split(" ")[1] : "text-foreground")}>{value}</p>
-        {sub && <p className="truncate text-[12px] text-muted-foreground">{sub}</p>}
-      </div>
-    </div>
-  )
-}
 
 const TOUCH_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }
 // Disc and pill colours per outcome tone; the same four tones the dialog uses.

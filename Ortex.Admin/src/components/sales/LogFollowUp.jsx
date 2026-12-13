@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { RoundButton } from "../../components/ui/Ui"
 import { PhoneOutgoing, MessageCircle, Mail, Users, MapPin, Package, Calendar, CheckCircle2, AlertTriangle } from "../ui/Icons"
-import { ENQUIRY_STATUS } from "../../data/domain/schema"
+import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../../data/domain/schema"
 import { Button, Input, Modal, Textarea } from "../ui/Ui"
 import DateTimePicker from "../ui/DateTimePicker"
 import { Initials } from "./ListParts"
@@ -45,6 +45,13 @@ const HINTS = {
   wrong_number: "This closes the lead as lost. Fix the number first if you can find the right one.",
   won: "This marks the lead won and stops its follow-ups. Turn it into an order next.",
 }
+// A quotation's own wording where the lead's would be wrong.
+const QUOTE_HINTS = {
+  not_interested: "This marks the quotation rejected. The reason is kept.",
+  wrong_number: "This marks the quotation rejected. Fix the number first if you can find the right one.",
+  won: "This marks the quotation accepted and stops its follow-ups. Convert it to an invoice next.",
+}
+const QUOTE_NEXT_STEPS = ["Ask for a decision", "Send a reminder", "Revise the price", "Confirm sample", "Collect advance", "Convert to invoice"]
 const NEXT_STEPS = ["Send quotation", "Send catalogue", "Confirm sample", "Ask for artwork", "Collect payment", "Confirm order"]
 const NEXT_TYPES = TYPES.filter((t) => ["call", "whatsapp", "email", "visit", "meeting"].includes(t.key))
 
@@ -84,7 +91,8 @@ const Label = ({ children, hint, step }) => (
   </div>
 )
 
-export default function LogFollowUp({ lead, open, onClose, onSave, initialType = "call" }) {
+export default function LogFollowUp({ lead, open, onClose, onSave, initialType = "call", kind = "lead" }) {
+  const isQuote = kind === "quote"
   const [type, setType] = useState(initialType)
   const [outcome, setOutcome] = useState(null)
   const [note, setNote] = useState("")
@@ -103,9 +111,9 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
   if (!open || !lead) return null
 
   const c = lead.customer || {}
-  const current = lead.status || "new"
-  const stageLabel = (id) => ENQUIRY_STATUS.find((s) => s.id === id)?.label || id
-  const chosenStage = stage || suggestStage(current, outcome)
+  const current = lead.status || (isQuote ? "draft" : "new")
+  const stageLabel = (id) => (isQuote ? QUOTATION_STATUS : ENQUIRY_STATUS).find((s) => s.id === id)?.label || id
+  const chosenStage = isQuote ? (outcome ? OUTCOMES[outcome].close || current : current) : stage || suggestStage(current, outcome)
   const closing = chosenStage === "lost" || chosenStage === "won"
   const phone = String(c.phone || "").replace(/[^\d+]/g, "")
   const def = outcome ? OUTCOMES[outcome] : null
@@ -147,8 +155,8 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
     ? ""
     : [
         `${TYPE_LABEL[type]}: ${def.label.toLowerCase()}${spokeWith.trim() ? ` with ${spokeWith.trim()}` : ""}${TALKS.has(type) && duration ? `, ${duration}` : ""}`,
-        closing ? (chosenStage === "won" ? "lead marked won" : "lead closed as lost") : nextAt ? `next ${nextVerb.toLowerCase()} ${niceDate(nextAt)}` : "choose the next follow-up",
-        chosenStage !== current && !closing ? `stage ${stageLabel(chosenStage)}` : "",
+        closing ? (isQuote ? (chosenStage === "won" ? "quotation accepted" : "quotation rejected") : chosenStage === "won" ? "lead marked won" : "lead closed as lost") : nextAt ? `next ${nextVerb.toLowerCase()} ${niceDate(nextAt)}` : "choose the next follow-up",
+        !isQuote && chosenStage !== current && !closing ? `stage ${stageLabel(chosenStage)}` : "",
       ].filter(Boolean).join(" · ")
 
   return (
@@ -163,7 +171,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
           {summary ? <p className="mr-auto flex min-w-0 items-center gap-2 text-[14px] text-muted-foreground"><CheckCircle2 variant="Bold" className="h-5 w-5 flex-none text-success-text" /><span className="truncate">{summary}</span></p> : <p className="mr-auto text-[14px] text-subtle-foreground">Ctrl+Enter saves</p>}
           <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
           <Button onClick={save} disabled={!canSave} title={!outcome ? "Choose what happened" : !closing && !nextAt ? "Choose the next follow-up" : ""}>
-            {saving ? "Saving…" : closing ? (chosenStage === "won" ? "Save and mark won" : "Save and close lead") : "Save follow-up"}
+            {saving ? "Saving…" : closing ? (isQuote ? (chosenStage === "won" ? "Save and mark accepted" : "Save and mark rejected") : chosenStage === "won" ? "Save and mark won" : "Save and close lead") : "Save follow-up"}
           </Button>
         </>
       }
@@ -173,10 +181,10 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
           <Initials name={c.name || c.company || "Lead"} size={44} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-[16px] font-semibold text-foreground">
-              {c.name || c.company || c.phone || "Unnamed lead"}
+              {c.name || c.company || c.phone || (isQuote ? "Unnamed customer" : "Unnamed lead")}
               {c.name && c.company ? <span className="font-normal text-muted-foreground"> · {c.company}</span> : null}
             </p>
-            <p className="truncate text-[12px] text-muted-foreground">{[c.phone, lead.productInterest, c.city].filter(Boolean).join(" · ") || "No details yet"}</p>
+            <p className="truncate text-[12px] text-muted-foreground">{[c.phone, isQuote ? [lead.number, lead.items?.[0]?.name].filter(Boolean).join(" ") : lead.productInterest, c.city].filter(Boolean).join(" · ") || "No details yet"}</p>
           </div>
           <span className="rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-primary">{stageLabel(current)}</span>
           {phone && (
@@ -257,7 +265,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
               <Label step="2">What happened?</Label>
               <div className="space-y-3">
                 {GROUPS.map((g) => {
-                  const keys = g.keys.filter((k) => TYPE_OUTCOMES[type].includes(k))
+                  const keys = g.keys.filter((k) => TYPE_OUTCOMES[type].includes(k) && !(isQuote && k === "interested"))
                   if (!keys.length) return null
                   return (
                     <div key={g.label}>
@@ -318,7 +326,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
               <Calendar className="h-[18px] w-[18px] text-primary" /> What's next
             </h3>
 
-            {outcome && <p className="-mt-2 text-[14px] leading-5 text-muted-foreground">{HINTS[outcome]}</p>}
+            {outcome && <p className="-mt-2 text-[14px] leading-5 text-muted-foreground">{(isQuote && QUOTE_HINTS[outcome]) || HINTS[outcome]}</p>}
 
             {!outcome ? (
               <p className="rounded-xl border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">
@@ -362,7 +370,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                     <Label>Next step</Label>
                     <Input value={nextNote} maxLength={120} onChange={(ev) => setNextNote(ev.target.value)} placeholder="What to do next, for example Send quotation" aria-label="What to do next" />
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      {NEXT_STEPS.map((q) => (
+                      {(isQuote ? QUOTE_NEXT_STEPS : NEXT_STEPS).map((q) => (
                         <button key={q} type="button" onClick={() => setNextNote(q)} className={cn("rounded-full px-3 py-1 text-[12px] transition-colors", nextNote === q ? "bg-primary/15 text-primary" : "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary")}>
                           {q}
                         </button>
@@ -371,12 +379,12 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                   </section>
                 )}
 
-                <section>
+                {!isQuote && <section>
                   <Label hint={chosenStage !== current ? `Moves from ${stageLabel(current)}` : "No change"}>Stage</Label>
                   <div className="flex flex-wrap gap-1.5">
                     {ENQUIRY_STATUS.map((s) => <Chip key={s.id} on={chosenStage === s.id} onClick={() => setStage(s.id === suggestStage(current, outcome) ? null : s.id)}>{s.label}</Chip>)}
                   </div>
-                </section>
+                </section>}
 
               </>
             )}

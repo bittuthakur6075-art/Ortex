@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useRef } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { ArrowDownLeft, FileText, Eye, FileCheck2, Trash2, AlertTriangle, Send, MessageCircle, Mail, Printer, MoreHorizontal, Clock, PhoneOutgoing, Calendar, Copy, CheckCircle2, ArrowRight, UserCheck } from "../components/ui/Icons"
+import { ArrowDownLeft, FileText, Eye, FileCheck2, Trash2, AlertTriangle, Send, MessageCircle, Mail, Printer, MoreHorizontal, Clock, PhoneOutgoing, Calendar, Copy, CheckCircle2, ArrowRight, UserCheck, ClipboardCheck, Users, MapPin, Package, Wallet, Contacted, Timer, User, NavQuotations } from "../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { useCollection, useSettingsFor } from "../hooks/useCollection"
@@ -30,12 +30,15 @@ import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
 import { BackButton, Avatar, Button, Chip, Kbd, Modal, Banner, PageLoader } from "../components/ui/Ui"
-import { ActionMenu, StatusDropdown } from "../components/sales/ListParts"
+import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
+import { FactTile } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import DealChain from "../components/sales/DealChain"
 import QuotationList from "./quotations/QuotationList"
 import SendScreen from "./quotations/SendScreen"
-import { downloadPdf, duplicateDraft, extendValidity, setQuoteStatus, startWhatsAppShare } from "./quotations/actions"
+import { downloadPdf, duplicateDraft, extendValidity, saveQuoteFollowUp, setQuoteStatus, startWhatsAppShare } from "./quotations/actions"
+import LogFollowUp from "../components/sales/LogFollowUp"
+import { OUTCOMES, TYPE_LABEL, touchSummary, touchesOf } from "../lib/followUpLog"
 import { useConvertConfirm } from "./quotations/ConvertDialog"
 import TermsCard from "./quotations/TermsCard"
 import { averageDiscount, readyItems, taxBases } from "./quotations/model"
@@ -487,6 +490,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     }
   }
 
+  const [logging, setLogging] = useState(false)
   const snooze = async () => {
     const when = tomorrowAt10()
     set({ followUpAt: when })
@@ -618,6 +622,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   return (
     // At least one window tall, so the sticky action bar rests on the bottom edge.
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture} className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
+      {logging && stored && <LogFollowUp kind="quote" lead={stored} open onClose={() => setLogging(false)} onSave={(input) => saveQuoteFollowUp(stored, input, profile?.name || "")} />}
       {/* Breadcrumb */}
       <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
@@ -670,68 +675,91 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           </Button>
         </header>
       ) : (
-      <section className="squircle rounded-card bg-card px-5 pb-4 pt-5">
-        <div className="flex flex-wrap items-start gap-4">
-          <span className="grid h-16 w-16 flex-none place-items-center rounded-full bg-primary/10 text-primary">
-            <FileText variant="Bold" className="h-7 w-7" />
-          </span>
+      <section className="-mx-6 -mt-4 bg-card px-6 pb-4 pt-2">
+        {/* Who it is for, and the buttons to reach them or move the deal */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          <Initials name={partyLabel || draft.number} size={64} icon={NavQuotations} />
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground tabular">{isEdit ? draft.number : "New quotation"}</h1>
-              {isEdit &&
-                (["expired", "invoiced"].includes(status) ? (
-                  <StatusDropdown value={status} statuses={QUOTATION_STATUS} tones={QUOTE_TONE} onChange={changeStatus} />
-                ) : (
-                  <StatusDropdown value={status} statuses={PICKABLE} tones={QUOTE_TONE} onChange={changeStatus} />
-                ))}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground tabular">{draft.number}</h1>
+              {["expired", "invoiced"].includes(status) ? (
+                <StatusDropdown value={status} statuses={QUOTATION_STATUS} tones={QUOTE_TONE} onChange={changeStatus} />
+              ) : (
+                <StatusDropdown value={status} statuses={PICKABLE} tones={QUOTE_TONE} onChange={changeStatus} />
+              )}
             </div>
-            <p className="mt-1 truncate text-[14px] text-muted-foreground">
-              {[partyLabel || "No customer yet", c.company && c.name, rupees(t.grandTotal) + " incl. GST", lead?.reference && `from ${lead.reference}`, form.sellerName].filter(Boolean).join(" · ")}
+            <p className="mt-1.5 truncate text-[14px] text-muted-foreground">
+              {[partyLabel || "No customer yet", c.company && c.name, lead?.reference && `from ${lead.reference}`, form.issueDate && `issued ${dm(form.issueDate)}`].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <div className="flex flex-none flex-wrap items-center gap-2">
-            <Button variant="outline" onClick={() => onPreview(liveDoc)}>
-              <Eye className="h-4 w-4" /> Preview
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" title={c.phone ? "Call" : "No phone number"} aria-label="Call" disabled={!c.phone} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })} className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20 disabled:pointer-events-none disabled:opacity-40">
+              <PhoneOutgoing variant="Bold" className="h-5 w-5" />
+            </button>
+            <button type="button" title="Send on WhatsApp" aria-label="WhatsApp" onClick={saveThenSend} className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20">
+              <MessageCircle variant="Bold" className="h-5 w-5" />
+            </button>
+            <button type="button" title="Send by email" aria-label="Email" onClick={saveThenSend} className="grid h-10 w-10 place-items-center rounded-full bg-info/10 text-info-text transition-colors hover:bg-info/20">
+              <Mail variant="Bold" className="h-5 w-5" />
+            </button>
+            <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />
+            <Button variant="primaryTonal" onClick={() => setLogging(true)} disabled={!stored}>
+              <ClipboardCheck className="h-4 w-4" /> Follow up
             </Button>
-            {isEdit && (
-              <div className="squircle flex overflow-hidden rounded-xl border border-line">
-                <SegIcon icon={MessageCircle} label="WhatsApp" green onClick={saveThenSend} />
-                <SegIcon icon={Mail} label="Email" onClick={saveThenSend} className="border-x border-line" />
-                <SegIcon icon={Printer} label="Download PDF" onClick={() => downloadPdf(liveDoc, settings)} />
-              </div>
-            )}
-            {/* Send, remind and convert live in the Next action card below; the header keeps one only when that card is not showing. */}
-            {status !== "invoiced" && status !== "rejected" && !(fu && fu.label && fu.group !== "closed") && (
+            {status !== "invoiced" && status !== "rejected" && (
               <Button onClick={status === "accepted" ? convert : saveThenSend} disabled={saving}>
                 {status === "accepted" ? <FileCheck2 className="h-4 w-4" /> : <Send className="h-4 w-4" />}
-                {status === "accepted" ? "Convert to invoice" : status === "draft" || !isEdit ? "Send" : "Send reminder"}
+                {status === "accepted" ? "Convert to invoice" : status === "draft" ? "Send" : "Send reminder"}
               </Button>
             )}
-            <Button variant="outline" icon onClick={(e) => setMenu(e.currentTarget)} aria-label="More actions">
+            <Button variant="outline" icon onClick={(e) => setMenu(e.currentTarget)} aria-label="More actions" title="More actions">
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </div>
         </div>
 
-        {isEdit && (
-          <div className="mt-4 flex items-center gap-4 border-t border-border pt-3">
-            <StatusTimeline
-              label="Quotation status timeline"
-              steps={track}
-              reached={reached}
-              end={trackEnd}
-              // Invoiced happens by converting, and nothing moves backwards off an invoice.
-              canPick={(id) => id !== "invoiced" && status !== "invoiced"}
-              onPick={(id) => id !== status && changeStatus(id)}
-            />
-            {!["rejected", "invoiced"].includes(status) && (
-              <button type="button" onClick={() => changeStatus("rejected")} className="squircle h-6 flex-none rounded-lg border border-destructive/30 px-2.5 text-xs font-medium text-destructive-text hover:bg-destructive/[0.06]">
-                Mark as lost
-              </button>
-            )}
-          </div>
-        )}
+        {/* The facts a salesperson needs before calling: the value, the last contact, how long it stays valid */}
+        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+          <FactTile icon={Wallet} tone="success" label="Value" value={rupees(t.grandTotal)} sub="incl. GST" />
+          {stored && touchSummary(stored) && <FactTile icon={Contacted} tone="info" label="Last contact" value={touchSummary(stored)} />}
+          {left != null && status === "sent" && <FactTile icon={Clock} tone={left < 0 ? "destructive" : left <= 7 ? "warning" : "primary"} label="Validity" value={left < 0 ? "Lapsed" : `${left} day${left === 1 ? "" : "s"} left`} sub={form.validUntil ? `until ${dm(form.validUntil)}` : ""} alert={left < 0} />}
+          {form.sellerName && <FactTile icon={User} tone="primary" label="Owner" value={form.sellerName} />}
+          {form.sentAt && <FactTile icon={Send} tone="warning" label="Sent" value={dm(form.sentAt)} sub={log.length > 1 ? `${log.length} times` : ""} />}
+        </div>
+
+        {/* Status timeline, with Close as lost beside it */}
+        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3.5">
+          <StatusTimeline
+            label="Quotation status timeline"
+            steps={track}
+            reached={reached}
+            end={trackEnd}
+            // Invoiced happens by converting, and nothing moves backwards off an invoice.
+            canPick={(id) => id !== "invoiced" && status !== "invoiced"}
+            onPick={(id) => id !== status && changeStatus(id)}
+          />
+          {!["rejected", "invoiced"].includes(status) && (
+            <Button variant="dangerTonal" size="sm" className="flex-none" onClick={() => changeStatus("rejected")}>
+              Close as lost
+            </Button>
+          )}
+        </div>
       </section>
+      )}
+
+      {isEdit && (
+        <div className="-mx-6 -mt-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
+          {[
+            { key: "details", label: "Overview" },
+            { key: "followups", label: "Follow-ups", count: touchesOf(stored).length + (stored?.followUpAt && fu && fu.group !== "closed" ? 1 : 0) },
+            { key: "activity", label: "Activity" },
+          ].map((x) => (
+            <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+              {x.label}
+              {x.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{x.count}</span>}
+            </button>
+          ))}
+        </div>
       )}
 
       {isEdit && <DealChain anchor={{ quote: draft, lead }} current="quote" />}
@@ -744,7 +772,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Next action</span>
+              <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
               <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary")}>{fu.label}</span>
             </div>
             <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
@@ -759,6 +787,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] text-muted-foreground">
               {form.sentAt && fu.action === "remind" && <span className="inline-flex items-center gap-1.5"><Send className="h-4 w-4" /> Sent {dm(form.sentAt)}{log.length > 1 ? `, ${log.length} times` : ""}</span>}
               {left != null && status === "sent" && <span className="inline-flex items-center gap-1.5"><Clock className="h-4 w-4" /> {left < 0 ? "Validity lapsed" : `Valid ${left} more day${left === 1 ? "" : "s"}`}</span>}
+              {stored && touchSummary(stored) && <span className="inline-flex items-center gap-1.5"><PhoneOutgoing className="h-4 w-4" /> {touchSummary(stored)}</span>}
               {form.sellerName && <span className="inline-flex items-center gap-1.5"><UserCheck className="h-4 w-4" /> {form.sellerName}</span>}
             </div>
             {bad.length > 0 && (
@@ -778,7 +807,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           <div className="flex flex-none flex-wrap items-center gap-2">
             {fu.action === "remind" && (
               <Button variant="primaryTonal" onClick={snooze}>
-                <Clock className="h-4 w-4" /> Snooze
+                <Timer className="h-4 w-4" /> Snooze
               </Button>
             )}
             {c.phone && (
@@ -786,12 +815,17 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 <PhoneOutgoing className="h-4 w-4" /> Call {c.name?.split(" ")[0] || ""}
               </Button>
             )}
+            {stored && fu.action !== "invoice" && (
+              <Button onClick={() => setLogging(true)}>
+                <ClipboardCheck className="h-4 w-4" /> Follow up
+              </Button>
+            )}
             {fu.action === "invoice" ? (
               <Button onClick={convert}>
                 <FileCheck2 className="h-4 w-4" /> Convert to invoice
               </Button>
             ) : (
-              <Button onClick={saveThenSend}>
+              <Button variant="primaryTonal" onClick={saveThenSend}>
                 <MessageCircle className="h-4 w-4" /> {fu.action === "send" ? "Send" : "WhatsApp reminder"}
               </Button>
             )}
@@ -799,22 +833,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </section>
       )}
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4 [&>*:first-child]:!mb-0">
-          {isEdit && (
-            <div className="squircle flex items-center gap-6 rounded-t-card border-b border-border bg-card px-[18px]">
-              {[
-                { key: "details", label: "Details" },
-                { key: "activity", label: "Activity" },
-              ].map((x) => (
-                <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px h-12 border-b-2 text-[14px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-                  {x.label}
-                </button>
-              ))}
-            </div>
-          )}
-
-          {tab === "activity" && isEdit ? (
+          {tab === "followups" && isEdit ? (
+            <QuoteFollowUps q={stored} due={fu && fu.group !== "closed" ? fu : null} onLog={() => setLogging(true)} />
+          ) : tab === "activity" && isEdit ? (
             <Box attached title="Change history" sub="Who changed this quotation, and when.">
               <RecordActivity collection="quotations" record={draft} bare title="" />
             </Box>
@@ -1230,10 +1253,10 @@ function compactRs(v) {
   return rupees(n)
 }
 
-// `attached` joins the box to the tab bar above it.
-function Box({ title, sub, action, attached, children }) {
+// `attached` is kept for the callers that still pass it; tabs are now a band above the page.
+function Box({ title, sub, action, children }) {
   return (
-    <section className={cn("squircle rounded-card bg-card p-[18px]", attached && "rounded-t-none")}>
+    <section className="squircle rounded-card bg-card p-[18px]">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
@@ -1278,10 +1301,42 @@ const TextBtn = ({ onClick, children }) => (
   </button>
 )
 
-function SegIcon({ icon: Icon, label, onClick, green, className }) {
+const TOUCH_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }
+
+// Every logged follow-up on a quotation, newest first, with the one coming up
+// on top (written by the Follow up dialog, lib/followUpLog.js planQuoteLog).
+function QuoteFollowUps({ q, due, onLog }) {
+  const touches = touchesOf(q).slice().reverse()
+  const stamp = (at) => new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
   return (
-    <button type="button" onClick={onClick} title={label} aria-label={label} className={cn("grid h-10 w-11 place-items-center bg-card transition-colors hover:bg-muted", green ? "text-success-text" : "text-muted-foreground", className)}>
-      <Icon className="h-4 w-4" />
-    </button>
+    <Box title="Follow-ups" sub="What was done on this quotation, and what comes next." action={<Button onClick={onLog} disabled={!q}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}>
+      {due?.due && q?.followUpAt && (
+        <div className="squircle mb-3 flex items-center gap-3 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] text-foreground">
+          <Calendar className="h-5 w-5 flex-none text-primary" />
+          <span className="min-w-0 flex-1 truncate"><span className="font-semibold">{q.nextStep || "Follow up"}</span> · {dueLabel(due.due)}</span>
+          <span className="flex-none text-[12px] text-muted-foreground">{stamp(q.followUpAt)}</span>
+        </div>
+      )}
+      {touches.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">No follow-ups logged yet. Use Follow up after you call or message the customer.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {touches.map((h) => {
+            const Icon = TOUCH_ICON[h.type] || PhoneOutgoing
+            return (
+              <li key={h.id} className="flex items-start gap-3 py-3 text-[14px]">
+                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-foreground">{TYPE_LABEL[h.type] || "Follow-up"}{OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}</p>
+                  {h.text && h.text !== OUTCOMES[h.outcome]?.label && <p className="mt-0.5 whitespace-pre-wrap text-muted-foreground">{h.text}</p>}
+                  {h.nextAt && <p className="mt-0.5 text-[12px] text-muted-foreground">Next: {TYPE_LABEL[h.nextType] || "follow-up"} on {stamp(h.nextAt)}</p>}
+                </div>
+                <span className="flex-none text-right text-[12px] text-muted-foreground">{stamp(h.at)}{h.by ? <><br />{h.by}</> : null}</span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Box>
   )
 }

@@ -155,6 +155,47 @@ export function planLog(e, input) {
   return { patch, entry }
 }
 
+/**
+ * The same write for a QUOTATION (`input` as planLog, without a stage). The
+ * entry goes on `activity`, the next date on `followUpAt` / `nextStep`. "Order
+ * confirmed" marks it accepted and a not-interested or wrong-number outcome
+ * rejects it with the reason; both end its follow-ups. Other outcomes leave the
+ * status alone (a draft stays a draft, a sent quote stays sent).
+ */
+export function planQuoteLog(q, input) {
+  const now = input.now || Date.now()
+  const at = new Date(now).toISOString()
+  const o = OUTCOMES[input.outcome]
+  const status = o?.close === "won" ? "accepted" : o?.close === "lost" ? "rejected" : q.status || "draft"
+  const closed = status !== (q.status || "draft") && (status === "accepted" || status === "rejected")
+  const note = String(input.note || "").trim()
+  const entry = {
+    id: crypto.randomUUID(),
+    type: input.type,
+    outcome: input.outcome,
+    text: note || o?.label || "",
+    at,
+    by: input.by || "",
+    ...(input.duration ? { duration: String(input.duration) } : {}),
+    ...(String(input.spokeWith || "").trim() ? { spokeWith: String(input.spokeWith).trim() } : {}),
+    ...(input.nextAt && !closed ? { nextAt: input.nextAt, nextType: input.nextType || "call" } : {}),
+  }
+  const patch = { activity: [...(q.activity || []), entry] }
+  if (closed) {
+    patch.status = status
+    patch.statusAt = { ...(q.statusAt || {}), [status]: at }
+    if (status === "rejected") patch.lostReason = o?.reason || q.lostReason || "Not interested"
+  }
+  if (closed || !input.nextAt) {
+    patch.followUpAt = null
+    patch.nextStep = ""
+  } else {
+    patch.followUpAt = input.nextAt
+    patch.nextStep = String(input.nextNote || "").trim() || TYPES.find((t) => t.key === input.nextType)?.verb || ""
+  }
+  return { patch, entry }
+}
+
 /** "Called 2 times, no answer" style summary for the queue; "" when untouched. */
 export function touchSummary(e, now = Date.now()) {
   const last = lastTouch(e)

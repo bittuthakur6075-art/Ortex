@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { planLog, attemptsOf, suggestNext, suggestStage, touchSummary, lastTouch } from "./followUpLog"
+import { planLog, planQuoteLog, attemptsOf, suggestNext, suggestStage, touchSummary, lastTouch } from "./followUpLog"
 
 const NOW = new Date("2026-12-12T09:00:00+05:30").getTime()
 const lead = (o = {}) => ({ id: "e1", status: "new", activity: [], ...o })
@@ -98,5 +98,42 @@ describe("touchSummary", () => {
     const e = lead({ activity: [miss(new Date(NOW - 3 * 86400000).toISOString()), miss(new Date(NOW - 86400000).toISOString())] })
     expect(touchSummary(e, NOW)).toBe("2 tries, no contact · last yesterday")
     expect(lastTouch(e).at).toBe(new Date(NOW - 86400000).toISOString())
+  })
+})
+
+describe("planQuoteLog", () => {
+  const quote = (o = {}) => ({ id: "q1", status: "sent", activity: [], ...o })
+  const base = { type: "call", by: "Asha", now: NOW }
+
+  it("logs the touch and sets the next follow-up without changing the status", () => {
+    const next = "2026-12-15T04:30:00.000Z"
+    const { patch, entry } = planQuoteLog(quote(), { ...base, outcome: "needs_time", note: "Waiting on the boss", nextAt: next, nextType: "call" })
+    expect(patch.status).toBeUndefined()
+    expect(patch.followUpAt).toBe(next)
+    expect(patch.nextStep).toBe("Call back")
+    expect(patch.activity).toEqual([entry])
+    expect(entry).toMatchObject({ type: "call", outcome: "needs_time", text: "Waiting on the boss", by: "Asha", nextAt: next })
+  })
+
+  it("order confirmed accepts the quotation and clears the follow-up", () => {
+    const { patch, entry } = planQuoteLog(quote({ followUpAt: "2026-12-14T04:30:00.000Z" }), { ...base, outcome: "won", nextAt: "2026-12-20T04:30:00.000Z" })
+    expect(patch.status).toBe("accepted")
+    expect(patch.statusAt.accepted).toBeTruthy()
+    expect(patch.followUpAt).toBeNull()
+    expect(entry.nextAt).toBeUndefined()
+  })
+
+  it("not interested rejects it with the reason", () => {
+    const { patch } = planQuoteLog(quote(), { ...base, outcome: "not_interested" })
+    expect(patch.status).toBe("rejected")
+    expect(patch.lostReason).toBe("Not interested")
+    expect(patch.followUpAt).toBeNull()
+  })
+
+  it("keeps earlier activity", () => {
+    const old = { id: "x", type: "call", outcome: "spoke", at: "2026-12-10T10:00:00Z" }
+    const { patch } = planQuoteLog(quote({ activity: [old] }), { ...base, outcome: "sent", nextAt: "2026-12-15T04:30:00.000Z" })
+    expect(patch.activity).toHaveLength(2)
+    expect(patch.activity[0]).toBe(old)
   })
 })

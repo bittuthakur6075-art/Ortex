@@ -9,6 +9,25 @@ const CHIP = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-inf
 // they read as one product: a stat strip and a row of filter pills.
 
 /** One white card of 2 to 5 figures split by hairlines. `alert` paints a figure red; `icon` (a Bulk icon) with `tone` draws a tinted disc before the figure. */
+const FACT_TONE = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
+
+// One fact under a record's header (Lead and Quotation pages): a tinted icon
+// disc, a small caps label, the value and an optional second line.
+export function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
+  return (
+    <div className="squircle flex min-w-0 items-center gap-3 rounded-[30px] bg-background px-4 py-3">
+      <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", FACT_TONE[tone] || FACT_TONE.primary)}>
+        <Icon className="h-5 w-5" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</p>
+        <p className={cn("truncate text-[14px] font-semibold", alert ? (FACT_TONE[tone] || FACT_TONE.primary).split(" ")[1] : "text-foreground")}>{value}</p>
+        {sub && <p className="truncate text-[12px] text-muted-foreground">{sub}</p>}
+      </div>
+    </div>
+  )
+}
+
 export function StatStrip({ stats, className }) {
   return (
     <dl className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>

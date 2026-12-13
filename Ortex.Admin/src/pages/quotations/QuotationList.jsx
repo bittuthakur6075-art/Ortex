@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox, Clock } from "../../components/ui/Icons"
+import { FileText, Search, Plus, MessageCircle, MoreHorizontal, Send, Eye, Mail, Download, ExportFile, RefreshCw, ClipboardCheck, CheckCircle2, FileCheck2, Copy, AlertTriangle, Calendar, Inbox, Clock } from "../../components/ui/Icons"
 import { QUOTATION_STATUS, LOST_REASONS } from "../../data/domain/schema"
 import { formatReceived } from "../../lib/format"
 import { downloadListWorkbook } from "../../lib/excelExport"
@@ -15,8 +15,10 @@ import {
   ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, ActionMenu, Pager, useListKeys,
 } from "../../components/sales/ListParts"
 import { DealDots, MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
+import LogFollowUp from "../../components/sales/LogFollowUp"
+import { useProfile } from "../../hooks/useProfile"
 import { buildQuoteRow } from "./model"
-import { downloadPdf, duplicateDraft, extendValidity, sendQuotation, setQuoteStatus, startWhatsAppShare } from "./actions"
+import { downloadPdf, duplicateDraft, extendValidity, sendQuotation, saveQuoteFollowUp, setQuoteStatus, startWhatsAppShare } from "./actions"
 import { useConvertConfirm } from "./ConvertDialog"
 
 const COLS = 9
@@ -72,6 +74,8 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
   const [menu, setMenu] = useState(null)
   const [filterMenu, setFilterMenu] = useState(null)
   const [lostFor, setLostFor] = useState(null)
+  const [logging, setLogging] = useState(null)
+  const profile = useProfile()
   const searchRef = useRef(null)
   const convert = useConvertConfirm()
   const [now, setNow] = useState(Date.now)
@@ -182,6 +186,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
       Enter: () => active && onOpen(active.q),
       p: () => active && onPreview(active.q),
       s: () => active && onSend(active.q),
+      f: () => active && !["rejected", "invoiced"].includes(active.st) && setLogging(active.q),
       w: () => active && startWhatsAppShare(active.q, settingsOf(active.q.companyId)),
       i: () => active && active.st === "accepted" && convert.ask(active.q),
       "/": () => searchRef.current?.focus(),
@@ -204,6 +209,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
       {
         title: "Update",
         items: [
+          { icon: ClipboardCheck, label: "Follow up", key: "F", disabled: ["rejected", "invoiced"].includes(r.st), onSelect: () => setLogging(q) },
           { icon: RefreshCw, label: "Revise as a new draft", key: "V", onSelect: () => onOpen(duplicateDraft(q)) },
           { icon: Calendar, label: "Extend validity", hint: "+15 days", key: "X", disabled: !["draft", "sent", "expired"].includes(r.st), onSelect: () => extendValidity(q, 15) },
           { icon: CheckCircle2, label: "Mark accepted", key: "A", disabled: !["draft", "sent", "expired"].includes(r.st), onSelect: () => setQuoteStatus(q, "accepted").then(() => toast.success("Marked accepted")) },
@@ -386,12 +392,13 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
               noun={filtered.length === 1 ? "quotation" : "quotations"}
               onPage={(p) => (setPage(p), document.getElementById("quotes-table")?.scrollIntoView({ block: "start", behavior: "smooth" }))}
               onPageSize={setPageSize}
-              shortcuts={[["J / K", "Move down / up"], ["Enter", "Open"], ["P", "Preview"], ["S", "Send or remind"], ["W", "WhatsApp"], ["I", "Convert to invoice"], ["/", "Search"]]}
+              shortcuts={[["J / K", "Move down / up"], ["Enter", "Open"], ["P", "Preview"], ["S", "Send or remind"], ["W", "WhatsApp"], ["F", "Log a follow-up"], ["I", "Convert to invoice"], ["/", "Search"]]}
             />
           )
         )}
       </div>
 
+      {logging && <LogFollowUp kind="quote" lead={logging} open onClose={() => setLogging(null)} onSave={(input) => saveQuoteFollowUp(logging, input, profile?.name || "")} />}
       <ActionMenu open={!!menu} anchor={menu?.anchor} onClose={() => setMenu(null)} sections={menu ? menuFor(rows.find((r) => r.id === menu.id)) : []} />
       <ActionMenu
         open={!!filterMenu}
