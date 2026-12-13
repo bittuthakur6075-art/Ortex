@@ -10,6 +10,7 @@
 
 import { useSyncExternalStore } from "react"
 import { supabase, hasSupabase, createEphemeralClient } from "../data/store/supabaseClient"
+import { forgetLists } from "../data/store/listCache"
 
 // ---- Supabase-backed session (cached synchronously for useSyncExternalStore) ----
 let currentSession = null
@@ -24,6 +25,8 @@ if (hasSupabase) {
     emit()
   })
   supabase.auth.onAuthStateChange((_event, session) => {
+    // Another person signing in must never see the last person's lists.
+    if ((session?.user?.id || null) !== (currentSession?.user?.id || null)) forgetLists()
     currentSession = session
     sessionLoaded = true
     emit()

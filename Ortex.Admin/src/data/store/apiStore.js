@@ -113,18 +113,27 @@ export const apiStore = {
   // you really do get every row.
   async list(name, { limit = Infinity } = {}) {
     const PAGE = 1000
-    const rows = []
-    for (let from = 0; rows.length < limit; from += PAGE) {
-      const size = Math.min(PAGE, limit - rows.length)
-      const { data, error } = await supabase
+    const page = (from, size, count) =>
+      supabase
         .from(name)
-        .select("*")
+        .select("*", count ? { count: "exact" } : undefined)
         .order("created_at", { ascending: false })
         .order("id", { ascending: true }) // a total order, so pages neither skip nor repeat a row
         .range(from, from + size - 1)
-      if (error) throw error
-      rows.push(...data.map(fromRow))
-      if (data.length < size) break // short page => no more rows
+    // The first page also returns the table's size, so every other page can be
+    // asked for at the same moment instead of one round trip after another.
+    const first = await page(0, Math.min(PAGE, limit), true)
+    if (first.error) throw first.error
+    const rows = first.data.map(fromRow)
+    const total = Math.min(first.count ?? rows.length, limit)
+    if (first.data.length === Math.min(PAGE, limit) && total > rows.length) {
+      const starts = []
+      for (let from = PAGE; from < total; from += PAGE) starts.push(from)
+      const rest = await Promise.all(starts.map((from) => page(from, Math.min(PAGE, total - from))))
+      for (const r of rest) {
+        if (r.error) throw r.error
+        rows.push(...r.data.map(fromRow))
+      }
     }
     // A row inserted between two page reads shifts the next page by one.
     const seen = new Set()

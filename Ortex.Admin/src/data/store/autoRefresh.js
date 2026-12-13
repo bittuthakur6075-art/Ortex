@@ -9,7 +9,7 @@
 
 const listeners = new Set()
 let started = false
-const INTERVAL_MS = 30000
+const INTERVAL_MS = 60000
 
 function fire() {
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return

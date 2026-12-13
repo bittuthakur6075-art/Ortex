@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { onAutoRefresh } from "../data/store/autoRefresh"
+import { cachedList, keepList } from "../data/store/listCache"
 import { PRODUCT_CATEGORIES } from "../data/domain/schema"
 import { DEFAULT_SETTINGS, settingsFor } from "../data/domain/settingsDefaults"
 import { companyState, isCompanyTable } from "../data/store/company"
@@ -16,10 +17,12 @@ const useCompanyScope = () => useSyncExternalStore(companyState.subscribe, () =>
 // change: requests for one collection started within SHARE_MS share one fetch.
 // Only that short window, so a load after a change never joins an older fetch.
 const SHARE_MS = 50
+// A hook that mounts while a list loaded this recently has nothing to fetch.
+const FRESH_MS = 10000
 const inflight = new Map()
 function listOnce(name) {
   if (!inflight.has(name)) {
-    const req = repo.list(name)
+    const req = repo.list(name).then((rows) => (keepList(name, rows), rows))
     inflight.set(name, req)
     const drop = () => inflight.get(name) === req && inflight.delete(name)
     setTimeout(drop, SHARE_MS)
@@ -58,8 +61,8 @@ function useStoreRefresh(load, names) {
 // changes (debounced, in this or another tab). A slower, older response never
 // overwrites a newer one. Returns { items, loading, error, reload }.
 export function useCollection(name) {
-  const [items, setItems] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [items, setItems] = useState(() => cachedList(name)?.rows || [])
+  const [loading, setLoading] = useState(() => !cachedList(name))
   const [error, setError] = useState(null)
   const mounted = useRef(true)
   const latest = useRef(0)
@@ -69,7 +72,7 @@ export function useCollection(name) {
   const load = useCallback(async (fresh) => {
     const ticket = ++latest.current
     try {
-      const rows = await (fresh === true ? repo.list(name) : listOnce(name))
+      const rows = await (fresh === true ? repo.list(name).then((r) => (keepList(name, r), r)) : listOnce(name))
       if (mounted.current && ticket === latest.current) {
         setItems(rows)
         setError(null)
@@ -88,11 +91,12 @@ export function useCollection(name) {
 
   useEffect(() => {
     mounted.current = true
-    load()
+    const hit = cachedList(name)
+    if (!hit || Date.now() - hit.at > FRESH_MS) load()
     return () => {
       mounted.current = false
     }
-  }, [load])
+  }, [load, name])
   useStoreRefresh(load, [name])
 
   const reload = useCallback(() => load(true), [load])
@@ -104,8 +108,17 @@ export function useCollection(name) {
 // Load many collections at once (dashboard/analytics). `names` must be stable.
 export function useCollections(names) {
   const key = names.join(",")
-  const [data, setData] = useState({})
-  const [loading, setLoading] = useState(true)
+  const fromCache = () => {
+    const out = {}
+    for (const n of names) {
+      const hit = cachedList(n)
+      if (!hit) return null
+      out[n] = hit.rows
+    }
+    return names.length ? out : null
+  }
+  const [data, setData] = useState(() => fromCache() || {})
+  const [loading, setLoading] = useState(() => !fromCache())
   // A failed read must not look like an empty business: pages show it instead
   // of zero invoices or ₹0.
   const [error, setError] = useState(null)
@@ -115,7 +128,7 @@ export function useCollections(names) {
   const load = useCallback(async (fresh) => {
     const ticket = ++latest.current
     try {
-      const lists = await Promise.all(names.map((n) => (fresh === true ? repo.list(n) : listOnce(n))))
+      const lists = await Promise.all(names.map((n) => (fresh === true ? repo.list(n).then((r) => (keepList(n, r), r)) : listOnce(n))))
       if (mounted.current && ticket === latest.current) {
         const next = {}
         names.forEach((n, i) => (next[n] = lists[i]))
@@ -135,7 +148,8 @@ export function useCollections(names) {
 
   useEffect(() => {
     mounted.current = true
-    load()
+    const hits = names.map(cachedList)
+    if (!hits.length || hits.some((h) => !h || Date.now() - h.at > FRESH_MS)) load()
     return () => {
       mounted.current = false
     }
