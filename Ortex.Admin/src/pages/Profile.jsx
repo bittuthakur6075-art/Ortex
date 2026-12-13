@@ -16,7 +16,7 @@ import { MODULES, canAccess } from "../data/domain/modules"
 
 export default function Profile() {
   const profile = useProfile()
-  if (!profile) return <PageLoader />
+  if (!profile) return <PageLoader variant="form" />
   return (
     <div>
       <PageHeader title="My profile" subtitle="Your account details and password" />

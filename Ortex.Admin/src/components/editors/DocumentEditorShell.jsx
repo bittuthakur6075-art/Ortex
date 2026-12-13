@@ -1,4 +1,5 @@
 import { BackButton, Card } from "../ui/Ui"
+import { FactTile } from "../sales/CrmParts"
 import { cn } from "../../lib/cn"
 
 // Full-page editor chrome for quotations and invoices, modelled on the
@@ -11,9 +12,12 @@ import { cn } from "../../lib/cn"
  * user, employee): a breadcrumb strip with the round back button, an optional
  * `chain` (the DealChain) and a header card with the avatar or icon, title,
  * status badge, one meta line and the actions. `trail` is the breadcrumb;
- * its last item is the current record.
+ * its last item is the current record. The header is the lead page's: a
+ * full-width band, an optional row of `facts` (FactTile props), `below` (a
+ * status timeline) and `tabs` ({ items: [{ key, label, count }], value,
+ * onChange }) as the band under it.
  */
-export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], badge, meta, actions, avatar, chain, status }) {
+export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], badge, meta, actions, avatar, chain, status, facts, below, tabs }) {
   return (
     <>
       <div className="-mx-6 -mt-5 mb-4 flex items-center justify-between bg-card px-6 py-3 text-xs">
@@ -32,17 +36,35 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
         </div>
         {status}
       </div>
-      <header className="squircle mb-4 flex flex-wrap items-center gap-x-5 gap-y-4 rounded-card bg-card p-5">
-        {avatar}
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="min-w-0 truncate text-[24px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
-            {badge}
+      <header className={cn("-mx-6 -mt-4 bg-card px-6 pb-4 pt-2", tabs ? "mb-0" : "mb-4")}>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+          {avatar}
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="min-w-0 truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
+              {badge}
+            </div>
+            {meta && <p className="mt-1.5 truncate text-[14px] text-muted-foreground">{meta}</p>}
           </div>
-          {meta && <p className="mt-1 truncate text-[14px] text-muted-foreground">{meta}</p>}
+          {actions && <div className="flex flex-none flex-wrap items-center gap-2">{actions}</div>}
         </div>
-        {actions && <div className="flex flex-none flex-wrap items-center gap-2">{actions}</div>}
+        {facts?.length > 0 && (
+          <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+            {facts.map((f) => <FactTile key={f.label} {...f} />)}
+          </div>
+        )}
+        {below && <div className="mt-4 border-t border-border pt-3.5">{below}</div>}
       </header>
+      {tabs && (
+        <div className="-mx-6 mb-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
+          {tabs.items.map((t) => (
+            <button key={t.key} type="button" onClick={() => tabs.onChange(t.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tabs.value === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+              {t.label}
+              {t.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{t.count}</span>}
+            </button>
+          ))}
+        </div>
+      )}
       {chain}
     </>
   )

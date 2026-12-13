@@ -12,7 +12,7 @@ import { QUOTE_GROUPS, QUOTE_TONE, rupees } from "../../lib/salesWork"
 import { Button, Chip, EmptyState, Modal, PageLoader } from "../../components/ui/Ui"
 import { CompanyChip } from "../../components/ui/CompanyChip"
 import {
-  ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, ActionMenu, Pager, useListKeys,
+  ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
 } from "../../components/sales/ListParts"
 import { DealDots, MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
 import LogFollowUp from "../../components/sales/LogFollowUp"
@@ -312,7 +312,13 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
         ) : filtered.length === 0 ? (
           <EmptyState icon={Search} title="Nothing here" description={view === "needs" ? "No drafts, overdue follow-ups or acceptances to bill. Nice." : "Try another view, or clear the filters."} />
         ) : (
-          <div className="relative overflow-x-auto">
+          <>
+          <div className="sm:hidden">
+            {shown.map((r) => (
+              <QuoteCard key={r.id} r={r} checked={selected.has(r.id)} onOpen={() => onOpen({ ...r.q })} onPrimary={() => primary(r)} onWhatsApp={() => startWhatsAppShare(r.q, settingsOf(r.q.companyId))} onMenu={(anchor) => (setActiveId(r.id), setMenu({ id: r.id, anchor }))} />
+            ))}
+          </div>
+          <div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[1180px] table-fixed text-left">
               <colgroup>
                 <col className="w-[40px]" />
@@ -369,6 +375,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {selected.size > 0 ? (
@@ -460,6 +467,32 @@ function statusLine(r) {
     default:
       return ""
   }
+}
+
+function QuoteCard({ r, checked, onOpen, onPrimary, onWhatsApp, onMenu }) {
+  const q = r.q
+  const label = QUOTATION_STATUS.find((s) => s.id === r.st)?.label || r.st
+  const action = { send: ["Send", true], remind: ["Remind", false], invoice: ["Invoice", false], revise: ["Revise", false] }[r.fu.action]
+  return (
+    <PhoneCard
+      checked={checked}
+      onOpen={onOpen}
+      avatar={<Initials name={r.customer} size={36} />}
+      title={r.customer || "No customer"}
+      sub={[q.number || "Draft", r.firstItem].filter(Boolean).join(" · ")}
+      amount={rupees(r.total)}
+      amountSub="incl. GST"
+      status={<StatusDot tone={QUOTE_TONE[r.st]}>{label}</StatusDot>}
+      next={r.fu.label || statusLine(r)}
+      actions={
+        <>
+          {action && <Button size="sm" variant={action[1] ? "primary" : "outline"} className="flex-none" onClick={onPrimary}>{action[0]}</Button>}
+          <RowAction icon={MessageCircle} label="WhatsApp" tone="green" onClick={onWhatsApp} />
+          <RowAction icon={MoreHorizontal} label="More actions" onClick={(e) => onMenu(e.currentTarget)} />
+        </>
+      }
+    />
+  )
 }
 
 function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, onWhatsApp, onMenu }) {

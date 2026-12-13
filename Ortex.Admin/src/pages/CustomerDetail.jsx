@@ -17,6 +17,7 @@ import {
   Inbox,
   Trash2,
   AlertTriangle,
+  Pencil,
 } from "../components/ui/Icons"
 import { repo } from "../data/store/repository"
 import { useCollection } from "../hooks/useCollection"
@@ -59,6 +60,8 @@ export default function CustomerDetail() {
   // customers never shows the previous one's values.
   const [draft, setDraft] = useState(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
   const linked = useMemo(() => {
@@ -80,7 +83,7 @@ export default function CustomerDetail() {
   const stats = useMemo(() => customerStats(linked.invoices, payments), [linked.invoices, payments])
   const buys = useMemo(() => purchasedItems([...linked.invoices, ...linked.quotations]), [linked.invoices, linked.quotations])
 
-  if (loading) return <PageLoader variant="detail" />
+  if (loading) return <PageLoader variant="detail" tabs={false} />
 
   if (!record) {
     return (
@@ -103,14 +106,27 @@ export default function CustomerDetail() {
   const errors = validateCustomer(form, customers, record.id)
   const standing = validateCustomer({ ...newCustomer(), ...record }, customers, record.id)
   const blocking = Object.keys(errors).filter((k) => errors[k] && errors[k] !== standing[k])
-  const saveField = () => {
+  const saveDetails = async () => {
     if (blocking.length) {
       toast.error(`Not saved. ${errors[blocking[0]]}`)
       return
     }
-    const next = normaliseCustomer(form)
-    setDraft(next)
-    return repo.update("customers", record.id, next)
+    setSaving(true)
+    try {
+      const next = normaliseCustomer(form)
+      await repo.update("customers", record.id, next)
+      setDraft(null)
+      setEditing(false)
+      toast.success("Customer details saved")
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not save the customer"))
+    } finally {
+      setSaving(false)
+    }
+  }
+  const cancelEdit = () => {
+    setDraft(null)
+    setEditing(false)
   }
   const set = (k, v) => setDraft({ ...form, [k]: v })
   const clash = errors.form ? findDuplicate(form, customers, record.id) : null
@@ -188,7 +204,48 @@ export default function CustomerDetail() {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="min-w-0 space-y-4">
-          <Section title="Contact & GST" description="Saved as you leave each field. These details fill new quotations and invoices.">
+          <Section
+            title="Contact & GST"
+            description={editing ? "Change what you need, then Save. These details fill new quotations and invoices." : "These details fill new quotations and invoices."}
+            action={
+              editing ? (
+                <>
+                  <Button variant="outline" size="sm" onClick={cancelEdit} disabled={saving}>Cancel</Button>
+                  <Button size="sm" onClick={saveDetails} disabled={saving || blocking.length > 0} title={blocking.length ? errors[blocking[0]] : undefined}>{saving ? "Saving…" : "Save"}</Button>
+                </>
+              ) : (
+                <Button variant="outline" size="sm" onClick={() => setEditing(true)}>
+                  <Pencil className="h-3.5 w-3.5" /> Edit
+                </Button>
+              )
+            }
+          >
+            {!editing ? (
+              <dl className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+                {[
+                  ["Company", form.company],
+                  ["Contact name", form.name],
+                  ["Email", form.email],
+                  ["Phone", form.phone],
+                  ["GSTIN", form.gstin],
+                  ["State", form.stateCode ? stateLabel(form.stateCode) || form.stateCode : ""],
+                ].map(([label, value]) => (
+                  <div key={label} className="min-w-0">
+                    <dt className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</dt>
+                    <dd className={value ? "mt-1 break-words text-[14px] font-medium text-foreground" : "mt-1 text-[14px] text-subtle-foreground"}>{value || "Not given"}</dd>
+                  </div>
+                ))}
+                <div className="min-w-0 sm:col-span-2">
+                  <dt className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Address</dt>
+                  <dd className={form.address ? "mt-1 whitespace-pre-wrap break-words text-[14px] font-medium text-foreground" : "mt-1 text-[14px] text-subtle-foreground"}>{form.address || "Not given"}</dd>
+                </div>
+                <div className="min-w-0 sm:col-span-2">
+                  <dt className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Notes</dt>
+                  <dd className={form.notes ? "mt-1 whitespace-pre-wrap break-words text-[14px] text-foreground" : "mt-1 text-[14px] text-subtle-foreground"}>{form.notes || "None yet. For the team only, never printed on a quotation or invoice."}</dd>
+                </div>
+              </dl>
+            ) : (
+            <>
             {errors.form && (
               <Banner tone={blocking.includes("form") ? "danger" : "warning"} className="mb-4">
                 <AlertTriangle className="h-4 w-4 flex-none" />
@@ -207,31 +264,26 @@ export default function CustomerDetail() {
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Company" error={errors.company}>
-                <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} onBlur={saveField} />
+                <Input value={form.company} maxLength={200} onChange={(e) => set("company", e.target.value)} />
               </Field>
               <Field label="Contact name" error={errors.name}>
-                <Input value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} onBlur={saveField} />
+                <Input value={form.name} maxLength={200} onChange={(e) => set("name", e.target.value)} />
               </Field>
               <Field label="Email" error={errors.email}>
-                <Input type="email" value={form.email} maxLength={254} onChange={(e) => set("email", e.target.value)} onBlur={saveField} />
+                <Input type="email" value={form.email} maxLength={254} onChange={(e) => set("email", e.target.value)} />
               </Field>
               <Field label="Phone" error={errors.phone}>
-                <Input type="tel" inputMode="tel" value={form.phone} maxLength={40} onChange={(e) => set("phone", cleanPhoneInput(e.target.value))} onBlur={saveField} />
+                <Input type="tel" inputMode="tel" value={form.phone} maxLength={40} onChange={(e) => set("phone", cleanPhoneInput(e.target.value))} />
               </Field>
               <Field label="GSTIN" error={errors.gstin}>
-                <Input value={form.gstin} maxLength={15} onChange={(e) => set("gstin", e.target.value)} onBlur={saveField} placeholder="Enter GSTIN" />
+                <Input value={form.gstin} maxLength={15} onChange={(e) => set("gstin", e.target.value)} placeholder="Enter GSTIN" />
               </Field>
               <Field label="State code" error={errors.stateCode} hint={stateLabel(form.stateCode) || "Sets IGST vs CGST + SGST"}>
                 <Select
                   searchable
                   searchPlaceholder="Search states"
                   value={form.stateCode || ""}
-                  onChange={(e) => {
-                    // A choice is complete in itself, so it saves at once.
-                    const next = normaliseCustomer({ ...form, stateCode: e.target.value })
-                    setDraft(next)
-                    if (!blocking.length) repo.update("customers", record.id, next)
-                  }}
+                  onChange={(e) => set("stateCode", e.target.value)}
                   placeholder="Choose a state"
                 >
                   <option value="">Not set</option>
@@ -244,12 +296,14 @@ export default function CustomerDetail() {
                 </Select>
               </Field>
               <Field label="Address" className="sm:col-span-2">
-                <Input value={form.address} maxLength={500} onChange={(e) => set("address", e.target.value)} onBlur={saveField} />
+                <Input value={form.address} maxLength={500} onChange={(e) => set("address", e.target.value)} />
               </Field>
               <Field label="Notes" className="sm:col-span-2" hint="For the team only. Never printed on a quotation or invoice.">
-                <Textarea rows={3} value={form.notes || ""} onChange={(e) => set("notes", e.target.value)} onBlur={saveField} placeholder="Preferences, past issues, who to ask for" />
+                <Textarea rows={3} value={form.notes || ""} onChange={(e) => set("notes", e.target.value)} placeholder="Preferences, past issues, who to ask for" />
               </Field>
             </div>
+            </>
+            )}
           </Section>
 
           <Section

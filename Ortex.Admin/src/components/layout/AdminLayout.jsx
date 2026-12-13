@@ -24,7 +24,7 @@ import { NotificationsDrawer } from "./NotificationsDrawer"
 import { ProductTour, startProductTour } from "./ProductTour"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
-import { Button, PageLoader, Scrim, useDialog } from "../ui/Ui"
+import { Button, PageLoader, Scrim, Skeleton, useDialog } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
 import AnuPanel from "../anu/AnuPanel"
 import { AnuHeaderButton, AnuMiniCall } from "../anu/AnuLauncher"
@@ -509,8 +509,17 @@ export default function AdminLayout() {
   // Wait for the session to resolve before deciding, avoids a login flash on refresh.
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-background">
-        <div className="h-7 w-7 animate-spin rounded-full border-2 border-muted border-t-primary" />
+      <div role="status" aria-busy="true" aria-label="Loading" className="flex min-h-screen bg-background">
+        <aside className="hidden w-[260px] flex-none space-y-3 p-5 lg:block">
+          <Skeleton className="h-9 w-36" />
+          {Array.from({ length: 9 }, (_, i) => <Skeleton key={i} soft className="h-10 w-full !rounded-xl" />)}
+        </aside>
+        <div className="min-w-0 flex-1">
+          <div className="flex h-14 items-center gap-3 border-b border-border bg-card px-4 sm:px-6">
+            <Skeleton className="h-9 w-9 !rounded-full lg:hidden" /><Skeleton className="h-9 w-full max-w-md !rounded-full" /><span className="flex-1" /><Skeleton className="h-9 w-24 !rounded-full" />
+          </div>
+          <div className="p-4 sm:p-6"><PageLoader variant="page" /></div>
+        </div>
       </div>
     )
   }
@@ -585,11 +594,11 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}
-              className="group flex h-11 min-w-0 flex-1 items-center gap-3 rounded-full bg-background px-4 text-left text-[14px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary sm:max-w-[520px]"
+              className="group flex h-11 min-w-0 flex-none items-center justify-center gap-3 rounded-full bg-background max-sm:w-11 sm:flex-1 sm:justify-start sm:px-4 text-left text-[14px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary sm:max-w-[520px]"
               aria-label={`Search (${SEARCH_SHORTCUT})`}
             >
               <Search variant="Linear" className="h-5 w-5 flex-none text-foreground transition-colors group-hover:text-primary" />
-              <span className="flex flex-1 items-center gap-1.5 truncate">
+              <span className="hidden flex-1 items-center gap-1.5 truncate sm:flex">
                 <span>Search by</span>
                 {["Name", "Phone", "Number"].map((w, i) => (
                   <span key={w} className="flex items-center gap-1">

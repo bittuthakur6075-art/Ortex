@@ -882,3 +882,4 @@ html:has([data-fill-page]) .site-footer { display: none; }
 .skeleton-soft { opacity: 0.6; }
 @keyframes ks-shimmer { from { background-position: 125% 0; } to { background-position: -125% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+

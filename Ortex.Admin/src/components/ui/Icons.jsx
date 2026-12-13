@@ -8,6 +8,7 @@
 
 import {
   ImportCurve,
+  Trello,
   ImportSquare,
   ExportSquare,
   WalletMoney as WalletMoneyIcon,
@@ -207,6 +208,7 @@ export const Monitor = wrap(MonitorIcon)
 export const Globe = wrap(Global)
 export const Copy = wrap(CopyIcon)
 export const RecordCircle = wrap(RecordCircleIcon)
+export const Pipeline = wrap(Trello)
 export const ImportFile = wrap(ImportCurve)
 export const ExportFile = wrap(ExportCurve)
 

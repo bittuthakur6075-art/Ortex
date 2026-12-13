@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Badge, Banner, Button, Card, CardHeader, EmptyState, Select, Field, Spinner } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Card, CardHeader, EmptyState, Select, Field, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -100,8 +100,9 @@ function GateTab({ gate, onFull }) {
         />
         <div className="flex flex-col items-center gap-4 bg-subtle px-5 py-8">
           {gate.state === "loading" && !gate.code ? (
-            <div className="grid h-[292px] place-items-center">
-              <Spinner />
+            <div role="status" aria-busy="true" className="grid h-[292px] w-[292px] place-items-center">
+              <span className="sr-only">Loading the code</span>
+              <Skeleton className="h-full w-full !rounded-2xl" />
             </div>
           ) : gate.error && !gate.code ? (
             <EmptyState icon={QrCode} title="No code to show" description={<span title={gate.errorDetail || undefined}>{gate.error}</span>} />

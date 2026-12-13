@@ -4,7 +4,7 @@ import { indianPhoneProblem } from "../lib/validateDocument"
 import { personNameProblem } from "../lib/fieldRules"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { toast } from "sonner"
-import { Inbox, Search, Plus, PhoneOutgoing, MessageCircle, MoreHorizontal, ImportFile, ExportFile, Mic, UserCheck, RefreshCw, Trash2 } from "../components/ui/Icons"
+import { ClipboardCheck, Inbox, Pipeline, Search, Plus, PhoneOutgoing, MessageCircle, MoreHorizontal, ImportFile, ExportFile, Mic, UserCheck, RefreshCw, Trash2 } from "../components/ui/Icons"
 import { useCollection, useStoredChoice } from "../hooks/useCollection"
 import { compareValues, dateValue } from "../lib/listSort"
 import { useProfile } from "../hooks/useProfile"
@@ -20,7 +20,7 @@ import { Button, Drawer, EmptyState, Field, Input, PageLoader, Select } from "..
 import { CompanyChip, CompanyField } from "../components/ui/CompanyChip"
 import { useCompany } from "../hooks/useCompany"
 import {
-  ListHeader, SmartViews, ListSearch, ToolButton, FilterChip, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Tag, Initials, RowAction, ActionMenu, Pager, useListKeys,
+  ListHeader, SmartViews, ListSearch, ToolButton, FilterChip, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Tag, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
 } from "../components/sales/ListParts"
 import { prettyPhone } from "./voice-leads/helpers"
 import { CHANNELS, channelMeta, STATUS_TONE, buildLead, leadTags } from "./leads/model"
@@ -312,20 +312,23 @@ export default function Enquiries() {
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Leads" summary={summary}>
-        <Button variant="outline" onClick={() => setParams({ tab: "followups" })} title="Everyone to call back today: leads, quotes, payments and quiet customers">
-          <Inbox className="h-4 w-4" /> Follow-ups
+        {/* Other ways to look at the leads, as one group so the primary action stands alone */}
+        <nav aria-label="Lead views" className="squircle flex items-center gap-0.5 rounded-btn-md border border-input bg-card p-[3px]">
+          <Button variant="ghost" size="sm" className="text-secondary-foreground hover:text-primary" onClick={() => setParams({ tab: "followups" })} title="Everyone to call back today: leads, quotes, payments and quiet customers">
+            <ClipboardCheck className="h-4 w-4 text-primary" /> Follow-ups
+          </Button>
+          <Button variant="ghost" size="sm" className="text-secondary-foreground hover:text-primary" onClick={() => setParams({ tab: "pipeline" })} title="See the leads as a board, one column per status">
+            <Pipeline className="h-4 w-4 text-primary" /> Pipeline
+          </Button>
+          <Button variant="ghost" size="sm" className="text-secondary-foreground hover:text-primary" onClick={() => setParams({ tab: "voice" })} title="Alisha's calls, with recordings">
+            <Mic className="h-4 w-4 text-primary" /> Voice calls
+          </Button>
+        </nav>
+        <Button variant="outline" icon onClick={() => (companiesOn && companyNow === "all" ? toast.error("Choose one company in the header to import into") : setImporting(true))} aria-label="Import leads" title="Import enquiries from an Excel sheet">
+          <ImportFile className="h-5 w-5" />
         </Button>
-        <Button variant="outline" onClick={() => setParams({ tab: "pipeline" })} title="See the leads as a board, one column per status">
-          <Inbox className="h-4 w-4" /> Pipeline
-        </Button>
-        <Button variant="outline" onClick={() => setParams({ tab: "voice" })} title="Alisha's calls, with recordings">
-          <Mic className="h-4 w-4" /> Voice calls
-        </Button>
-        <Button variant="outline" onClick={() => (companiesOn && companyNow === "all" ? toast.error("Choose one company in the header to import into") : setImporting(true))} title="Import enquiries from an Excel sheet">
-          <ImportFile className="h-4 w-4" /> Import
-        </Button>
-        <Button variant="outline" onClick={handleExport} disabled={!filtered.length} title="Download the leads in this view as an Excel file">
-          <ExportFile className="h-4 w-4" /> Export
+        <Button variant="outline" icon onClick={handleExport} disabled={!filtered.length} aria-label="Export leads" title="Download the leads in this view as an Excel file">
+          <ExportFile className="h-5 w-5" />
         </Button>
         <Button onClick={() => setCreating(true)}>
           <Plus className="h-4 w-4" /> New lead
@@ -356,7 +359,11 @@ export default function Enquiries() {
         ) : filtered.length === 0 ? (
           <EmptyState icon={Search} title="No matches" description="Try another view, or clear the filters." />
         ) : (
-          <div className="relative overflow-x-auto">
+          <>
+          <div className="sm:hidden">
+            {shown.map((l) => <LeadCard key={l.id} l={l} now={now} checked={selected.has(l.id)} onOpen={() => openLead(l.id)} onMenu={(anchor) => (setActiveId(l.id), setMenu({ id: l.id, anchor }))} />)}
+          </div>
+          <div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[1190px] table-fixed text-left">
               <colgroup>
                 <col style={{ width: 40 }} />
@@ -409,6 +416,7 @@ export default function Enquiries() {
               </tbody>
             </table>
           </div>
+          </>
         )}
 
         {selected.size > 0 ? (
@@ -674,6 +682,33 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         </div>
       </td>
     </tr>
+  )
+}
+
+function LeadCard({ l, now, checked, onOpen, onMenu }) {
+  const e = l.e
+  const c = e.customer || {}
+  const ch = channelMeta(l.channel)
+  const status = ENQUIRY_STATUS.find((s) => s.id === (e.status || "new"))
+  return (
+    <PhoneCard
+      checked={checked}
+      onOpen={onOpen}
+      avatar={<Initials name={l.name} badge={<ch.icon className="h-[11px] w-[11px] text-muted-foreground" />} />}
+      title={l.name || "Unnamed caller"}
+      sub={[l.asked, c.company || ch.label].filter(Boolean).join(" · ")}
+      amount={l.value > 0 ? rupees(l.value) : null}
+      amountSub={l.value > 0 ? l.valueNote : null}
+      status={<StatusDot tone={STATUS_TONE[e.status || "new"]}>{status?.label || e.status}</StatusDot>}
+      next={l.step ? `${l.step.label} · ${dueLabel(l.step.due, now)}` : e.status === "lost" && e.lostReason ? `Lost: ${e.lostReason}` : "Closed"}
+      actions={
+        <>
+          <span data-call className="contents"><RowAction icon={PhoneOutgoing} label="Call" tone="blue" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} /></span>
+          <RowAction icon={MessageCircle} label="WhatsApp" tone="green" href={waHref(c.phone)} external disabled={!waHref(c.phone)} />
+          <RowAction icon={MoreHorizontal} label="More actions" onClick={(ev) => onMenu(ev.currentTarget)} />
+        </>
+      }
+    />
   )
 }
 

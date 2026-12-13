@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send, ReceiptText } from "../../components/ui/Icons"
+import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send, ReceiptText, Clock } from "../../components/ui/Icons"
 import { Initials } from "../../components/sales/ListParts"
 import { messages } from "../../lib/followUps"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
@@ -29,7 +29,7 @@ import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
-import { Button, Input, Textarea, Field, StatusBadge, Chip } from "../../components/ui/Ui"
+import { Button, Input, Textarea, Field, StatusBadge, Chip, RoundButton } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { useCompany } from "../../hooks/useCompany"
 import { cn } from "../../lib/cn"
@@ -53,6 +53,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   const [form, setForm] = useState(draft)
   const [payOpen, setPayOpen] = useState(false)
   const [receiptFor, setReceiptFor] = useState(null)
+  const [tab, setTab] = useState("overview")
   const [moreOpen, setMoreOpen] = useState(Boolean(draft.shipTo || draft.notes))
   const set = (patch) => setForm((f) => ({ ...f, ...patch }))
   const [saving, setSaving] = useState(false)
@@ -201,21 +202,43 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
         trail={["Invoices", isEdit ? draft.number : "New invoice"]}
         badge={<StatusBadge list={INVOICE_STATUS} status={derivedStatus} />}
         meta={isEdit ? `${partyLabel || "No customer"} · issued ${formatDate(form.issueDate)}` : `Draft · ${summary}`}
+        facts={
+          isEdit
+            ? [
+                { icon: Wallet, tone: "primary", label: "Total", value: formatCurrency(grand), sub: "incl. GST" },
+                { icon: CheckCircle2, tone: "success", label: "Received", value: formatCurrency(paid), sub: linkedPayments.length ? `${linkedPayments.length} payment${linkedPayments.length === 1 ? "" : "s"}` : "No payments yet" },
+                { icon: IndianRupee, tone: settled ? "success" : derivedStatus === "overdue" ? "destructive" : "warning", label: "Balance", value: ["draft", "cancelled"].includes(derivedStatus) ? "-" : formatCurrency(balance), alert: derivedStatus === "overdue" },
+                form.dueDate && { icon: Clock, tone: !settled && dueIn != null && dueIn < 0 ? "destructive" : "info", label: "Due", value: formatDate(form.dueDate), sub: settled || ["draft", "cancelled"].includes(derivedStatus) || dueIn == null ? "" : dueIn < 0 ? `${-dueIn} days overdue` : dueIn === 0 ? "Today" : `in ${dueIn} day${dueIn === 1 ? "" : "s"}`, alert: !settled && dueIn != null && dueIn < 0 },
+              ].filter(Boolean)
+            : undefined
+        }
+        tabs={isEdit ? { value: tab, onChange: setTab, items: [{ key: "overview", label: "Overview" }, { key: "payments", label: "Payments", count: linkedPayments.length }, { key: "activity", label: "Activity" }] } : undefined}
         actions={
           <>
+            {isEdit && form.customer?.phone && (
+              <RoundButton tone="primary" aria-label="Call" title="Call" onClick={(ev) => callContact(ev, { name: form.customer.name, company: form.customer.company, phone: form.customer.phone, email: form.customer.email })}>
+                <PhoneOutgoing variant="Bold" className="h-5 w-5" />
+              </RoundButton>
+            )}
+            {isEdit && hasPhone(form.customer?.phone) && (
+              <RoundButton tone="whatsapp" aria-label="WhatsApp" title="WhatsApp" onClick={() => window.open(whatsappLink(form.customer.phone, ""), "_blank", "noopener")}>
+                <MessageCircle variant="Bold" className="h-5 w-5" />
+              </RoundButton>
+            )}
+            {isEdit && (
+              <RoundButton tone="info" aria-label="Email a copy" title="Email a copy" onClick={emailCopy}>
+                <Mail variant="Bold" className="h-5 w-5" />
+              </RoundButton>
+            )}
+            {isEdit && <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />}
             <Button variant="outline" size="md" onClick={() => onPreview(liveDoc)}>
               <Eye className="h-4 w-4" /> Preview
             </Button>
-            {isEdit && (
-              <Button variant="outline" size="md" onClick={emailCopy}>
-                <Mail className="h-4 w-4" /> Email copy
-              </Button>
-            )}
           </>
         }
       />
 
-      {isEdit && (() => {
+      {isEdit && tab === "overview" && (() => {
         const draftOrCancelled = ["draft", "cancelled"].includes(derivedStatus)
         const overdue = !settled && !draftOrCancelled && dueIn != null && dueIn < 0
         const tone = settled ? "ok" : draftOrCancelled ? "muted" : overdue ? "destructive" : dueIn != null && dueIn <= 3 ? "warning" : "primary"
@@ -231,7 +254,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">Next action</span>
+                <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", disc)}>{dueText}</span>
                 {tally && <span className="rounded-full bg-muted px-2.5 py-0.5 text-[12px] font-semibold text-muted-foreground">Tally: {tally === "synced" ? "synced" : tally}</span>}
               </div>
@@ -272,6 +295,18 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
         )
       })()}
 
+      {isEdit && tab === "payments" && (
+        <Section title="Payments" description="Money received against this invoice" bodyClassName={linkedPayments.length ? "p-0" : undefined}>
+          {linkedPayments.length ? <PaymentHistory payments={linkedPayments} onReceipt={setReceiptFor} /> : <p className="text-[14px] text-muted-foreground">No payments recorded yet.</p>}
+        </Section>
+      )}
+      {isEdit && tab === "activity" && (
+        <Section title="Change history" description="Who changed this invoice, and when.">
+          <RecordActivity collection="invoices" record={draft} bare title="" />
+        </Section>
+      )}
+
+      {(!isEdit || tab === "overview") && (
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_380px] 2xl:grid-cols-[minmax(0,1fr)_460px]">
         <div className="min-w-0 space-y-4">
           {!isEdit && <CompanyField value={form.companyId} onChange={pickCompany} className="rounded-card bg-card p-5" />}
@@ -372,19 +407,13 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             )}
           </div>
 
-          {isEdit && linkedPayments.length > 0 && (
-            <Section title="Payments" description="Money received against this invoice" bodyClassName="p-0">
-              <PaymentHistory payments={linkedPayments} onReceipt={setReceiptFor} />
-            </Section>
-          )}
         </div>
 
         <div className="min-w-0 space-y-4 xl:sticky xl:top-[72px] xl:self-start">
           <LivePreview doc={liveDoc} settings={settings} type="invoice" onOpen={() => onPreview(liveDoc)} />
-          {/* An unsaved invoice has no row, so no authorship to report. */}
-          {isEdit && <RecordActivity collection="invoices" record={draft} />}
         </div>
       </div>
+      )}
 
       <EditorFooter
         left={

@@ -69,7 +69,7 @@ function People() {
     load()
   }, [load])
 
-  if (rows === null) return <PageLoader />
+  if (rows === null) return <PageLoader variant="page" />
 
   return (
     <div>

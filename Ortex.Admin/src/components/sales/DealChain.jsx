@@ -74,7 +74,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
   ]
 
   return (
-    <nav aria-label="This deal, from lead to payment" className={cn("squircle flex items-center gap-1 overflow-hidden rounded-card bg-card px-2 py-1.5", className)}>
+    <nav aria-label="This deal, from lead to payment" className={cn("squircle flex items-center gap-1 overflow-x-auto rounded-card bg-card px-2 py-1.5 sm:overflow-hidden", className)}>
       {steps.map((s, i) => {
         const Icon = s.icon
         const here = current === s.key
@@ -87,7 +87,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
             {s.title && s.sub && <span className={cn("flex-none rounded-full px-2 py-0.5 text-[12px] font-medium", s.done ? TONE[s.tone] || TONE.slate : "")}>{s.sub}</span>}
           </>
         )
-        const box = cn("flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-left", here ? "flex-none" : "flex-1 basis-0", here ? "bg-primary/10" : "")
+        const box = cn("flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-left", here ? "flex-none" : "flex-none sm:flex-1 sm:basis-0", here ? "bg-primary/10" : "")
         return (
           <Fragment key={s.key}>
             {i > 0 && <ArrowRight variant="Bold" aria-hidden="true" className="h-4 w-4 flex-none text-primary" />}

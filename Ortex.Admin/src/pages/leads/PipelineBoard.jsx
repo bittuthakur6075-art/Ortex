@@ -91,7 +91,7 @@ export default function PipelineBoard({ onList }) {
     return by
   }, [leads, query, now])
 
-  if (loading) return <PageLoader />
+  if (loading) return <PageLoader variant="board" />
 
   // What to act on, not a head count: nearly every imported lead is long overdue,
   // so "overdue" alone says nothing. Split it into what is still worth a call.

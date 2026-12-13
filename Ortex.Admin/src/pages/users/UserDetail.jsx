@@ -103,7 +103,7 @@ export default function UserDetail() {
   const { grants } = useRolePermissions()
   const { controls } = useModuleControls()
 
-  if (user === undefined) return <PageLoader variant="detail" />
+  if (user === undefined) return <PageLoader variant="detail" facts={false} tabs={false} />
 
   if (!user) {
     return (

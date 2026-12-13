@@ -35,17 +35,17 @@ export function StatStrip({ stats, className }) {
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
           {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
-        <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
+        <div className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-3.5">
           {s.icon && (
-            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", CHIP[s.tone] || CHIP.primary)}>
+            <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full sm:h-10 sm:w-10", CHIP[s.tone] || CHIP.primary)}>
               <s.icon className="h-5 w-5" />
             </span>
           )}
           <div className="min-w-0">
-            <dt className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</dt>
+            <dt className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate">{s.label}</dt>
             <dd>
-              <span className={cn("block truncate text-[24px] font-semibold leading-8 tabular", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
-              {s.sub && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{s.sub}</span>}
+              <span className={cn("block text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
+              {s.sub && <span className="block text-[12px] leading-4 text-muted-foreground sm:truncate">{s.sub}</span>}
             </dd>
           </div>
         </div>

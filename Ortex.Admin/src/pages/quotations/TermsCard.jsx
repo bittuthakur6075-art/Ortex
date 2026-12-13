@@ -2,6 +2,9 @@ import { useState } from "react"
 import { CheckCircle2, Calendar } from "../../components/ui/Icons"
 import { Chip, Field, Input, Switch, Tabs } from "../../components/ui/Ui"
 import ListTextarea from "../../components/ui/ListTextarea"
+import ClauseEditor from "../../components/ui/ClauseEditor"
+import { SUGGESTED_CLAUSES } from "../../lib/termsClauses"
+import { DEFAULT_SETTINGS } from "../../data/domain/settingsDefaults"
 import { toDateInput } from "../../lib/format"
 import { cn } from "../../lib/cn"
 
@@ -30,6 +33,7 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
   const presets = [...new Set([defaults?.paymentTerms, ...PAYMENT].filter(Boolean))]
   const [customPay, setCustomPay] = useState(() => Boolean(form.paymentTerms) && !presets.includes(form.paymentTerms))
   const [tab, setTab] = useState("terms")
+  const [asText, setAsText] = useState(false)
 
   const changed = defaults && ["paymentTerms", "terms", "notes", "validityDays"].some((k) => (form[k] ?? "") !== (defaults[k] ?? ""))
   const reset = () => {
@@ -128,7 +132,12 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
           className="mb-3"
         />
         {tab === "terms" ? (
-          <Field data-path="terms" warning={v.shownWarnings.terms} hint="One clause per line, printed at the foot of the PDF">
+          <Field data-path="terms" warning={v.shownWarnings.terms} hint={asText ? "One clause per line, printed at the foot of the PDF" : undefined}>
+            {!asText ? (
+              <ClauseEditor value={form.terms || ""} onChange={(e) => set({ terms: e.target.value })} suggestions={SUGGESTED_CLAUSES} standard={defaults?.terms || DEFAULT_SETTINGS.quotation.terms} onText={() => setAsText(true)} />
+            ) : (
+            <>
+            <button type="button" onClick={() => setAsText(false)} className="mb-2 text-[12px] font-medium text-primary hover:underline">Back to clauses</button>
             <ListTextarea
               ai={{
                 purpose: "Terms and conditions printed at the foot of a sales quotation from Ortex Industries: validity, payment, artwork approval, production and delivery, one term per line",
@@ -141,6 +150,8 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
               placeholder="Enter terms and conditions"
               className="min-h-[150px]"
             />
+            </>
+            )}
           </Field>
         ) : (
           <Field data-path="notes" warning={v.shownWarnings.notes} hint="Printed under the totals">

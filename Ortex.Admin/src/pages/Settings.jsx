@@ -214,7 +214,7 @@ export default function Settings() {
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty])
 
-  if (!settings || !draft) return <PageLoader />
+  if (!settings || !draft) return <PageLoader variant="form" />
 
   // Read failed: the page shows DEFAULT_SETTINGS, and saving would write those
   // placeholders over the real company details.

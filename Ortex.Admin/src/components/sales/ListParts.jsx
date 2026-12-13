@@ -509,3 +509,41 @@ export function SortMenu({ presets, sort, setSort }) {
     />
   )
 }
+
+/**
+ * One row of a list on a phone (below 640px), where the wide table is hidden:
+ * who it is, what it is worth, where it stands and the quick actions, in a card
+ * that opens the record when tapped. `avatar` and `actions` are nodes.
+ */
+export function PhoneCard({ avatar, title, sub, amount, amountSub, status, next, actions, checked, onOpen }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      data-selected={checked}
+      onClick={onOpen}
+      onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onOpen() }}
+      className={cn("flex flex-col gap-2.5 border-t border-list-line px-4 py-3.5 first:border-t-0 active:bg-subtle", checked && "bg-list-select/5")}
+    >
+      <div className="flex items-start gap-3">
+        {avatar}
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[16px] font-semibold leading-5 text-foreground">{title}</div>
+          {sub && <div className="mt-0.5 truncate text-[12px] leading-4 text-muted-foreground">{sub}</div>}
+        </div>
+        {amount != null && (
+          <div className="flex-none text-right">
+            <div className="text-[16px] font-semibold leading-5 text-foreground tabular">{amount}</div>
+            {amountSub && <div className="mt-0.5 text-[12px] leading-4 text-muted-foreground">{amountSub}</div>}
+          </div>
+        )}
+      </div>
+      <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px]">{status}{next && <span className="min-w-0 truncate text-[12px] text-muted-foreground">{next}</span>}</div>
+        </div>
+        <div className="flex flex-none items-center gap-1">{actions}</div>
+      </div>
+    </div>
+  )
+}

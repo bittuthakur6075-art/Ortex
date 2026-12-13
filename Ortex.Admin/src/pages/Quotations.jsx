@@ -29,7 +29,7 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { BackButton, Avatar, Button, Chip, Kbd, Modal, Banner, PageLoader } from "../components/ui/Ui"
+import { BackButton, Avatar, Button, Chip, Modal, Banner, PageLoader } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { FactTile } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
@@ -1093,12 +1093,6 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               )}
             </RailCard>
           )}
-
-          <ul className="space-y-1.5 px-1 text-[12px] text-muted-foreground" aria-label="Keyboard shortcuts">
-            <li className="flex items-center gap-2"><Kbd>/</Kbd> Add an item</li>
-            <li className="flex items-center gap-2"><Kbd>Ctrl S</Kbd> {isEdit ? "Save" : "Create as draft"}</li>
-            <li className="flex items-center gap-2"><Kbd>Ctrl Enter</Kbd> {isEdit && status === "accepted" ? "Convert to invoice" : isEdit ? "Save and send" : "Create and send"}</li>
-          </ul>
         </div>
       </div>
 

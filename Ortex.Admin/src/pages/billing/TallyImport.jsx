@@ -1,6 +1,6 @@
 import { useRef, useState } from "react"
 import { toast } from "sonner"
-import { Upload, CheckCircle2, AlertTriangle } from "../../components/ui/Icons"
+import { Upload, CheckCircle2, AlertTriangle, Trash2 } from "../../components/ui/Icons"
 import { repo } from "../../data/store/repository"
 import { currentUserId } from "../../lib/auth"
 import { syncInvoicePaid } from "../../data/domain/domain"
@@ -11,6 +11,7 @@ import { useCompany } from "../../hooks/useCompany"
 import { isCompanyTable } from "../../data/store/company"
 import { decodeXmlBytes, xmlCompanyName, parseTallyFiles, planTallyImport, countByStatus, STATUS } from "../../lib/tallyImport"
 import { friendlyError } from "../../lib/friendlyError"
+import { cn } from "../../lib/cn"
 
 // Billing -> Import from Tally (admins only). Manual: a person exports XML from
 // TallyPrime and drops the files here; nothing connects to Tally. Step 1 how to
@@ -130,6 +131,7 @@ export default function TallyImport({ open, onClose }) {
   const [busy, setBusy] = useState("")
   const [summary, setSummary] = useState(null)
   const fileInput = useRef(null)
+  const [dragging, setDragging] = useState(false)
   // One Tally company per console company (0075): an import needs one company
   // in view, writes into it and matches only its records.
   const { current, on: companiesOn, all: companies } = useCompany()
@@ -149,6 +151,7 @@ export default function TallyImport({ open, onClose }) {
   }
 
   const addFiles = async (list) => {
+    if (busy) return
     const picked = [...(list || [])].filter((f) => /\.xml$/i.test(f.name) || f.type.includes("xml"))
     if (blocked) return toast.error("Choose one company in the header first")
     if (!picked.length) return toast.error("Choose the .xml files exported from TallyPrime.")
@@ -162,17 +165,51 @@ export default function TallyImport({ open, onClose }) {
           return { name: f.name, text, company: xmlCompanyName(text.slice(0, 20000)) }
         }),
       )
-      const all = [...files.filter((f) => !read.some((r) => r.name === f.name)), ...read]
-      const p = parseTallyFiles(all, { masters: loadMasters() })
-      saveMasters(p.masters)
-      const [customers, products, invoices, payments, categories] = await Promise.all(
-        ["customers", "products", "invoices", "payments", "categories"].map((c) => repo.list(c).then((rows) => ours(c, rows))),
-      )
-      setFiles(all)
-      setParsed(p)
-      setPlan(planTallyImport(p, { customers, products, invoices, payments }, { categories: categories.map((c) => c.name).filter(Boolean) }))
+      await planFiles([...files.filter((f) => !read.some((r) => r.name === f.name)), ...read])
+      const skipped = [...(list || [])].length - picked.length
+      if (skipped > 0) toast.message(`${skipped} file${skipped === 1 ? " was" : "s were"} not .xml and left out`)
     } catch (e) {
       console.error(e)
+      toast.error(`Could not read the files: ${friendlyError(e)}`)
+    } finally {
+      setBusy("")
+    }
+  }
+
+  // Parse the files and compare them with the books as they are NOW. Also
+  // used to check again after an import, and after a file is taken out.
+  async function planFiles(all) {
+    if (!all.length) return reset()
+    const p = parseTallyFiles(all, { masters: loadMasters() })
+    saveMasters(p.masters)
+    const [customers, products, invoices, payments, categories] = await Promise.all(
+      ["customers", "products", "invoices", "payments", "categories"].map((c) => repo.list(c).then((rows) => ours(c, rows))),
+    )
+    setFiles(all)
+    setParsed(p)
+    setPlan(planTallyImport(p, { customers, products, invoices, payments }, { categories: categories.map((c) => c.name).filter(Boolean) }))
+  }
+
+  const removeFile = async (name) => {
+    if (busy) return
+    setBusy("Updating the preview")
+    try {
+      await planFiles(files.filter((f) => f.name !== name))
+    } catch (e) {
+      toast.error(`Could not read the files: ${friendlyError(e)}`)
+    } finally {
+      setBusy("")
+    }
+  }
+
+  // After an import: the same files against the updated books, so everything
+  // just written shows as already imported and only what failed is left.
+  const checkAgain = async () => {
+    setSummary(null)
+    setBusy("Checking again")
+    try {
+      await planFiles(files)
+    } catch (e) {
       toast.error(`Could not read the files: ${friendlyError(e)}`)
     } finally {
       setBusy("")
@@ -260,6 +297,7 @@ export default function TallyImport({ open, onClose }) {
 
   const footer = summary ? (
     <div className="flex justify-end gap-2.5">
+      <Button variant="outline" size="sm" onClick={checkAgain} disabled={!!busy}>{busy || "Check the files again"}</Button>
       <Button variant="outline" size="sm" onClick={reset}>Import more files</Button>
       <Button size="sm" onClick={close}>Done</Button>
     </div>
@@ -318,28 +356,44 @@ export default function TallyImport({ open, onClose }) {
             <h3 className="text-sm font-semibold text-foreground">1. Export from TallyPrime</h3>
             <HowToExport />
             <div
-              className="flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border bg-muted/20 p-6 text-center"
-              onDragOver={(e) => e.preventDefault()}
+              role="button"
+              tabIndex={busy || blocked ? -1 : 0}
+              aria-label="Choose or drop the Tally XML files"
+              className={cn("flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center outline-none transition-colors focus-visible:border-primary", dragging ? "border-primary bg-primary/5" : "border-border bg-muted/20", !busy && !blocked && "cursor-pointer hover:border-primary/60")}
+              onClick={() => !busy && !blocked && fileInput.current?.click()}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !busy && !blocked && (e.preventDefault(), fileInput.current?.click())}
+              onDragOver={(e) => (e.preventDefault(), setDragging(true))}
+              onDragLeave={() => setDragging(false)}
               onDrop={(e) => {
                 e.preventDefault()
+                setDragging(false)
                 addFiles(e.dataTransfer.files)
               }}
             >
               <Upload className="h-6 w-6 text-primary" />
               <span className="text-sm font-medium text-foreground">Drop the XML files here, or choose them</span>
               <span className="text-xs text-muted-foreground">One or more .xml files. Day Book and masters can go together.</span>
-              <Button variant="outline" size="sm" disabled={!!busy || blocked} onClick={() => fileInput.current?.click()}>
+              <Button variant="outline" size="sm" disabled={!!busy || blocked} onClick={(e) => (e.stopPropagation(), fileInput.current?.click())}>
                 Choose files
               </Button>
               <input ref={fileInput} type="file" accept=".xml,text/xml" multiple className="hidden" disabled={!!busy} onChange={(e) => { addFiles(e.target.files); e.target.value = "" }} />
             </div>
             {parsed && (
-              <ul className="space-y-1 text-xs text-muted-foreground">
-                {parsed.files.map((f) => (
-                  <li key={f.name}>
-                    <span className="font-medium text-foreground">{f.name}</span>: {f.vouchers} vouchers, {f.ledgers} ledgers, {f.stockItems} stock items
-                  </li>
-                ))}
+              <ul className="space-y-1.5 text-xs text-muted-foreground">
+                {parsed.files.map((f) => {
+                  const empty = !f.vouchers && !f.ledgers && !f.stockItems
+                  return (
+                    <li key={f.name} className="flex items-center gap-2">
+                      <span className="min-w-0 flex-1">
+                        <span className="font-medium text-foreground">{f.name}</span>: {f.vouchers} vouchers, {f.ledgers} ledgers, {f.stockItems} stock items
+                        {empty && <span className="ml-2 text-warning-text">Nothing recognised. Export it as XML (Data Interchange) from Day Book or List of Accounts.</span>}
+                      </span>
+                      <button type="button" onClick={() => removeFile(f.name)} disabled={!!busy} aria-label={`Remove ${f.name}`} title="Remove this file" className="grid h-7 w-7 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive-text disabled:opacity-40">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  )
+                })}
               </ul>
             )}
           </section>

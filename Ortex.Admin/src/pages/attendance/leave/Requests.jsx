@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { CheckCircle2, FileText, X } from "../../../components/ui/Icons"
-import { Avatar, Banner, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Textarea } from "../../../components/ui/Ui"
+import { Avatar, Banner, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Skeleton, Textarea } from "../../../components/ui/Ui"
 import { repo } from "../../../data/store/repository"
 import { currentUserId } from "../../../lib/auth"
 import { balanceAfter, daysWords } from "../../../lib/attendance"
@@ -400,7 +400,7 @@ function RequestDrawer({ request: r, ctx, all, canDecide, deciding, selfId, onCl
                 Open the attached document
               </a>
             ) : (
-              <span className="text-sm text-muted-foreground">Loading…</span>
+              <Skeleton className="h-4 w-40" />
             )}
           </div>
         )}

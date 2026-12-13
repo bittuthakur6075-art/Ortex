@@ -751,23 +751,45 @@ export function PageHeadSkeleton() {
  * first 150ms so a quick load shows no flicker.
  * - default ("card"): list rows on a white card, for a table or panel that loads inside a page.
  * - "page": a whole list page (title, figures, filters, table), the route fallback.
- * - "detail": a record page (breadcrumb, header card, figures, two columns of cards).
+ * - "detail": a record page (breadcrumb, header band, optional fact tiles and
+ *   tab band, two columns of cards). `facts={false}` / `tabs={false}` drop those.
+ * - "form": a settings or profile page (header, stacked cards of fields).
+ * - "board": the pipeline board (header, columns of cards).
  */
-export function PageLoader({ variant = "card" }) {
+export function PageLoader({ variant = "card", facts = true, tabs = true }) {
+  // A record page (lead, quotation, invoice, customer, user): the same shape as
+  // EditorHeader, a full-width header band with the avatar, title, buttons and
+  // optional fact tiles, an optional tab band, then the body and its side rail.
   if (variant === "detail") {
     return (
-      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in" style={{ animationDelay: "150ms" }}>
         <span className="sr-only">Loading</span>
         <div className="-mx-6 -mt-5 flex items-center gap-2 bg-card px-6 py-3">
           <Skeleton className="h-8 w-8 !rounded-full" /><Skeleton soft className="h-3 w-24" />
         </div>
-        <div className="squircle flex items-center gap-5 rounded-card bg-card p-5">
-          <Skeleton className="h-16 w-16 flex-none !rounded-full" />
-          <div className="flex-1 space-y-2.5"><Skeleton className="h-6 w-56" /><Skeleton soft className="h-3.5 w-80 max-w-full" /></div>
-          <Skeleton className="hidden h-10 w-36 !rounded-xl sm:block" />
+        <div className="-mx-6 bg-card px-6 pb-4 pt-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+            <Skeleton className="h-16 w-16 flex-none !rounded-full" />
+            <div className="min-w-0 flex-1 space-y-2.5"><Skeleton className="h-7 w-56 max-w-full" /><Skeleton soft className="h-3.5 w-80 max-w-full" /></div>
+            <div className="flex gap-2"><Skeleton className="h-10 w-10 !rounded-full" /><Skeleton className="h-10 w-10 !rounded-full" /><Skeleton className="hidden h-10 w-28 !rounded-xl sm:block" /></div>
+          </div>
+          {facts && (
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="squircle flex items-center gap-3 rounded-[30px] bg-background px-4 py-3">
+                  <Skeleton className="h-10 w-10 flex-none !rounded-full" />
+                  <div className="flex-1 space-y-1.5"><Skeleton soft className="h-3 w-16" /><Skeleton className="h-4 w-24" /></div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
-        <StatStripSkeleton />
-        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        {tabs && (
+          <div className="-mx-6 flex items-center gap-6 border-y border-border bg-card px-6">
+            {[72, 88, 64, 80].map((w, i) => <div key={i} className="flex h-12 items-center"><Skeleton className="h-3.5" style={{ width: w }} /></div>)}
+          </div>
+        )}
+        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div className="squircle space-y-4 rounded-card bg-card p-5">
             <Skeleton className="h-5 w-40" />
             <div className="grid gap-4 sm:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <div key={i} className="space-y-2"><Skeleton soft className="h-3 w-20" /><Skeleton className="h-[45px] w-full !rounded-2xl" /></div>)}</div>
@@ -776,6 +798,42 @@ export function PageLoader({ variant = "card" }) {
             <Skeleton className="h-5 w-32" />
             {Array.from({ length: 4 }, (_, i) => <div key={i} className="flex items-center gap-3"><Skeleton className="h-10 w-10 flex-none !rounded-full" /><div className="flex-1 space-y-2"><Skeleton className="h-3.5 w-3/4" /><Skeleton soft className="h-3 w-1/2" /></div></div>)}
           </div>
+        </div>
+      </div>
+    )
+  }
+  // A settings or profile page: a header, then stacked cards of labelled fields.
+  if (variant === "form") {
+    return (
+      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+        <span className="sr-only">Loading</span>
+        <PageHeadSkeleton />
+        {[4, 6].map((n, k) => (
+          <div key={k} className="squircle space-y-4 rounded-card bg-card p-5">
+            <div className="space-y-2"><Skeleton className="h-5 w-44" /><Skeleton soft className="h-3.5 w-72 max-w-full" /></div>
+            <div className="grid gap-4 sm:grid-cols-2">{Array.from({ length: n }, (_, i) => <div key={i} className="space-y-2"><Skeleton soft className="h-3 w-24" /><Skeleton className="h-[45px] w-full !rounded-2xl" /></div>)}</div>
+          </div>
+        ))}
+      </div>
+    )
+  }
+  // The pipeline board: a header, then a row of status columns holding cards.
+  if (variant === "board") {
+    return (
+      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+        <span className="sr-only">Loading</span>
+        <PageHeadSkeleton />
+        <div className="flex gap-3 overflow-hidden">
+          {[3, 2, 3, 1, 2].map((n, c) => (
+            <div key={c} className="squircle w-[272px] flex-none space-y-3 rounded-card bg-card p-3">
+              <div className="flex items-center justify-between px-1"><Skeleton className="h-4 w-24" /><Skeleton soft className="h-4 w-6" /></div>
+              {Array.from({ length: n }, (_, i) => (
+                <div key={i} className="squircle space-y-2.5 rounded-2xl bg-background p-3.5">
+                  <Skeleton className="h-3.5 w-3/4" /><Skeleton soft className="h-3 w-1/2" /><div className="flex justify-between pt-1"><Skeleton soft className="h-3 w-16" /><Skeleton className="h-6 w-6 !rounded-full" /></div>
+                </div>
+              ))}
+            </div>
+          ))}
         </div>
       </div>
     )

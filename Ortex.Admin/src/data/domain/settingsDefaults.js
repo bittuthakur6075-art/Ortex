@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS = {
   },
   quotation: {
     validityDays: 15,
-    terms: "1. This proforma invoice is valid until the date shown above.\n2. Prices are for the quantities and specifications quoted; GST is charged at the rates shown.\n3. Production starts on artwork approval and a 50% advance; the balance is payable before dispatch.\n4. The delivery timeline is confirmed with the order.",
+    terms: "1. This proforma invoice is valid until the date shown above. After that, prices and delivery must be reconfirmed.\n2. Prices are in Indian Rupees for the quantities and specifications quoted. GST is charged extra at the rates shown.\n3. Production starts only after written artwork approval and receipt of the agreed advance (50% unless stated otherwise). The balance is payable before dispatch.\n4. Goods are made to your approved artwork and specifications. Once production has started, the order cannot be cancelled and the advance is not refundable.\n5. Delivery dates are estimates and are confirmed with the order. Please inspect the goods on receipt and report any shortage or damage in writing within 3 days of delivery. Minor variations in colour and size are normal in made-to-order goods.\n6. This quotation is governed by Indian law and is subject to the exclusive jurisdiction of the courts at Delhi. E&OE.",
   },
   // The words printed on each document (Control centre -> Documents). Staff
   // read this block through settings_staff (migration 0071).
