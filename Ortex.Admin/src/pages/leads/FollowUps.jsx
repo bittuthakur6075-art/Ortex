@@ -191,6 +191,56 @@ export default function FollowUps({ onList }) {
                   )
   }
 
+  // The same follow-up as a roomy card, for the day panel: who and why on top,
+  // the due time beside the name, and the four actions in one row underneath.
+  const renderCard = (x) => {
+    const Icon = KIND_ICON[x.kind]
+    const phone = hasPhone(x.phone)
+    const chip = x.group === "overdue" ? "bg-destructive/10 text-destructive-text" : x.group === "today" ? "bg-warning/15 text-warning-text" : x.group === "upcoming" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+    return (
+      <li key={key(x)} className="space-y-3 px-4 py-4">
+        <button type="button" onClick={() => open(x)} className="flex w-full items-start gap-3 text-left" aria-label={`Open ${x.name}`}>
+          <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", KIND_CHIP[x.kind])}>
+            <Icon variant="Bold" className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="flex items-start justify-between gap-2">
+              <span className="min-w-0 truncate text-[16px] font-semibold leading-6 text-foreground">
+                {x.name}
+                {x.starred && <Star className="ml-1 inline h-4 w-4 text-warning [&_path]:fill-current" aria-label="Starred" />}
+              </span>
+              <span className={cn("flex-none rounded-full px-2.5 py-0.5 text-[12px] font-semibold", chip)}>{dueShort(x, now)}</span>
+            </span>
+            {x.company && <span className="block truncate text-[14px] text-muted-foreground">{x.company}</span>}
+            <span className="mt-1 block text-[14px] text-foreground">
+              <span className="font-medium">{x.action}</span>
+              {x.detail && <span className="text-muted-foreground">{` · ${x.detail}`}</span>}
+            </span>
+            <span className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-subtle-foreground">
+              <span>{KIND_LABEL[x.kind]}</span>
+              {x.amount ? <span className="font-semibold text-foreground tabular">{formatCurrency(x.amount, { compact: true })}</span> : null}
+              {(x.touch || x.kind === "lead") && <span>{x.touch || "Not contacted yet"}</span>}
+            </span>
+          </span>
+        </button>
+        <div className="flex items-center gap-2 sm:pl-[52px]">
+          <button type="button" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20 disabled:opacity-40">
+            <PhoneOutgoing variant="Bold" className="h-5 w-5" />
+          </button>
+          <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
+            <MessageCircle variant="Bold" className="h-5 w-5" />
+          </button>
+          <Button className="flex-1" onClick={() => done(x)} title={x.kind === "lead" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
+            {x.kind === "lead" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" ? "Follow up" : "Done"}
+          </Button>
+          <Button variant="outline" icon aria-label="Snooze" title="Move the follow-up" onClick={(ev) => snoozeMenu(x, ev.currentTarget)}>
+            <MoreHorizontal className="h-4 w-4" />
+          </Button>
+        </div>
+      </li>
+    )
+  }
+
   const pills = [
     { key: "all", label: "All", count: counts.all },
     { key: "today", label: "Due today", count: counts.today, dot: "bg-warning" },
@@ -277,7 +327,7 @@ export default function FollowUps({ onList }) {
       >
         {dayItems.length ? (
           <div className="space-y-3">
-            <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">{dayItems.slice(0, dayLimit).map(renderRow)}</ul>
+            <ul className="squircle divide-y divide-line overflow-hidden rounded-card bg-card">{dayItems.slice(0, dayLimit).map(renderCard)}</ul>
             {dayItems.length > dayLimit && (
               <Button variant="outline" className="w-full" onClick={() => setDayLimit((n) => n + 100)}>
                 Show {Math.min(100, dayItems.length - dayLimit).toLocaleString("en-IN")} more ({(dayItems.length - dayLimit).toLocaleString("en-IN")} left)
