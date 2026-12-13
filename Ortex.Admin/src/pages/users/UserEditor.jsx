@@ -3,7 +3,8 @@ import { emailFormatProblem } from "../../lib/validateDocument"
 import { personNameProblem } from "../../lib/fieldRules"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
-import { Banner, Button, Input, Select, Field, Modal } from "../../components/ui/Ui"
+import { Banner, Button, Input, Field, Drawer } from "../../components/ui/Ui"
+import { cn } from "../../lib/cn"
 import { updateProfile, createUser, setUserActive, setUserCompanies } from "../../services/users"
 import { useCompany } from "../../hooks/useCompany"
 import { ASSIGNABLE_MODULES } from "../../data/domain/modules"
@@ -160,154 +161,154 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
     }
   }
 
+  const CHECK = "h-4 w-4 shrink-0 rounded border-border accent-primary"
+  const tick = "flex cursor-pointer items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-2.5 text-[14px] text-foreground transition-colors hover:bg-subtle has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70"
+
   return (
-    <Modal
+    <Drawer
       open
       onClose={onClose}
       dirty={dirty}
-      width="max-w-lg"
-      title={isEdit ? `Edit ${user.email}` : "Add user"}
+      width="max-w-xl"
+      title={isEdit ? "Edit user" : "Add user"}
+      subtitle={isEdit ? user.email : "Make a login for someone in your team. It takes four short steps."}
       footer={
-        <div className="flex w-full justify-end gap-2">
-          <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : isEdit ? "Save changes" : "Create user"}</Button>
+        <div className="flex w-full items-center justify-end gap-2.5 max-sm:flex-col-reverse max-sm:[&>*]:w-full">
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={save} disabled={busy}>{busy ? "Saving…" : isEdit ? "Save changes" : "Create user"}</Button>
         </div>
       }
     >
-      <div className="space-y-4">
-        {!isEdit && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Email" required>
-              <Input type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} placeholder="Enter email address" />
+      <div className="space-y-7">
+        <FormBlock title="1. Who are they?">
+          <Field label="Full name" required>
+            <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder="For example, Ravi Kumar" autoComplete="off" />
+          </Field>
+          {!isEdit && (
+            <Field label="Email" required hint="They sign in with this. It cannot be changed later.">
+              <Input type="email" value={email} maxLength={254} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
             </Field>
-            <Field
-              label="Temporary password"
-              required
-              hint={notify ? "Emailed to them; they change it in Settings" : "Share securely; they can change it in Settings"}
-            >
+          )}
+        </FormBlock>
+
+        {!isEdit && (
+          <FormBlock title="2. Their first sign-in" hint="They will choose their own password the first time they sign in.">
+            <Field label="Temporary password" required>
               <div className="flex gap-2">
-                <Input aria-label="Temporary password" autoComplete="off" spellCheck={false} value={password} onChange={(e) => setPassword(e.target.value)} />
-                <Button type="button" variant="outline" size="sm" onClick={() => setPassword(randomPassword())}>New</Button>
+                <Input aria-label="Temporary password" autoComplete="off" spellCheck={false} className="font-mono" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <Button type="button" variant="outline" onClick={() => setPassword(randomPassword())}>New</Button>
               </div>
             </Field>
-          </div>
-        )}
-        {!isEdit && (
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
-              checked={notify}
-              onChange={(e) => setNotify(e.target.checked)}
-            />
-            <span className="text-sm">
-              <span className="font-medium text-foreground">Email them their sign-in details</span>
-              <span className="mt-0.5 block text-xs text-muted-foreground">
-                Sends the console link, their email and this password. A password sent by email stays
-                in that inbox, so the message tells them to change it, and they can sign in with a
-                one-time code instead.
+            <label className={tick + " items-start"}>
+              <input type="checkbox" className={CHECK + " mt-1"} checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+              <span>
+                <span className="font-medium">Email them the login details</span>
+                <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">
+                  We send the link, their email and this password. Turn it off if you would rather tell them yourself.
+                </span>
               </span>
-            </span>
-          </label>
+            </label>
+          </FormBlock>
         )}
-        <Field label="Full name">
-          <Input value={name} maxLength={200} onChange={(e) => setName(e.target.value)} placeholder="Enter full name" />
-        </Field>
-        <Field label="Role">
-          <Select value={role} onChange={(e) => setRole(e.target.value)} disabled={roleLocked}>
-            {roleChoices.map((r) => (
-              <option key={r} value={r}>{roleLabel(r)}</option>
-            ))}
-          </Select>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            {isEdit && isOwner(user) ? "The Owner. Full access, and nobody can change this account's role or access." : ROLE_DESCRIPTION[role]}
-          </p>
+
+        <FormBlock title="3. What is their job?" hint={isEdit && isOwner(user) ? "The Owner. Full access, and nobody can change this account's role or access." : "Pick the one that fits best. It decides most of what they can see and do."}>
+          <div role="radiogroup" aria-label="Role" className="grid gap-2">
+            {roleChoices.map((r) => {
+              const on = role === r
+              return (
+                <label
+                  key={r}
+                  className={cn(
+                    "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
+                    on ? "border-primary/40 bg-primary/5" : "border-input bg-card hover:bg-subtle",
+                    roleLocked && "cursor-not-allowed opacity-70",
+                  )}
+                >
+                  <input type="radio" name="role" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={on} disabled={roleLocked} onChange={() => setRole(r)} />
+                  <span className="min-w-0">
+                    <span className="block text-[14px] font-semibold text-foreground">{roleLabel(r)}</span>
+                    <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">{ROLE_DESCRIPTION[r]}</span>
+                  </span>
+                </label>
+              )
+            })}
+          </div>
           {!roleLocked && isSuperAdmin(role) && (
-            <Banner tone="warning" className="mt-2">
-              A Super Admin can change every setting, see payroll and manage everyone except the Owner.
-            </Banner>
+            <Banner tone="warning">A Super Admin can change every setting, see salaries and manage everyone except the Owner.</Banner>
           )}
-        </Field>
+        </FormBlock>
 
         {companiesOn && (
-          <div>
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Companies</span>
+          <FormBlock title="Which companies do they work for?" hint="They only see leads, customers and bills of the companies you tick. New records go to the one marked Default.">
             {isSuperAdmin(role) ? (
-              <p className="rounded-lg bg-primary/5 px-3 py-2.5 text-sm text-muted-foreground">A Super Admin works in every company.</p>
+              <p className="rounded-xl bg-primary/5 px-3.5 py-3 text-[14px] text-muted-foreground">A Super Admin works in every company.</p>
             ) : canSetCompanies ? (
-              <div className="space-y-2">
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {companyRows.map((c) => (
-                    <label key={c.id} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-muted/50">
-                      <input type="checkbox" className="h-4 w-4 shrink-0 rounded border-border accent-primary" checked={companies.includes(c.id)} onChange={() => toggleCompany(c.id)} />
-                      <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                      {companies[0] === c.id ? (
-                        <span className="text-xs font-medium text-primary">Default</span>
-                      ) : companies.includes(c.id) ? (
-                        <button type="button" onClick={(e) => (e.preventDefault(), makeDefault(c.id))} className="text-xs font-medium text-primary hover:underline">
-                          Make default
-                        </button>
-                      ) : null}
-                    </label>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">Their leads, customers, quotations, invoices and payments come from these companies. The default is where their new records go.</p>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {companyRows.map((c) => (
+                  <label key={c.id} className={tick}>
+                    <input type="checkbox" className={CHECK} checked={companies.includes(c.id)} onChange={() => toggleCompany(c.id)} />
+                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
+                    {companies[0] === c.id ? (
+                      <span className="text-[12px] font-medium text-primary">Default</span>
+                    ) : companies.includes(c.id) ? (
+                      <button type="button" onClick={(e) => (e.preventDefault(), makeDefault(c.id))} className="text-[12px] font-medium text-primary hover:underline">
+                        Make default
+                      </button>
+                    ) : null}
+                  </label>
+                ))}
               </div>
             ) : (
-              <p className="rounded-lg bg-subtle px-3 py-2.5 text-sm text-muted-foreground">
+              <p className="rounded-xl bg-subtle px-3.5 py-3 text-[14px] text-muted-foreground">
                 {(user?.companies || []).map(companyName).join(", ") || "Ortex Industries"}. Only the Super Admin changes this.
               </p>
             )}
-          </div>
+          </FormBlock>
         )}
 
-        <div>
-          <span className="mb-2 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {isAdmin(role) ? "Module access" : "Module access (role + extras)"}
-          </span>
+        <FormBlock
+          title={isAdmin(role) ? "What they can open" : "4. Anything extra? (optional)"}
+          hint={isAdmin(role) ? undefined : `A ${roleLabel(role)} can already open the greyed-out sections. Tick any more this person needs. Their dashboard and own attendance are always open.`}
+        >
           {isAdmin(role) ? (
-            <p className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2.5 text-sm text-muted-foreground">
-              <ShieldCheck className="h-4 w-4 text-primary" />
+            <p className="flex items-start gap-2.5 rounded-xl bg-primary/5 px-3.5 py-3 text-[14px] text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 flex-none text-primary" />
               {isSuperAdmin(role)
                 ? "A Super Admin has access to everything."
                 : "Admins open every module the Super Admin has not taken off the Admin role. The Super Admin sets this, and any extra for one Admin, in Control centre, Modules & roles."}
             </p>
           ) : (
-            <div className="space-y-3">
+            <details className="group rounded-xl border border-input bg-card" open={isEdit}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-[14px] font-medium text-foreground">
+                <span>{modules.length ? `${modules.length} extra section${modules.length === 1 ? "" : "s"} ticked` : "Show the list of sections"}</span>
+                <span className="text-[12px] text-primary group-open:hidden">Show</span>
+                <span className="hidden text-[12px] text-primary group-open:inline">Hide</span>
+              </summary>
+            <div className="space-y-4 border-t border-border p-3.5">
               {moduleSections.map(([section, items]) => {
                 const allOn = items.every((m) => modules.includes(m.key))
                 return (
                   <div key={section}>
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-foreground">{section}</span>
-                      <button
-                        type="button"
-                        onClick={() => toggleSection(items)}
-                        className="text-xs font-medium text-primary hover:underline"
-                      >
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{section}</span>
+                      <button type="button" onClick={() => toggleSection(items)} className="text-[12px] font-medium text-primary hover:underline">
                         {allOn ? "Clear" : "Select all"}
                       </button>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                       {items.map((m) => (
-                        <label
-                          key={m.key}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-muted/50"
-                        >
+                        <label key={m.key} className={tick}>
                           <input
                             type="checkbox"
-                            className="h-4 w-4 shrink-0 rounded border-border accent-primary"
+                            className={CHECK}
                             checked={effective.includes(m.key)}
                             // Granted by the role: changed in Control centre, Modules & roles, for everyone in it.
                             disabled={roleGrants.includes(m.key) || locked(m.key)}
                             onChange={() => toggleModule(m.key)}
                           />
-                          {/* The registry labels carry their section ("CRM · Pipeline"),
-                              which is redundant once they sit under that heading. */}
-                          {m.label.replace(/^[^·]+·\s*/, "")}
-                          {locked(m.key) && !roleGrants.includes(m.key) && (
-                            <span className="ml-auto text-xs text-muted-foreground">Super Admin</span>
-                          )}
+                          {/* The registry labels carry their section ("CRM · Pipeline"), redundant under that heading. */}
+                          <span className="min-w-0 flex-1 truncate">{m.label.replace(/^[^·]+·\s*/, "")}</span>
+                          {locked(m.key) && !roleGrants.includes(m.key) && <span className="text-[12px] text-muted-foreground">Super Admin</span>}
                         </label>
                       ))}
                     </div>
@@ -315,31 +316,42 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                 )
               })}
             </div>
+            </details>
           )}
           {!isAdmin(role) && (
-            <p className="mt-1.5 text-xs text-muted-foreground">
-              Dashboard and their own attendance are always available. Locked ticks come from the {roleLabel(role)} role
-              and are changed for everyone in it in Control centre, Modules &amp; roles; the others are extras for this
-              person only. {effective.length ? `Can open: ${effective.map(moduleLabel).join(", ")}.` : "No other sections."}
+            <p className="text-[12px] leading-4 text-muted-foreground">
+              {effective.length ? `They will be able to open: ${effective.map(moduleLabel).join(", ")}.` : "No other sections yet."}
             </p>
           )}
-        </div>
+        </FormBlock>
 
         {isEdit && (
-          <label className="flex items-center gap-2 text-sm text-foreground">
-            <input
-              type="checkbox"
-              className="h-4 w-4 rounded border-border accent-primary"
-              checked={active}
-              onChange={(e) => setActive(e.target.checked)}
-              disabled={activeLocked}
-            />
-            Account active {activeLocked
-              ? <span className="text-xs text-muted-foreground">(can't disable yourself)</span>
-              : <span className="text-xs text-muted-foreground">(unticking hides every module; use the row menu to block sign-in too)</span>}
-          </label>
+          <FormBlock title="Is the account on?">
+            <label className={tick + " items-start"}>
+              <input type="checkbox" className={CHECK + " mt-1"} checked={active} onChange={(e) => setActive(e.target.checked)} disabled={activeLocked} />
+              <span>
+                <span className="font-medium">Account is active</span>
+                <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">
+                  {activeLocked ? "You can't disable this account." : "Untick to hide every section from them. To stop them signing in as well, use the row menu."}
+                </span>
+              </span>
+            </label>
+          </FormBlock>
         )}
       </div>
-    </Modal>
+    </Drawer>
+  )
+}
+
+// One titled block of the form: a heading, what it is for, then its fields.
+function FormBlock({ title, hint, children }) {
+  return (
+    <section className="space-y-3">
+      <div>
+        <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+        {hint && <p className="mt-0.5 text-[12px] leading-4 text-muted-foreground">{hint}</p>}
+      </div>
+      {children}
+    </section>
   )
 }

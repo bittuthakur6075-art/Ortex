@@ -39,6 +39,7 @@ import {
 import MainHeader from "@/ui/MainHeader"
 import { StatRow } from "@/features/home/homeCards"
 import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
+import FollowUpTimeline from "@/features/leads/FollowUpTimeline"
 import { useAfterContact, writeLeadStatus } from "@/features/leads/leadWrites"
 import {
   Advisory,
@@ -260,7 +261,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
             {/* Quote is the footer's job; this logs a call made from another phone. */}
             <QuickAction
               icon="callAdd"
-              label="Log call"
+              label="Log follow-up"
               tone="primary"
               onPress={() => outcome.setOpen("call")}
             />
@@ -270,6 +271,8 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
         {/* WHAT THEY ASKED FOR. The website sends items and quantities only, so
             the money here is ours: catalogue rates, and honest about how much of
             the order it could actually price. */}
+        <FollowUpTimeline record={enquiry as never} onLog={() => outcome.setOpen("call")} />
+
         <Panel title="What They Want">
           {rfq && summary ? (
             <>

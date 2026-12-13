@@ -1,5 +1,6 @@
 import React from "react"
-import { StyleSheet, Text, View } from "react-native"
+import { ScrollView, StyleSheet, Text } from "react-native"
+import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothView"
 
 import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
@@ -19,10 +20,11 @@ import {
 } from "@/domain/followUpLog"
 import { dayAt10, snoozePresets, undoPatch, type LeadDoc } from "@/domain/leads"
 import { ENQUIRY_STATUS, statusMeta } from "@/domain/schema"
+import { dayLabel, timeLabel, TYPE_ICON } from "@/features/leads/followUpFormat"
 import { newPunchId } from "@/lib/attendance"
 import { feedback } from "@/lib/feedback"
-import { spacing } from "@/theme/tokens"
-import { textVariants } from "@/theme/typography"
+import { gutter, spacing } from "@/theme/tokens"
+import { font, textVariants } from "@/theme/typography"
 import { Button, Chip, IconButton, Sheet, TextField, useTheme, useToast } from "@/ui"
 
 type QuoteDoc = { id: string; status?: string; activity?: unknown[]; [k: string]: unknown }
@@ -181,21 +183,61 @@ export default function CallOutcomeSheet({
     }
   }
 
-  const label = [styles.label, { color: t.textTertiary }]
-  return (
-    <Sheet visible={!!channel} onClose={onClose} title="How did it go?">
-      <Text style={[textVariants.sectionLabel, ...label]}>HOW YOU REACHED THEM</Text>
-      <View style={styles.chips}>
-        {TYPES.map((k) => (
-          <Chip key={k.key} label={k.label} active={type === k.key} onPress={() => pickType(k.key)} />
-        ))}
-      </View>
+  const label = [textVariants.sectionLabel, styles.label, { color: t.textTertiary }]
+  const toneOf = (tone: string) =>
+    tone === "success"
+      ? { bg: t.successBg, fg: t.successText, border: t.success }
+      : tone === "danger"
+        ? { bg: t.dangerBg, fg: t.dangerText, border: t.danger }
+        : tone === "warning"
+          ? { bg: t.warningBg, fg: t.warningText, border: t.warning }
+          : { bg: t.infoBg, fg: t.infoText, border: t.info }
+  const nextTypeLabel = TYPES.find((k) => k.key === nextType)?.verb || ""
+  const nextLine = followAt ? `${dayLabel(followAt, now)}, ${timeLabel(followAt)}` : ""
 
-      <Text style={[textVariants.sectionLabel, ...label]}>WHAT HAPPENED</Text>
-      <View style={styles.chips}>
-        {TYPE_OUTCOMES[type].map((k) => (
-          <Chip key={k} label={OUTCOMES[k].label} active={outcome === k} onPress={() => pickOutcome(k)} />
+  return (
+    <Sheet visible={!!channel} onClose={onClose} title="Log follow-up">
+      <Text style={label}>HOW YOU REACHED THEM</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.rail}
+        contentContainerStyle={styles.railContent}
+      >
+        {TYPES.map((k) => (
+          <Chip
+            key={k.key}
+            label={k.label}
+            icon={TYPE_ICON[k.key]}
+            active={type === k.key}
+            onPress={() => pickType(k.key)}
+          />
         ))}
+      </ScrollView>
+
+      <Text style={label}>WHAT HAPPENED</Text>
+      <View style={styles.grid}>
+        {TYPE_OUTCOMES[type].map((k) => {
+          const on = outcome === k
+          const c = toneOf(OUTCOMES[k].tone)
+          return (
+            <Pressable
+              key={k}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              onPress={() => pickOutcome(k)}
+              style={[
+                styles.card,
+                { backgroundColor: on ? c.bg : t.fieldBg, borderColor: on ? c.border : "transparent" },
+              ]}
+            >
+              <View style={[styles.dot, { backgroundColor: c.border }]} />
+              <Text style={[styles.cardLabel, { color: on ? c.fg : t.text }]} numberOfLines={2}>
+                {OUTCOMES[k].label}
+              </Text>
+            </Pressable>
+          )
+        })}
       </View>
       {attempts > 0 && !outcome ? (
         <Text style={[textVariants.small, styles.hint, { color: t.textTertiary }]}>
@@ -214,24 +256,30 @@ export default function CallOutcomeSheet({
       ) : null}
 
       {outcome && !closes ? (
-        <>
-          <Text style={[textVariants.sectionLabel, ...label]}>NEXT FOLLOW-UP</Text>
-          <View style={styles.chips}>
+        <View style={[styles.next, { backgroundColor: t.surfaceInset }]}>
+          <Text style={[textVariants.sectionLabel, { color: t.textTertiary }]}>NEXT FOLLOW-UP</Text>
+          <Text style={[styles.nextWhen, { color: followAt ? t.text : t.warningText }]}>
+            {followAt ? nextLine : "Pick when"}
+          </Text>
+          {followAt ? (
+            <Text style={[textVariants.small, { color: t.textSecondary }]}>{nextNote || nextTypeLabel}</Text>
+          ) : null}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.rail}
+            contentContainerStyle={styles.railContent}
+          >
             {presets.map((p) => (
               <Chip
                 key={p.key}
                 label={p.label}
                 active={!picking && follow === p.at}
-                onPress={() => (setPicking(false), setFollow(p.at))}
+                onPress={() => (feedback.select(), setPicking(false), setFollow(p.at))}
               />
             ))}
-            <Chip label="Pick a date" active={picking} onPress={() => setPicking(true)} />
-          </View>
-          {!picking && follow && !presets.some((p) => p.at === follow) ? (
-            <Text style={[textVariants.small, styles.hint, { color: t.textSecondary }]}>
-              {`Suggested: ${formatDate(follow)}, 10 am`}
-            </Text>
-          ) : null}
+            <Chip label="Pick a date" icon="calendar" active={picking} onPress={() => setPicking(true)} />
+          </ScrollView>
           {picking ? (
             <View style={styles.stepper}>
               <IconButton
@@ -250,38 +298,51 @@ export default function CallOutcomeSheet({
               />
             </View>
           ) : null}
-          <Text style={[textVariants.sectionLabel, ...label]}>NEXT STEP</Text>
-          <View style={styles.chips}>
+          <Text style={[textVariants.small, styles.nextBy, { color: t.textTertiary }]}>Next time by</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            style={styles.rail}
+            contentContainerStyle={styles.railContent}
+          >
             {TYPES.map((k) => (
               <Chip
                 key={k.key}
+                small
                 label={k.label}
+                icon={TYPE_ICON[k.key]}
                 active={nextType === k.key}
                 onPress={() => (feedback.select(), setNextType(k.key), setNextNote(""))}
               />
             ))}
-          </View>
-        </>
+          </ScrollView>
+        </View>
       ) : null}
 
-      <Text style={[textVariants.sectionLabel, ...label]}>QUICK NOTES</Text>
-      <View style={styles.chips}>
+      <Text style={label}>NOTE</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.rail}
+        contentContainerStyle={styles.railContent}
+      >
         {QUICK_NOTES.map((q) => (
           <Chip
             key={q}
+            small
             label={q}
             active={note.trim() === q}
             onPress={() => (feedback.select(), setNote(note.trim() === q ? "" : q))}
           />
         ))}
-      </View>
+      </ScrollView>
       <TextField
-        label="Note"
+        label=""
         value={note}
         onChangeText={setNote}
-        placeholder={type === "whatsapp" ? "What did you send?" : "What did they say?"}
+        placeholder={type === "whatsapp" ? "What did you send? (optional)" : "What did they say? (optional)"}
         multiline
-        numberOfLines={3}
+        numberOfLines={2}
       />
       <Button
         label={!outcome ? "Pick what happened" : needsNext ? "Set the next follow-up" : "Save"}
@@ -295,14 +356,33 @@ export default function CallOutcomeSheet({
 }
 
 const styles = StyleSheet.create({
-  label: { marginTop: spacing.sm, marginBottom: spacing.sm },
-  hint: { marginBottom: spacing.sm },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.sm },
+  label: { marginTop: spacing.md, marginBottom: spacing.sm },
+  hint: { marginTop: spacing.sm },
+  // A single scrolling line: the chips bleed to the sheet edge instead of wrapping into a wall.
+  rail: { marginHorizontal: -gutter, flexGrow: 0 },
+  railContent: { paddingHorizontal: gutter, gap: 8 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  card: {
+    width: "48.5%",
+    minHeight: 56,
+    borderRadius: 16,
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  cardLabel: { flex: 1, fontFamily: font.semibold, fontSize: 14, lineHeight: 19 },
+  next: { marginTop: spacing.md, borderRadius: 20, padding: 16, gap: 4 },
+  nextWhen: { fontFamily: font.semibold, fontSize: 22, lineHeight: 28 },
+  nextBy: { marginTop: spacing.sm },
   stepper: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing.md,
+    marginTop: spacing.sm,
   },
   day: { flex: 1, textAlign: "center" },
 })

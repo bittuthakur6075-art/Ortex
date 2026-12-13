@@ -41,6 +41,7 @@ import {
 } from "@/ui"
 import ActionButton from "@/ui/ActionButton"
 import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
+import FollowUpTimeline from "@/features/leads/FollowUpTimeline"
 import { useAfterContact } from "@/features/leads/leadWrites"
 import { isAdmin } from "@/domain/modules"
 
@@ -235,13 +236,6 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   const lines = doc.lines || []
   const left = doc.validUntil ? daysUntil(doc.validUntil) : null
   const validity = validityNote(doc.validUntil, doc.issueDate, left)
-  // The next follow-up logged on this quotation (Log follow-up, as the console's).
-  const fu = doc as Quotation & { followUpAt?: string | null; nextStep?: string }
-  const followUp = {
-    at: fu.followUpAt || "",
-    step: fu.nextStep || "",
-    overdue: !!fu.followUpAt && new Date(fu.followUpAt).getTime() < Date.now(),
-  }
   const status = statusMeta(QUOTATION_STATUS, doc.status)
   const who = doc.customer?.company || doc.customer?.name || "-"
   const pitch = `Hello${doc.customer?.name ? ` ${doc.customer.name}` : ""}, here is quotation ${
@@ -382,14 +376,8 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
           </View>
         </View>
 
-        {followUp.at ? (
-          <View style={[styles.followUp, { borderTopColor: t.divider }]}>
-            <Text style={[styles.dateLabel, { color: t.textTertiary }]}>NEXT FOLLOW-UP</Text>
-            <Text style={[styles.dateValue, { color: followUp.overdue ? t.tones.rose.fg : t.text }]}>
-              {`${formatDate(followUp.at)}${followUp.step ? ` · ${followUp.step}` : ""}${followUp.overdue ? " · Overdue" : ""}`}
-            </Text>
-          </View>
-        ) : null}
+        <PanelBand />
+        <FollowUpTimeline record={doc as never} onLog={() => outcome.setOpen("call")} />
 
         <SectionTitle text="Items" meta={lines.length ? String(lines.length) : undefined} />
         {lines.map((line, i) => {
@@ -776,7 +764,6 @@ const styles = StyleSheet.create({
   },
   dateCol: { flex: 1, gap: 2 },
   dateRule: { width: StyleSheet.hairlineWidth, marginHorizontal: 16 },
-  followUp: { paddingHorizontal: gutter, paddingVertical: spacing.md, borderTopWidth: RULE, gap: 2 },
   dateLabel: { ...textVariants.captionStrong, letterSpacing: 0.4 },
   dateValue: { fontFamily: font.semibold, fontSize: 17, lineHeight: 23 },
   dateSub: { ...textVariants.small, fontFamily: font.medium },

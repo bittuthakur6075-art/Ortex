@@ -39,6 +39,7 @@ import {
 } from "@/features/leads/leadUi"
 import CallRecordings from "@/features/leads/CallRecordings"
 import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
+import FollowUpTimeline from "@/features/leads/FollowUpTimeline"
 import { useAfterContact, writeLeadStatus } from "@/features/leads/leadWrites"
 
 /**
@@ -228,7 +229,7 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
             />
             <QuickAction
               icon="callAdd"
-              label="Log call"
+              label="Log follow-up"
               tone="primary"
               onPress={() => outcome.setOpen("call")}
             />
@@ -236,6 +237,8 @@ export default function VoiceCallDetailScreen({ route, navigation }: StackScreen
         </Panel>
 
         {/* The order as it stands after the last capture. */}
+        <FollowUpTimeline record={call.rows[0] as never} onLog={() => outcome.setOpen("call")} />
+
         <Panel title="What They Want" padded>
           {call.itemsList.length ? (
             call.itemsList.map((it, i) => (
