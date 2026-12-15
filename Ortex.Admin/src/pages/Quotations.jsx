@@ -29,7 +29,7 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { BackButton, Avatar, Button, Chip, Modal, Banner, PageLoader } from "../components/ui/Ui"
+import { BackButton, Avatar, Button, Chip, Modal, Banner, PageLoader, RoundButton } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { FactTile } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
@@ -710,15 +710,15 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" title={c.phone ? "Call" : "No phone number"} aria-label="Call" disabled={!c.phone} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })} className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20 disabled:pointer-events-none disabled:opacity-40">
+            <RoundButton tone="primary" title={c.phone ? "Call" : "No phone number"} aria-label="Call" disabled={!c.phone} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
               <PhoneOutgoing variant="Bold" className="h-5 w-5" />
-            </button>
-            <button type="button" title="Send on WhatsApp" aria-label="WhatsApp" onClick={saveThenSend} className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20">
+            </RoundButton>
+            <RoundButton tone="whatsapp" title="Send on WhatsApp" aria-label="WhatsApp" onClick={saveThenSend}>
               <MessageCircle variant="Bold" className="h-5 w-5" />
-            </button>
-            <button type="button" title="Send by email" aria-label="Email" onClick={saveThenSend} className="grid h-10 w-10 place-items-center rounded-full bg-info/10 text-info-text transition-colors hover:bg-info/20">
+            </RoundButton>
+            <RoundButton tone="info" title="Send by email" aria-label="Email" onClick={saveThenSend}>
               <Mail variant="Bold" className="h-5 w-5" />
-            </button>
+            </RoundButton>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />
             <Button variant="primaryTonal" onClick={() => setLogging(true)} disabled={!stored}>
               <ClipboardCheck className="h-4 w-4" /> Follow up

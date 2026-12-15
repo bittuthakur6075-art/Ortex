@@ -16,6 +16,14 @@ const RULES = [
   { name: "in-page shadow", re: /\bshadow-(?:sm|md|lg|xl|2xl)\b/, skip: (f) => f.startsWith(`components${sep}ui${sep}`) },
   // Semantic tokens only; printed documents keep their fixed print colours.
   { name: "raw hex colour in a class", re: /-\[#[0-9a-fA-F]{3,8}\]/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
+  // Added 2026-12-15 at zero: colours come from tokens (bg-primary, text-muted-foreground, bg-success/12).
+  {
+    name: "raw Tailwind colour (use a token)",
+    re: /\b(?:bg|text|border|ring|fill|stroke|from|to|via|outline|divide|decoration|placeholder|accent|caret)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d{2,3}\b/,
+    skip: (f) => f.startsWith(`components${sep}documents${sep}`),
+  },
+  { name: "rgb()/hsl() colour in a class (use a token)", re: /-\[(?:rgb|rgba|hsl|hsla)\(/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
+  { name: "odd or under-12px font size", re: /\btext-\[(?:[0-9]|1[013579])px\]/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
 ]
 
 // Comments may say anything: blank them out, keeping line numbers.

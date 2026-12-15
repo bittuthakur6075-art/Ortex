@@ -14,6 +14,7 @@
           "Ortex.Admin/index.html",
           "Ortex.Admin/public/manifest.webmanifest",
           "Ortex.Admin/src/components/anu/AnuFace.jsx",
+          "Ortex.Admin/src/components/ui/Chart.jsx",
           "Ortex.Admin/src/index.css",
           "Ortex.Admin/supabase/functions/_shared/emails.ts",
           "Ortex.Admin/supabase/templates/magic-link.html",

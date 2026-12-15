@@ -80,7 +80,7 @@ export function AnuMiniCall() {
       <button
         type="button"
         onClick={session.hangUp}
-        className="h-9 rounded-full bg-destructive-strong px-3.5 text-[14px] font-semibold text-white transition-colors hover:bg-destructive-text"
+        className="h-9 rounded-full bg-destructive-strong px-3.5 text-[14px] font-semibold text-destructive-foreground transition-colors hover:bg-destructive-text"
       >
         Done
       </button>

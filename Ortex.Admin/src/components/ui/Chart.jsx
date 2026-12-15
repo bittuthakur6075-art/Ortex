@@ -45,11 +45,12 @@ function useTheme() {
   const dark = typeof document !== "undefined" && document.documentElement.classList.contains("dark")
   return {
     dark,
-    primary: cssHsl("--primary") || "#3f57e0",
-    accent: cssHsl("--accent") || "#8b5cf6",
-    success: cssHsl("--success") || "#16a34a",
-    foreColor: cssHsl("--muted-foreground") || "#6b7280",
-    border: cssHsl("--border") || "#e5e7eb",
+    // Fallbacks only for a page without the tokens: the same values as index.css.
+    primary: cssHsl("--primary") || "#2567E8",
+    accent: cssHsl("--accent") || "#F9FBFC",
+    success: cssHsl("--success") || "#17C653",
+    foreColor: cssHsl("--muted-foreground") || "#4B5675",
+    border: cssHsl("--border") || "#F4F6F8",
   }
 }
 

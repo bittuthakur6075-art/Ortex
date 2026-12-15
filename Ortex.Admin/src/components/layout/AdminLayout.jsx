@@ -381,7 +381,7 @@ function AccountMenu({ onSignOut, onNavigate }) {
         aria-expanded={open}
         className="squircle flex w-full items-center gap-2.5 rounded-xl bg-subtle p-2.5 text-left transition-colors hover:bg-accent"
       >
-        <span className="grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-full bg-primary text-[12px] font-semibold text-white">
+        <span className="grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-full bg-primary text-[12px] font-semibold text-primary-foreground">
           {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initial}
         </span>
         <span className="min-w-0 flex-1">

@@ -73,7 +73,7 @@ export default function AvatarUploader({ photo, name, size = "h-24 w-24" }) {
           disabled={busy}
           aria-label={photo ? "Change photo" : "Upload photo"}
           title={photo ? "Change photo" : "Upload photo"}
-          className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-primary text-white ring-2 ring-card transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card transition-colors hover:bg-primary/90 disabled:opacity-60"
         >
           {busy ? <Loader2 className="h-4 w-4" /> : <Camera variant="Linear" className="h-4 w-4" />}
         </button>

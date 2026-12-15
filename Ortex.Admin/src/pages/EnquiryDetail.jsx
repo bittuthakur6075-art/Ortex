@@ -21,7 +21,7 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../components/ui/Ui"
+import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea, RoundButton } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import { FactTile } from "../components/sales/CrmParts"
@@ -167,25 +167,25 @@ export default function EnquiryDetail() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
+            <RoundButton
+              tone="neutral"
               title={e.starred ? "Starred. The Call agent may follow this lead up. Click to remove." : "Star this lead so the Call agent may follow it up"}
               aria-label="Star this lead"
               aria-pressed={!!e.starred}
               onClick={() => actions.patch(e, { starred: !e.starred })}
-              className={cn("grid h-10 w-10 place-items-center rounded-full transition-colors", e.starred ? "bg-warning/20 text-warning hover:bg-warning/25" : "bg-border text-muted-foreground hover:bg-warning/10 hover:text-warning")}
+              className={e.starred ? "bg-warning/20 text-warning hover:bg-warning/25 hover:text-warning" : "text-muted-foreground hover:bg-warning/10 hover:text-warning"}
             >
               <Star variant="Linear" className={cn("h-5 w-5", e.starred && "[&_path]:fill-current")} />
-            </button>
-            <button type="button" title={telHref(c.phone) ? "Call" : "No phone number"} aria-label="Call" disabled={!telHref(c.phone)} onClick={(ev) => callContact(ev, contactOf(e))} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-primary/10 text-primary hover:bg-primary/20">
+            </RoundButton>
+            <RoundButton tone="primary" title={telHref(c.phone) ? "Call" : "No phone number"} aria-label="Call" disabled={!telHref(c.phone)} onClick={(ev) => callContact(ev, contactOf(e))}>
               <PhoneOutgoing variant="Bold" className="h-5 w-5" />
-            </button>
-            <button type="button" title={waHref(c.phone) ? "WhatsApp" : "No phone number"} aria-label="WhatsApp" disabled={!waHref(c.phone)} onClick={() => window.open(waHref(c.phone), "_blank", "noopener")} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-whatsapp/10 text-whatsapp hover:bg-whatsapp/20">
+            </RoundButton>
+            <RoundButton tone="whatsapp" title={waHref(c.phone) ? "WhatsApp" : "No phone number"} aria-label="WhatsApp" disabled={!waHref(c.phone)} onClick={() => window.open(waHref(c.phone), "_blank", "noopener")}>
               <MessageCircle variant="Bold" className="h-5 w-5" />
-            </button>
-            <button type="button" title={mailHref(c.email) ? "Email" : "No email on file"} aria-label="Email" disabled={!mailHref(c.email)} onClick={() => (window.location.href = mailHref(c.email))} className="grid h-10 w-10 place-items-center rounded-full transition-colors disabled:pointer-events-none disabled:opacity-40 bg-info/10 text-info-text hover:bg-info/20">
+            </RoundButton>
+            <RoundButton tone="info" title={mailHref(c.email) ? "Email" : "No email on file"} aria-label="Email" disabled={!mailHref(c.email)} onClick={() => (window.location.href = mailHref(c.email))}>
               <Mail variant="Bold" className="h-5 w-5" />
-            </button>
+            </RoundButton>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />
             <Button variant="primaryTonal" onClick={() => actions.logFollowUp(e, thread?.touches)}>
               <ClipboardCheck className="h-4 w-4" /> Follow up

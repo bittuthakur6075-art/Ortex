@@ -204,7 +204,7 @@ export function NotificationsDrawer() {
       >
         <Bell variant="Bulk" className="h-5 w-5" />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[12px] font-bold leading-none text-white">
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[12px] font-bold leading-none text-destructive-foreground">
             {count}
           </span>
         )}
