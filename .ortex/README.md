@@ -12,7 +12,10 @@ the instructions stay short and this stays current.
 | `open.json` | Follow-ups that are due but not done | You find one, or finish one |
 | `migrations.json` | Which migrations are applied, how, and what the recent ones hold | A migration is written, pushed or found missing |
 | `security.json` | Data sensitivity, the secret-scanning setup | The secret rules change |
-| `gitleaks.toml` | Secret-scanner config used by CI (`secrets` job in `.github/workflows/ci.yml`) | A false positive needs allowing |
+| `gitleaks.toml` | Secret-scanner config used by CI (`repo` job in `.github/workflows/ci.yml`) | A false positive needs allowing |
+| `mirrors.json` | Files that must change together across apps (Admin/Mobile logic, legal text, contact details, Anu) | A mirrored file is added, moved or split |
+| `checks/check-ortex.mjs` | CI check: this folder against the code (apps, edge functions, pg_cron jobs, migrations, log order) | A new kind of fact is added here |
+| `checks/check-mirrors.mjs` | CI check: a push that changes one side of a mirror group and not the other fails (trailer `Mirror-ok: <id>` when the other side needs nothing); `identical` groups must match byte for byte | Rarely |
 | `infra/environments.json` | Production domains, the one Supabase project, what dev builds touch | A domain or environment changes |
 | `infra/deployables.json` | Every deployable unit: where it runs, how it deploys, its secrets by name | A function, site or app is added, moved or removed |
 | `infra/jobs.json` | Scheduled work: pg_cron jobs, Windows scheduled tasks | A schedule is added, changed or dropped |
@@ -23,5 +26,6 @@ Rules:
 * **Never put a secret value here.** Name the secret and where it is set.
 * A fact lives in one file. If `CLAUDE.md` and this folder disagree, fix the
   wrong one rather than adding a third copy.
+* Run `node .ortex/checks/check-ortex.mjs` and `node .ortex/checks/check-mirrors.mjs` from the repo root before committing; CI runs both.
 * Verify before trusting: `migrations.json` records what was checked and when;
   run `npx.cmd supabase migration list` and query the objects before relying on it.

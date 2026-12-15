@@ -90,24 +90,23 @@ jobs:
       # a Metro bundle still catches every broken import, alias and missing peer.
       - run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/android.bundle
 
-  secrets:
-    name: Secret scan (gitleaks)
+  repo:
+    name: Repo checks (secrets, .ortex, cross-app mirrors)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      # Scans only the commits this push or pull request adds, so a key that
-      # slips into a commit fails CI before it spreads. Config and allow-list:
-      # .ortex/gitleaks.toml. A real hit means rotate the key, then remove it.
-      - name: Scan new commits
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The commits this push or pull request adds.
+      - name: Work out the commit range
         env:
-          GITLEAKS_VERSION: 8.21.2
           BEFORE: ${{ github.event.before }}
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           if [ -n "$BASE" ]; then
             RANGE="$BASE..$HEAD"
           elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
@@ -115,5 +114,17 @@ jobs:
           else
             RANGE="$HEAD~1..$HEAD"
           fi
-          echo "Scanning $RANGE"
+          echo "RANGE=$RANGE" >> "$GITHUB_ENV"
+          echo "Checking $RANGE"
+      # A key that slips into a commit fails CI before it spreads. Config and
+      # allow-list: .ortex/gitleaks.toml. A real hit means rotate the key, then remove it.
+      - name: Secret scan (gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.21.2
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --config .ortex/gitleaks.toml --redact --verbose --log-opts="$RANGE" .
+      # .ortex against the code: apps, edge functions, pg_cron jobs, migrations, log order.
+      - run: node .ortex/checks/check-ortex.mjs
+      # Files that must change together across apps (.ortex/mirrors.json).
+      - run: node .ortex/checks/check-mirrors.mjs --range "$RANGE"

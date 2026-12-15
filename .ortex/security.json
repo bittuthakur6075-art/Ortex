@@ -6,7 +6,7 @@
     "allowed": false,
     "scanner": "gitleaks",
     "config": ".ortex/gitleaks.toml",
-    "ci": "The secrets job in .github/workflows/ci.yml scans the commits of every push and pull request (not the whole history).",
+    "ci": "The repo job in .github/workflows/ci.yml scans the commits of every push and pull request (not the whole history).",
     "publicByDesign": [
       "The Supabase anon key: it ships in every browser build. It belongs in .env files all the same.",
       "The Vercel team and project ids in deploy-admin.yml: identifiers, not credentials."

@@ -33,27 +33,17 @@ Never run destructive SQL, a test write or a bulk import against it casually.
 
 ## Cross-app invariants (edit both sides)
 
-| Change here | ...must also change |
-|---|---|
-| `Ortex.Admin/src/lib/pricing.js`, `format.js`, `id.js`, `gstStates.js`, `quoteRfq.js`, `data/domain/schema.js`, `settingsDefaults.js`, `data/domain/domain.js` (quotations), `data/domain/modules.js`, `pages/voice-leads/helpers.js`, `data/store/apiStore.js` | The line-for-line mirror in `Ortex.Mobile/src/domain/` (and `src/data/repo.ts`). `npm test` in Mobile fails if the GST engines drift. |
-| `Ortex.Admin/src/lib/anu.js` (staff Anu answers) | `Ortex.Mobile/src/domain/anu.ts` |
-| `Ortex.Admin/src/lib/anuIntent.js`, `anuReply.js`, `chat.js` (Team chat, Anu in chat, `parseTeamUpdate` for the daily update card; that parser also follows the text of `anu_daily_update`) | `Ortex.Mobile/src/domain/anuIntent.ts`, `anuReply.ts`, `chat.ts` (parity test `test/anuIntent.test.mjs`) |
-| `Ortex.Admin/src/lib/attendance.js` | Nothing: it is GENERATED from `Ortex.Mobile/src/domain/attendance.ts` (`npm run gen:attendance` in Ortex.Mobile); parity test `Ortex.Mobile/test/attendance.test.mjs` |
-| `PAYMENT_METHODS` in `Ortex.Admin/src/data/domain/schema.js`, the "same reference" branch of `findDuplicate` in `lib/paymentReader.js`, the Payments page totals | `Ortex.Mobile/src/features/payments/payments.ts` (parity test `test/payments.parity.test.mjs`) |
-| `Ortex.Admin/src/lib/roles.js` (incl. the company helpers `companiesOf`, `hasCompany`, `pickCompany`, `companyScope`, `inCompanies`, `companyForCreate`) | `Ortex.Mobile/src/domain/modules.ts` |
-| `settingsFor()` in `Ortex.Admin/src/data/domain/settingsDefaults.js` | `settingsFor()` in `Ortex.Mobile/src/domain/settings.ts` (the console also passes through its global-only blocks) |
-| `Ortex.Admin/src/lib/companyMark.js` (a company's fallback monogram) | `Ortex.Mobile/src/domain/companyMark.ts` (line for line; parity test in `test/companies.test.mjs`) |
-| `Ortex.Admin/src/lib/enquiryImport.js` (Excel import of enquiries) | `Ortex.Mobile/src/domain/enquiryImport.ts` (parity test `test/enquiryImport.test.mjs`) |
-| `Ortex.Admin/src/lib/followUpLog.js` (follow-up types, outcomes, suggested next step, lead and quotation log writes) | `Ortex.Mobile/src/domain/followUpLog.ts` (the entry id is passed in; parity test `test/followUpLog.test.mjs`) |
-| `Ortex.Admin/src/lib/sessions.js` (Login sessions device names) | `Ortex.Mobile/src/domain/sessions.ts` (parity test `test/sessions.test.mjs`) |
-| `Ortex.Admin/src/lib/validateDocument.js` (quotation and invoice field rules, GSTIN check digit) | `Ortex.Mobile/src/domain/validateDocument.ts` (parity test `test/validateDocument.test.mjs`) |
-| `Ortex.Admin/src/lib/address.js` (company registered / dispatch address on documents) | `Ortex.Mobile/src/domain/address.ts` (parity test `test/address.test.mjs`) |
-| `Ortex.Web/src/pages/Privacy.jsx`, `Terms.jsx` | `Ortex.Mobile/src/features/profile/legal.ts` (verbatim mirror) |
-| Contact details, address and `INSTAGRAM_URL` in `Ortex.Web/src/constants/site.js`, the owner's note in `constants/founder.js` (`STATS` is in `business.js`, copied by the Anu row below) | `Ortex.Web.Main/src/constants/site.js`, `FOUNDER` in `constants/content.js`, and both `index.html` LocalBusiness blocks (`sameAs`) |
-| Anu's portrait `Ortex.Web/public/img/anu.jpg` | `Ortex.Admin/public/img/anu.jpg`, `Ortex.Mobile/assets/anu.jpg`, `Ortex.Web.Main/public/img/anu.jpg` |
-| Website Anu: `Ortex.Web/src/components/ui/LiveOrty.jsx`, `live-orty/*`, `constants/business.js`, `public/anu-mic-worklet.js` | The byte-for-byte copies in `Ortex.Web.Main` (its build fails on drift: `scripts/check-anu-mirror.mjs`) |
-| Anu's filler names `PLACEHOLDER_NAMES` in `Ortex.Mobile/src/domain/voice.ts` | The copy inside `upsert_customer_from()` (latest definition: migration 0050) |
-| A new public product/category field | The `products_public` / `categories_public` views (migration 0020), or the site never sees it |
+Every set of files that must change together across apps is listed in `.ortex/mirrors.json` (the Admin and Mobile logic mirrors, the legal text, contact details, the junk-enquiry rules, Anu's portrait and the website Anu). CI fails a push that changes one side of a group and not the other; run `node .ortex/checks/check-mirrors.mjs` from the repo root before committing to see warnings for your own changes. When the other side truly needs nothing, add the trailer `Mirror-ok: <group id>` to the commit. Groups of kind `identical` must be byte-for-byte the same at all times. The parity tests in `Ortex.Mobile/test` check behaviour (`npm test` in Mobile fails if the GST engines drift).
+
+What the file list cannot say:
+
+* **attendance** is generated: edit `Ortex.Mobile/src/domain/attendance.ts`, then `npm run gen:attendance` in Ortex.Mobile writes `Ortex.Admin/src/lib/attendance.js`. Never edit the Admin file.
+* **team-chat-anu**: `parseTeamUpdate` (the daily update card) also follows the text of the SQL function `anu_daily_update`.
+* **modules-roles** includes the company helpers in `roles.js` (`companiesOf`, `hasCompany`, `pickCompany`, `companyScope`, `inCompanies`, `companyForCreate`).
+* **follow-up-log**: the Mobile version takes the entry id as an argument.
+* **website-anu**: Ortex.Web owns it; change it there, then copy the files to Ortex.Web.Main.
+* Anu's filler names `PLACEHOLDER_NAMES` in `Ortex.Mobile/src/domain/voice.ts` have a copy inside `upsert_customer_from()` (latest definition: migration 0050).
+* A new public product/category field needs the `products_public` / `categories_public` views (migration 0020), or the site never sees it.
 
 ## Roles and access (applies to every client)
 
@@ -99,7 +89,7 @@ Live status is in `.ortex/`, not here: `.ortex/migrations.json` (what is applied
 
 ## CI
 
-`.github/workflows/ci.yml`: Web and Web.Main lint + `build:ci`; Admin lint + test + `build:staging` + `check:functions` (Deno type-check) + `test:db` (all migrations in PGlite, attendance flow scenarios); Mobile lint + typecheck + test + Android JS bundle; gitleaks on the commits each push or pull request adds (config `.ortex/gitleaks.toml`). CI holds no production credentials, so both web builds run in a non-production mode; the production `npm run build` and its credential guard run only where the keys live (Vercel, the build machine). `.github/workflows/deploy-admin.yml` deploys the Admin console to Vercel production with the Vercel CLI on every push to `Development` touching `Ortex.Admin/` (secret `VERCEL_TOKEN`); the Vercel projects have no Git link.
+`.github/workflows/ci.yml`: Web and Web.Main lint + `build:ci`; Admin lint + test + `build:staging` + `check:functions` (Deno type-check) + `test:db` (all migrations in PGlite, attendance flow scenarios); Mobile lint + typecheck + test + Android JS bundle; gitleaks on the commits each push or pull request adds (config `.ortex/gitleaks.toml`); `.ortex/checks/check-ortex.mjs` (.ortex against the code) and `check-mirrors.mjs` (cross-app mirrors) on the same range. CI holds no production credentials, so both web builds run in a non-production mode; the production `npm run build` and its credential guard run only where the keys live (Vercel, the build machine). `.github/workflows/deploy-admin.yml` deploys the Admin console to Vercel production with the Vercel CLI on every push to `Development` touching `Ortex.Admin/` (secret `VERCEL_TOKEN`); the Vercel projects have no Git link.
 
 
 ## Reference docs
