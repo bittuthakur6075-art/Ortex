@@ -10,12 +10,31 @@
 import { supabase } from "./supabaseClient"
 import { mergeSettings, settingsFor } from "../domain/settingsDefaults"
 import { companyIdForCreate } from "./company"
+import { dropFromList } from "./listCache"
 
 const SETTINGS_ROW_ID = true // single-row settings table (id boolean primary key)
 
 // row {id, doc, created_at, updated_at, created_by, updated_by} -> flat record.
 // The two actor uuids are server-owned (0023 stamps them from auth.uid() in a
 // trigger), so they ride alongside the timestamps and are never part of `doc`.
+// How many rows each table had last time (a number per table, no data), so the
+// next full load can ask for every page at once.
+const SIZE_KEY = "ortex.rows."
+function rememberedSize(name) {
+  try {
+    return Number(localStorage.getItem(SIZE_KEY + name)) || 0
+  } catch {
+    return 0
+  }
+}
+function rememberSize(name, n) {
+  try {
+    localStorage.setItem(SIZE_KEY + name, String(n))
+  } catch {
+    // storage blocked: the next load takes one more trip
+  }
+}
+
 function fromRow(row) {
   if (!row) return null
   const { id, doc, created_at, updated_at, created_by, updated_by, company_id } = row
@@ -71,6 +90,8 @@ function _ensureChannel() {
       // Team chat (0045) has its own channel in services/chat.js. A message or
       // a read receipt must not re-fetch every collection on the page.
       if (String(payload?.table || "").startsWith("chat_")) return
+      // An incremental refresh cannot see a deleted row, so drop it here.
+      if (payload?.eventType === "DELETE" && payload.old?.id) dropFromList(payload.table, payload.old.id)
       // The table name lets useCollection reload only the collections it holds.
       _subscribers.forEach((cb) => cb(payload?.table))
     })
@@ -120,16 +141,22 @@ export const apiStore = {
         .order("created_at", { ascending: false })
         .order("id", { ascending: true }) // a total order, so pages neither skip nor repeat a row
         .range(from, from + size - 1)
-    // The first page also returns the table's size, so every other page can be
-    // asked for at the same moment instead of one round trip after another.
+    // The first page also returns the table's size. A table that had more than
+    // one page last time asks for those pages at the same moment as the first
+    // (the database is a long round trip away), so it loads in one trip; any
+    // page the remembered size missed follows once the count is known.
+    const known = Number.isFinite(limit) ? 0 : rememberedSize(name)
+    const early = new Map()
+    for (let from = PAGE; from < known + PAGE / 10; from += PAGE) early.set(from, Promise.resolve(page(from, PAGE))) // a query is sent only once something awaits it
     const first = await page(0, Math.min(PAGE, limit), true)
     if (first.error) throw first.error
     const rows = first.data.map(fromRow)
     const total = Math.min(first.count ?? rows.length, limit)
+    if (first.count != null && !Number.isFinite(limit)) rememberSize(name, first.count)
     if (first.data.length === Math.min(PAGE, limit) && total > rows.length) {
       const starts = []
       for (let from = PAGE; from < total; from += PAGE) starts.push(from)
-      const rest = await Promise.all(starts.map((from) => page(from, Math.min(PAGE, total - from))))
+      const rest = await Promise.all(starts.map((from) => early.get(from) || page(from, Math.min(PAGE, total - from))))
       for (const r of rest) {
         if (r.error) throw r.error
         rows.push(...r.data.map(fromRow))
@@ -138,6 +165,25 @@ export const apiStore = {
     // A row inserted between two page reads shifts the next page by one.
     const seen = new Set()
     return rows.filter((r) => !seen.has(r.id) && seen.add(r.id))
+  },
+
+  // Rows changed (inserted or updated) at or after `since`, for listCache's
+  // incremental refresh. Throws on a table without updated_at.
+  async listSince(name, since) {
+    const PAGE = 1000
+    const rows = []
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await supabase
+        .from(name)
+        .select("*")
+        .gte("updated_at", since)
+        .order("updated_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, from + PAGE - 1)
+      if (error) throw error
+      rows.push(...data.map(fromRow))
+      if (data.length < PAGE) return rows
+    }
   },
 
   // Exact row count without transferring the rows.
@@ -198,6 +244,7 @@ export const apiStore = {
   async remove(name, id) {
     const { error } = await supabase.from(name).delete().eq("id", id)
     if (error) throw error
+    dropFromList(name, id)
     return true
   },
 

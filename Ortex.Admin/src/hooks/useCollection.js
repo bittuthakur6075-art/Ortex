@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef, useSyncExternalStore
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
 import { onAutoRefresh } from "../data/store/autoRefresh"
-import { cachedList, keepList } from "../data/store/listCache"
+import { cachedList, syncList } from "../data/store/listCache"
 import { PRODUCT_CATEGORIES } from "../data/domain/schema"
 import { DEFAULT_SETTINGS, settingsFor } from "../data/domain/settingsDefaults"
 import { companyState, isCompanyTable } from "../data/store/company"
@@ -22,7 +22,7 @@ const FRESH_MS = 10000
 const inflight = new Map()
 function listOnce(name) {
   if (!inflight.has(name)) {
-    const req = repo.list(name).then((rows) => (keepList(name, rows), rows))
+    const req = syncList(repo, name)
     inflight.set(name, req)
     const drop = () => inflight.get(name) === req && inflight.delete(name)
     setTimeout(drop, SHARE_MS)
@@ -72,7 +72,7 @@ export function useCollection(name) {
   const load = useCallback(async (fresh) => {
     const ticket = ++latest.current
     try {
-      const rows = await (fresh === true ? repo.list(name).then((r) => (keepList(name, r), r)) : listOnce(name))
+      const rows = await (fresh === true ? syncList(repo, name) : listOnce(name))
       if (mounted.current && ticket === latest.current) {
         setItems(rows)
         setError(null)
@@ -128,7 +128,7 @@ export function useCollections(names) {
   const load = useCallback(async (fresh) => {
     const ticket = ++latest.current
     try {
-      const lists = await Promise.all(names.map((n) => (fresh === true ? repo.list(n).then((r) => (keepList(n, r), r)) : listOnce(n))))
+      const lists = await Promise.all(names.map((n) => (fresh === true ? syncList(repo, n) : listOnce(n))))
       if (mounted.current && ticket === latest.current) {
         const next = {}
         names.forEach((n, i) => (next[n] = lists[i]))

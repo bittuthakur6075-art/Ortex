@@ -10,6 +10,16 @@
 
 export const RELEASES = [
   {
+    id: "1.64.1",
+    version: "1.64.1",
+    date: "2026-12-15",
+    title: "Opens faster",
+    items: [
+      { kind: "improved", title: "Pages open sooner", detail: "The console remembers who you are and how big each list was, so it asks the server for everything at once instead of one piece after another. Leads and customers, the two biggest lists, now arrive in one go." },
+      { kind: "improved", title: "Lighter refreshes", detail: "When a list refreshes (every minute, or when you come back to the tab), only the records that changed are downloaded, not the whole list again." },
+    ],
+  },
+  {
     id: "1.64.0",
     version: "1.64.0",
     date: "2026-12-15",

@@ -12,6 +12,17 @@ import { useSyncExternalStore } from "react"
 import { supabase, hasSupabase, createEphemeralClient } from "../data/store/supabaseClient"
 import { forgetLists } from "../data/store/listCache"
 
+// The profiles useProfile keeps for a quick start (key prefix PROFILE_KEY there;
+// not imported, since that hook imports this file).
+// Everyone's but the person now signed in (none after sign-out).
+function forgetProfiles(keepId) {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("ortex.profile.") && k !== `ortex.profile.${keepId}`) localStorage.removeItem(k)
+  } catch {
+    // storage blocked: nothing was kept
+  }
+}
+
 // ---- Supabase-backed session (cached synchronously for useSyncExternalStore) ----
 let currentSession = null
 let sessionLoaded = false
@@ -26,7 +37,10 @@ if (hasSupabase) {
   })
   supabase.auth.onAuthStateChange((_event, session) => {
     // Another person signing in must never see the last person's lists.
-    if ((session?.user?.id || null) !== (currentSession?.user?.id || null)) forgetLists()
+    if ((session?.user?.id || null) !== (currentSession?.user?.id || null)) {
+      forgetLists()
+    }
+    forgetProfiles(session?.user?.id)
     currentSession = session
     sessionLoaded = true
     emit()

@@ -19,8 +19,54 @@ const LOCAL_ADMIN = { role: "super_admin", is_owner: true, modules: ALL_MODULE_K
 // the whole app (header avatar, popover, /profile) instead of just the caller.
 const listeners = new Set()
 
+// One read of the profile row for every mounted useProfile() (a page mounts a
+// dozen), and the last one kept per person in localStorage, so the console
+// draws a returning person's pages at once while the read confirms it. The
+// database still decides every read and write (RLS); this only decides what to
+// draw first. Cleared on sign-out and when another person signs in (lib/auth.js).
+export const PROFILE_KEY = "ortex.profile."
+// Shared for SHARE_MS: mounts after that (the next page) read it again, so a
+// change of role or modules shows on the next page as it always has.
+const SHARE_MS = 30000
+let shared = { id: null, req: null, at: 0 }
+
+function storedProfile(id) {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILE_KEY + id) || "null")
+  } catch {
+    return null
+  }
+}
+
+function readProfile(id) {
+  if (shared.id === id && shared.req && Date.now() - shared.at < SHARE_MS) return shared.req
+  const req = supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle()
+    .then(({ data, error }) => {
+      // A failed read (network, timeout) must not quietly turn a Super Admin
+      // into a Sales user with no pages: AdminLayout shows "Could not load your
+      // account" with Retry instead. Only a missing row falls back.
+      if (error) {
+        if (shared.req === req) shared.req = null
+        return { loadError: true, role: null, modules: [] }
+      }
+      try {
+        if (data) localStorage.setItem(PROFILE_KEY + id, JSON.stringify(data))
+      } catch {
+        // storage full or blocked: only the head start is lost
+      }
+      return data || { role: "sales", modules: [] }
+    })
+  shared = { id, req, at: Date.now() }
+  return req
+}
+
 /** Re-read the signed-in user's profile everywhere it is rendered. */
 export function refreshProfile() {
+  shared = { id: null, req: null, at: 0 }
   for (const fn of listeners) fn()
 }
 
@@ -44,13 +90,11 @@ export function useProfile() {
       if (!authed) return setProfile(null)
       const id = currentUserId()
       if (!id) return setProfile(null)
-      const { data, error } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle()
+      const kept = storedProfile(id)
+      if (kept) setProfile((p) => (p && p.id === id && !p.loadError ? p : kept))
+      const next = await readProfile(id)
       if (!alive) return
-      // A failed read (network, timeout) must not quietly turn a Super Admin
-      // into a Sales user with no pages: AdminLayout shows "Could not load your
-      // account" with Retry instead. Only a missing row falls back.
-      if (error) setProfile({ loadError: true, role: null, modules: [] })
-      else setProfile(data || { role: "sales", modules: [] })
+      setProfile(next)
     }
     load()
     return () => {
