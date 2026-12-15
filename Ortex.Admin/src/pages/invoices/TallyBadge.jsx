@@ -1,7 +1,7 @@
 import { formatDate } from "../../lib/format"
 import { Badge } from "../../components/ui/Ui"
 
-// Ortex.Tally.Connector stamps doc.tally = { status, syncedAt, voucherRef, error }
+// The Tally import (and, historically, the removed Ortex.Tally.Connector) stamps doc.tally = { status, syncedAt, voucherRef, error }
 // on every record it pushes to TallyPrime. Nothing in the console read it, so a
 // voucher Tally rejected was invisible here. The only trace was a line in the
 // connector's terminal on whichever PC it runs on. Records with no `tally` at

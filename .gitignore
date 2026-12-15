@@ -22,11 +22,6 @@ pnpm-debug.log*
 # Supabase CLI local state
 **/supabase/.temp/
 
-# Tally connector runtime files
-Ortex.Tally.Connector/config.json
-Ortex.Tally.Connector/config.backup-*.json
-Ortex.Tally.Connector/logs/
-Ortex.Tally.Connector/out
 
 # Build archives / screenshots must never be committed
 *.zip
@@ -59,3 +54,6 @@ backups/
 
 # Image conversion logs (scripts/convert-images-webp.mjs); input of --revert, kept locally
 webp-conversion-*.json
+
+# Vite dependency cache
+.vite/

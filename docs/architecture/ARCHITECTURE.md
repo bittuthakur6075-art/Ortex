@@ -81,9 +81,8 @@ Ortex/
 │       ├── hooks/                  # useCollection(s)/useSettings/useSorting, useProfile
 │       ├── lib/                    # pricing, analytics, format, id, csv, auth, imageUpload
 │       └── pages/                  # Login + one page per business module
-├── Ortex.Tally.Connector/          # Node CLI: src/{config,source,sync,tallyClient,tallyXml}.js
 ├── docs/                           # this file, PM backlog/roadmap, guides
-└── .github/workflows/ci.yml        # lint + build (Web, Admin), fixture (Connector)
+└── .github/workflows/ci.yml        # lint, test, build for each app; gitleaks secret scan
 ```
 
 ---
