@@ -217,18 +217,18 @@ function Outreach({ rows, kind, onOpen, activeId }) {
       <table className="w-full min-w-[860px] table-fixed text-left">
         <colgroup>
           <col style={{ width: dm ? "30%" : "36%" }} />
-          {dm && <col style={{ width: 110 }} />}
-          <col style={{ width: 120 }} />
+          {dm && <col className="w-[110px]" />}
+          <col className="w-[120px]" />
           <col />
-          <col style={{ width: 80 }} />
+          <col className="w-[80px]" />
         </colgroup>
         <thead className="v2-head">
           <tr>
-            <th style={{ paddingLeft: 16 }}>{dm ? "Sent to" : "On post"}</th>
+            <th>{dm ? "Sent to" : "On post"}</th>
             {dm && <th>Campaign</th>}
             <th>Outcome</th>
             <th>Note</th>
-            <th className="text-right" style={{ paddingRight: 16 }}>Time</th>
+            <th className="text-right">Time</th>
           </tr>
         </thead>
         <tbody className="v2-body">
@@ -240,7 +240,7 @@ function Outreach({ rows, kind, onOpen, activeId }) {
                   const [label, tone] = OUTCOME[outcomeOf(r.status)]
                   return (
                     <tr key={r.id} className="v2-row" data-selected={activeId === r.id} onClick={() => onOpen(r.id)}>
-                      <td style={{ paddingLeft: 16 }}>
+                      <td>
                         <div className="flex min-w-0 items-center gap-2.5">
                           <Initials name={(r.to || "").replace(/^@/, "")} size={30} badge={<PlatformMark platform={r.platform} className="h-2.5 w-2.5" />} />
                           <span className="truncate font-medium text-foreground" title={r.to}>{r.to || "Unknown"}</span>
@@ -253,7 +253,7 @@ function Outreach({ rows, kind, onOpen, activeId }) {
                       <td>
                         <p className="line-clamp-2 text-muted-foreground" title={r.note}>{r.note || <span className="text-subtle-foreground">-</span>}</p>
                       </td>
-                      <td className="text-right tabular text-muted-foreground" style={{ paddingRight: 16 }}>{r.at ? clock(r.at) : "-"}</td>
+                      <td className="text-right tabular text-muted-foreground">{r.at ? clock(r.at) : "-"}</td>
                     </tr>
                   )
                 })}
@@ -282,17 +282,17 @@ function FollowUps({ rows, onOpen, activeId }) {
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-[900px] table-fixed text-left">
         <colgroup>
-          <col style={{ width: "26%" }} />
-          <col style={{ width: "28%" }} />
+          <col className="w-[26%]" />
+          <col className="w-[28%]" />
           <col />
-          <col style={{ width: 110 }} />
+          <col className="w-[110px]" />
         </colgroup>
         <thead className="v2-head">
           <tr>
-            <th style={{ paddingLeft: 16 }}>Prospect</th>
+            <th>Prospect</th>
             <th>Needs</th>
             <th>Where it stands</th>
-            <th className="text-right" style={{ paddingRight: 16 }}>Since</th>
+            <th className="text-right">Since</th>
           </tr>
         </thead>
         <tbody className="v2-body">
@@ -301,7 +301,7 @@ function FollowUps({ rows, onOpen, activeId }) {
             const [stage, tone] = stageOf(r.stage)
             return (
               <tr key={r.id} className="v2-row" data-selected={activeId === r.id} onClick={() => onOpen(r.id)}>
-                <td style={{ paddingLeft: 16 }}>
+                <td>
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Initials name={r.name} size={30} badge={<PlatformMark platform={r.platform} className="h-2.5 w-2.5" />} />
                     <div className="min-w-0">
@@ -322,7 +322,7 @@ function FollowUps({ rows, onOpen, activeId }) {
                     <span className="truncate text-xs text-muted-foreground" title={r.stage}>{r.stage}</span>
                   </div>
                 </td>
-                <td className="text-right tabular text-muted-foreground" style={{ paddingRight: 16 }}>{r.at ? formatDate(r.at) : "-"}</td>
+                <td className="text-right tabular text-muted-foreground">{r.at ? formatDate(r.at) : "-"}</td>
               </tr>
             )
           })}

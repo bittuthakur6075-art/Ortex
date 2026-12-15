@@ -1,3 +1,4 @@
+import { cn } from "../../lib/cn"
 import { useId } from "react"
 
 // Orty's mark, ported from the phone app (Ortex.Mobile/src/ui/OrtyDisc.tsx): a
@@ -12,9 +13,9 @@ const SWEEP = ["#2F6BFF", "#4F6DFF", "#7A5CF6", "#A65CF0"]
 export default function OrtyDisc({ size = 28, className }) {
   const id = useId().replace(/:/g, "")
   return (
-    <span className={className} style={{ position: "relative", display: "inline-block", width: size, height: size, flex: "none" }} aria-hidden="true">
+    <span className={cn("relative inline-block flex-none", className)} style={{ width: size, height: size }} aria-hidden="true">
       {/* The ring: the gradient turns, so the light runs round it. */}
-      <svg className="orty-spin" width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", inset: 0 }}>
+      <svg className="orty-spin absolute inset-0" width={size} height={size} viewBox="0 0 100 100">
         <defs>
           <linearGradient id={`${id}-sweep`} x1="0" y1="0" x2="1" y2="1">
             {SWEEP.map((c, i) => (
@@ -37,7 +38,7 @@ export default function OrtyDisc({ size = 28, className }) {
         </g>
       </svg>
       {/* The band round the hole, breathing slightly. */}
-      <svg className="orty-breathe" width={size} height={size} viewBox="0 0 100 100" style={{ position: "absolute", inset: 0 }}>
+      <svg className="orty-breathe absolute inset-0" width={size} height={size} viewBox="0 0 100 100">
         <defs>
           <linearGradient id={`${id}-band`} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.55" />

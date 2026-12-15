@@ -158,9 +158,9 @@ export const CursorBar = ({ on }) => (on ? <span aria-hidden className="absolute
 /** A group divider inside the table: dot, name, count, a hint on the right. */
 export function GroupRow({ tone, label, count, hint, colSpan }) {
   return (
-    <tr className="bg-muted">
-      {/* v2-body sizes every td for a 56px row; a group row is 31px. */}
-      <td colSpan={colSpan} style={{ height: 31, padding: "8px 16px" }}>
+    <tr className="v2-group bg-muted">
+      {/* v2-body sizes every td for a 56px row; .v2-group (index.css) makes it 31px. */}
+      <td colSpan={colSpan}>
         <div className="flex items-center gap-2 text-xs">
           <Dot tone={tone} size={8} />
           <span className="font-semibold text-foreground">{label}</span>

@@ -96,7 +96,7 @@ export function Attachment({ att, mine }) {
   if (isImage(att) && !failed) {
     const ratio = att.width && att.height ? att.width / att.height : 4 / 3
     return (
-      <button type="button" onClick={open} className="block overflow-hidden rounded-xl bg-muted" style={{ width: 280, maxWidth: "100%", aspectRatio: String(Math.min(2, Math.max(0.6, ratio))) }}>
+      <button type="button" onClick={open} className="block w-[280px] max-w-full overflow-hidden rounded-xl bg-muted" style={{ aspectRatio: String(Math.min(2, Math.max(0.6, ratio))) }}>
         {url ? <img src={url} alt={att.name || "Photo"} className={cn("h-full w-full object-cover", att.uploading && "opacity-60")} /> : <span className="block h-full w-full animate-pulse bg-muted" />}
       </button>
     )

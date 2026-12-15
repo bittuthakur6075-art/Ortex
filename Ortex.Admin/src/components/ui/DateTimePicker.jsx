@@ -128,8 +128,8 @@ export default function DateTimePicker({ value, onChange, min = 0, placeholder =
             ref={pop}
             role="dialog"
             aria-label={ariaLabel}
-            style={{ position: "fixed", width: 320, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-            className="squircle z-[70] rounded-2xl bg-card p-4 shadow-menu animate-pop-in"
+            style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+            className="squircle fixed z-[70] w-[320px] rounded-2xl bg-card p-4 shadow-menu animate-pop-in"
           >
             <div className="mb-2 flex items-center justify-between">
               <button type="button" aria-label="Previous month" onClick={() => setView(new Date(view.getFullYear(), view.getMonth() - 1, 1))} className={nav}>

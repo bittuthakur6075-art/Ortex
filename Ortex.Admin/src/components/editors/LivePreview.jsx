@@ -47,7 +47,7 @@ export default function LivePreview({ doc, settings, type, onOpen }) {
       </div>
       <div className="bg-muted p-3">
         <div ref={wrapRef} className="relative overflow-hidden rounded-md" style={{ height: height || undefined }}>
-          <div style={{ width: SHEET_PX, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+          <div className="origin-top-left" style={{ width: SHEET_PX, transform: `scale(${scale})` }}>
             <DocumentSheet ref={sheetRef} doc={doc} settings={settings} type={type} className="!m-0 !shadow-none" />
           </div>
         </div>

@@ -24,6 +24,10 @@ const RULES = [
   },
   { name: "rgb()/hsl() colour in a class (use a token)", re: /-\[(?:rgb|rgba|hsl|hsla)\(/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
   { name: "odd or under-12px font size", re: /\btext-\[(?:[0-9]|1[013579])px\]/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
+  // Inline styles carry only values computed at run time (a position, a measured width, a
+  // data colour); a fixed value is a class or an index.css rule.
+  { name: "fixed inline padding or margin (use a class)", re: /style=\{\{[^}]*\b(?:padding|margin)\w*\s*:\s*["'`]?\d/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
+  { name: "fixed inline column width (use w-[..] on <col>)", re: /<col style=\{\{ width: ["'`]?\d/ },
 ]
 
 // Comments may say anything: blank them out, keeping line numbers.

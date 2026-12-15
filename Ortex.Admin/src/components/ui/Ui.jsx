@@ -450,12 +450,11 @@ export function Select({ className, children, value, onChange, disabled, placeho
           ref={menuRef}
           role="listbox"
           style={{
-            position: "fixed",
             left: rect.left,
             width: rect.width,
             ...(rect.flip ? { bottom: rect.bottom } : { top: rect.top }),
           }}
-          className={cn("squircle z-[60] overflow-y-auto rounded-2xl bg-card py-2 shadow-menu scroll-thin animate-pop-in", searchable ? "max-h-80" : "max-h-64")}
+          className={cn("squircle fixed z-[60] overflow-y-auto rounded-2xl bg-card py-2 shadow-menu scroll-thin animate-pop-in", searchable ? "max-h-80" : "max-h-64")}
         >
           {searchable && (
             <div className="sticky top-0 z-10 -mt-2 mb-1 border-b border-border bg-card px-3 py-2">
@@ -692,7 +691,7 @@ export function Skeleton({ className, style, soft }) {
 export function TableSkeleton({ rows = 6, className }) {
   const widths = [64, 48, 72, 56, 60, 44, 68, 52]
   return (
-    <div role="status" aria-busy="true" aria-live="polite" className={cn("w-full animate-fade-in", className)} style={{ animationDelay: "150ms" }}>
+    <div role="status" aria-busy="true" aria-live="polite" className={cn("loader-delay w-full animate-fade-in", className)}>
       <span className="sr-only">Loading</span>
       <div className="flex h-10 items-center gap-6 bg-list-head px-4">
         {[96, 128, 80, 72, 88].map((w, i) => <Skeleton soft key={i} className={cn("h-2.5", i > 1 && "hidden md:block")} style={{ width: w }} />)}
@@ -771,7 +770,7 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
   // optional fact tiles, an optional tab band, then the body and its side rail.
   if (variant === "detail") {
     return (
-      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in" style={{ animationDelay: "150ms" }}>
+      <div role="status" aria-busy="true" aria-live="polite" className="loader-delay animate-fade-in">
         <span className="sr-only">Loading</span>
         <div className="-mx-6 -mt-5 flex items-center gap-2 bg-card px-6 py-3">
           <Skeleton className="h-8 w-8 !rounded-full" /><Skeleton soft className="h-3 w-24" />
@@ -814,7 +813,7 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
   // A settings or profile page: a header, then stacked cards of labelled fields.
   if (variant === "form") {
     return (
-      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+      <div role="status" aria-busy="true" aria-live="polite" className="loader-delay animate-fade-in space-y-4">
         <span className="sr-only">Loading</span>
         <PageHeadSkeleton />
         {[4, 6].map((n, k) => (
@@ -829,7 +828,7 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
   // The pipeline board: a header, then a row of status columns holding cards.
   if (variant === "board") {
     return (
-      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+      <div role="status" aria-busy="true" aria-live="polite" className="loader-delay animate-fade-in space-y-4">
         <span className="sr-only">Loading</span>
         <PageHeadSkeleton />
         <div className="flex gap-3 overflow-hidden">
@@ -849,7 +848,7 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
   }
   if (variant === "page") {
     return (
-      <div role="status" aria-busy="true" aria-live="polite" className="animate-fade-in space-y-4" style={{ animationDelay: "150ms" }}>
+      <div role="status" aria-busy="true" aria-live="polite" className="loader-delay animate-fade-in space-y-4">
         <span className="sr-only">Loading</span>
         <PageHeadSkeleton />
         <StatStripSkeleton />

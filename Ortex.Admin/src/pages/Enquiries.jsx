@@ -372,20 +372,20 @@ export default function Enquiries() {
           <div className="relative hidden overflow-x-auto sm:block">
             <table className="w-full min-w-[1190px] table-fixed text-left">
               <colgroup>
-                <col style={{ width: 40 }} />
-                <col style={{ width: 170 }} />
-                <col style={{ width: 140 }} />
-                <col style={{ width: 150 }} />
-                <col style={{ width: 90 }} />
-                <col style={{ width: 96 }} />
-                <col style={{ width: 140 }} />
-                <col style={{ width: 80 }} />
-                <col style={{ width: 118 }} />
-                <col style={{ width: 164 }} />
+                <col className="w-[40px]" />
+                <col className="w-[170px]" />
+                <col className="w-[140px]" />
+                <col className="w-[150px]" />
+                <col className="w-[90px]" />
+                <col className="w-[96px]" />
+                <col className="w-[140px]" />
+                <col className="w-[80px]" />
+                <col className="w-[118px]" />
+                <col className="w-[164px]" />
               </colgroup>
               <thead className="v2-head">
                 <tr>
-                  <th style={{ paddingLeft: 16 }}>
+                  <th>
                     <Check checked={allOn} label="Select all" onChange={(on) => setSelected(on ? new Set(shown.map((l) => l.id)) : new Set())} />
                   </th>
                   <th>Lead</th>
@@ -396,7 +396,7 @@ export default function Enquiries() {
                   <th>Next step</th>
                   <th>Owner</th>
                   <th>Received</th>
-                  <th className="text-right" style={{ paddingRight: 16 }}>Quick actions</th>
+                  <th className="text-right">Quick actions</th>
                 </tr>
               </thead>
               <tbody className="v2-body">
@@ -599,7 +599,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
   const when = formatReceived(e.createdAt || e.submittedAt)
   return (
     <tr id={`lead-${l.id}`} className="v2-row" data-selected={checked} aria-current={active || undefined} onClick={onOpen}>
-      <td className="relative" style={{ paddingLeft: 16 }} onClick={(ev) => ev.stopPropagation()}>
+      <td className="relative" onClick={(ev) => ev.stopPropagation()}>
         <CursorBar on={active} />
         <Check checked={checked} onChange={onCheck} label={`Select ${c.name || "lead"}`} />
       </td>
@@ -678,7 +678,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         <div className="font-medium text-foreground tabular" title={received.toLocaleString("en-IN")}>{when.date}</div>
         <div className="mt-px text-xs text-muted-foreground tabular">{[when.time, days < 1 ? "today" : days === 1 ? "yesterday" : days < 7 ? `${days}d ago` : ""].filter(Boolean).join(" · ")}</div>
       </td>
-      <td style={{ paddingRight: 16 }} onClick={(ev) => ev.stopPropagation()}>
+      <td onClick={(ev) => ev.stopPropagation()}>
         <div className="flex items-center justify-end gap-1">
           <span data-call className="contents">
             <RowAction icon={PhoneOutgoing} label="Call (C)" tone="blue" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} />

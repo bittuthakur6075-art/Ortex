@@ -332,7 +332,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                     </tr>
                     {notes.length > 0 && (
                       <tr>
-                        <td colSpan={8} className="px-3 pb-2.5 pt-0" style={{ borderTop: 0 }}>
+                        <td colSpan={8} className="td-joined px-3 pb-2.5 pt-0">
                           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-destructive/10 px-3 py-1.5 text-xs">
                             <AlertTriangle className="h-3.5 w-3.5 text-destructive-text shrink-0" />
                             <ul id={msgId} className="flex flex-wrap items-center gap-x-3 gap-y-1">
