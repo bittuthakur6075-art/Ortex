@@ -11,7 +11,7 @@ npm run check:env
 npm run provision -- <ref>  # push migrations + deploy every function to a project
 npm run check:functions     # Deno 2 type-check of every edge function (CI runs it)
 npm run icons               # regenerate icons from public/icons/app-icon-1000.png
-npm run lint                # oxlint, then scripts/ui-guard.mjs (em dashes, button sizes, shadows, raw hex)
+npm run lint                # oxlint, then scripts/ui-guard.mjs (em dashes, button sizes, shadows, raw hex, raw Tailwind colours, rgb/hsl in classes, odd font sizes, fixed inline padding and <col> widths)
 npm test                    # vitest (pure lib tests)
 npm run test:db             # every migration into a throwaway PGlite + the attendance/leave/payroll flow as real users (supabase/qa)
 ```

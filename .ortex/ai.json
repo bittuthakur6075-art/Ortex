@@ -172,7 +172,6 @@
   },
   "knownIssues": [
     "GEMINI_MODEL is one shared secret: once set, it overrides the different defaults of every text function and the telecaller analysis at once (read-payment-screenshot defaults to gemini-2.5-flash, the writers to flash-lite, the telecaller to 3.6-flash). Give each its own secret name if they should differ.",
-    "Staff assistant and website assistant use different Live models (3.1 preview vs 3.8): the preview model may be retired by Google before the stable one.",
-    "Orty's daily team update is posted by the SQL function anu_daily_update, whose text still says \"N Anu calls\": the report card shows Alisha, but the plain-text fallback and older posts read Anu until a migration changes that line (both parsers already accept either word)."
+    "Staff assistant and website assistant use different Live models (3.1 preview vs 3.8): the preview model may be retired by Google before the stable one."
   ]
 }

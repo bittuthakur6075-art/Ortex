@@ -99,7 +99,7 @@ The project utilizes Tailwind v4's direct CSS `@theme` configuration. The layout
     *   `--foreground`: HSL `222 47% 11%` (Dark: `0 0% 98%`)
     *   `--primary`: HSL `219.7 80.9% 52.7%` (#2567E8, the phone's primary; decided in `.ortex/decisions.json` and written by `node .ortex/engine/sync.mjs`, never edited here by hand)
     *   `--secondary`: HSL `200 33.3% 98.2%` (#f9fbfc) (Dark: `240 4% 16%`)
-    *   `--accent`: same as `--primary`. Hover `#3D78EC`, pressed `#004DEA`; the logo keeps its own `#2F50E4`
+    *   `--accent`: same as `--primary`. Hover `#3D78EC`, pressed `#004DEA`; the logo keeps its own `#2F50E4`, and so does every phone notification, local or from `push-notify`, because a server push replaces the phone's own copy of the same alert
     *   `--whatsapp`: HSL `142 71% 49%` (Brand color helper for WhatsApp integration)
 
 ### 4.2. Layout Container Wrapper (`.lp-wrap`)

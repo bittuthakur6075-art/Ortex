@@ -4,11 +4,13 @@
   "supabase": {
     "project": "pfoeztiakqtemakfgpgs",
     "note": "The only Supabase project. It holds the live business data. There is no staging database.",
-    "plan": "Free according to the header of Ortex.Admin/scripts/backup.mjs (no automated backups); not checked against the dashboard"
+    "plan": "Free according to the header of Ortex.Admin/scripts/backup.mjs (no automated backups); not checked against the dashboard",
+    "region": "ap-southeast-2 (Sydney). About 330 ms a round trip from Delhi (measured 2026-12-15), so the console counts round trips (Ortex.Admin/CLAUDE.md, Data). Moving to Mumbai (ap-south-1) was declined by the owner on 2026-12-15 (docs/pm/PRODUCT_BACKLOG.md, Not doing)."
   },
   "sites": {
     "https://bizgift.ortexindustries.in": "Ortex.Web, static on Hostinger",
     "https://ortexindustries.in": "Ortex.Web.Main, static on Hostinger (www 301s to the bare domain)",
-    "Ortex.Admin": "Vercel project ortex-admin (team ortex-industries), served at https://ortex-admin.vercel.app (the auth email template loads its logo from there). If a custom domain is added, record it here and in the CONSOLE_URL function secret."
-  }
+    "Ortex.Admin": "Vercel project ortex-admin (team ortex-industries), served at https://ortex-admin.vercel.app (the auth email template loads its logo from there). No custom domain: admin.ortexindustries.in has no DNS record. If one is added, record it here and in the CONSOLE_URL function secret (now https://ortex-admin.vercel.app)."
+  },
+  "edges": "The console (Vercel, edge bom1) and both websites (Hostinger CDN, mum edge) are served from Mumbai; only the database, auth, storage and edge functions are in Sydney."
 }
