@@ -213,7 +213,8 @@ export default function FollowUps({ onList }) {
                         <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
                           <MessageCircle variant="Bold" className="h-5 w-5" />
                         </button>
-                        <Button onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
+                        {/* One width for "Follow up" and "Done", so every row's columns line up. */}
+                        <Button className="w-32" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
                           {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
                         </Button>
                         <Button variant="outline" icon aria-label="Snooze" title="Move the follow-up" onClick={(ev) => snoozeMenu(x, ev.currentTarget)}>
