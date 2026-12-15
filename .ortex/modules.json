@@ -1,0 +1,608 @@
+{
+  "schemaVersion": 1,
+  "about": "Every product and module, end to end: what it is, where it lives in the console (routes in Ortex.Admin/src/App.jsx), the phone (screens in Ortex.Mobile/src/navigation), the database (tables) and the backend (edge functions), and which document holds its rules. checks/check-modules.mjs fails when a module key or name differs from the clients' registries (Admin data/domain/modules.js, Mobile domain/modules.ts), when anything listed here does not exist, and when a NEW route, screen, table, edge function or website page belongs to no module: register every new development here in the same change. AI features are detailed in ai.json.",
+  "products": {
+    "Ortex.Admin": {
+      "name": "Operations console",
+      "for": "Staff at a desk",
+      "where": "https://ortex-admin.vercel.app",
+      "rules": "Ortex.Admin/CLAUDE.md"
+    },
+    "Ortex.Mobile": {
+      "name": "Ortex phone app",
+      "for": "Field sales and every employee (attendance, leave, pay)",
+      "where": "Android APK, self-updating",
+      "rules": "Ortex.Mobile/CLAUDE.md"
+    },
+    "Ortex.Web": {
+      "name": "BizGift website",
+      "for": "Buyers of customised and corporate gifts",
+      "where": "https://bizgift.ortexindustries.in",
+      "rules": "Ortex.Web/CLAUDE.md"
+    },
+    "Ortex.Web.Main": {
+      "name": "Company website",
+      "for": "Anyone looking up Ortex Industries",
+      "where": "https://ortexindustries.in",
+      "rules": "Ortex.Web.Main/CLAUDE.md"
+    }
+  },
+  "modules": {
+    "dashboard": {
+      "name": "Dashboard",
+      "what": "The next hour of work: what needs you today, cash flow, pipeline, team today",
+      "console": [
+        "/"
+      ],
+      "phone": [
+        "Home",
+        "Tabs"
+      ],
+      "tables": [],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Modules: Dashboard), Ortex.Mobile/CLAUDE.md (Home)"
+    },
+    "chat": {
+      "name": "Team chat",
+      "what": "Direct chats, groups, team channels and Orty's daily updates (rules, no model)",
+      "console": [
+        "chat"
+      ],
+      "phone": [
+        "Chat",
+        "ChatTab",
+        "ChatThread"
+      ],
+      "tables": [
+        "chat_conversations",
+        "chat_members",
+        "chat_messages",
+        "anu_bot_runs",
+        "anu_bot_settings"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Team chat, Anu's team bot)"
+    },
+    "voice-leads": {
+      "name": "Leads · Voice calls",
+      "what": "Website calls Alisha took, folded per conversation, with recordings",
+      "console": [
+        "voice-leads"
+      ],
+      "phone": [
+        "VoiceCallDetail"
+      ],
+      "tables": [],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Leads and enquiries), .ortex/ai.json (website-voice)"
+    },
+    "enquiries": {
+      "name": "Leads · Enquiries",
+      "what": "Website, quote-calculator, imported and voice enquiries, the pipeline and follow-ups",
+      "console": [
+        "crm",
+        "leads",
+        "enquiries",
+        "enquiries/:id"
+      ],
+      "phone": [
+        "Leads",
+        "EnquiryDetail"
+      ],
+      "tables": [
+        "enquiries",
+        "leads"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Leads and enquiries, Enquiry import)"
+    },
+    "customers": {
+      "name": "Customers",
+      "what": "The customer master, filled from leads and imports",
+      "console": [
+        "customers",
+        "customers/:id"
+      ],
+      "phone": [
+        "Contacts",
+        "CustomerDetail",
+        "ContactEditor"
+      ],
+      "tables": [
+        "customers"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Database rules: leads become customers)"
+    },
+    "products": {
+      "name": "Catalogue · Products",
+      "what": "Products shown on the websites and picked on quotations",
+      "console": [
+        "catalog",
+        "products"
+      ],
+      "phone": [
+        "Catalogue",
+        "ProductDetail",
+        "ProductEditor"
+      ],
+      "tables": [
+        "products"
+      ],
+      "functions": [
+        "product-copywriter",
+        "product-image-studio"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (Catalogue, public catalogue boundary)"
+    },
+    "categories": {
+      "name": "Catalogue · Categories",
+      "what": "Product categories (products reference them by name)",
+      "console": [
+        "categories"
+      ],
+      "phone": [
+        "CategoryDetail",
+        "CategoryEditor"
+      ],
+      "tables": [
+        "categories"
+      ],
+      "functions": [
+        "category-copywriter"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (Catalogue)"
+    },
+    "work": {
+      "name": "Catalogue · Work photos",
+      "what": "Portfolio of past orders, shown on the websites",
+      "console": [
+        "work"
+      ],
+      "phone": [
+        "WorkDetail",
+        "WorkEditor"
+      ],
+      "tables": [
+        "work"
+      ],
+      "functions": [
+        "work-copywriter"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (Catalogue)"
+    },
+    "quotations": {
+      "name": "Quotations",
+      "what": "Proforma invoices: editor, send by WhatsApp or email, follow-ups",
+      "console": [
+        "quotations"
+      ],
+      "phone": [
+        "Quotes",
+        "QuotationDetail",
+        "QuotationEditor",
+        "QuotationDefaults"
+      ],
+      "tables": [
+        "quotations",
+        "sequences"
+      ],
+      "functions": [],
+      "rules": "CLAUDE.md (GST and document rules), Ortex.Admin/CLAUDE.md (Quotations and invoices)"
+    },
+    "invoices": {
+      "name": "Billing · Invoices",
+      "what": "GST tax invoices, and Import from Tally",
+      "console": [
+        "billing",
+        "invoices"
+      ],
+      "phone": [],
+      "tables": [
+        "invoices"
+      ],
+      "functions": [],
+      "rules": "CLAUDE.md (GST and document rules), Ortex.Admin/CLAUDE.md (Quotations and invoices, Import from Tally)"
+    },
+    "payments": {
+      "name": "Billing · Payments",
+      "what": "Money received and paid out; the database owns the money rules",
+      "console": [
+        "payments"
+      ],
+      "phone": [
+        "Payments",
+        "PaymentNew"
+      ],
+      "tables": [
+        "payments"
+      ],
+      "functions": [
+        "read-payment-screenshot"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (Payments records, Payment direction)"
+    },
+    "attendance": {
+      "name": "Attendance",
+      "what": "QR check-in on the phone, my records, leave",
+      "console": [
+        "attendance",
+        "my-records"
+      ],
+      "phone": [
+        "Attendance",
+        "AttendanceCorrection",
+        "AttendanceDay",
+        "AttendanceHistory",
+        "Leave",
+        "LeaveApply",
+        "LeaveLedger",
+        "LeaveRequest",
+        "AttendanceClock",
+        "AttendanceNotice"
+      ],
+      "tables": [
+        "attendance_days",
+        "attendance_punches",
+        "attendance_people",
+        "attendance_settings",
+        "regularisations",
+        "leave_types",
+        "leave_ledger",
+        "leave_requests",
+        "work_sites"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Attendance, leave and payroll), docs/pm/ATTENDANCE_LEAVE_PLAN.md"
+    },
+    "attendance-team": {
+      "name": "Attendance · Everyone's records",
+      "what": "Team today, corrections and leave decisions",
+      "console": [],
+      "phone": [
+        "TeamAttendance",
+        "AttendanceApprovals"
+      ],
+      "tables": [],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Attendance, leave and payroll)"
+    },
+    "attendance-register": {
+      "name": "Attendance · Register & payroll",
+      "what": "The monthly register, overtime, the payroll lock and Excel export",
+      "console": [],
+      "phone": [],
+      "tables": [
+        "attendance_months",
+        "attendance_overtime"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Attendance, leave and payroll)"
+    },
+    "attendance-qr": {
+      "name": "Attendance · Show the QR code",
+      "what": "The rotating gate code and kiosk",
+      "console": [],
+      "phone": [],
+      "tables": [
+        "attendance_qr"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Attendance: proof of presence)"
+    },
+    "attendance-holidays": {
+      "name": "Attendance · Manage holidays",
+      "what": "The holiday list",
+      "console": [],
+      "phone": [],
+      "tables": [
+        "holidays"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Day statuses)"
+    },
+    "leave-balances": {
+      "name": "Attendance · Manage leave balances",
+      "what": "Adjust and undo leave balances",
+      "console": [],
+      "phone": [],
+      "tables": [],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Leave balances)"
+    },
+    "payroll": {
+      "name": "Payroll",
+      "what": "Pay runs, employees, advances, bank file",
+      "console": [
+        "payroll",
+        "payroll/runs/:id",
+        "payroll/employees/:id"
+      ],
+      "phone": [],
+      "tables": [
+        "employees",
+        "pay_runs",
+        "payslips",
+        "payroll_settings",
+        "payroll_audit",
+        "salary_revisions",
+        "salary_templates",
+        "salary_components",
+        "loans",
+        "loan_recoveries",
+        "reimbursement_claims"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Payroll), docs/pm/PAYROLL_PLAN.md"
+    },
+    "payslips": {
+      "name": "My records · Payslips",
+      "what": "Each person's own payslips",
+      "console": [
+        "payslips"
+      ],
+      "phone": [
+        "Pay",
+        "Payslip",
+        "PaySalary"
+      ],
+      "tables": [],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Payroll)"
+    },
+    "users": {
+      "name": "Users",
+      "what": "Invite, deactivate, reset; companies per person",
+      "console": [
+        "users",
+        "users/:id"
+      ],
+      "phone": [
+        "Team",
+        "UserDetail"
+      ],
+      "tables": [
+        "profiles"
+      ],
+      "functions": [
+        "admin-create-user",
+        "admin-manage-user"
+      ],
+      "rules": "CLAUDE.md (Roles and access), Ortex.Admin/CLAUDE.md (Users)"
+    },
+    "settings": {
+      "name": "Control centre",
+      "what": "Everything the Super Admin configures: companies, documents, rules, integrations",
+      "console": [
+        "control",
+        "settings"
+      ],
+      "phone": [],
+      "tables": [
+        "settings",
+        "companies"
+      ],
+      "functions": [],
+      "rules": "Ortex.Admin/CLAUDE.md (Navigation, Settings, Companies)"
+    },
+    "modules": {
+      "name": "Control centre · Modules & roles",
+      "what": "Who may open which module",
+      "console": [
+        "modules"
+      ],
+      "phone": [],
+      "tables": [
+        "module_controls",
+        "role_permissions"
+      ],
+      "functions": [],
+      "rules": "CLAUDE.md (Roles and access), Ortex.Admin/CLAUDE.md (Modules)"
+    },
+    "social": {
+      "name": "Marketing",
+      "what": "Read-only view of the separate Marketing project's posts and messages (owner only)",
+      "console": [
+        "marketing",
+        "social"
+      ],
+      "phone": [],
+      "tables": [
+        "marketing"
+      ],
+      "functions": [
+        "marketing-sync"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (Marketing)"
+    },
+    "telecaller": {
+      "name": "Call agent",
+      "what": "The AI telecaller, Sneha (owner only)",
+      "console": [
+        "telecaller"
+      ],
+      "phone": [],
+      "tables": [
+        "telecaller_jobs",
+        "telecaller_calls"
+      ],
+      "functions": [
+        "telecaller-dial",
+        "telecaller-engine",
+        "telecaller-webhook"
+      ],
+      "rules": "Ortex.Admin/CLAUDE.md (AI Telecaller), docs/guides/TELECALLER_SETUP.md, .ortex/ai.json (telecaller)"
+    },
+    "insights": {
+      "name": "Insights",
+      "what": "Growth, sales and website analytics, and the automation rules",
+      "console": [
+        "insights",
+        "growth",
+        "automation"
+      ],
+      "phone": [
+        "Insights"
+      ],
+      "tables": [
+        "user_activities",
+        "event_logs",
+        "whatsapp_logs",
+        "ai_messages",
+        "automation_rules",
+        "message_templates"
+      ],
+      "functions": [
+        "automation-engine"
+      ],
+      "rules": "Ortex.Admin/docs/GROWTH_TRACKING.md, CLAUDE.md (Roles and access)"
+    }
+  },
+  "platform": {
+    "about": "Shared by every module, not granted on its own.",
+    "account": {
+      "what": "Sign-in, password reset, profile, login sessions, app lock",
+      "console": [
+        "/login",
+        "profile"
+      ],
+      "phone": [
+        "Profile",
+        "AccountDetails",
+        "ChangePassword",
+        "LoginSessions",
+        "Legal"
+      ],
+      "tables": [],
+      "functions": []
+    },
+    "whats-new": {
+      "what": "Release notes for each version",
+      "console": [
+        "whats-new"
+      ],
+      "phone": [
+        "WhatsNew"
+      ],
+      "tables": [],
+      "functions": []
+    },
+    "notifications": {
+      "what": "In-app and push notifications",
+      "console": [],
+      "phone": [
+        "Notifications",
+        "NotificationSettings"
+      ],
+      "tables": [
+        "notifications",
+        "push_devices"
+      ],
+      "functions": [
+        "push-notify"
+      ]
+    },
+    "search": {
+      "what": "Search across a page's data",
+      "console": [],
+      "phone": [
+        "Search"
+      ],
+      "tables": [],
+      "functions": []
+    },
+    "team-contacts": {
+      "what": "Colleagues' phone and email for the Staff role",
+      "console": [],
+      "phone": [
+        "TeamTab"
+      ],
+      "tables": [],
+      "functions": []
+    },
+    "assistants": {
+      "what": "Orty for staff and the AI helpers (details in ai.json)",
+      "console": [],
+      "phone": [
+        "Alisha"
+      ],
+      "tables": [
+        "ai_usage",
+        "anu_knowledge",
+        "anu_knowledge_version"
+      ],
+      "functions": [
+        "anu-staff-token",
+        "ai-writer",
+        "orty-live-token"
+      ]
+    },
+    "audit-and-limits": {
+      "what": "Record history and rate limits",
+      "console": [],
+      "phone": [],
+      "tables": [
+        "audit_log",
+        "rate_limits"
+      ],
+      "functions": []
+    },
+    "fallback": {
+      "what": "Unknown addresses",
+      "console": [
+        "*"
+      ],
+      "phone": [],
+      "tables": [],
+      "functions": []
+    }
+  },
+  "websites": {
+    "Ortex.Web": {
+      "pages": {
+        "/": "Home",
+        "/about": "About",
+        "/products": "Catalogue",
+        "/products/:slug": "Category",
+        "/products/:slug/:productSlug": "Product",
+        "/industries": "Industries",
+        "/oem": "OEM and white label",
+        "/work": "Our work",
+        "/portfolio": "Our work (alias)",
+        "/photos": "Our work (alias)",
+        "/gallery": "Our work (alias)",
+        "/contact": "Contact form (enquiries)",
+        "/quote": "Quote calculator (enquiries)",
+        "/faq": "FAQ",
+        "/privacy": "Privacy",
+        "/terms": "Terms",
+        "/cookies": "Cookies",
+        "/acceptable-use": "Acceptable use",
+        "*": "Not found"
+      },
+      "modules": [
+        "products",
+        "categories",
+        "work",
+        "enquiries",
+        "insights"
+      ]
+    },
+    "Ortex.Web.Main": {
+      "pages": {
+        "/": "Home",
+        "/about": "About",
+        "/products": "Product ranges",
+        "/industries": "Industries",
+        "/portfolio": "Our work",
+        "/contact": "Contact form (enquiries)",
+        "/privacy": "Privacy",
+        "/terms": "Terms",
+        "*": "Not found"
+      },
+      "modules": [
+        "enquiries"
+      ]
+    }
+  }
+}

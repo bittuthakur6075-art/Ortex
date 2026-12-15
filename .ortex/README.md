@@ -8,6 +8,7 @@ the instructions stay short and this stays current.
 | File | What it holds | Update it when |
 |---|---|---|
 | `settings.json` | The apps, where their versions live, branches, what was removed from the repo | An app or branch is added or removed |
+| `modules.json` | Every product and module end to end: name, purpose, console routes, phone screens, tables, edge functions, website pages, and the document that holds its rules. `checks/check-modules.mjs` fails on a module the clients disagree about and on any new route, screen, table, function or page that belongs to no module | A module, route, screen, table, function or page is added, renamed or removed |
 | `check.mjs`, `owners.json` | The one check for every change (pre-commit hook and CI): runs the engine, the facts, maps and mirror checks, and warns when an area changed without the document that owns its rules (`owners.json`) | A rule moves to another document, or a new area gets rules |
 | `decisions.json`, `engine/` | The decision engine: values decided once (brand colours, contact details) and `engine/sync.mjs`, which writes them, the generated console modules and the owned copies into every app (`--check` in CI). `engine/applied.json` is written by sync | A shared value changes: edit decisions.json, run sync |
 | `ai.md`, `ai.json` | AI across the products: the names people see (Alisha, Orty, Sneha) against the code names, models, how each connects, tools, data and guards; the rules every AI feature follows | An AI feature, model or name changes |

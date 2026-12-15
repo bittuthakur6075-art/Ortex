@@ -33,7 +33,7 @@ Never run destructive SQL, a test write or a bulk import against it casually.
 
 ## Every change is checked: `node .ortex/check.mjs`
 
-One command checks a change against everything decided here: decided values and assistant names (`.ortex/decisions.json`), generated logic and owned copies, the `.ortex` facts and AI registry, the app maps, cross-app mirrors, and the **owning documents** (`.ortex/owners.json`: which document holds the rules for each area, such as console screens -> `ProductTour.jsx` and `whatsNew.js`, migrations -> `Ortex.Admin/CLAUDE.md` and `.ortex/migrations.json`, edge functions -> `.ortex/infra` and the deploy log, AI -> `.ortex/ai.json`, design tokens -> `decisions.json`, GST and roles -> this file). Errors fail; a missing owning document is a warning to answer, not to silence. It runs before every commit (`.githooks/pre-commit`; enable once per clone with `git config core.hooksPath .githooks`) and in CI over each push. When you add a rule to any of these documents, add the area to `owners.json` too.
+One command checks a change against everything decided here: every product and module end to end (`.ortex/modules.json`: each module's console routes, phone screens, tables, edge functions, website pages and the document holding its rules; a NEW route, screen, table, function or page that belongs to no module fails, so every development is registered), decided values and assistant names (`.ortex/decisions.json`), generated logic and owned copies, the `.ortex` facts and AI registry, the app maps, cross-app mirrors, and the **owning documents** (`.ortex/owners.json`: which document holds the rules for each area, such as console screens -> `ProductTour.jsx` and `whatsNew.js`, migrations -> `Ortex.Admin/CLAUDE.md` and `.ortex/migrations.json`, edge functions -> `.ortex/infra` and the deploy log, AI -> `.ortex/ai.json`, design tokens -> `decisions.json`, GST and roles -> this file). Errors fail; a missing owning document is a warning to answer, not to silence. It runs before every commit (`.githooks/pre-commit`; enable once per clone with `git config core.hooksPath .githooks`) and in CI over each push. When you add a rule to any of these documents, add the area to `owners.json` too.
 
 ## Cross-app invariants: the decision engine
 
@@ -104,6 +104,7 @@ Live status is in `.ortex/`, not here: `.ortex/migrations.json` (what is applied
 
 ## Reference docs
 
+* **Products and modules**: `.ortex/modules.json` (every module across console, phone, websites, database and functions, and where its rules live).
 * **AI features**: `.ortex/ai.md` (names, shape, rules) and `.ortex/ai.json` (each assistant and helper: model, tools, files, guards).
 * **Start with `.ortex/map/INDEX.md`**: a short generated map of each app (purpose, routes or screens, every folder with its purpose). A new folder needs a line in `.ortex/map/areas.json`, then `node .ortex/checks/gen-map.mjs`; CI fails otherwise.
 * `README.md`: repo map, quick start.

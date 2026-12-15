@@ -2,75 +2,169 @@
   "about": "Which document owns the rules for each kind of change. node .ortex/check.mjs warns when a change touches an area (\"when\", path prefixes) and none of the files that own its rules (\"update\") changed with it. A warning is a question, not a failure: if the owner truly needs nothing, ignore it. Keep this list in step with the root CLAUDE.md.",
   "rules": [
     {
+      "id": "modules",
+      "area": "Products and modules",
+      "when": [
+        "Ortex.Admin/src/data/domain/modules.js",
+        "Ortex.Mobile/src/domain/modules.ts",
+        "Ortex.Admin/src/App.jsx",
+        "Ortex.Mobile/src/navigation/",
+        "Ortex.Web/src/App.jsx",
+        "Ortex.Web.Main/src/App.jsx"
+      ],
+      "update": [
+        ".ortex/modules.json"
+      ],
+      "says": "A new or renamed module, route, screen or website page is registered in .ortex/modules.json (check-modules fails when it is missing), with the document that holds its rules"
+    },
+    {
       "id": "admin-release",
       "area": "Console version",
-      "when": ["Ortex.Admin/package.json"],
+      "when": [
+        "Ortex.Admin/package.json"
+      ],
       "match": "\"version\"",
-      "update": ["Ortex.Admin/src/data/domain/whatsNew.js"],
+      "update": [
+        "Ortex.Admin/src/data/domain/whatsNew.js"
+      ],
       "says": "A console version bump adds a release at the top of whatsNew.js, written for the people using it"
     },
     {
       "id": "admin-visible",
       "area": "Console screens",
-      "when": ["Ortex.Admin/src/pages/", "Ortex.Admin/src/components/layout/"],
-      "update": ["Ortex.Admin/src/components/layout/ProductTour.jsx", "Ortex.Admin/src/data/domain/whatsNew.js"],
+      "when": [
+        "Ortex.Admin/src/pages/",
+        "Ortex.Admin/src/components/layout/"
+      ],
+      "update": [
+        "Ortex.Admin/src/components/layout/ProductTour.jsx",
+        "Ortex.Admin/src/data/domain/whatsNew.js"
+      ],
       "says": "A new feature or visible change updates TOUR_STEPS in ProductTour.jsx and the whatsNew.js release in the same change"
     },
     {
       "id": "mobile-release",
       "area": "Phone version",
-      "when": ["Ortex.Mobile/package.json"],
+      "when": [
+        "Ortex.Mobile/package.json"
+      ],
       "match": "\"version\"",
-      "update": ["Ortex.Mobile/src/constants/whatsNew.ts"],
+      "update": [
+        "Ortex.Mobile/src/constants/whatsNew.ts"
+      ],
       "says": "A phone version bump adds a release at the top of src/constants/whatsNew.ts"
     },
     {
       "id": "database",
       "area": "Database (migrations)",
-      "when": ["Ortex.Admin/supabase/migrations/"],
-      "update": ["Ortex.Admin/CLAUDE.md", ".ortex/migrations.json", "Ortex.Admin/supabase/qa/"],
+      "when": [
+        "Ortex.Admin/supabase/migrations/"
+      ],
+      "update": [
+        "Ortex.Admin/CLAUDE.md",
+        ".ortex/migrations.json",
+        "Ortex.Admin/supabase/qa/"
+      ],
       "says": "Describe the rule in Ortex.Admin/CLAUDE.md (Database rules), add a test:db scenario if it changes a flow, and once applied record it in .ortex/migrations.json and .ortex/log.json. Push only after npm run backup"
     },
     {
       "id": "edge-functions",
       "area": "Backend (edge functions)",
-      "when": ["Ortex.Admin/supabase/functions/"],
-      "update": [".ortex/infra/deployables.json", ".ortex/log.json", "Ortex.Admin/CLAUDE.md"],
+      "when": [
+        "Ortex.Admin/supabase/functions/"
+      ],
+      "update": [
+        ".ortex/infra/deployables.json",
+        ".ortex/log.json",
+        "Ortex.Admin/CLAUDE.md"
+      ],
       "says": "A changed function must be redeployed (with its own --no-verify-jwt flag if it has one): record the deploy in .ortex/log.json, and any new function, secret or flag in .ortex/infra/deployables.json"
     },
     {
       "id": "ai",
       "area": "AI features",
-      "when": ["Ortex.Web/src/components/ui/live-orty/", "Ortex.Admin/src/components/anu/", "Ortex.Mobile/src/features/anu/", "Ortex.Admin/supabase/functions/_shared/gemini.ts", "Ortex.Admin/supabase/functions/ai-writer/", "Ortex.Admin/supabase/functions/orty-live-token/", "Ortex.Admin/supabase/functions/anu-staff-token/", "Ortex.Admin/supabase/functions/_shared/telecaller.ts"],
-      "update": [".ortex/ai.json", ".ortex/ai.md"],
+      "when": [
+        "Ortex.Web/src/components/ui/live-orty/",
+        "Ortex.Admin/src/components/anu/",
+        "Ortex.Mobile/src/features/anu/",
+        "Ortex.Admin/supabase/functions/_shared/gemini.ts",
+        "Ortex.Admin/supabase/functions/ai-writer/",
+        "Ortex.Admin/supabase/functions/orty-live-token/",
+        "Ortex.Admin/supabase/functions/anu-staff-token/",
+        "Ortex.Admin/supabase/functions/_shared/telecaller.ts"
+      ],
+      "update": [
+        ".ortex/ai.json",
+        ".ortex/ai.md"
+      ],
       "says": "A change to a model, tool, guard or name goes into .ortex/ai.json (and ai.md for a new rule or shape)"
     },
     {
       "id": "design",
       "area": "Design tokens",
-      "when": ["Ortex.Admin/src/index.css", "Ortex.Mobile/src/theme/", "Ortex.Web/src/index.css", "Ortex.Web.Main/src/index.css", "Ortex.Admin/src/components/ui/Ui.jsx", "Ortex.Mobile/src/ui/"],
-      "update": [".ortex/decisions.json", "docs/architecture/ARCHITECTURE.md", "Ortex.Admin/CLAUDE.md", "Ortex.Mobile/CLAUDE.md"],
+      "when": [
+        "Ortex.Admin/src/index.css",
+        "Ortex.Mobile/src/theme/",
+        "Ortex.Web/src/index.css",
+        "Ortex.Web.Main/src/index.css",
+        "Ortex.Admin/src/components/ui/Ui.jsx",
+        "Ortex.Mobile/src/ui/"
+      ],
+      "update": [
+        ".ortex/decisions.json",
+        "docs/architecture/ARCHITECTURE.md",
+        "Ortex.Admin/CLAUDE.md",
+        "Ortex.Mobile/CLAUDE.md"
+      ],
       "says": "A colour shared by the apps is changed in .ortex/decisions.json, never in one app; a new design rule goes into that app's CLAUDE.md (Design system) or ARCHITECTURE.md"
     },
     {
       "id": "gst",
       "area": "GST and documents",
-      "when": ["Ortex.Mobile/src/domain/pricing.ts", "Ortex.Mobile/src/domain/validateDocument.ts", "Ortex.Admin/src/lib/validateDocument.js", "Ortex.Mobile/src/domain/gstStates.ts", "Ortex.Admin/src/lib/gstStates.js", "Ortex.Admin/src/components/documents/"],
-      "update": ["CLAUDE.md"],
+      "when": [
+        "Ortex.Mobile/src/domain/pricing.ts",
+        "Ortex.Mobile/src/domain/validateDocument.ts",
+        "Ortex.Admin/src/lib/validateDocument.js",
+        "Ortex.Mobile/src/domain/gstStates.ts",
+        "Ortex.Admin/src/lib/gstStates.js",
+        "Ortex.Admin/src/components/documents/"
+      ],
+      "update": [
+        "CLAUDE.md"
+      ],
       "says": "GST and document rules are decided in the root CLAUDE.md (GST and document rules); confirm a rate change with the accountant"
     },
     {
       "id": "roles",
       "area": "Roles and access",
-      "when": ["Ortex.Admin/src/lib/roles.js", "Ortex.Admin/src/data/domain/modules.js", "Ortex.Mobile/src/domain/modules.ts", "Ortex.Admin/supabase/functions/_shared/auth.ts", "Ortex.Admin/supabase/functions/_shared/guard.ts"],
-      "update": ["CLAUDE.md", "Ortex.Admin/CLAUDE.md"],
+      "when": [
+        "Ortex.Admin/src/lib/roles.js",
+        "Ortex.Admin/src/data/domain/modules.js",
+        "Ortex.Mobile/src/domain/modules.ts",
+        "Ortex.Admin/supabase/functions/_shared/auth.ts",
+        "Ortex.Admin/supabase/functions/_shared/guard.ts"
+      ],
+      "update": [
+        "CLAUDE.md",
+        "Ortex.Admin/CLAUDE.md"
+      ],
       "says": "Access rules live in the database first; describe a change in the root CLAUDE.md (Roles and access)"
     },
     {
       "id": "deploy",
       "area": "Deploy and hosting",
-      "when": [".github/workflows/", "Ortex.Mobile/scripts/release-android.mjs", "Ortex.Admin/vercel.json", "Ortex.Web/scripts/", "Ortex.Web.Main/scripts/"],
-      "update": [".ortex/deploy.md", ".ortex/infra/", "CLAUDE.md"],
+      "when": [
+        ".github/workflows/",
+        "Ortex.Mobile/scripts/release-android.mjs",
+        "Ortex.Admin/vercel.json",
+        "Ortex.Web/scripts/",
+        "Ortex.Web.Main/scripts/"
+      ],
+      "update": [
+        ".ortex/deploy.md",
+        ".ortex/infra/",
+        "CLAUDE.md"
+      ],
       "says": "A change to how something is built or deployed updates .ortex/deploy.md (and the CI line in the root CLAUDE.md)"
     }
   ]

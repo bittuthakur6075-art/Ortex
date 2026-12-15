@@ -3,6 +3,8 @@
 //   decisions + names   .ortex/decisions.json is in every app; no retired name on screen (engine/sync.mjs)
 //   generated + copies  the console's generated modules and the owned copies are in step (engine/sync.mjs)
 //   .ortex facts        apps, functions, jobs, migrations, AI registry match the code (checks/check-ortex.mjs)
+//   modules             every product and module, and every new route, screen, table, function or page,
+//                       is registered in modules.json (checks/check-modules.mjs)
 //   app maps            .ortex/map is up to date (checks/gen-map.mjs)
 //   mirrors             a cross-app pair changed on both sides (checks/check-mirrors.mjs)
 //   owners              each area changed also updated the document that owns its rules (owners.json)
@@ -14,8 +16,9 @@
 // Errors exit 1. Warnings (mirrors, owners) are questions for the person making the change.
 
 import { execFileSync, spawnSync } from "node:child_process"
-import { existsSync, readFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..")
@@ -24,9 +27,22 @@ const range = args.includes("--range") ? args[args.indexOf("--range") + 1] : nul
 const staged = args.includes("--staged")
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" })
 
+// Before a commit, check exactly what is staged: a snapshot of the index, so files
+// another session has not staged (or not finished) can neither fail nor pass this commit.
+let base = root
+let env = process.env
+if (staged) {
+  base = mkdtempSync(join(tmpdir(), "ortex-check-"))
+  git("checkout-index", "-a", "-f", `--prefix=${base.replace(/\\/g, "/")}/`)
+  // Inside a commit, git hands hooks a relative GIT_INDEX_FILE: anchor it to the repo.
+  const index = process.env.GIT_INDEX_FILE ? resolve(root, process.env.GIT_INDEX_FILE) : join(root, ".git", "index")
+  env = { ...process.env, GIT_DIR: join(root, ".git"), GIT_WORK_TREE: base, GIT_INDEX_FILE: index, ORTEX_MOBILE_PKG: join(root, "Ortex.Mobile/package.json") }
+  process.on("exit", () => rmSync(base, { recursive: true, force: true }))
+}
+
 let failed = false
 function run(label, script, extra = []) {
-  const r = spawnSync(process.execPath, [join(root, script), ...extra], { cwd: root, encoding: "utf8" })
+  const r = spawnSync(process.execPath, [join(base, script), ...extra], { cwd: base, env, encoding: "utf8" })
   const out = `${r.stdout || ""}${r.stderr || ""}`.trim()
   const ok = r.status === 0
   if (!ok) failed = true
@@ -41,6 +57,7 @@ run("decisions, names, copies" + (haveMobileDeps ? ", generated logic" : ""), ".
   ...(haveMobileDeps ? [] : ["--only", "decisions,copies"]),
 ])
 run(".ortex facts and AI registry", ".ortex/checks/check-ortex.mjs")
+run("products and modules (every route, screen, table, function, page registered)", ".ortex/checks/check-modules.mjs")
 run("app maps", ".ortex/checks/gen-map.mjs", ["--check"])
 run("cross-app mirrors", ".ortex/checks/check-mirrors.mjs", range ? ["--range", range] : [])
 

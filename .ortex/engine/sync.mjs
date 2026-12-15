@@ -175,7 +175,7 @@ function decisions() {
 // ---------------------------------------------------------------------------
 
 async function generated(groups) {
-  const req = createRequire(p("Ortex.Mobile/package.json"))
+  const req = createRequire(process.env.ORTEX_MOBILE_PKG || p("Ortex.Mobile/package.json"))
   let ts, prettier
   try {
     ts = req("typescript")
