@@ -8,6 +8,7 @@ the instructions stay short and this stays current.
 | File | What it holds | Update it when |
 |---|---|---|
 | `settings.json` | The apps, where their versions live, branches, what was removed from the repo | An app or branch is added or removed |
+| `decisions.json`, `engine/` | The decision engine: values decided once (brand colours, contact details) and `engine/sync.mjs`, which writes them, the generated console modules and the owned copies into every app (`--check` in CI). `engine/applied.json` is written by sync | A shared value changes: edit decisions.json, run sync |
 | `ai.md`, `ai.json` | AI across the products: the names people see (Alisha, Orty, Sneha) against the code names, models, how each connects, tools, data and guards; the rules every AI feature follows | An AI feature, model or name changes |
 | `deploy.md` | How each app, the database and the functions go live, in order; every key and password by name, where it lives and what to do if it is lost (never the values) | A deploy step or a key changes |
 | `log.json` | One dated entry per change made to production (database, functions, hosting, data fixes, owner decisions) | You change production. Newest first. |

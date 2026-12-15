@@ -3,9 +3,10 @@ import type { Line } from "@/domain/schema"
 
 // Central pricing + GST engine.
 //
-// PORT OF Ortex.Admin/src/lib/pricing.js — line for line. A quotation raised on
-// the phone and the same quotation opened in the console must total identically,
-// so nothing here may be "improved" without changing the console too.
+// SOURCE of Ortex.Admin/src/lib/pricing.js, which node .ortex/engine/sync.mjs
+// GENERATES from this file: edit here only, then run it.
+// A quotation raised on the phone and the same quotation opened in the console
+// must total identically, and now they run the same code.
 
 export type ComputedLine = {
   gross: number

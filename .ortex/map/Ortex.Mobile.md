@@ -6,7 +6,7 @@ Field-sales Android app for staff: home, leads and enquiries, quotations, catalo
 
 **Runs at:** APK in the app-releases bucket; phones update themselves (docs/guides/MOBILE_RELEASE.md)
 **Stack:** react 19.2.3, react-native 0.85.3, expo 56.0.0, @supabase/supabase-js 2.115.0, typescript 5.8.3
-**Scripts:** start, android, ios, lint, typecheck, release:setup, release:android, test, format, icons, gen:attendance
+**Scripts:** start, android, ios, lint, typecheck, release:setup, release:android, test, format, icons, gen:attendance, sync
 **Screens (53):** Tabs Chat Catalogue ChatThread QuotationEditor QuotationDetail CustomerDetail EnquiryDetail VoiceCallDetail ContactEditor ProductDetail ProductEditor CategoryDetail CategoryEditor WorkDetail WorkEditor Notifications NotificationSettings Search Alisha Insights Profile AccountDetails Team UserDetail ChangePassword LoginSessions QuotationDefaults Legal WhatsNew Attendance AttendanceHistory AttendanceDay AttendanceCorrection AttendanceApprovals TeamAttendance Leave LeaveApply LeaveRequest LeaveLedger Pay Payslip PaySalary Payments PaymentNew AttendanceNotice AttendanceClock Home Leads Quotes Contacts TeamTab ChatTab
 
 ## Folders

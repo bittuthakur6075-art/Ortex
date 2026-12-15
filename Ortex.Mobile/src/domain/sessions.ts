@@ -1,6 +1,7 @@
 // Turns a login session's user agent into words a person recognises
 // ("Chrome on Windows", "Ortex app on Android").
-// PORT OF Ortex.Admin/src/lib/sessions.js: edit both (parity test test/sessions.test.mjs).
+// SOURCE of Ortex.Admin/src/lib/sessions.js, which node .ortex/engine/sync.mjs
+// GENERATES from this file: edit here only, then run it. Parity test: test/sessions.test.mjs.
 
 const BROWSERS: [RegExp, string][] = [
   [/Edg(e|A|iOS)?\//, "Edge"],

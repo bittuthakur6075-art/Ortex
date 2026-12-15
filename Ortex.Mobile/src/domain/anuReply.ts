@@ -3,8 +3,9 @@
 // components/anu/readTools.js) and returns the message text. Plain text with
 // "- " lines, Indian money and dates, no em dashes.
 //
-// MIRROR of Ortex.Admin/src/lib/anuReply.js (edit both); test/anuIntent.test.mjs
-// checks the two write the same words.
+// SOURCE of Ortex.Admin/src/lib/anuReply.js, which node .ortex/engine/sync.mjs
+// GENERATES from this file: edit here only, then run it.
+// test/anuIntent.test.mjs checks the two write the same words.
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type R = Record<string, any>

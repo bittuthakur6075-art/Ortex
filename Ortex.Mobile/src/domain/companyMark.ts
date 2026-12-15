@@ -1,7 +1,7 @@
 // A company's fallback mark: a rounded-square monogram for a company with no
-// uploaded logo (Admin migration 0075). MIRRORED line for line in
-// Ortex.Admin/src/lib/companyMark.js, so a quotation from either app carries
-// the same initials in the same colour. Keep it this simple.
+// uploaded logo (Admin migration 0075). The SOURCE of Ortex.Admin/src/lib/companyMark.js, which node .ortex/engine/sync.mjs
+// GENERATES from this file: edit here only, then run it.
+// A quotation from either app carries the same initials in the same colour. Keep it this simple.
 
 /** Eight brand-safe colours, each dark enough for white initials. */
 export const COMPANY_MARK_COLOURS = [

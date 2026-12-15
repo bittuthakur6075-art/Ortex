@@ -83,6 +83,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      # The console's shared logic modules are generated from these TS files.
+      - run: node ../.ortex/engine/sync.mjs --check --only generated
       # Asserts the mobile GST engine still agrees with Ortex.Admin's, so a change
       # to one without the other fails here rather than on a real quotation.
       - run: npm test
@@ -130,3 +132,5 @@ jobs:
       - run: node .ortex/checks/gen-map.mjs --check
       # Files that must change together across apps (.ortex/mirrors.json).
       - run: node .ortex/checks/check-mirrors.mjs --range "$RANGE"
+      # Decided values (decisions.json) and owned copies are in step everywhere.
+      - run: node .ortex/engine/sync.mjs --check --only decisions,copies

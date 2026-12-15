@@ -31,17 +31,23 @@ There is exactly one Supabase project and it holds the live business data (`Orte
 
 Never run destructive SQL, a test write or a bulk import against it casually.
 
-## Cross-app invariants (edit both sides)
+## Cross-app invariants: the decision engine
 
-Every set of files that must change together across apps is listed in `.ortex/mirrors.json` (the Admin and Mobile logic mirrors, the legal text, contact details, the junk-enquiry rules, Anu's portrait and the website Anu). CI fails a push that changes one side of a group and not the other; run `node .ortex/checks/check-mirrors.mjs` from the repo root before committing to see warnings for your own changes. When the other side truly needs nothing, add the trailer `Mirror-ok: <group id>` to the commit. Groups of kind `identical` must be byte-for-byte the same at all times. The parity tests in `Ortex.Mobile/test` check behaviour (`npm test` in Mobile fails if the GST engines drift).
+A fact shared by several apps is decided in ONE place, and `node .ortex/engine/sync.mjs` (`npm run sync` in Ortex.Mobile) writes it everywhere it is needed. CI runs it with `--check` and fails when anything is out of step.
+
+* **Decided values** (`.ortex/decisions.json`): brand colours (UI primary, hover, pressed, logo blue) and contact details (phones, email, Instagram). Change the value there and sync rewrites every registered file in every spelling it uses (hex, HSL, rgb; a phone's ten digits). A file that uses a decided value must be listed (`sync --adopt` lists new ones), and a listed file edited by hand fails CI. These are code defaults: what a company SAVED in Settings overrides them and is changed in the console.
+* **Generated logic** (`mirrors.json` kind `generated`): the console's `lib/attendance.js`, `pricing.js`, `address.js`, `companyMark.js`, `sessions.js` and `anuReply.js` are compiled from the phone's `src/domain/*.ts`. Edit the TS only, then sync; never edit a file that starts with `// GENERATED`.
+* **Owned copies** (`mirrors.json` kind `identical` with an `owner`): the website Anu, the junk-enquiry validators and Anu's portrait are copied from Ortex.Web to the other apps.
+* **Everything else** (the other `line-for-line` and `logic` groups in `mirrors.json`) has drifted too far to generate safely yet: CI fails a push that changes one side and not the other; run `node .ortex/checks/check-mirrors.mjs` before committing, and add the trailer `Mirror-ok: <group id>` when the other side truly needs nothing. Moving a module to `generated` needs the two sides to compile to the same code first (comments and formatting aside) and the parity tests in `Ortex.Mobile/test` to pass.
+
+Sync never overwrites a file with uncommitted changes (another session may be editing it) and never touches the database.
 
 What the file list cannot say:
 
-* **attendance** is generated: edit `Ortex.Mobile/src/domain/attendance.ts`, then `npm run gen:attendance` in Ortex.Mobile writes `Ortex.Admin/src/lib/attendance.js`. Never edit the Admin file.
 * **team-chat-anu**: `parseTeamUpdate` (the daily update card) also follows the text of the SQL function `anu_daily_update`.
 * **modules-roles** includes the company helpers in `roles.js` (`companiesOf`, `hasCompany`, `pickCompany`, `companyScope`, `inCompanies`, `companyForCreate`).
 * **follow-up-log**: the Mobile version takes the entry id as an argument.
-* **website-anu**: Ortex.Web owns it; change it there, then copy the files to Ortex.Web.Main.
+* **website-anu**: Ortex.Web owns it; change it there, then run sync.
 * Anu's filler names `PLACEHOLDER_NAMES` in `Ortex.Mobile/src/domain/voice.ts` have a copy inside `upsert_customer_from()` (latest definition: migration 0050).
 * A new public product/category field needs the `products_public` / `categories_public` views (migration 0020), or the site never sees it.
 

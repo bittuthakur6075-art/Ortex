@@ -1,0 +1,176 @@
+{
+  "about": "Decide once here; node .ortex/engine/sync.mjs writes the value into every file listed under it, in every spelling that file uses (hex in either case, HSL, rgb; for a phone, the ten digits inside every format). CI fails when a file uses a decided value without being listed, or when a listed file is edited by hand. These are the defaults in code: what a company has SAVED in Settings (contact, terms) overrides them and is changed in the console, not here.",
+  "decisions": {
+    "brand": {
+      "primary": {
+        "type": "colour",
+        "value": "#2567E8",
+        "tints": [
+          86
+        ],
+        "why": "The phone's primary blue, used for buttons, links and highlights in every app (owner, 2026-12-15)",
+        "files": [
+          "Ortex.Admin/docs/color-palette.html",
+          "Ortex.Admin/index.html",
+          "Ortex.Admin/public/manifest.webmanifest",
+          "Ortex.Admin/src/components/anu/AnuFace.jsx",
+          "Ortex.Admin/src/index.css",
+          "Ortex.Admin/supabase/functions/_shared/emails.ts",
+          "Ortex.Admin/supabase/functions/_shared/fcm.ts",
+          "Ortex.Admin/supabase/templates/magic-link.html",
+          "Ortex.Mobile/README.md",
+          "Ortex.Mobile/android/app/src/main/res/values/colors.xml",
+          "Ortex.Mobile/src/features/auth/brandField.ts",
+          "Ortex.Mobile/src/theme/logo.ts",
+          "Ortex.Mobile/src/theme/theme.ts",
+          "Ortex.Web.Main/src/components/layout/Navbar.jsx",
+          "Ortex.Web.Main/src/components/layout/footer/main.css",
+          "Ortex.Web.Main/src/components/ui/hero/base.css",
+          "Ortex.Web.Main/src/components/ui/live-orty/AnuAvatar.jsx",
+          "Ortex.Web.Main/src/components/ui/live-orty/Orb.jsx",
+          "Ortex.Web.Main/src/index.css",
+          "Ortex.Web/src/components/layout/Navbar.jsx",
+          "Ortex.Web/src/components/layout/footer/main.css",
+          "Ortex.Web/src/components/ui/hero/base.css",
+          "Ortex.Web/src/components/ui/live-orty/AnuAvatar.jsx",
+          "Ortex.Web/src/components/ui/live-orty/Orb.jsx",
+          "Ortex.Web/src/index.css"
+        ]
+      },
+      "primaryHover": {
+        "type": "colour",
+        "value": "#3D78EC",
+        "why": "Hover state of the primary",
+        "files": [
+          "Ortex.Admin/docs/color-palette.html",
+          "Ortex.Admin/src/index.css",
+          "Ortex.Mobile/src/theme/theme.ts",
+          "Ortex.Web.Main/src/components/ui/hero/base.css",
+          "Ortex.Web.Main/src/components/ui/live-orty/Launcher.jsx",
+          "Ortex.Web.Main/src/index.css",
+          "Ortex.Web/src/components/ui/hero/base.css",
+          "Ortex.Web/src/components/ui/live-orty/Launcher.jsx",
+          "Ortex.Web/src/index.css"
+        ]
+      },
+      "primaryPressed": {
+        "type": "colour",
+        "value": "#004DEA",
+        "why": "Pressed state of the primary",
+        "files": [
+          "Ortex.Admin/docs/color-palette.html",
+          "Ortex.Admin/src/index.css",
+          "Ortex.Mobile/src/theme/theme.ts",
+          "Ortex.Web.Main/src/components/layout/Navbar.jsx",
+          "Ortex.Web.Main/src/components/ui/hero/base.css",
+          "Ortex.Web.Main/src/index.css",
+          "Ortex.Web/src/components/layout/Navbar.jsx",
+          "Ortex.Web/src/components/ui/hero/base.css",
+          "Ortex.Web/src/index.css"
+        ]
+      },
+      "logo": {
+        "type": "colour",
+        "value": "#2F50E4",
+        "why": "The Ortex logo, favicons, app icon background and the company monogram's first colour. A fixed brand asset, deliberately not the UI primary",
+        "files": [
+          "Ortex.Admin/public/img/logo.svg",
+          "Ortex.Admin/public/logo.svg",
+          "Ortex.Admin/src/lib/companyMark.js",
+          "Ortex.Mobile/android/app/src/main/res/values/ic_launcher_background.xml",
+          "Ortex.Mobile/scripts/icons.mjs",
+          "Ortex.Mobile/src/domain/companyMark.ts",
+          "Ortex.Mobile/src/features/attendance/AttendanceBackground.tsx",
+          "Ortex.Mobile/src/features/pay/PayslipAlerts.tsx",
+          "Ortex.Mobile/src/lib/attendanceReminders.ts",
+          "Ortex.Mobile/src/lib/dailyPush.ts",
+          "Ortex.Mobile/src/lib/push.ts",
+          "Ortex.Mobile/src/theme/logo.ts",
+          "Ortex.Mobile/src/theme/theme.ts",
+          "Ortex.Web.Main/public/favicon.svg",
+          "Ortex.Web.Main/public/img/logo.svg",
+          "Ortex.Web/public/favicon.svg",
+          "Ortex.Web/public/img/logo.svg",
+          "Ortex.Web/src/components/layout/IntroLoader.jsx"
+        ],
+        "allow": [
+          "Ortex.Admin/public/medinetix.svg"
+        ]
+      }
+    },
+    "contact": {
+      "phonePrimary": {
+        "type": "phone",
+        "value": "+91-9211947188",
+        "why": "Sales and WhatsApp number on both websites, the default company phone in the console and the phone app, and the automation message footer",
+        "files": [
+          "Ortex.Admin/src/data/domain/settingsDefaults.js",
+          "Ortex.Admin/supabase/functions/automation-engine/index.ts",
+          "Ortex.Mobile/src/domain/settings.ts",
+          "Ortex.Web.Main/index.html",
+          "Ortex.Web.Main/scripts/routes-meta.mjs",
+          "Ortex.Web.Main/src/constants/business.js",
+          "Ortex.Web.Main/src/constants/site.js",
+          "Ortex.Web.Main/src/pages/Contact.jsx",
+          "Ortex.Web/index.html",
+          "Ortex.Web/scripts/_meta.mjs",
+          "Ortex.Web/scripts/routes-meta.mjs",
+          "Ortex.Web/src/constants/business.js",
+          "Ortex.Web/src/constants/site.js",
+          "Ortex.Web/src/lib/tracker.js",
+          "Ortex.Web/src/pages/Contact.jsx"
+        ]
+      },
+      "phoneSecondary": {
+        "type": "phone",
+        "value": "+91-8448663297",
+        "why": "Second number on the websites",
+        "files": [
+          "Ortex.Web.Main/src/constants/site.js",
+          "Ortex.Web/src/constants/site.js"
+        ]
+      },
+      "email": {
+        "type": "text",
+        "value": "sales@ortexindustries.in",
+        "why": "Sales email on the websites, legal pages and the default company email",
+        "files": [
+          "Ortex.Admin/src/data/domain/settingsDefaults.js",
+          "Ortex.Mobile/src/domain/settings.ts",
+          "Ortex.Mobile/src/features/profile/legal.ts",
+          "Ortex.Web.Main/index.html",
+          "Ortex.Web.Main/scripts/routes-meta.mjs",
+          "Ortex.Web.Main/src/constants/business.js",
+          "Ortex.Web.Main/src/constants/site.js",
+          "Ortex.Web.Main/src/pages/Contact.jsx",
+          "Ortex.Web/index.html",
+          "Ortex.Web/scripts/_meta.mjs",
+          "Ortex.Web/scripts/routes-meta.mjs",
+          "Ortex.Web/src/constants/business.js",
+          "Ortex.Web/src/constants/site.js",
+          "Ortex.Web/src/pages/AcceptableUse.jsx",
+          "Ortex.Web/src/pages/Contact.jsx",
+          "Ortex.Web/src/pages/Cookies.jsx",
+          "Ortex.Web/src/pages/Privacy.jsx",
+          "Ortex.Web/src/pages/Terms.jsx"
+        ],
+        "allow": [
+          "Ortex.Admin/src/lib/fieldRules.test.js"
+        ]
+      },
+      "instagram": {
+        "type": "handle",
+        "value": "https://www.instagram.com/ortex_industries/",
+        "why": "Official Instagram on both websites",
+        "files": [
+          "Ortex.Web.Main/index.html",
+          "Ortex.Web.Main/src/components/layout/Footer.jsx",
+          "Ortex.Web.Main/src/constants/site.js",
+          "Ortex.Web/index.html",
+          "Ortex.Web/src/components/layout/Footer.jsx",
+          "Ortex.Web/src/constants/site.js"
+        ]
+      }
+    }
+  }
+}

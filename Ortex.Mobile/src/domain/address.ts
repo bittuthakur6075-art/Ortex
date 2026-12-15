@@ -5,8 +5,8 @@ import { stateName } from "@/domain/gstStates"
 // dispatchAddress (same plus `label`). The old single `address` string stays
 // for companies whose address has not been split yet.
 //
-// PORT OF Ortex.Admin/src/lib/address.js, line for line (parity test
-// test/address.test.mjs). Edit both.
+// SOURCE of Ortex.Admin/src/lib/address.js, which node .ortex/engine/sync.mjs
+// GENERATES from this file: edit here only, then run it. Parity test: test/address.test.mjs.
 
 export type Address = {
   line1?: string

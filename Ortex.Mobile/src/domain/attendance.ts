@@ -1,6 +1,6 @@
 // Attendance, the pure half. The source is Ortex.Mobile/src/domain/attendance.ts;
 // Ortex.Admin/src/lib/attendance.js is GENERATED from it by
-// `npm run gen:attendance` in Ortex.Mobile. Edit the TS, never the JS.
+// `node .ortex/engine/sync.mjs` (npm run sync in Ortex.Mobile). Edit the TS, never the JS.
 //
 // The server (migration 0043, attendance_punch) is the authority on the code,
 // the time and whether a punch counts. These functions only turn its rows and

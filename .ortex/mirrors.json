@@ -4,7 +4,7 @@
   "groups": [
     {
       "id": "pricing",
-      "kind": "line-for-line",
+      "kind": "generated",
       "test": "Ortex.Mobile/test/pricing.test.mjs",
       "sides": {
         "admin": [
@@ -13,7 +13,9 @@
         "mobile": [
           "Ortex.Mobile/src/domain/pricing.ts"
         ]
-      }
+      },
+      "source": "mobile",
+      "note": "The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs. Edit Ortex.Mobile/src/domain/pricing.ts only"
     },
     {
       "id": "format",
@@ -177,13 +179,25 @@
       "sides": {
         "admin": [
           "Ortex.Admin/src/lib/anuIntent.js",
-          "Ortex.Admin/src/lib/anuReply.js",
           "Ortex.Admin/src/lib/chat.js"
         ],
         "mobile": [
           "Ortex.Mobile/src/domain/anuIntent.ts",
-          "Ortex.Mobile/src/domain/anuReply.ts",
           "Ortex.Mobile/src/domain/chat.ts"
+        ]
+      }
+    },
+    {
+      "id": "anu-reply",
+      "kind": "generated",
+      "source": "mobile",
+      "note": "Orty's reply templates. The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs. Edit Ortex.Mobile/src/domain/anuReply.ts only",
+      "sides": {
+        "mobile": [
+          "Ortex.Mobile/src/domain/anuReply.ts"
+        ],
+        "admin": [
+          "Ortex.Admin/src/lib/anuReply.js"
         ]
       }
     },
@@ -191,7 +205,7 @@
       "id": "attendance",
       "kind": "generated",
       "test": "Ortex.Mobile/test/attendance.test.mjs",
-      "note": "Edit the Mobile file, then npm run gen:attendance in Ortex.Mobile writes the Admin one",
+      "note": "The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs (or npm run gen:attendance in Ortex.Mobile). Edit the Mobile file only",
       "sides": {
         "mobile": [
           "Ortex.Mobile/src/domain/attendance.ts"
@@ -199,7 +213,8 @@
         "admin": [
           "Ortex.Admin/src/lib/attendance.js"
         ]
-      }
+      },
+      "source": "mobile"
     },
     {
       "id": "payments",
@@ -233,7 +248,7 @@
     },
     {
       "id": "company-mark",
-      "kind": "line-for-line",
+      "kind": "generated",
       "test": "Ortex.Mobile/test/companies.test.mjs",
       "sides": {
         "admin": [
@@ -242,7 +257,9 @@
         "mobile": [
           "Ortex.Mobile/src/domain/companyMark.ts"
         ]
-      }
+      },
+      "source": "mobile",
+      "note": "The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs. Edit Ortex.Mobile/src/domain/companyMark.ts only"
     },
     {
       "id": "enquiry-import",
@@ -272,7 +289,7 @@
     },
     {
       "id": "sessions",
-      "kind": "line-for-line",
+      "kind": "generated",
       "test": "Ortex.Mobile/test/sessions.test.mjs",
       "sides": {
         "admin": [
@@ -281,7 +298,9 @@
         "mobile": [
           "Ortex.Mobile/src/domain/sessions.ts"
         ]
-      }
+      },
+      "source": "mobile",
+      "note": "The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs. Edit Ortex.Mobile/src/domain/sessions.ts only"
     },
     {
       "id": "validate-document",
@@ -298,7 +317,7 @@
     },
     {
       "id": "address",
-      "kind": "line-for-line",
+      "kind": "generated",
       "test": "Ortex.Mobile/test/address.test.mjs",
       "sides": {
         "admin": [
@@ -307,7 +326,9 @@
         "mobile": [
           "Ortex.Mobile/src/domain/address.ts"
         ]
-      }
+      },
+      "source": "mobile",
+      "note": "The console's file is GENERATED from the phone's by node .ortex/engine/sync.mjs. Edit Ortex.Mobile/src/domain/address.ts only"
     },
     {
       "id": "legal",
@@ -347,7 +368,8 @@
         "webMain": [
           "Ortex.Web.Main/src/lib/validators.js"
         ]
-      }
+      },
+      "owner": "web"
     },
     {
       "id": "anu-portrait",
@@ -365,7 +387,8 @@
         "webMain": [
           "Ortex.Web.Main/public/img/anu.jpg"
         ]
-      }
+      },
+      "owner": "web"
     },
     {
       "id": "website-anu",
@@ -384,7 +407,8 @@
           "Ortex.Web.Main/src/constants/business.js",
           "Ortex.Web.Main/public/anu-mic-worklet.js"
         ]
-      }
+      },
+      "owner": "web"
     }
   ],
   "notFileBased": {
