@@ -8,6 +8,7 @@ the instructions stay short and this stays current.
 | File | What it holds | Update it when |
 |---|---|---|
 | `settings.json` | The apps, where their versions live, branches, what was removed from the repo | An app or branch is added or removed |
+| `deploy.md` | How each app, the database and the functions go live, in order; every key and password by name, where it lives and what to do if it is lost (never the values) | A deploy step or a key changes |
 | `log.json` | One dated entry per change made to production (database, functions, hosting, data fixes, owner decisions) | You change production. Newest first. |
 | `open.json` | Follow-ups that are due but not done | You find one, or finish one |
 | `migrations.json` | Which migrations are applied, how, and what the recent ones hold | A migration is written, pushed or found missing |
