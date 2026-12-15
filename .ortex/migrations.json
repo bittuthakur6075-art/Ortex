@@ -4,11 +4,12 @@
   "lastVerified": "2026-12-15",
   "appliedThrough": "0096",
   "exceptions": {
-    "0093": "No remote record in migration list as of 2026-12-13. Check whether public.social and public.social_connections still exist before assuming either way."
+    "0093": "No remote record in migration list as of 2026-12-15 (0095 was applied alone with db query -f so 0093 was not pushed). Check whether public.social and public.social_connections still exist before assuming either way."
   },
   "howToCheck": "Root CLAUDE.md, Database migration status and operations",
   "recent": {
     "0096": "Orty's daily team update says \"N Alisha calls\" (anu_daily_update: 0076's body with that one line changed); applied with db query -f and recorded with migration repair",
+    "0095": "A product with a blank HSN takes its category's (BEFORE trigger ab_products_hsn_from_category; category_hsn_to_products hands a new or changed category HSN to products with none; a product's own HSN never changes; once: 75 MDF products got 4420)",
     "0094": "A new enquiry with no owner gets S L Thakur (AFTER INSERT trigger enquiry_default_owner; AFTER because the anonymous insert policy refuses a row arriving with an owner)",
     "0093": "Drop the retired social publisher tables (social, social_connections); the social-media bucket, marketing table and social module key stay",
     "0092": "An anonymous enquiry with a keyboard-mash name or a placeholder email or phone is refused with 22023; the website forms check the same rules in lib/validators.js",

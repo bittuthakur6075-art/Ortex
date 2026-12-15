@@ -10,7 +10,7 @@ The backend: Postgres schema, RLS, triggers and RPCs (migrations), Deno 2 edge f
 
 - `functions` (31): Deno edge functions, one folder each; shared code in _shared (auth, CORS, Gemini, guard/rate limits, telecaller). admin-create-user, admin-manage-user, ai-writer, anu-staff-token, automation-engine, category-copywriter, marketing-sync, orty-live-token, product-copywriter, product-image-studio, push-notify, read-payment-screenshot, telecaller-dial, telecaller-engine, telecaller-webhook, work-copywriter
 - `maintenance` (4): One-off SQL run by hand, never by db push
-- `migrations` (95): Numbered SQL migrations: the only source of the schema. Push after a backup
+- `migrations` (96): Numbered SQL migrations: the only source of the schema. Push after a backup
 - `qa` (4): npm run test:db: every migration applied in PGlite plus role and flow scenarios
 - `templates` (1): Auth email templates (npm run push:emails in Ortex.Admin)
 

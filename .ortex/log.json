@@ -4,6 +4,11 @@
   "entries": [
     {
       "date": "2026-12-15",
+      "area": "data",
+      "what": "HSN corrected on 58 of the products 0095 had filled with 4420 from the catch-all MDF products category (owner approved \"do the best\"): 3926 x12, 8306 x18, 4910 x5, 4016 x4, 4820 x3, 6307 x3, 9105 x3, 9989 x3, 7326 x2, 9965 x2, 8205, 6913, 4205. 18 stay 4420 (9 MDF items, 9 whose material the name does not say). Categories Writing Pad and NoteBook set to HSN 4820, which filled their 3 products through 0095; every product now has an HSN. GST rates untouched. Backup first: Ortex.Admin/backups/products-2026-12-15-before-hsn-correction.json. Codes to be confirmed by the accountant"
+    },
+    {
+      "date": "2026-12-15",
       "area": "database",
       "what": "Migration 0096 (daily team update says Alisha) applied with db query -f and recorded with migration repair. Only anu_daily_update changed; its previous definition is saved in Ortex.Admin/backups/anu_daily_update-2026-12-15-before.json. Verified live: the function says Alisha and no longer says Anu"
     },
@@ -11,6 +16,11 @@
       "date": "2026-12-15",
       "area": "console",
       "what": "Console redeployed to Vercel production by deploy-admin.yml on push of Development: screens show Alisha and Orty instead of Anu (lead sources through sourceLabel, team update card, product tour). No database or function change"
+    },
+    {
+      "date": "2026-12-15",
+      "area": "database",
+      "what": "Migration 0095 (product HSN from category) applied with db query -f and recorded with migration repair; 0093 left unapplied. It filled 75 MDF products with HSN 4420 from their category; 3 Writing Pad products stay blank because that category has no HSN. Backup of products and categories taken first (Ortex.Admin/backups/products-categories-2026-12-15-before-hsn.json; the full npm run backup needs .env.production, absent on this machine)"
     },
     {
       "date": "2026-12-15",

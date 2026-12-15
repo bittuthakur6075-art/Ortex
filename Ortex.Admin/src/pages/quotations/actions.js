@@ -6,6 +6,7 @@ import { beginWhatsAppShare, renderDocumentPdf, shareQuotationOnWhatsApp } from 
 import { hasPhone, quotationFileName, quotationShareMessage, whatsappLink } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
 import { planQuoteLog } from "../../lib/followUpLog"
+import { isOpenQuote } from "../../lib/followUpThread"
 
 // Every outward action a quotation takes, shared by the list, the editor and
 // the preview-and-send screen. A send stamps `sentAt` and appends to
@@ -20,6 +21,9 @@ function sentPatch(q, channel, extra = {}) {
     status: ["draft", "expired", "sent"].includes(q.status) ? "sent" : q.status,
     sentAt: at,
     sendLog: [...(q.sendLog || []), { at, channel, ...extra }],
+    // A date set while it was a draft, or one already past, belonged to the
+    // stage before: clear it, so the chase starts three days after this send.
+    ...(q.followUpAt && (q.status === "draft" || new Date(q.followUpAt).getTime() <= Date.now()) ? { followUpAt: null } : {}),
   }
 }
 
@@ -137,7 +141,14 @@ export function duplicateDraft(q) {
 // One logged follow-up on a quotation (lib/followUpLog.js planQuoteLog): the
 // activity entry, the next follow-up and, for "order confirmed" or "not
 // interested", the status, with Undo putting the old fields back.
-export async function saveQuoteFollowUp(q, input, by = "") {
+// `lead`: the customer's lead (lib/followUpThread.js leadForQuote). When the
+// quotation closes, an open lead closes with it (accepted = won, rejected =
+// lost with the same reason), so the customer is not chased from the lead
+// either. A rejection closes the lead only when `siblings` (the lead's other
+// quotations) has none still open: a revised quote may be on its way. That
+// second write is best effort: someone without the Leads module still saves
+// the quotation.
+export async function saveQuoteFollowUp(q, input, by = "", lead = null, siblings = []) {
   const { patch } = planQuoteLog(q, { ...input, by })
   const before = Object.fromEntries(Object.keys(patch).map((k) => [k, q[k] ?? (k === "activity" ? [] : null)]))
   try {
@@ -146,8 +157,31 @@ export async function saveQuoteFollowUp(q, input, by = "") {
     toast.error(friendlyError(err, "Could not save the follow-up"))
     throw err
   }
-  toast.success(patch.status === "rejected" ? "Logged. Quotation marked rejected" : patch.status === "accepted" ? "Logged. Quotation marked accepted" : patch.followUpAt ? "Logged. Next follow-up set" : "Follow-up logged", {
-    action: { label: "Undo", onClick: () => repo.update("quotations", q.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
+  let leadBefore = null
+  const othersOpen = siblings.some((x) => x.id !== q.id && isOpenQuote(x))
+  const leadStage = patch.status === "accepted" ? "won" : patch.status === "rejected" && !othersOpen ? "lost" : null
+  if (leadStage && lead?.id && ["new", "contacted", "qualified", "quoted"].includes(lead.status || "new")) {
+    const at = patch.statusAt?.[patch.status] || new Date().toISOString()
+    const leadPatch = { status: leadStage, statusAt: { ...(lead.statusAt || {}), [leadStage]: at }, followUpAt: null, nextStep: "", ...(leadStage === "lost" ? { lostReason: patch.lostReason || "Not interested" } : {}) }
+    try {
+      await repo.update("enquiries", lead.id, leadPatch)
+      leadBefore = Object.fromEntries(Object.keys(leadPatch).map((k) => [k, lead[k] ?? null]))
+    } catch (err) {
+      console.warn("Lead not closed with its quotation", err)
+    }
+  }
+  const undo = async () => {
+    try {
+      await repo.update("quotations", q.id, before)
+      if (leadBefore) await repo.update("enquiries", lead.id, leadBefore)
+      toast.success("Put back")
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not undo"))
+    }
+  }
+  const leadWord = leadBefore ? (leadStage === "won" ? " and lead won" : " and lead lost") : ""
+  toast.success(patch.status === "rejected" ? `Logged. Quotation rejected${leadWord}` : patch.status === "accepted" ? `Logged. Quotation accepted${leadWord}` : patch.followUpAt ? "Logged. Next follow-up set" : "Follow-up logged", {
+    action: { label: "Undo", onClick: undo },
   })
   return patch
 }

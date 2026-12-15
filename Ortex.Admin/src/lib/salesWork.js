@@ -160,7 +160,10 @@ export function quoteFollowUp(q, now = Date.now()) {
     return { label: "Send today", due, ...dueState(due, now), group: "needs", action: "send" }
   }
   if (status === "accepted") {
-    return { label: "Convert to invoice", due: now, overdue: false, today: true, group: "needs", action: "invoice" }
+    // Due when it was accepted (overdue the day after), or the date a person
+    // set; with neither recorded, today.
+    const due = q.followUpAt ? time(q.followUpAt) : time(q.statusAt?.accepted) || now
+    return { label: "Convert to invoice", due, ...dueState(due, now), group: "needs", action: "invoice" }
   }
   if (status === "sent") {
     const due = q.followUpAt ? time(q.followUpAt) : (time(q.sentAt || q.issueDate) || now) + 3 * DAY
@@ -179,6 +182,18 @@ export const QUOTE_GROUPS = [
   { key: "closed", label: "Closed", tone: "slate" },
 ]
 
+// What the HSN / GST check says: what is missing and on which line (numbered
+// as the editor shows them), so "18% is set" never reads as the problem.
+// "HSN code missing on lines 1 and 2", else the passing wording.
+function taxLinesText(all) {
+  const used = all.map((l, i) => ({ l, n: i + 1 })).filter(({ l }) => l.description || l.quantity)
+  const list = (ns) => (ns.length === 1 ? `line ${ns[0]}` : `lines ${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}`)
+  const noHsn = used.filter(({ l }) => !l.hsn).map(({ n }) => n)
+  const noRate = used.filter(({ l }) => l.gstRate === "" || l.gstRate == null).map(({ n }) => n)
+  const parts = [noHsn.length && `HSN code missing on ${list(noHsn)}`, noRate.length && `GST rate missing on ${list(noRate)}`].filter(Boolean)
+  return parts.length ? parts.join(". ") : "HSN and GST rate on every line"
+}
+
 // "Before you send": what a quotation needs before it reaches a customer.
 // [{ key, ok, text }], in the order the card shows them. `guidePct` is the
 // discount a rep may give without an admin noticing (settings.quotation).
@@ -193,7 +208,7 @@ export function quoteChecks(q, settings, now = Date.now()) {
   return [
     { key: "customer", ok: Boolean(c.name?.trim() || c.company?.trim()), text: "Customer named" },
     { key: "gst", ok: Boolean(c.stateCode || gstin), text: gstin ? "GSTIN given, place of supply set" : "Place of supply set" },
-    { key: "hsn", ok: lines.length > 0 && lines.every((l) => l.hsn && l.gstRate !== "" && l.gstRate != null), text: "HSN and GST rate on every line" },
+    { key: "hsn", ok: lines.length > 0 && lines.every((l) => l.hsn && l.gstRate !== "" && l.gstRate != null), text: taxLinesText(q.lines || []) },
     { key: "bank", ok: Boolean((co.bankAccount && co.bankIfsc) || co.upi), text: "Bank or UPI details on the document" },
     ...(overGuide.length ? [{ key: "discount", ok: false, warn: true, text: `${overGuide.length === 1 ? (overGuide[0].description || "A line").split(",")[0] : `${overGuide.length} lines`}: discount above your ${guide}% guide` }] : []),
     ...(left != null && left < 0 ? [{ key: "validity", ok: false, text: "Validity has lapsed. Extend it first." }] : []),

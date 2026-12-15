@@ -10,6 +10,20 @@
 
 export const RELEASES = [
   {
+    id: "1.64.0",
+    version: "1.64.0",
+    date: "2026-12-15",
+    title: "One follow-up history per customer",
+    items: [
+      { kind: "improved", title: "Leads and quotations share their follow-ups", detail: "A lead and the quotations made for that customer now show one follow-up history. Every call or message appears on both, marked with where it was logged, and the next follow-up is the same on both: whichever was decided last. Sending a quotation counts, so an old call date on the lead no longer outranks a quotation sent after it." },
+      { kind: "improved", title: "Follow-ups: Mine, the whole month, clearer steps", detail: "Mine shows only the follow-ups you own, and is remembered. The calendar now shows dates set beyond this week. A lead whose quotation lapsed says Quotation lapsed, extend or revise it. An accepted quotation is overdue from the day after it was accepted until it is billed, and moving its follow-up now works. Sending a quotation clears a date set while it was a draft, so it is not overdue the moment it goes out." },
+      { kind: "improved", title: "One reminder, not two", detail: "In the Follow-ups queue a customer waiting on a sent quotation is one row, not a lead row and a quotation row. A draft to send or an accepted quotation to bill still has its own row. Follow up on a quotation row logs the call with the full history." },
+      { kind: "fixed", title: "HSN fills in by itself", detail: "A product with no HSN now takes its category's, so a quotation line picked from the catalogue no longer says HSN is missing. An older quotation or draft invoice whose line was left blank fills it from the product when you open it: save to keep it. The message now also says exactly what is missing and on which line, for example HSN code missing on lines 1 and 2." },
+      { kind: "new", title: "HSN suggested from the name", detail: "Typing a product or category name fills a blank HSN code from a built-in list of the codes Ortex uses (Ceramic Mug 6912, Lanyard 6307 and so on), with what the code means under the field. Check it, and type your own whenever it is different." },
+      { kind: "improved", title: "Closing a quotation closes the lead", detail: "Logging Order confirmed on a quotation also marks its lead won. Not interested or Wrong number marks the lead lost when the customer has no other open quotation. Undo puts both back." },
+    ],
+  },
+  {
     id: "1.63.2",
     version: "1.63.2",
     date: "2026-12-15",

@@ -1,4 +1,5 @@
 import { quoteFollowUp, quoteStatus, validityLeft } from "../../lib/salesWork"
+import { followUpThread } from "../../lib/followUpThread"
 import { stateName } from "../../lib/gstStates"
 
 // One quotation as the V2 list reads it, from whichever writer made it: this
@@ -17,8 +18,14 @@ export function placeOf(c = {}) {
   return c.city || fromAddress || (c.stateCode && stateName(c.stateCode)) || ""
 }
 
-export function buildQuoteRow(q, { enquiries = [], invoices = [], now = Date.now() } = {}) {
+// `links` (lib/followUpThread.js linkQuotes) joins the quotation to its lead:
+// the follow-up column then shows the customer's one next follow-up, planned
+// on the lead or on any of its quotations.
+export function buildQuoteRow(q, { enquiries = [], invoices = [], links = null, now = Date.now() } = {}) {
   const st = quoteStatus(q, now)
+  const linked = links?.leadOf.get(q.id) || null
+  const next = linked ? followUpThread({ lead: linked, quotes: links.quotesOf.get(linked.id) || [q] }, now).next : null
+  const sharedAt = next?.record?.followUpAt && next.record.id !== q.id && st === "sent" ? new Date(next.at).toISOString() : null
   const lines = (q.lines || []).filter((l) => l.description || Number(l.quantity))
   const units = lines.reduce((s, l) => s + (Number(l.quantity) || 0), 0)
   const oneUnit = new Set(lines.map((l) => l.unit || "pcs")).size <= 1
@@ -26,8 +33,8 @@ export function buildQuoteRow(q, { enquiries = [], invoices = [], now = Date.now
     q,
     id: q.id,
     st,
-    fu: quoteFollowUp(q, now),
-    lead: q.enquiryId ? enquiries.find((e) => e.id === q.enquiryId) || null : null,
+    fu: quoteFollowUp(sharedAt ? { ...q, followUpAt: sharedAt, nextStep: next.label } : q, now),
+    lead: linked || (q.enquiryId ? enquiries.find((e) => e.id === q.enquiryId) || null : null),
     inv: q.invoiceId ? invoices.find((i) => i.id === q.invoiceId) || null : null,
     total: Number(q.totals?.grandTotal) || 0,
     left: validityLeft(q, now),

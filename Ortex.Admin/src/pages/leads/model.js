@@ -1,6 +1,7 @@
 import { Globe, Mic, MessageCircle, FileSpreadsheet, Hash, Mail, Phone } from "../../components/ui/Icons"
 import { parseQuoteRfq, rfqSummary, rfqUnits } from "../../lib/quoteRfq"
 import { leadNextStep, leadFlags, leadGroup, OPEN_LEAD } from "../../lib/salesWork"
+import { followUpThread, withThreadStep } from "../../lib/followUpThread"
 import { sameCustomer } from "../../data/domain/domain"
 import { gstinProblem } from "../../lib/validateCustomer"
 import { VOICE_SOURCE, parseMessage, itemsFor, parseQuantity } from "../voice-leads/helpers"
@@ -39,7 +40,10 @@ const num = (v) => {
 }
 
 // Everything one row, the preview and the smart views need, derived once.
-export function buildLead(e, { products, quotations, now }) {
+// `links` (lib/followUpThread.js linkQuotes): with it, a lead that has
+// quotations takes the customer's one next follow-up, planned on the lead or on
+// any of its quotations, so the list, preview and pipeline agree with them.
+export function buildLead(e, { products, quotations, now, links = null }) {
   const rfq = parseQuoteRfq(e)
   const items = rfq?.items || []
   const quote = quotations
@@ -80,7 +84,8 @@ export function buildLead(e, { products, quotations, now }) {
     valueNote = "their rate"
   }
 
-  const step = leadNextStep(e, now)
+  const mine = links?.quotesOf.get(e.id) || []
+  const step = mine.length ? withThreadStep(leadNextStep(e, now), followUpThread({ lead: e, quotes: mine }, now).next, now) : leadNextStep(e, now)
   const flags = leadFlags(e)
   const units = items.length ? rfqUnits(items) : spoken.length > 1 ? spoken.reduce((n, it) => n + (parseQuantity(it.quantity) || 0), 0) : parseQuantity(qtyText) || 0
   const c = e.customer || {}

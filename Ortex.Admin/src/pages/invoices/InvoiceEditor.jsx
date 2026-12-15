@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Eye, Trash2, IndianRupee, Mail, Wallet, CheckCircle2, PhoneOutgoing, MessageCircle, Send, ReceiptText, Clock } from "../../components/ui/Icons"
 import { Initials } from "../../components/sales/ListParts"
@@ -6,6 +6,7 @@ import { messages } from "../../lib/followUps"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { callContact } from "../../components/sales/ContactCard"
 import { repo } from "../../data/store/repository"
+import { linesWithProductHsn } from "../../lib/catalogHsn"
 import {
   createInvoice,
   updateInvoice,
@@ -50,7 +51,14 @@ import useLeaveGuard from "../../hooks/useLeaveGuard"
 // payment is hidden.
 export default function InvoiceEditor({ draft, products, customers: allCustomers, payments, canPay = true, settingsOf, onClose, onPreview }) {
   const isEdit = !!draft.id
-  const [form, setForm] = useState(draft)
+  // A draft invoice line picked before its product had an HSN gets it now; an
+  // issued invoice is left exactly as it was issued.
+  const fillHsn = !draft.id || draft.status === "draft"
+  const [form, setForm] = useState(() => (fillHsn ? linesWithProductHsn(draft, products) : draft))
+  // The catalogue may land after the editor opens: fill again then (same object when nothing changes).
+  useEffect(() => {
+    if (fillHsn) setForm((f) => linesWithProductHsn(f, products))
+  }, [fillHsn, products])
   const [payOpen, setPayOpen] = useState(false)
   const [receiptFor, setReceiptFor] = useState(null)
   const [tab, setTab] = useState("overview")

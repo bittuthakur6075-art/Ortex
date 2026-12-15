@@ -73,6 +73,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
   const [when, setWhen] = useState("")
   const [busy, setBusy] = useState(false)
   const [logging, setLogging] = useState(null) // the lead the Log follow-up dialog is for
+  const [loggingThread, setLoggingThread] = useState(null) // its customer's follow-ups across the lead and its quotations, when known
 
   const patch = async (e, changes, message) => {
     try {
@@ -178,9 +179,16 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
       action: { label: "Undo", onClick: () => repo.update("enquiries", e.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
     })
   }
-  const logFollowUp = (e) => setLogging(e)
+  // `thread`: the customer's logged follow-ups (lib/followUpThread.js), so the
+  // dialog counts tries made on the quotation too.
+  const logFollowUp = (e, thread = null) => {
+    setLoggingThread(thread)
+    setLogging(e)
+  }
 
-  const followUp = (e, at = tomorrowAt10()) => patch(e, { followUpAt: at }, at ? "Follow-up set" : "Follow-up cleared")
+  // `followUpSetAt`: when the date was chosen, so the customer's thread knows
+  // which plan is the latest (lib/followUpThread.js plannedAt).
+  const followUp = (e, at = tomorrowAt10()) => patch(e, { followUpAt: at, followUpSetAt: new Date().toISOString() }, at ? "Follow-up set" : "Follow-up cleared")
 
   // The one follow-up control (lead page, preview, row menu, composer): the
   // presets, or a date and time of the person's own, never in the past.
@@ -318,7 +326,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
       >
         <Input type="datetime-local" autoFocus aria-label="Follow-up date and time" value={when} min={localInput(Date.now())} onChange={(ev) => setWhen(ev.target.value)} onKeyDown={(ev) => ev.key === "Enter" && saveDate()} />
       </Modal>
-      {logging && <LogFollowUp lead={logging} open onClose={() => setLogging(null)} onSave={(input) => saveFollowUp(logging, input)} />}
+      {logging && <LogFollowUp lead={logging} thread={loggingThread} open onClose={() => setLogging(null)} onSave={(input) => saveFollowUp(logging, input)} />}
       <Modal
         open={dialog?.type === "delete"}
         onClose={busy ? () => {} : () => setDialog(null)}

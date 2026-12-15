@@ -91,7 +91,10 @@ const Label = ({ children, hint, step }) => (
   </div>
 )
 
-export default function LogFollowUp({ lead, open, onClose, onSave, initialType = "call", kind = "lead" }) {
+// `thread`: the customer's follow-ups across the lead and its quotations
+// (lib/followUpThread.js), so the tries in a row and the recent history count
+// every follow-up, wherever it was logged. Defaults to the record's own.
+export default function LogFollowUp({ lead, open, onClose, onSave, initialType = "call", kind = "lead", thread = null }) {
   const isQuote = kind === "quote"
   const [type, setType] = useState(initialType)
   const [outcome, setOutcome] = useState(null)
@@ -106,8 +109,9 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
   const [saving, setSaving] = useState(false)
   const [opened] = useState(Date.now)
 
-  const attempts = useMemo(() => attemptsOf(lead || {}), [lead])
-  const history = useMemo(() => touchesOf(lead || {}).slice(-3).reverse(), [lead])
+  const past = useMemo(() => (thread ? { activity: thread } : lead || {}), [thread, lead])
+  const attempts = useMemo(() => attemptsOf(past), [past])
+  const history = useMemo(() => touchesOf(past).slice(-3).reverse(), [past])
   if (!open || !lead) return null
 
   const c = lead.customer || {}
@@ -228,6 +232,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                       </span>
                       <span className="min-w-0 flex-1 truncate">
                         <span className="font-medium text-foreground">{TYPE_LABEL[h.type]}</span>
+                        {h.sourceLabel && <span className="text-subtle-foreground"> · on {h.source === "quote" ? h.sourceLabel : "the lead"}</span>}
                         {OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}
                       </span>
                       <span className="flex-none text-[12px] text-subtle-foreground">{ago(h.at)}</span>

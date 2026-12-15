@@ -16,6 +16,50 @@ describe("buildFollowUps", () => {
     expect(x.message).toContain("Lanyards")
   })
 
+  it("a lead and its open quotation are ONE row, due when the latest plan says", () => {
+    const lead = { id: "e1", status: "contacted", createdAt: iso(now - 9 * DAY), updatedAt: iso(now - 5 * DAY), customer: cust, followUpAt: iso(now - 2 * DAY), activity: [{ id: "a", type: "call", outcome: "spoke", at: iso(now - 5 * DAY), nextAt: iso(now - 2 * DAY) }] }
+    const quote = { id: "q1", number: "QTN-1", status: "sent", sentAt: iso(now - 4 * DAY), customer: { phone: "+91 98100 12345" }, followUpAt: iso(now + 2 * DAY), nextStep: "Ask for the PO", activity: [{ id: "b", type: "whatsapp", outcome: "replied", at: iso(now - DAY), nextAt: iso(now + 2 * DAY) }] }
+    const items = buildFollowUps({ enquiries: [lead], quotations: [quote], now })
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ kind: "quote", leadId: "e1", action: "Ask for the PO", group: "upcoming" })
+    expect(items[0].touch).toContain("WhatsApp")
+  })
+
+  it("an accepted quote to bill and a draft to send keep their own rows", () => {
+    const lead = { id: "e1", status: "quoted", createdAt: iso(now - 9 * DAY), customer: cust, followUpAt: iso(now + 20 * DAY) }
+    const items = buildFollowUps({
+      enquiries: [lead],
+      quotations: [
+        { id: "qa", number: "QTN-A", status: "accepted", customer: cust },
+        { id: "qd", number: "QTN-D", status: "draft", createdAt: iso(now - DAY), customer: cust },
+      ],
+      now,
+    })
+    expect(items.map((x) => x.action).sort()).toEqual(["Convert to invoice", "Send the quotation"])
+    expect(items.every((x) => x.kind === "quote")).toBe(true)
+  })
+
+  it("two sent quotations for one customer are one chase, with both amounts", () => {
+    const lead = { id: "e1", status: "quoted", createdAt: iso(now - 9 * DAY), customer: cust }
+    const items = buildFollowUps({
+      enquiries: [lead],
+      quotations: [
+        { id: "q1", number: "QTN-1", status: "sent", sentAt: iso(now - 5 * DAY), createdAt: iso(now - 5 * DAY), customer: cust, totals: { grandTotal: 1000 } },
+        { id: "q2", number: "QTN-2", status: "sent", sentAt: iso(now - 4 * DAY), createdAt: iso(now - 4 * DAY), customer: cust, totals: { grandTotal: 2000 } },
+      ],
+      now,
+    })
+    expect(items).toHaveLength(1)
+    expect(items[0]).toMatchObject({ action: "Ask for a decision", amount: 3000 })
+    expect(items[0].detail).toContain("and 1 more")
+  })
+
+  it("once the quotation is closed, the lead is back on its own", () => {
+    const lead = { id: "e1", status: "contacted", createdAt: iso(now - 9 * DAY), customer: cust }
+    const items = buildFollowUps({ enquiries: [lead], quotations: [{ id: "q1", status: "rejected", customer: cust }], now })
+    expect(items.map((x) => x.kind)).toEqual(["lead"])
+  })
+
   it("won and lost leads are not in the queue", () => {
     expect(buildFollowUps({ enquiries: [{ id: "a", status: "won", customer: cust }, { id: "b", status: "lost", customer: cust }], now })).toHaveLength(0)
   })
@@ -133,5 +177,34 @@ describe("nextDate and messages", () => {
       now,
     })
     expect(items.map((x) => x.record.id)).toEqual(["star", "i1", "plain"])
+  })
+})
+
+describe("buildFollowUps: fixes", () => {
+  const DAYMS = 86400000
+  const lead = { id: "L9", status: "quoted", customer: cust, createdAt: iso(now - 40 * DAYMS), updatedAt: iso(now - 20 * DAYMS), owner: "Sone Lal" }
+  it("a lead whose quotation lapsed asks for a fresh price", () => {
+    const q = { id: "Q9", number: "QTN-9", status: "sent", customer: cust, sentAt: iso(now - 30 * DAYMS), validUntil: iso(now - 10 * DAYMS), createdAt: iso(now - 30 * DAYMS) }
+    const row = buildFollowUps({ enquiries: [lead], quotations: [q], now }).find((x) => x.kind === "lead")
+    expect(row.action).toBe("Quotation lapsed, extend or revise it")
+  })
+  it("a merged row's WhatsApp carries the named quotation's own amount, and a quote with no lead is owned by its seller", () => {
+    const q1 = { id: "Q1", number: "QTN-1", status: "sent", customer: cust, sentAt: iso(now - 5 * DAYMS), createdAt: iso(now - 5 * DAYMS), totals: { grandTotal: 1000 } }
+    const q2 = { id: "Q2", number: "QTN-2", status: "sent", customer: cust, sentAt: iso(now - 4 * DAYMS), createdAt: iso(now - 4 * DAYMS), totals: { grandTotal: 2000 } }
+    const row = buildFollowUps({ enquiries: [lead], quotations: [q1, q2], now }).find((x) => x.kind === "quote")
+    expect(row.amount).toBe(3000)
+    expect(row.message).toContain(`${row.record.number} of ₹${row.record.totals.grandTotal.toLocaleString("en-IN")}`)
+    const solo = buildFollowUps({ quotations: [{ ...q1, sellerName: "Meena" }], now }).find((x) => x.kind === "quote")
+    expect(solo.owner).toBe("Meena")
+  })
+  it("the calendar range looks past this week", () => {
+    const later = { ...lead, status: "contacted", followUpAt: iso(now + 20 * DAYMS) }
+    expect(buildFollowUps({ enquiries: [later], now }).length).toBe(0)
+    expect(buildFollowUps({ enquiries: [later], now, horizonDays: Infinity }).length).toBe(1)
+  })
+  it("an accepted quotation is due from its acceptance and can be snoozed", () => {
+    const acc = { id: "QA", number: "QTN-A", status: "accepted", customer: cust, createdAt: iso(now - 9 * DAYMS), statusAt: { accepted: iso(now - 3 * DAYMS) } }
+    expect(buildFollowUps({ quotations: [acc], now })[0].group).toBe("overdue")
+    expect(buildFollowUps({ quotations: [{ ...acc, followUpAt: iso(now + 2 * DAYMS) }], now })[0].group).toBe("upcoming")
   })
 })

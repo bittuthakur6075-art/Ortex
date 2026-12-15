@@ -14,6 +14,7 @@ import { callContact } from "../../components/sales/ContactCard"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { touchSummary } from "../../lib/followUpLog"
 import { buildLead } from "./model"
+import { linkQuotes } from "../../lib/followUpThread"
 import { useLeadActions, useStaffNames, firstName } from "./actions"
 
 // The Pipeline board (/crm?tab=pipeline): the same enquiries as the Leads list,
@@ -67,7 +68,9 @@ export default function PipelineBoard({ onList }) {
   const PAGE = 30
   const [shown, setShown] = useState({})
 
-  const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now })), [items, products, quotations, now])
+  // Each lead's quotations (lib/followUpThread.js), for one next follow-up per customer.
+  const links = useMemo(() => linkQuotes(items, quotations), [items, quotations])
+  const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now, links })), [items, products, quotations, now, links])
 
   const columns = useMemo(() => {
     const match = (l) => {

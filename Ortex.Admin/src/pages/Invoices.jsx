@@ -5,6 +5,7 @@ import { ReceiptIndianRupee, Plus, Search, Wallet, AlertTriangle, Calendar, Chec
 import { StatStrip } from "../components/sales/CrmParts"
 import { formatCurrency, daysUntil } from "../lib/format"
 import { isSettled } from "../lib/invoiceMoney"
+import { withCategoryHsn } from "../lib/catalogHsn"
 import { useCollection, useSettingsFor, useSorting } from "../hooks/useCollection"
 import { useCompany } from "../hooks/useCompany"
 import DocumentView from "../components/documents/DocumentView"
@@ -20,7 +21,10 @@ import InvoiceEditor from "./invoices/InvoiceEditor"
 
 export default function Invoices({ onFocusChange }) {
   const { items, loading } = useCollection("invoices")
-  const { items: products } = useCollection("products")
+  const { items: catalogue } = useCollection("products")
+  const { items: categories } = useCollection("categories")
+  // A product with no HSN takes its category's (lib/catalogHsn.js).
+  const products = useMemo(() => withCategoryHsn(catalogue, categories), [catalogue, categories])
   const { items: customers } = useCollection("customers")
   const { items: readPayments } = useCollection("payments")
   const { items: quotations } = useCollection("quotations")

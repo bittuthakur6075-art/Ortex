@@ -9,7 +9,8 @@ import { repo } from "../data/store/repository"
 import { useCollection, useSettingsFor } from "../hooks/useCollection"
 import { useProfile } from "../hooks/useProfile"
 import { isAdmin } from "../lib/roles"
-import { OUTCOMES, TYPE_LABEL, attemptsOf, touchSummary, lastTouch, touchesOf } from "../lib/followUpLog"
+import { OUTCOMES, TYPE_LABEL, attemptsOf, touchSummary, touchesOf } from "../lib/followUpLog"
+import { followUpThread, linkQuotes } from "../lib/followUpThread"
 import { ENQUIRY_STATUS, LEAD_SOURCES, PRODUCT_CATEGORIES, QUOTATION_STATUS, newEnquiry, sourceLabel } from "../data/domain/schema"
 import { sameCustomer } from "../data/domain/domain"
 import { enquiryAdvisories } from "../lib/advisories"
@@ -60,7 +61,12 @@ export default function EnquiryDetail() {
   const [now] = useState(Date.now)
 
   const enquiry = useMemo(() => items.find((e) => e.id === id) || null, [items, id])
-  const l = useMemo(() => (enquiry ? buildLead(enquiry, { products, quotations, now }) : null), [enquiry, products, quotations, now])
+  // The customer's one follow-up thread: this lead and its quotations
+  // (lib/followUpThread.js). Its next follow-up is the lead's next action, so
+  // a date set on the quotation shows here too.
+  const links = useMemo(() => linkQuotes(items, quotations), [items, quotations])
+  const thread = useMemo(() => (enquiry ? followUpThread({ lead: enquiry, quotes: links.quotesOf.get(enquiry.id) || [] }, now) : null), [enquiry, links, now])
+  const l = useMemo(() => (enquiry ? buildLead(enquiry, { products, quotations, now, links }) : null), [enquiry, products, quotations, now, links])
   const related = useMemo(() => (enquiry ? quotations.filter((q) => q.enquiryId === enquiry.id || sameCustomer(enquiry.customer, q.customer)) : []), [enquiry, quotations])
   const history = useMemo(() => (enquiry ? historyWith(enquiry.customer, { invoices, quotations, customers }) : null), [enquiry, invoices, quotations, customers])
   const advice = useMemo(() => (l ? enquiryAdvisories(l.e, { rfq: l.rfq, products, related }) : []), [l, products, related])
@@ -117,7 +123,7 @@ export default function EnquiryDetail() {
 
   const tabs = [
     { key: "overview", label: "Overview" },
-    { key: "followups", label: "Follow-ups", count: touchesOf(e).length + (e.followUpAt && l.open ? 1 : 0) },
+    { key: "followups", label: "Follow-ups", count: thread.touches.length + (thread.next?.record.followUpAt ? 1 : 0) },
     { key: "activity", label: "Activity", count: (e.activity || []).length },
     { key: "quotations", label: "Quotations", count: related.length },
     l.flags.artwork && { key: "files", label: "Files", count: 1 },
@@ -181,7 +187,7 @@ export default function EnquiryDetail() {
               <Mail variant="Bold" className="h-5 w-5" />
             </button>
             <span aria-hidden="true" className="mx-1 hidden h-6 w-px bg-line lg:block" />
-            <Button variant="primaryTonal" onClick={() => actions.logFollowUp(e)}>
+            <Button variant="primaryTonal" onClick={() => actions.logFollowUp(e, thread?.touches)}>
               <ClipboardCheck className="h-4 w-4" /> Follow up
             </Button>
             <Button onClick={quote} disabled={status === "won" || status === "lost"}>
@@ -240,10 +246,10 @@ export default function EnquiryDetail() {
       {/* Next action, said once, with the buttons to act on it */}
       {l.step && (() => {
         const urgent = l.step.overdue ? "bg-destructive/10 text-destructive-text" : l.step.today ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary"
-        const last = lastTouch(e)
-        const how = e.followUpAt && last?.nextType ? TYPE_LABEL[last.nextType] : ""
+        const last = thread.touches.at(-1)
+        const how = last?.nextAt && last?.nextType && new Date(last.nextAt).getTime() === l.step.due ? TYPE_LABEL[last.nextType] : ""
         const exact = new Date(l.step.due).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
-        const tries = attemptsOf(e)
+        const tries = attemptsOf({ activity: thread.touches })
         const asks = !ready ? advice.slice(0, 3) : []
         return (
           <section className="squircle flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
@@ -300,7 +306,7 @@ export default function EnquiryDetail() {
               <Button variant="primaryTonal" onClick={(ev) => actions.pickOwner(e, ev.currentTarget)}>
                 <UserCheck className="h-4 w-4" /> {e.owner ? "Reassign" : "Assign"}
               </Button>
-              <Button onClick={() => actions.logFollowUp(e)}>
+              <Button onClick={() => actions.logFollowUp(e, thread?.touches)}>
                 <ClipboardCheck className="h-4 w-4" /> Follow up
               </Button>
             </div>
@@ -346,12 +352,12 @@ export default function EnquiryDetail() {
                   </div>
                 )}
               </Box>
-              <FollowUpTimeline e={e} l={l} now={now} actions={actions} limit={3} onAll={() => setTab("followups")} />
+              <FollowUpTimeline e={e} thread={thread} now={now} actions={actions} limit={3} onAll={() => setTab("followups")} />
               <ActivityBox e={e} l={l} related={related} anuCalls={anuCalls} actions={actions} />
             </>
           )}
 
-          {tab === "followups" && <FollowUpTimeline e={e} l={l} now={now} actions={actions} />}
+          {tab === "followups" && <FollowUpTimeline e={e} thread={thread} now={now} actions={actions} />}
 
           {tab === "activity" && (
             <Box attached title="Change history" sub="Who changed this lead, and when.">
@@ -512,17 +518,20 @@ const whenFull = (iso, now = Date.now()) => {
 // button to act on it), then every logged touch, newest first, each with who
 // did it, who was spoken to, how long, the note and what was planned next.
 // Written by the Follow up dialog (lib/followUpLog.js).
-function FollowUpTimeline({ e, l, now, actions, limit, onAll }) {
-  const touches = touchesOf(e).slice().reverse()
+function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
+  const touches = (thread?.touches || touchesOf(e)).slice().reverse()
   const shown = limit ? touches.slice(0, limit) : touches
-  const scheduled = l.open && e.followUpAt ? { at: e.followUpAt, label: e.nextStep || l.step?.label || "Follow up", overdue: new Date(e.followUpAt).getTime() < now } : null
-  const tries = attemptsOf(e)
+  // Shared with a quotation: each entry says where it was logged.
+  const shared = touches.some((t) => t.source === "quote")
+  const next = thread?.next
+  const scheduled = next?.record.followUpAt ? { at: new Date(next.at).toISOString(), label: next.label, overdue: next.at < now, on: next.source === "quote" ? next.record.number || "the quotation" : "" } : null
+  const tries = attemptsOf({ activity: touches.slice().reverse() })
   const last = touches[0]
   return (
     <Box
       title="Follow-ups"
-      sub={touches.length ? `${touches.length} logged · last ${whenFull(last.at, now).toLowerCase()}` : "Every call, message and visit, with what was agreed next."}
-      action={limit ? null : <Button onClick={() => actions.logFollowUp(e)}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}
+      sub={touches.length ? `${touches.length} logged${shared ? " on the lead and its quotations" : ""} · last ${whenFull(last.at, now).toLowerCase()}` : "Every call, message and visit, with what was agreed next."}
+      action={limit ? null : <Button onClick={() => actions.logFollowUp(e, thread?.touches)}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}
     >
       {tries >= 2 && (
         <p className="squircle mb-3 flex items-center gap-2 rounded-xl bg-warning/12 px-3.5 py-2 text-[14px] font-medium text-warning-text">
@@ -541,10 +550,11 @@ function FollowUpTimeline({ e, l, now, actions, limit, onAll }) {
             <p className="text-[14px] text-muted-foreground">
               {whenFull(scheduled.at, now)}
               {e.owner ? ` · ${e.owner}` : ""}
+              {scheduled.on ? ` · set on ${scheduled.on}` : ""}
             </p>
           </div>
           <span className={cn("rounded-full px-3 py-1 text-[12px] font-semibold", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary")}>{dueLabel(new Date(scheduled.at).getTime(), now)}</span>
-          <Button onClick={() => actions.logFollowUp(e)}>
+          <Button onClick={() => actions.logFollowUp(e, thread?.touches)}>
             <ClipboardCheck className="h-4 w-4" /> Log it
           </Button>
         </div>
@@ -557,7 +567,7 @@ function FollowUpTimeline({ e, l, now, actions, limit, onAll }) {
           const body = t.text && t.text !== o?.label ? t.text : ""
           const who = [t.by && `by ${t.by}`, t.spokeWith && `with ${t.spokeWith}`].filter(Boolean).join(" ")
           return (
-            <li key={t.id} className="relative flex gap-3.5 pb-4 last:pb-0">
+            <li key={`${t.sourceId || ""}-${t.id}`} className="relative flex gap-3.5 pb-4 last:pb-0">
               {i < shown.length - 1 && <span aria-hidden="true" className="absolute bottom-0 left-[19px] top-11 w-px bg-line" />}
               <span className={cn("relative z-10 grid h-10 w-10 flex-none place-items-center rounded-full", TOUCH_TONE[o?.tone] || TOUCH_TONE.info)}>
                 <Icon variant="Bold" className="h-5 w-5" />
@@ -565,6 +575,7 @@ function FollowUpTimeline({ e, l, now, actions, limit, onAll }) {
               <div className="squircle min-w-0 flex-1 rounded-[20px] bg-background px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <p className="text-[14px] font-semibold text-foreground">{TYPE_LABEL[t.type] || "Follow-up"}</p>
+                  {shared && t.source && <span className="rounded-full bg-card px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground">{t.source === "quote" ? t.sourceLabel : "Lead"}</span>}
                   {o && <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TOUCH_TONE[o.tone])}>{o.label}</span>}
                   <span className="ml-auto text-[12px] font-medium text-muted-foreground">{whenFull(t.at, now)}</span>
                 </div>

@@ -70,6 +70,14 @@ describe("quotations", () => {
 })
 
 describe("quoteChecks", () => {
+  it("says which lines lack an HSN, and never blames a GST rate that is set", () => {
+    const hsn = (lines) => quoteChecks({ customer: { name: "A" }, lines }, {}, Date.now()).find((c) => c.key === "hsn")
+    const two = hsn([{ description: "Pad", quantity: 3000, gstRate: 18, hsn: "" }, { description: "Pen", quantity: 3000, gstRate: 18 }])
+    expect(two).toMatchObject({ ok: false, text: "HSN code missing on lines 1 and 2" })
+    expect(hsn([{ description: "Pad", quantity: 1, gstRate: 18, hsn: "4820" }, { description: "", quantity: 0 }, { description: "Pen", quantity: 1, gstRate: "", hsn: "9608" }]).text).toBe("GST rate missing on line 3")
+    expect(hsn([{ description: "Pad", quantity: 1, gstRate: 0, hsn: "4820" }])).toMatchObject({ ok: true, text: "HSN and GST rate on every line" })
+  })
+
   const settings = { company: { bankAccount: "1", bankIfsc: "HDFC0001" }, quotation: { discountGuidePct: 5 } }
   it("passes a complete quotation", () => {
     const q = { customer: { name: "Kavya", stateCode: "36" }, lines: [{ description: "Kit", quantity: 1, hsn: "4819", gstRate: 18 }], validUntil: iso(now + DAY) }

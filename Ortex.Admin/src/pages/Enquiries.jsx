@@ -25,6 +25,7 @@ import {
 } from "../components/sales/ListParts"
 import { prettyPhone } from "./voice-leads/helpers"
 import { CHANNELS, channelMeta, STATUS_TONE, buildLead, leadTags } from "./leads/model"
+import { linkQuotes } from "../lib/followUpThread"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
 import { callContact } from "../components/sales/ContactCard"
 import LeadPreview from "./leads/LeadPreview"
@@ -121,7 +122,9 @@ export default function Enquiries() {
   }, [])
   const me = profile?.name || ""
 
-  const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now })), [items, products, quotations, now])
+  // Each lead's quotations (lib/followUpThread.js), for one next follow-up per customer.
+  const links = useMemo(() => linkQuotes(items, quotations), [items, quotations])
+  const leads = useMemo(() => items.map((e) => buildLead(e, { products, quotations, now, links })), [items, products, quotations, now, links])
 
   // ---- smart views ----
   const views = useMemo(() => {

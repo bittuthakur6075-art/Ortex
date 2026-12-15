@@ -9,6 +9,7 @@ import ImageField from "../components/editors/ImageField"
 import { Button, Card, CardHeader, Input, Select, Textarea, Field, EmptyState, Drawer, PageLoader, SortTh } from "../components/ui/Ui"
 import CategoryDetail from "./catalog/CategoryDetail"
 import { friendlyError } from "../lib/friendlyError"
+import { suggestHsn, hsnTitle } from "../lib/hsnDirectory"
 
 export default function Categories() {
   const { items, loading } = useCollection("categories")
@@ -133,17 +134,27 @@ function CategoryForm({ open, category, products, usage, onClose }) {
   const dirty = open && opened !== "" && JSON.stringify(form) !== opened
   const [error, setError] = useState("")
   const [aiBusy, setAiBusy] = useState(false)
+  // The HSN the form filled from the name (lib/hsnDirectory.js); "" once typed by hand.
+  const [autoHsn, setAutoHsn] = useState("")
 
   useEffect(() => {
     if (open) {
       const start = category ? { ...newCategory(), ...category } : newCategory()
       setForm(start)
       setOpened(JSON.stringify(start))
+      setAutoHsn("")
       setError("")
     }
   }, [open, category])
 
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+  // A blank (or still auto-filled) HSN follows the name: "Lanyards" gives 6307.
+  const nameChanged = (name) => {
+    if (form.hsn && form.hsn !== autoHsn) return set("name", name)
+    const guess = suggestHsn(name)?.code || ""
+    setAutoHsn(guess)
+    setForm((f) => ({ ...f, name, hsn: guess }))
+  }
 
   // Generate the intro paragraph + SEO title/description with Gemini via the
   // category-copywriter Edge Function (key held server-side).
@@ -260,7 +271,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
         <Group title="Identity">
         <div className="grid grid-cols-2 gap-4">
           <Field label="Category name" required error={error} hint="Must match the name on products">
-            <Input value={form.name} maxLength={120} onChange={(e) => set("name", e.target.value)} placeholder="Enter category name" autoFocus />
+            <Input value={form.name} maxLength={120} onChange={(e) => nameChanged(e.target.value)} placeholder="Enter category name" autoFocus />
           </Field>
           <Field label="URL slug" hint="Auto-filled from name if blank">
             <Input value={form.slug} maxLength={120} onChange={(e) => set("slug", e.target.value)} placeholder={slugifyCategory(form.name) || "acrylic-products"} />
@@ -271,8 +282,17 @@ function CategoryForm({ open, category, products, usage, onClose }) {
 
         <Group title="Tax defaults" note="Copied onto every new product in this category">
         <div className="grid grid-cols-2 gap-4">
-          <Field label="Default HSN">
-            <Input value={form.hsn} maxLength={8} onChange={(e) => set("hsn", e.target.value)} placeholder="Enter default HSN" />
+          <Field label="Default HSN" hint={hsnTitle(form.hsn) ? `${hsnTitle(form.hsn)}${form.hsn === autoHsn ? ". Suggested from the name, check it" : ""}` : "4, 6 or 8 digits"}>
+            <Input
+              value={form.hsn}
+              maxLength={8}
+              inputMode="numeric"
+              onChange={(e) => {
+                setAutoHsn("")
+                set("hsn", e.target.value.replace(/\D/g, ""))
+              }}
+              placeholder="Enter default HSN"
+            />
           </Field>
           <Field label="Default GST">
             <Select value={form.gstRate} onChange={(e) => set("gstRate", e.target.value)}>

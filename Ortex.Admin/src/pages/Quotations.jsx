@@ -39,6 +39,8 @@ import SendScreen from "./quotations/SendScreen"
 import { downloadPdf, duplicateDraft, extendValidity, saveQuoteFollowUp, setQuoteStatus, startWhatsAppShare } from "./quotations/actions"
 import LogFollowUp from "../components/sales/LogFollowUp"
 import { OUTCOMES, TYPE_LABEL, touchSummary, touchesOf } from "../lib/followUpLog"
+import { followUpThread, linkQuotes } from "../lib/followUpThread"
+import { linesWithProductHsn, withCategoryHsn } from "../lib/catalogHsn"
 import { useConvertConfirm } from "./quotations/ConvertDialog"
 import TermsCard from "./quotations/TermsCard"
 import { averageDiscount, readyItems, taxBases } from "./quotations/model"
@@ -72,7 +74,10 @@ const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", mo
 
 export default function Quotations() {
   const { items, loading } = useCollection("quotations")
-  const { items: products } = useCollection("products")
+  const { items: catalogue } = useCollection("products")
+  const { items: categories } = useCollection("categories")
+  // A product with no HSN takes its category's (lib/catalogHsn.js).
+  const products = useMemo(() => withCategoryHsn(catalogue, categories), [catalogue, categories])
   const { items: customers } = useCollection("customers")
   const { items: enquiries } = useCollection("enquiries")
   const { items: invoices } = useCollection("invoices")
@@ -225,7 +230,10 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   // A new quotation starts with the signed-in user's name as the seller; it is
   // an ordinary field after that, editable on create and edit alike.
   const [start] = useState(() => (isEdit || draft.sellerName ? draft : { ...draft, sellerName: profile?.quotation_defaults?.sellerName?.trim() || profile?.name?.trim() || "" }))
-  const [form, setForm] = useState(start)
+  // A line picked before its product had an HSN gets it now; the save bar shows
+  // it as a change, so the person saves it with the quotation.
+  const [form, setForm] = useState(() => linesWithProductHsn(start, products))
+  useEffect(() => setForm((f) => linesWithProductHsn(f, products)), [products])
   // What the form was opened with, moved forward whenever the screen persists
   // it (send, a status change), so "unsaved changes" means exactly that.
   const [baseline, setBaseline] = useState(start)
@@ -294,6 +302,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   // record; carry the fields this screen does not edit into the baseline so
   // they are not reported as unsaved changes.
   const stored = isEdit ? quotations.find((q) => q.id === draft.id) : null
+  // The customer's one follow-up thread: this quotation, its lead and the
+  // lead's other quotations (lib/followUpThread.js).
+  const links = useMemo(() => (stored ? linkQuotes(enquiries, quotations) : null), [stored, enquiries, quotations])
+  const linkedLead = (stored && links?.leadOf.get(stored.id)) || null
+  const thread = useMemo(() => (stored ? followUpThread({ lead: linkedLead, quotes: linkedLead ? links.quotesOf.get(linkedLead.id) || [stored] : [stored] }) : null), [stored, linkedLead, links])
   useEffect(() => {
     if (!stored) return
     const pick = ({ status, sentAt, sendLog, statusAt, followUpAt, lostReason, invoiceId, validityDays, validUntil }) => ({ status, sentAt, sendLog, statusAt, followUpAt, lostReason, invoiceId, validityDays, validUntil })
@@ -342,7 +355,10 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   }, [form, interState])
   const t = liveDoc.totals
   const left = validityLeft(liveDoc)
-  const fu = isEdit ? quoteFollowUp(liveDoc) : null
+  // A date planned on the lead (or another of its quotations) after this one's
+  // own is the customer's next follow-up, so it is this quotation's too.
+  const sharedAt = thread?.next?.record?.followUpAt && thread.next.record.id !== liveDoc.id && quoteStatus(liveDoc) === "sent" ? new Date(thread.next.at).toISOString() : null
+  const fu = isEdit ? quoteFollowUp(sharedAt ? { ...liveDoc, followUpAt: sharedAt } : liveDoc) : null
   const checks = useMemo(() => quoteChecks(liveDoc, settings), [liveDoc, settings])
   // Field rules (lib/validateDocument.js): errors block Save, warnings are said.
   const { on: companiesOn } = useCompany()
@@ -493,10 +509,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   const [logging, setLogging] = useState(false)
   const snooze = async () => {
     const when = tomorrowAt10()
-    set({ followUpAt: when })
+    const setAt = new Date().toISOString()
+    set({ followUpAt: when, followUpSetAt: setAt })
     if (isEdit) {
-      await repo.update("quotations", form.id, { followUpAt: when })
-      setBaseline((b) => ({ ...b, followUpAt: when }))
+      await repo.update("quotations", form.id, { followUpAt: when, followUpSetAt: setAt })
+      setBaseline((b) => ({ ...b, followUpAt: when, followUpSetAt: setAt }))
     }
     toast.success("Follow-up moved to tomorrow")
   }
@@ -622,7 +639,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   return (
     // At least one window tall, so the sticky action bar rests on the bottom edge.
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture} className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
-      {logging && stored && <LogFollowUp kind="quote" lead={stored} open onClose={() => setLogging(false)} onSave={(input) => saveQuoteFollowUp(stored, input, profile?.name || "")} />}
+      {logging && stored && <LogFollowUp kind="quote" lead={stored} thread={thread?.touches} open onClose={() => setLogging(false)} onSave={(input) => saveQuoteFollowUp(stored, input, profile?.name || "", linkedLead, linkedLead ? links.quotesOf.get(linkedLead.id) : [])} />}
       {/* Breadcrumb */}
       <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
@@ -751,7 +768,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         <div className="-mx-6 -mt-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
           {[
             { key: "details", label: "Overview" },
-            { key: "followups", label: "Follow-ups", count: touchesOf(stored).length + (stored?.followUpAt && fu && fu.group !== "closed" ? 1 : 0) },
+            { key: "followups", label: "Follow-ups", count: (thread?.touches.length || 0) + (thread?.next?.record.followUpAt ? 1 : 0) },
             { key: "activity", label: "Activity" },
           ].map((x) => (
             <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
@@ -836,7 +853,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0 space-y-4 [&>*:first-child]:!mb-0">
           {tab === "followups" && isEdit ? (
-            <QuoteFollowUps q={stored} due={fu && fu.group !== "closed" ? fu : null} onLog={() => setLogging(true)} />
+            <QuoteFollowUps q={stored} thread={thread} lead={linkedLead} onLog={() => setLogging(true)} />
           ) : tab === "activity" && isEdit ? (
             <Box attached title="Change history" sub="Who changed this quotation, and when.">
               <RecordActivity collection="quotations" record={draft} bare title="" />
@@ -1297,18 +1314,33 @@ const TextBtn = ({ onClick, children }) => (
 
 const TOUCH_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }
 
-// Every logged follow-up on a quotation, newest first, with the one coming up
-// on top (written by the Follow up dialog, lib/followUpLog.js planQuoteLog).
-function QuoteFollowUps({ q, due, onLog }) {
-  const touches = touchesOf(q).slice().reverse()
+// The customer's follow-ups, newest first, with the one coming up on top: this
+// quotation's, its lead's and the lead's other quotations' (lib/followUpThread.js),
+// each tagged with where it was logged. Written by the Follow up dialog
+// (lib/followUpLog.js planQuoteLog on a quotation, planLog on a lead).
+function QuoteFollowUps({ q, thread, lead, onLog }) {
+  const touches = (thread?.touches || touchesOf(q || {})).slice().reverse()
+  const next = thread?.next
+  const shared = Boolean(lead) || touches.some((h) => h.sourceId && h.sourceId !== q?.id)
   const stamp = (at) => new Date(at).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
+  const where = (h) => (h.source === "lead" ? "Lead" : h.sourceId === q?.id ? "This quotation" : h.sourceLabel)
   return (
-    <Box title="Follow-ups" sub="What was done on this quotation, and what comes next." action={<Button onClick={onLog} disabled={!q}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}>
-      {due?.due && q?.followUpAt && (
+    <Box
+      title="Follow-ups"
+      sub={shared ? "One history for this customer: this quotation and its lead." : "What was done on this quotation, and what comes next."}
+      action={<Button onClick={onLog} disabled={!q}><ClipboardCheck className="h-4 w-4" /> Follow up</Button>}
+    >
+      {lead && (
+        <p className="mb-3 flex flex-wrap items-center gap-x-2 text-[14px] text-muted-foreground">
+          <UserCheck className="h-4 w-4 flex-none" /> Shared with the lead
+          <Link to={`/enquiries/${lead.id}`} className="font-medium text-primary hover:underline">{lead.customer?.name || lead.customer?.company || lead.reference || "Open lead"}</Link>
+        </p>
+      )}
+      {next?.record?.followUpAt && (
         <div className="squircle mb-3 flex items-center gap-3 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] text-foreground">
           <Calendar className="h-5 w-5 flex-none text-primary" />
-          <span className="min-w-0 flex-1 truncate"><span className="font-semibold">{q.nextStep || "Follow up"}</span> · {dueLabel(due.due)}</span>
-          <span className="flex-none text-[12px] text-muted-foreground">{stamp(q.followUpAt)}</span>
+          <span className="min-w-0 flex-1 truncate"><span className="font-semibold">{next.label}</span> · {dueLabel(next.at)}{shared ? <span className="text-muted-foreground"> · set on {next.source === "lead" ? "the lead" : next.record.id === q?.id ? "this quotation" : next.record.number}</span> : null}</span>
+          <span className="flex-none text-[12px] text-muted-foreground">{stamp(next.at)}</span>
         </div>
       )}
       {touches.length === 0 ? (
@@ -1318,10 +1350,13 @@ function QuoteFollowUps({ q, due, onLog }) {
           {touches.map((h) => {
             const Icon = TOUCH_ICON[h.type] || PhoneOutgoing
             return (
-              <li key={h.id} className="flex items-start gap-3 py-3 text-[14px]">
+              <li key={`${h.sourceId || ""}-${h.id}`} className="flex items-start gap-3 py-3 text-[14px]">
                 <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-medium text-foreground">{TYPE_LABEL[h.type] || "Follow-up"}{OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}</p>
+                  <p className="flex flex-wrap items-center gap-x-2 font-medium text-foreground">
+                    {TYPE_LABEL[h.type] || "Follow-up"}{OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}
+                    {shared && h.source && <span className="rounded-full bg-background px-2 py-0.5 text-[12px] font-medium text-muted-foreground">{where(h)}</span>}
+                  </p>
                   {h.text && h.text !== OUTCOMES[h.outcome]?.label && <p className="mt-0.5 whitespace-pre-wrap text-muted-foreground">{h.text}</p>}
                   {h.nextAt && <p className="mt-0.5 text-[12px] text-muted-foreground">Next: {TYPE_LABEL[h.nextType] || "follow-up"} on {stamp(h.nextAt)}</p>}
                 </div>

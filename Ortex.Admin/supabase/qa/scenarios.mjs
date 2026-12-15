@@ -1854,6 +1854,29 @@ await scenario("Lead and customer IDs (0091)", async () => {
   like("two customers of a company cannot share a number", await err(null, "insert into customers (doc, company_id) values ($1, 'ortex')", [J({ name: "Dup", number: "CUS-00001" })]), /customers_number_key|duplicate key/)
 })
 
+await scenario("Product HSN from its category (0095)", async () => {
+  const hsnOf = (id) => val(null, "select doc->>'hsn' from products where id = $1", [id])
+  await run(null, "insert into categories (doc) values ($1)", [J({ name: "QA Boards", hsn: "4420" })])
+  const blank = (await one(null, "insert into products (doc) values ($1) returning id", [J({ name: "QA Board", category: " qa boards ", basePrice: 10 })])).id
+  eq("a new product with no HSN takes its category's", await hsnOf(blank), "4420")
+  const own = (await one(null, "insert into products (doc) values ($1) returning id", [J({ name: "QA Own", category: "QA Boards", hsn: "4820" })])).id
+  eq("its own HSN is kept", await hsnOf(own), "4820")
+  await run(null, "update products set doc = doc || '{\"hsn\":\"\"}'::jsonb where id = $1", [blank])
+  eq("clearing it brings the category's back", await hsnOf(blank), "4420")
+
+  await run(null, "insert into categories (doc) values ($1)", [J({ name: "QA Pads", hsn: "" })])
+  const pad = (await one(null, "insert into products (doc) values ($1) returning id", [J({ name: "QA Pad", category: "QA Pads" })])).id
+  eq("a category with no HSN gives none", await hsnOf(pad), null)
+  await run(null, "update categories set doc = doc || '{\"hsn\":\"4820\"}'::jsonb where doc->>'name' = 'QA Pads'")
+  eq("setting the category's HSN fills its products", await hsnOf(pad), "4820")
+  await run(null, "update categories set doc = doc || '{\"hsn\":\"482010\"}'::jsonb where doc->>'name' = 'QA Pads'")
+  eq("changing it later never overwrites a product's HSN", await hsnOf(pad), "4820")
+
+  await run(null, "insert into categories (doc) values ($1)", [J({ name: "QA Bad", hsn: "12" })])
+  const bad = (await one(null, "insert into products (doc) values ($1) returning id", [J({ name: "QA Bad Product", category: "QA Bad" })])).id
+  eq("an invalid category HSN is never copied", await hsnOf(bad), null)
+})
+
 // ---- report -----------------------------------------------------------------------------
 console.log("")
 let fails = 0

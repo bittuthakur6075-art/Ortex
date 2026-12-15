@@ -18,6 +18,7 @@ import { DealDots, MovePill, Pills, StatStrip } from "../../components/sales/Crm
 import LogFollowUp from "../../components/sales/LogFollowUp"
 import { useProfile } from "../../hooks/useProfile"
 import { buildQuoteRow } from "./model"
+import { followUpThread, linkQuotes } from "../../lib/followUpThread"
 import { downloadPdf, duplicateDraft, extendValidity, sendQuotation, saveQuoteFollowUp, setQuoteStatus, startWhatsAppShare } from "./actions"
 import { useConvertConfirm } from "./ConvertDialog"
 
@@ -84,10 +85,12 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
     return () => clearInterval(t)
   }, [])
 
+  // Each quotation's lead, for one follow-up thread per customer.
+  const links = useMemo(() => linkQuotes(enquiries, items), [enquiries, items])
   const rows = useMemo(
     () =>
-      items.map((q) => buildQuoteRow(q, { enquiries, invoices, now })),
-    [items, enquiries, invoices, now],
+      items.map((q) => buildQuoteRow(q, { enquiries, invoices, links, now })),
+    [items, enquiries, invoices, links, now],
   )
 
   const views = useMemo(() => {
@@ -405,7 +408,11 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
         )}
       </div>
 
-      {logging && <LogFollowUp kind="quote" lead={logging} open onClose={() => setLogging(null)} onSave={(input) => saveQuoteFollowUp(logging, input, profile?.name || "")} />}
+      {logging && (() => {
+        const lead = links.leadOf.get(logging.id) || null
+        const thread = lead ? followUpThread({ lead, quotes: links.quotesOf.get(lead.id) || [logging] }).touches : null
+        return <LogFollowUp kind="quote" lead={logging} thread={thread} open onClose={() => setLogging(null)} onSave={(input) => saveQuoteFollowUp(logging, input, profile?.name || "", lead, lead ? links.quotesOf.get(lead.id) : [])} />
+      })()}
       <ActionMenu open={!!menu} anchor={menu?.anchor} onClose={() => setMenu(null)} sections={menu ? menuFor(rows.find((r) => r.id === menu.id)) : []} />
       <ActionMenu
         open={!!filterMenu}

@@ -24,7 +24,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
   - `src/data/seed` (2): Demo data for the no-database mode
   - `src/data/store` (8): repository.js picks apiStore (Supabase) or localStore (browser demo); list cache and auto-refresh
 - `src/hooks` (14): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
-- `src/lib` (115): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
+- `src/lib` (121): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
   - `src/lib/analytics` (14): Dashboard, sales, growth, attendance and messaging statistics
 - `src/pages` (176): One page per module (top-level files) plus feature folders below
   - `src/pages/attendance` (23): Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings

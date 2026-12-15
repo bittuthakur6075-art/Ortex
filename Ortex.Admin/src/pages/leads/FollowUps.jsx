@@ -19,6 +19,9 @@ import { formatCurrency } from "../../lib/format"
 import { callContact } from "../../components/sales/ContactCard"
 import { useLeadActions } from "./actions"
 import FollowUpCalendar from "./FollowUpCalendar"
+import LogFollowUp from "../../components/sales/LogFollowUp"
+import { saveQuoteFollowUp } from "../quotations/actions"
+import { followUpThread, linkQuotes } from "../../lib/followUpThread"
 import { dayKey } from "../../lib/followUpCalendar"
 
 // Follow-ups (/crm?tab=followups): one queue of everyone the team owes a call,
@@ -48,9 +51,14 @@ export default function FollowUps({ onList }) {
   const { items: payments } = useCollection("payments")
   const { items: customers } = useCollection("customers")
   const actions = useLeadActions({ me: profile?.name || "" })
+  const [quoteLog, setQuoteLog] = useState(null) // a quotation row being logged: { q, lead }
   const [kind, setKind] = useState("all")
   const [query, setQuery] = useState("")
   const [showCold, setShowCold] = useState(false)
+  // "Mine": only rows owned by me (the lead's owner, else the quotation's seller). Remembered.
+  const [mine, setMineState] = useState(() => { try { return localStorage.getItem("ortex.followups.mine") === "1" } catch { return false } })
+  const setMine = (v) => { setMineState(v); try { localStorage.setItem("ortex.followups.mine", v ? "1" : "0") } catch { /* private window */ } }
+  const me = (profile?.name || "").trim().toLowerCase()
   const [menu, setMenu] = useState(null) // { id, anchor }
   const [now, setNow] = useState(Date.now)
   const [view, setViewState] = useState(() => { try { return localStorage.getItem("ortex.followups.view") === "calendar" ? "calendar" : "list" } catch { return "list" } })
@@ -79,24 +87,42 @@ export default function FollowUps({ onList }) {
     })
   }, [profile, enquiries, quotations, invoices, payments, customers, now])
 
-  const counts = useMemo(() => summarize(items), [items])
+  // The calendar looks past this week: a date set for the 28th shows on the 28th.
+  const allItems = useMemo(() => {
+    if (view !== "calendar") return items
+    const canInvoice = canAccess(profile, "invoices")
+    const live = canInvoice ? invoices : []
+    return buildFollowUps({
+      enquiries: canAccess(profile, "enquiries") ? enquiries : [],
+      quotations: canAccess(profile, "quotations") ? quotations : [],
+      invoices: live,
+      payments: paymentsOrStored(live, payments, canAccess(profile, "payments")),
+      customers: canAccess(profile, "customers") ? customers : [],
+      now,
+      horizonDays: Infinity,
+    })
+  }, [view, items, profile, enquiries, quotations, invoices, payments, customers, now])
+  const scoped = useMemo(() => (mine ? items.filter((x) => me && String(x.owner || "").trim().toLowerCase() === me) : items), [items, mine, me])
+  const counts = useMemo(() => summarize(scoped), [scoped])
   const q = query.trim().toLowerCase()
-  const shown = items.filter((x) => (kind === "all" || (kind === "today" ? x.group === "today" : x.kind === kind)) && (!q || [x.name, x.company, x.detail, x.action, x.phone, x.owner].some((v) => String(v || "").toLowerCase().includes(q))))
-  const dayItems = shown.filter((x) => dayKey(x.due) === day)
+  const matches = (x) => (!mine || (me && String(x.owner || "").trim().toLowerCase() === me)) && (kind === "all" || (kind === "today" ? x.group === "today" : x.kind === kind)) && (!q || [x.name, x.company, x.detail, x.action, x.phone, x.owner].some((v) => String(v || "").toLowerCase().includes(q)))
+  const shown = items.filter(matches)
+  const calendarShown = allItems.filter(matches)
+  const dayItems = calendarShown.filter((x) => dayKey(x.due) === day)
   const key = (x) => `${x.collection}:${x.id}`
 
   if (loading) return <PageLoader />
 
   // Every write is `followUpAt` on the record, with Undo putting the old value back.
   const move = async (x, at, message) => {
-    const before = x.record.followUpAt ?? null
+    const before = { followUpAt: x.record.followUpAt ?? null, followUpSetAt: x.record.followUpSetAt ?? null }
     try {
-      await repo.update(x.collection, x.id, { followUpAt: at })
+      await repo.update(x.collection, x.id, { followUpAt: at, followUpSetAt: new Date().toISOString() })
     } catch (err) {
       return toast.error(friendlyError(err, "Could not save the follow-up"))
     }
     toast.success(message, {
-      action: { label: "Undo", onClick: () => repo.update(x.collection, x.id, { followUpAt: before }).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
+      action: { label: "Undo", onClick: () => repo.update(x.collection, x.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
     })
   }
 
@@ -107,6 +133,12 @@ export default function FollowUps({ onList }) {
   const done = async (x) => {
     const at = nextDate(x.defaultSnoozeDays)
     if (x.kind === "lead") return actions.logFollowUp(x.record)
+    // A quotation row is the customer's whole thread (lead and quotations), so
+    // it is logged the same way as a lead, with the full history.
+    if (x.kind === "quote") {
+      const lead = x.leadId ? enquiries.find((e) => e.id === x.leadId) || null : null
+      return setQuoteLog({ q: x.record, lead, quotes: lead ? linkQuotes(enquiries, quotations).quotesOf.get(lead.id) || [x.record] : [x.record] })
+    }
     if (x.kind === "lead-quick") {
       const stamp = new Date().toISOString()
       const e = x.record
@@ -114,6 +146,7 @@ export default function FollowUps({ onList }) {
       try {
         await repo.update("enquiries", e.id, {
           followUpAt: at,
+          followUpSetAt: stamp,
           activity: [...(e.activity || []), { id: crypto.randomUUID(), type: "call", text: "Followed up", at: stamp, by: profile?.name || "" }],
           ...(wasNew ? { status: "contacted", statusAt: { ...e.statusAt, contacted: stamp } } : {}),
         })
@@ -180,8 +213,8 @@ export default function FollowUps({ onList }) {
                         <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
                           <MessageCircle variant="Bold" className="h-5 w-5" />
                         </button>
-                        <Button onClick={() => done(x)} title={x.kind === "lead" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
-                          {x.kind === "lead" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" ? "Follow up" : "Done"}
+                        <Button onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
+                          {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
                         </Button>
                         <Button variant="outline" icon aria-label="Snooze" title="Move the follow-up" onClick={(ev) => snoozeMenu(x, ev.currentTarget)}>
                           <MoreHorizontal className="h-4 w-4" />
@@ -230,8 +263,8 @@ export default function FollowUps({ onList }) {
           <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
             <MessageCircle variant="Bold" className="h-5 w-5" />
           </button>
-          <Button className="flex-1" onClick={() => done(x)} title={x.kind === "lead" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
-            {x.kind === "lead" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" ? "Follow up" : "Done"}
+          <Button className="flex-1" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
+            {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
           </Button>
           <Button variant="outline" icon aria-label="Snooze" title="Move the follow-up" onClick={(ev) => snoozeMenu(x, ev.currentTarget)}>
             <MoreHorizontal className="h-4 w-4" />
@@ -249,8 +282,8 @@ export default function FollowUps({ onList }) {
     { key: "invoice", label: "Payments to collect", count: counts.invoice },
     { key: "customer", label: "Repeat orders", count: counts.customer },
   ]
-  const owed = items.filter((x) => x.kind === "invoice").reduce((n, x) => n + (x.amount || 0), 0)
-  const quoted = items.filter((x) => x.kind === "quote").reduce((n, x) => n + (x.amount || 0), 0)
+  const owed = scoped.filter((x) => x.kind === "invoice").reduce((n, x) => n + (x.amount || 0), 0)
+  const quoted = scoped.filter((x) => x.kind === "quote").reduce((n, x) => n + (x.amount || 0), 0)
 
   return (
     <div className="space-y-5 pb-8">
@@ -272,6 +305,9 @@ export default function FollowUps({ onList }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Pills items={pills} value={kind} onChange={setKind} />
         <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+        <Button variant={mine ? "primaryTonal" : "outline"} aria-pressed={mine} onClick={() => setMine(!mine)} title="Show only the follow-ups you own">
+          <Users className="h-4 w-4" /> Mine
+        </Button>
         <div role="group" aria-label="View" className="squircle flex items-center gap-0.5 rounded-btn-md border border-input bg-card p-[3px]">
           <Button variant={view === "list" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "list"} onClick={() => setView("list")}><List className="h-4 w-4" /> List</Button>
           <Button variant={view === "calendar" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><Calendar className="h-4 w-4" /> Calendar</Button>
@@ -282,7 +318,7 @@ export default function FollowUps({ onList }) {
 
       {view === "calendar" ? (
         <>
-          <FollowUpCalendar items={shown} month={month} onMonth={setMonth} today={new Date(now)} selected={day} onSelect={(k) => { setDay(k); setDayOpen(true); setDayLimit(100); const d = new Date(`${k}T12:00:00`); if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1)) }} />
+          <FollowUpCalendar items={calendarShown} month={month} onMonth={setMonth} today={new Date(now)} selected={day} onSelect={(k) => { setDay(k); setDayOpen(true); setDayLimit(100); const d = new Date(`${k}T12:00:00`); if (d.getMonth() !== month.getMonth()) setMonth(new Date(d.getFullYear(), d.getMonth(), 1)) }} />
         </>
       ) : !shown.length ? (
         <EmptyState
@@ -339,6 +375,16 @@ export default function FollowUps({ onList }) {
         )}
       </Drawer>
       {actions.element}
+      {quoteLog && (
+        <LogFollowUp
+          kind="quote"
+          lead={quoteLog.q}
+          thread={quoteLog.lead ? followUpThread({ lead: quoteLog.lead, quotes: quoteLog.quotes }).touches : null}
+          open
+          onClose={() => setQuoteLog(null)}
+          onSave={(input) => saveQuoteFollowUp(quoteLog.q, input, profile?.name || "", quoteLog.lead, quoteLog.quotes)}
+        />
+      )}
       <ActionMenu open={!!menu} anchor={menu?.anchor} sections={menu?.sections || []} onClose={() => setMenu(null)} />
     </div>
   )

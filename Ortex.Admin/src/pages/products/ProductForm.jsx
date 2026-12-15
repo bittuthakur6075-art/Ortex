@@ -10,6 +10,7 @@ import { Button, Input, Select, Textarea, Field, Drawer } from "../../components
 import AiCopyPanel from "./AiCopyPanel"
 import ImageField from "../../components/editors/ImageField"
 import { MAX_IMAGES } from "./helpers"
+import { suggestHsn, hsnTitle } from "../../lib/hsnDirectory"
 import { aiProductCopy, isStoredPhoto } from "../../services/ai"
 import { friendlyError } from "../../lib/friendlyError"
 
@@ -75,6 +76,9 @@ export default function ProductForm({ open, product, categories = [], presetCate
     })
   }
 
+  // The HSN the form filled in by itself (lib/hsnDirectory.js), "" once a
+  // person types their own. Only an auto-filled HSN is ever replaced.
+  const [autoHsn, setAutoHsn] = useState("")
   const categoriesRef = useRef(categories)
   useEffect(() => {
     categoriesRef.current = categories
@@ -96,6 +100,7 @@ export default function ProductForm({ open, product, categories = [], presetCate
           gstRate: defaultCat && defaultCat.gstRate != null ? defaultCat.gstRate : defaultProd.gstRate,
         })
       }
+      setAutoHsn("")
       setErrors({})
       setBaseline(null)
       // A preset category was chosen by a person, so typing a name must not
@@ -107,31 +112,45 @@ export default function ProductForm({ open, product, categories = [], presetCate
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
 
   // Picking a category pulls its default HSN (if the product has none or matches old category default) and GST.
-  const pickCategory = (name, isManual = true) => {
+  const pickCategory = (name, isManual = true, productName = form.name) => {
     if (isManual) {
       setHasManuallyChangedCategory(true)
     }
     const oldCat = categories.find((c) => c.name === form.category)
     const newCat = categories.find((c) => c.name === name)
+    const guess = hsnFor(productName, newCat)
+    if (!form.hsn || form.hsn === autoHsn || (oldCat && form.hsn === oldCat.hsn)) setAutoHsn(guess)
     setForm((f) => {
-      const hsnUnchanged = !f.hsn || (oldCat && f.hsn === oldCat.hsn)
+      const hsnUnchanged = !f.hsn || f.hsn === autoHsn || (oldCat && f.hsn === oldCat.hsn)
       const gstUnchanged = f.gstRate == null || (oldCat && Number(f.gstRate) === Number(oldCat.gstRate)) || (!oldCat && Number(f.gstRate) === 18)
 
       return {
         ...f,
         category: name,
-        hsn: hsnUnchanged ? (newCat?.hsn || "") : f.hsn,
+        hsn: hsnUnchanged ? guess : f.hsn,
         gstRate: gstUnchanged && newCat && newCat.gstRate != null ? newCat.gstRate : f.gstRate,
       }
     })
   }
 
+  // The HSN a product gets by itself (lib/hsnDirectory.js): a clear match on
+  // its own name first ("Ceramic Mug" is 6912 whatever shelf it sits on), then
+  // its category's default, then the directory's guess from both.
+  const hsnFor = (productName, cat) => suggestHsn(productName)?.code || cat?.hsn || suggestHsn(productName, cat?.name)?.code || ""
+
   const handleNameChange = (name) => {
-    set("name", name)
+    const cat = categories.find((c) => c.name === form.category)
+    if (form.hsn && form.hsn !== autoHsn && form.hsn !== cat?.hsn) {
+      set("name", name)
+    } else {
+      const guess = hsnFor(name, cat)
+      setAutoHsn(guess)
+      setForm((f) => ({ ...f, name, hsn: guess }))
+    }
     if (!hasManuallyChangedCategory && name.trim()) {
       const detectedCategory = autoDetectCategory(name, categories)
       if (detectedCategory && detectedCategory.name !== form.category) {
-        pickCategory(detectedCategory.name, false)
+        pickCategory(detectedCategory.name, false, name)
       }
     }
   }
@@ -293,8 +312,17 @@ export default function ProductForm({ open, product, categories = [], presetCate
 
         {/* 6. Taxation (HSN & GST %) */}
         <div className="grid grid-cols-2 gap-4">
-          <Field label="HSN code" hint="4, 6 or 8 digits" error={errors.hsn}>
-            <Input value={form.hsn} maxLength={8} inputMode="numeric" onChange={(e) => set("hsn", e.target.value.replace(/\D/g, ""))} placeholder="Enter HSN code" />
+          <Field label="HSN code" hint={hsnTitle(form.hsn) ? `${hsnTitle(form.hsn)}${form.hsn === autoHsn ? ". Suggested from the name, check it" : ""}` : "4, 6 or 8 digits"} error={errors.hsn}>
+            <Input
+              value={form.hsn}
+              maxLength={8}
+              inputMode="numeric"
+              onChange={(e) => {
+                setAutoHsn("")
+                set("hsn", e.target.value.replace(/\D/g, ""))
+              }}
+              placeholder="Enter HSN code"
+            />
           </Field>
           <Field label="GST %">
             <Select value={form.gstRate} onChange={(e) => set("gstRate", e.target.value)}>

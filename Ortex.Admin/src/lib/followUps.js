@@ -14,6 +14,7 @@ import { touchSummary } from "./followUpLog"
 import { leadNextStep, quoteFollowUp, quoteStatus, OPEN_LEAD, DAY } from "./salesWork"
 import { outstandingBalance } from "./invoiceMoney"
 import { sameCustomer } from "../data/domain/domain"
+import { followUpThread, isOpenQuote, linkQuotes } from "./followUpThread"
 
 export const QUIET_DAYS = 90
 // Invoices start to show this many days before they fall due.
@@ -59,14 +60,24 @@ export const messages = {
   customer: (name) => `Hello ${firstName(name) || "there"}, this is ${company}. It has been a while since your last order. Are you planning anything new, such as gifts, lanyards or branded items? We would be glad to help.`,
 }
 
-export function buildFollowUps({ enquiries = [], quotations = [], invoices = [], payments = [], customers = [], now = Date.now() } = {}) {
+// `horizonDays`: how far ahead to look. The list shows a week; the calendar
+// passes Infinity, so a date set for later in the month is on its day.
+export function buildFollowUps({ enquiries = [], quotations = [], invoices = [], payments = [], customers = [], now = Date.now(), horizonDays = HORIZON_DAYS } = {}) {
   const out = []
+  // A lead and its quotations are one customer's thread (lib/followUpThread.js):
+  // while a quotation is open the thread is ONE quotation row, due when the
+  // follow-up planned last on either says, so nobody is reminded twice.
+  const { leadOf, quotesOf } = linkQuotes(enquiries, quotations)
 
   // ---- leads --------------------------------------------------------------
   for (const e of enquiries) {
     if (!OPEN_LEAD.includes(e.status || "new")) continue
+    const quotes = quotesOf.get(e.id) || []
+    if (quotes.some((q) => isOpenQuote(q, now))) continue
     const step = leadNextStep(e, now)
     if (!step) continue
+    // Its quotations have all lapsed: the work is a fresh price, not a chase.
+    const lapsed = !e.nextStep && quotes.some((q) => quoteStatus(q, now) === "expired")
     const c = e.customer || {}
     out.push(
       make("lead", e, "enquiries", {
@@ -75,7 +86,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         phone: c.phone || "",
         email: c.email || "",
         due: step.due,
-        action: step.label,
+        action: lapsed ? "Quotation lapsed, extend or revise it" : step.label,
         detail: e.productInterest || "",
         touch: touchSummary(e, now),
         owner: e.owner || "",
@@ -88,12 +99,38 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
   }
 
   // ---- quotations ---------------------------------------------------------
-  for (const q of quotations) {
-    const f = quoteFollowUp(q, now)
+  const threaded = new Set()
+  const newest = (x, y) => new Date(y.createdAt || 0) - new Date(x.createdAt || 0)
+  for (const q0 of quotations) {
+    if (threaded.has(q0.id)) continue
+    let q = q0
+    let f = quoteFollowUp(q, now)
     if (!f.due || f.group === "closed") continue
+    let action = f.action === "send" ? "Send the quotation" : f.action === "invoice" ? "Convert to invoice" : "Ask for a decision"
+    let touch = touchSummary(q, now)
+    let amount = q.totals?.grandTotal || 0
+    let more = 0
+    const lead = leadOf.get(q.id) || null
+    if (lead && OPEN_LEAD.includes(lead.status || "new")) {
+      const mine = quotesOf.get(lead.id) || []
+      touch = touchSummary({ activity: followUpThread({ lead, quotes: mine }, now).touches }, now)
+      // Sent quotations waiting on the customer are one chase with the lead:
+      // ONE row, due when the follow-up planned last says. A draft to send or
+      // an accepted quote to bill stays its own row, so that work is never hidden.
+      if (quoteStatus(q0, now) === "sent") {
+        const sent = mine.filter((x) => quoteStatus(x, now) === "sent")
+        sent.forEach((x) => threaded.add(x.id))
+        const next = followUpThread({ lead, quotes: sent }, now).next
+        if (next) {
+          q = next.source === "quote" ? next.record : sent.slice().sort(newest)[0]
+          f = { ...quoteFollowUp(q, now), due: next.at }
+          action = next.label
+        }
+        amount = sent.reduce((n, x) => n + (Number(x.totals?.grandTotal) || 0), 0)
+        more = sent.length - 1
+      }
+    }
     const c = q.customer || {}
-    const amount = q.totals?.grandTotal || 0
-    const action = f.action === "send" ? "Send the quotation" : f.action === "invoice" ? "Convert to invoice" : "Ask for a decision"
     out.push(
       make("quote", q, "quotations", {
         name: c.name || c.company || c.phone || "Customer",
@@ -102,11 +139,16 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         email: c.email || "",
         due: f.due,
         action,
-        detail: `${q.number || "Quotation"}${amount ? ` · ${rupees(amount)}` : ""}`,
+        detail: `${q.number || "Quotation"}${more > 0 ? ` and ${more} more` : ""}${amount ? ` · ${rupees(amount)}` : ""}`,
         amount,
+        touch,
+        owner: lead?.owner || q.sellerName || "",
+        starred: Boolean(lead?.starred),
+        ...(lead ? { leadId: lead.id } : {}),
         href: "/quotations",
         state: { openId: q.id },
-        message: messages.quote(c.name, q.number, amount),
+        // The message names one quotation, so it carries that one's amount.
+        message: messages.quote(c.name, q.number, Number(q.totals?.grandTotal) || 0),
         defaultSnoozeDays: 3,
       }, now),
     )
@@ -122,7 +164,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
     if (!dueDate && !inv.followUpAt) continue
     const due = inv.followUpAt ? time(inv.followUpAt) : dueDate
     // Not yet near its due date and nobody asked for a reminder: leave it.
-    if (!inv.followUpAt && dueDate > now + INVOICE_LEAD_DAYS * DAY) continue
+    if (!inv.followUpAt && dueDate > now + Math.max(INVOICE_LEAD_DAYS, horizonDays === HORIZON_DAYS ? 0 : horizonDays) * DAY) continue
     const overdueDays = dueDate && dueDate < now ? Math.floor((startOfDay(now) - startOfDay(dueDate)) / DAY) : 0
     const c = inv.customer || {}
     if (dueDate && dueDate < now) payingNow.add(inv.id)
@@ -156,7 +198,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
     const last = Math.max(...mine.map((i) => time(i.issueDate) || time(i.createdAt)))
     if (!last) continue
     const due = cust.followUpAt ? time(cust.followUpAt) : last + QUIET_DAYS * DAY
-    if (due > now + HORIZON_DAYS * DAY) continue
+    if (due > now + horizonDays * DAY) continue
     if (covered.some((x) => sameCustomer(cust, x))) continue
     const total = mine.reduce((s, i) => s + (Number(i.totals?.grandTotal) || 0), 0)
     const quietFor = Math.floor((now - last) / DAY)
@@ -183,7 +225,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
   const rank = { overdue: 0, today: 1, upcoming: 2, stale: 3 }
   const worth = { invoice: 0, quote: 1, lead: 2, customer: 3 }
   return out
-    .filter((x) => x.group !== "upcoming" || x.due <= now + HORIZON_DAYS * DAY)
+    .filter((x) => x.group !== "upcoming" || x.due <= now + horizonDays * DAY)
     .sort((a, b) => rank[a.group] - rank[b.group] || Number(b.starred || 0) - Number(a.starred || 0) || worth[a.kind] - worth[b.kind] || a.due - b.due)
 }
 
