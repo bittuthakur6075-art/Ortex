@@ -8,6 +8,7 @@ the instructions stay short and this stays current.
 | File | What it holds | Update it when |
 |---|---|---|
 | `settings.json` | The apps, where their versions live, branches, what was removed from the repo | An app or branch is added or removed |
+| `ai.md`, `ai.json` | AI across the products: the names people see (Alisha, Orty, Sneha) against the code names, models, how each connects, tools, data and guards; the rules every AI feature follows | An AI feature, model or name changes |
 | `deploy.md` | How each app, the database and the functions go live, in order; every key and password by name, where it lives and what to do if it is lost (never the values) | A deploy step or a key changes |
 | `log.json` | One dated entry per change made to production (database, functions, hosting, data fixes, owner decisions) | You change production. Newest first. |
 | `open.json` | Follow-ups that are due but not done | You find one, or finish one |
@@ -15,7 +16,7 @@ the instructions stay short and this stays current.
 | `security.json` | Data sensitivity, the secret-scanning setup | The secret rules change |
 | `gitleaks.toml` | Secret-scanner config used by CI (`repo` job in `.github/workflows/ci.yml`) | A false positive needs allowing |
 | `mirrors.json` | Files that must change together across apps (Admin/Mobile logic, legal text, contact details, Anu) | A mirrored file is added, moved or split |
-| `map/INDEX.md`, `map/<app>.md` | Short generated map of each app: purpose, version, stack, scripts, routes or screens, every folder with its purpose and file count. Start here | Generated: edit `map/areas.json`, then run `node .ortex/checks/gen-map.mjs` |
+| `map/INDEX.md`, `map/<app>.md` | Short generated map of each app: purpose, stack, scripts, routes or screens, every folder with its purpose and file count. Start here | Generated: edit `map/areas.json`, then run `node .ortex/checks/gen-map.mjs` |
 | `checks/check-ortex.mjs` | CI check: this folder against the code (apps, edge functions, pg_cron jobs, migrations, log order) | A new kind of fact is added here |
 | `checks/check-mirrors.mjs` | CI check: a push that changes one side of a mirror group and not the other fails (trailer `Mirror-ok: <id>` when the other side needs nothing); `identical` groups must match byte for byte | Rarely |
 | `infra/environments.json` | Production domains, the one Supabase project, what dev builds touch | A domain or environment changes |

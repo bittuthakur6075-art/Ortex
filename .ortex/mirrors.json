@@ -2,60 +2,390 @@
   "schemaVersion": 1,
   "about": "Files that must change together across apps. Checked by .ortex/checks/check-mirrors.mjs: in CI, a push that changes one side of a group and not the other fails, unless a commit in the push carries the trailer 'Mirror-ok: <group id>' (the other side truly needs nothing). Groups of kind 'identical' must also be byte-for-byte the same at all times. A path ending in / covers every file under it. This replaces the cross-app table in the root CLAUDE.md for these groups; the parity tests in Ortex.Mobile/test check behaviour, this checks that nobody forgot a side.",
   "groups": [
-    { "id": "pricing", "kind": "line-for-line", "test": "Ortex.Mobile/test/pricing.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/pricing.js"], "mobile": ["Ortex.Mobile/src/domain/pricing.ts"] } },
-    { "id": "format", "kind": "line-for-line", "test": "Ortex.Mobile/test/format.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/format.js"], "mobile": ["Ortex.Mobile/src/domain/format.ts"] } },
-    { "id": "id", "kind": "line-for-line",
-      "sides": { "admin": ["Ortex.Admin/src/lib/id.js"], "mobile": ["Ortex.Mobile/src/domain/id.ts"] } },
-    { "id": "gst-states", "kind": "line-for-line",
-      "sides": { "admin": ["Ortex.Admin/src/lib/gstStates.js"], "mobile": ["Ortex.Mobile/src/domain/gstStates.ts"] } },
-    { "id": "quote-rfq", "kind": "line-for-line",
-      "sides": { "admin": ["Ortex.Admin/src/lib/quoteRfq.js"], "mobile": ["Ortex.Mobile/src/domain/quoteRfq.ts"] } },
-    { "id": "schema", "kind": "line-for-line", "note": "PAYMENT_METHODS here is also mirrored in the payments group",
-      "sides": { "admin": ["Ortex.Admin/src/data/domain/schema.js"], "mobile": ["Ortex.Mobile/src/domain/schema.ts"] } },
-    { "id": "settings", "kind": "logic", "note": "settingsFor(); the console also passes through its global-only blocks",
-      "sides": { "admin": ["Ortex.Admin/src/data/domain/settingsDefaults.js"], "mobile": ["Ortex.Mobile/src/domain/settings.ts"] } },
-    { "id": "quotations", "kind": "line-for-line",
-      "sides": { "admin": ["Ortex.Admin/src/data/domain/domain.js"], "mobile": ["Ortex.Mobile/src/domain/quotations.ts"] } },
-    { "id": "modules-roles", "kind": "logic", "test": "Ortex.Mobile/test/modules.parity.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/data/domain/modules.js", "Ortex.Admin/src/lib/roles.js"], "mobile": ["Ortex.Mobile/src/domain/modules.ts"] } },
-    { "id": "voice-leads", "kind": "logic", "test": "Ortex.Mobile/test/voice.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/pages/voice-leads/helpers.js"], "mobile": ["Ortex.Mobile/src/domain/voice.ts"] } },
-    { "id": "data-store", "kind": "logic",
-      "sides": { "admin": ["Ortex.Admin/src/data/store/apiStore.js"], "mobile": ["Ortex.Mobile/src/data/repo.ts"] } },
-    { "id": "staff-anu", "kind": "logic", "test": "Ortex.Mobile/test/anu.parity.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/anu.js"], "mobile": ["Ortex.Mobile/src/domain/anu.ts", "Ortex.Mobile/src/domain/anuConversation.ts"] } },
-    { "id": "team-chat-anu", "kind": "line-for-line", "test": "Ortex.Mobile/test/anuIntent.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/anuIntent.js", "Ortex.Admin/src/lib/anuReply.js", "Ortex.Admin/src/lib/chat.js"], "mobile": ["Ortex.Mobile/src/domain/anuIntent.ts", "Ortex.Mobile/src/domain/anuReply.ts", "Ortex.Mobile/src/domain/chat.ts"] } },
-    { "id": "attendance", "kind": "generated", "test": "Ortex.Mobile/test/attendance.test.mjs", "note": "Edit the Mobile file, then npm run gen:attendance in Ortex.Mobile writes the Admin one",
-      "sides": { "mobile": ["Ortex.Mobile/src/domain/attendance.ts"], "admin": ["Ortex.Admin/src/lib/attendance.js"] } },
-    { "id": "payments", "kind": "logic", "test": "Ortex.Mobile/test/payments.parity.test.mjs", "note": "Also PAYMENT_METHODS in Admin schema.js",
-      "sides": { "admin": ["Ortex.Admin/src/lib/paymentReader.js", "Ortex.Admin/src/pages/Payments.jsx"], "mobile": ["Ortex.Mobile/src/features/payments/payments.ts"] } },
-    { "id": "leads-lists", "kind": "logic", "test": "Ortex.Mobile/test/leads.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/salesWork.js", "Ortex.Admin/src/pages/leads/actions.jsx"], "mobile": ["Ortex.Mobile/src/domain/leads.ts", "Ortex.Mobile/src/domain/lists.ts"] } },
-    { "id": "company-mark", "kind": "line-for-line", "test": "Ortex.Mobile/test/companies.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/companyMark.js"], "mobile": ["Ortex.Mobile/src/domain/companyMark.ts"] } },
-    { "id": "enquiry-import", "kind": "line-for-line", "test": "Ortex.Mobile/test/enquiryImport.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/enquiryImport.js"], "mobile": ["Ortex.Mobile/src/domain/enquiryImport.ts"] } },
-    { "id": "follow-up-log", "kind": "line-for-line", "test": "Ortex.Mobile/test/followUpLog.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/followUpLog.js"], "mobile": ["Ortex.Mobile/src/domain/followUpLog.ts"] } },
-    { "id": "sessions", "kind": "line-for-line", "test": "Ortex.Mobile/test/sessions.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/sessions.js"], "mobile": ["Ortex.Mobile/src/domain/sessions.ts"] } },
-    { "id": "validate-document", "kind": "line-for-line", "test": "Ortex.Mobile/test/validateDocument.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/validateDocument.js"], "mobile": ["Ortex.Mobile/src/domain/validateDocument.ts"] } },
-    { "id": "address", "kind": "line-for-line", "test": "Ortex.Mobile/test/address.test.mjs",
-      "sides": { "admin": ["Ortex.Admin/src/lib/address.js"], "mobile": ["Ortex.Mobile/src/domain/address.ts"] } },
-    { "id": "legal", "kind": "verbatim",
-      "sides": { "web": ["Ortex.Web/src/pages/Privacy.jsx", "Ortex.Web/src/pages/Terms.jsx"], "mobile": ["Ortex.Mobile/src/features/profile/legal.ts"] } },
-    { "id": "contact-details", "kind": "facts",
-      "sides": { "web": ["Ortex.Web/src/constants/site.js", "Ortex.Web/src/constants/founder.js"], "webMain": ["Ortex.Web.Main/src/constants/site.js", "Ortex.Web.Main/src/constants/content.js"] } },
-    { "id": "junk-enquiry-rules", "kind": "identical", "note": "Admin migration 0092 enforces the same rules in the database",
-      "sides": { "web": ["Ortex.Web/src/lib/validators.js"], "webMain": ["Ortex.Web.Main/src/lib/validators.js"] } },
-    { "id": "anu-portrait", "kind": "identical",
-      "sides": { "web": ["Ortex.Web/public/img/anu.jpg"], "admin": ["Ortex.Admin/public/img/anu.jpg"], "mobile": ["Ortex.Mobile/assets/anu.jpg"], "webMain": ["Ortex.Web.Main/public/img/anu.jpg"] } },
-    { "id": "website-anu", "kind": "identical", "note": "Ortex.Web owns it; Ortex.Web.Main's build also checks it (scripts/check-anu-mirror.mjs)",
-      "sides": { "web": ["Ortex.Web/src/components/ui/LiveOrty.jsx", "Ortex.Web/src/components/ui/live-orty/", "Ortex.Web/src/constants/business.js", "Ortex.Web/public/anu-mic-worklet.js"], "webMain": ["Ortex.Web.Main/src/components/ui/LiveOrty.jsx", "Ortex.Web.Main/src/components/ui/live-orty/", "Ortex.Web.Main/src/constants/business.js", "Ortex.Web.Main/public/anu-mic-worklet.js"] } }
+    {
+      "id": "pricing",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/pricing.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/pricing.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/pricing.ts"
+        ]
+      }
+    },
+    {
+      "id": "format",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/format.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/format.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/format.ts"
+        ]
+      }
+    },
+    {
+      "id": "id",
+      "kind": "line-for-line",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/id.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/id.ts"
+        ]
+      }
+    },
+    {
+      "id": "gst-states",
+      "kind": "line-for-line",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/gstStates.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/gstStates.ts"
+        ]
+      }
+    },
+    {
+      "id": "quote-rfq",
+      "kind": "line-for-line",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/quoteRfq.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/quoteRfq.ts"
+        ]
+      }
+    },
+    {
+      "id": "schema",
+      "kind": "line-for-line",
+      "note": "PAYMENT_METHODS here is also mirrored in the payments group",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/data/domain/schema.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/schema.ts"
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "kind": "logic",
+      "note": "settingsFor(); the console also passes through its global-only blocks",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/data/domain/settingsDefaults.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/settings.ts"
+        ]
+      }
+    },
+    {
+      "id": "quotations",
+      "kind": "line-for-line",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/data/domain/domain.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/quotations.ts"
+        ]
+      }
+    },
+    {
+      "id": "modules-roles",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/modules.parity.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/data/domain/modules.js",
+          "Ortex.Admin/src/lib/roles.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/modules.ts"
+        ]
+      }
+    },
+    {
+      "id": "voice-leads",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/voice.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/pages/voice-leads/helpers.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/voice.ts"
+        ]
+      }
+    },
+    {
+      "id": "data-store",
+      "kind": "logic",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/data/store/apiStore.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/data/repo.ts"
+        ]
+      }
+    },
+    {
+      "id": "staff-anu",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/anu.parity.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/anu.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/anu.ts",
+          "Ortex.Mobile/src/domain/anuConversation.ts"
+        ]
+      }
+    },
+    {
+      "id": "staff-anu-tools",
+      "kind": "logic",
+      "note": "Orty's tool declarations and brief: the same 11 tools and confirm-before-write rule on both clients",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/components/anu/tools.js",
+          "Ortex.Admin/src/components/anu/prompt.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/features/anu/tools.ts",
+          "Ortex.Mobile/src/features/anu/prompt.ts"
+        ]
+      }
+    },
+    {
+      "id": "team-chat-anu",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/anuIntent.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/anuIntent.js",
+          "Ortex.Admin/src/lib/anuReply.js",
+          "Ortex.Admin/src/lib/chat.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/anuIntent.ts",
+          "Ortex.Mobile/src/domain/anuReply.ts",
+          "Ortex.Mobile/src/domain/chat.ts"
+        ]
+      }
+    },
+    {
+      "id": "attendance",
+      "kind": "generated",
+      "test": "Ortex.Mobile/test/attendance.test.mjs",
+      "note": "Edit the Mobile file, then npm run gen:attendance in Ortex.Mobile writes the Admin one",
+      "sides": {
+        "mobile": [
+          "Ortex.Mobile/src/domain/attendance.ts"
+        ],
+        "admin": [
+          "Ortex.Admin/src/lib/attendance.js"
+        ]
+      }
+    },
+    {
+      "id": "payments",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/payments.parity.test.mjs",
+      "note": "Also PAYMENT_METHODS in Admin schema.js",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/paymentReader.js",
+          "Ortex.Admin/src/pages/Payments.jsx"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/features/payments/payments.ts"
+        ]
+      }
+    },
+    {
+      "id": "leads-lists",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/leads.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/salesWork.js",
+          "Ortex.Admin/src/pages/leads/actions.jsx"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/leads.ts",
+          "Ortex.Mobile/src/domain/lists.ts"
+        ]
+      }
+    },
+    {
+      "id": "company-mark",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/companies.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/companyMark.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/companyMark.ts"
+        ]
+      }
+    },
+    {
+      "id": "enquiry-import",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/enquiryImport.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/enquiryImport.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/enquiryImport.ts"
+        ]
+      }
+    },
+    {
+      "id": "follow-up-log",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/followUpLog.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/followUpLog.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/followUpLog.ts"
+        ]
+      }
+    },
+    {
+      "id": "sessions",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/sessions.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/sessions.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/sessions.ts"
+        ]
+      }
+    },
+    {
+      "id": "validate-document",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/validateDocument.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/validateDocument.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/validateDocument.ts"
+        ]
+      }
+    },
+    {
+      "id": "address",
+      "kind": "line-for-line",
+      "test": "Ortex.Mobile/test/address.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/address.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/address.ts"
+        ]
+      }
+    },
+    {
+      "id": "legal",
+      "kind": "verbatim",
+      "sides": {
+        "web": [
+          "Ortex.Web/src/pages/Privacy.jsx",
+          "Ortex.Web/src/pages/Terms.jsx"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/features/profile/legal.ts"
+        ]
+      }
+    },
+    {
+      "id": "contact-details",
+      "kind": "facts",
+      "sides": {
+        "web": [
+          "Ortex.Web/src/constants/site.js",
+          "Ortex.Web/src/constants/founder.js"
+        ],
+        "webMain": [
+          "Ortex.Web.Main/src/constants/site.js",
+          "Ortex.Web.Main/src/constants/content.js"
+        ]
+      }
+    },
+    {
+      "id": "junk-enquiry-rules",
+      "kind": "identical",
+      "note": "Admin migration 0092 enforces the same rules in the database",
+      "sides": {
+        "web": [
+          "Ortex.Web/src/lib/validators.js"
+        ],
+        "webMain": [
+          "Ortex.Web.Main/src/lib/validators.js"
+        ]
+      }
+    },
+    {
+      "id": "anu-portrait",
+      "kind": "identical",
+      "sides": {
+        "web": [
+          "Ortex.Web/public/img/anu.jpg"
+        ],
+        "admin": [
+          "Ortex.Admin/public/img/anu.jpg"
+        ],
+        "mobile": [
+          "Ortex.Mobile/assets/anu.jpg"
+        ],
+        "webMain": [
+          "Ortex.Web.Main/public/img/anu.jpg"
+        ]
+      }
+    },
+    {
+      "id": "website-anu",
+      "kind": "identical",
+      "note": "Ortex.Web owns it; Ortex.Web.Main's build also checks it (scripts/check-anu-mirror.mjs)",
+      "sides": {
+        "web": [
+          "Ortex.Web/src/components/ui/LiveOrty.jsx",
+          "Ortex.Web/src/components/ui/live-orty/",
+          "Ortex.Web/src/constants/business.js",
+          "Ortex.Web/public/anu-mic-worklet.js"
+        ],
+        "webMain": [
+          "Ortex.Web.Main/src/components/ui/LiveOrty.jsx",
+          "Ortex.Web.Main/src/components/ui/live-orty/",
+          "Ortex.Web.Main/src/constants/business.js",
+          "Ortex.Web.Main/public/anu-mic-worklet.js"
+        ]
+      }
+    }
   ],
   "notFileBased": {
     "placeholder-names": "PLACEHOLDER_NAMES in Ortex.Mobile/src/domain/voice.ts and the copy inside upsert_customer_from() (latest definition: migration 0050)",

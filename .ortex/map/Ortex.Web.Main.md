@@ -5,7 +5,6 @@
 Company site ortexindustries.in: eight static pages, a contact form into enquiries, and the same Alisha voice assistant as Ortex.Web (byte-for-byte copy).
 
 **Runs at:** Static files on Hostinger, uploaded by hand
-**Version:** 1.0.0
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.11.0, framer-motion 12.42.2
 **Scripts:** dev, build, build:ci, lint, preview, check:env, check:anu
 **Routes (9):** / /about /products /industries /portfolio /contact /privacy /terms *

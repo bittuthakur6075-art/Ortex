@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "about": "Hand-written one-line purposes. gen-map.mjs merges them with what it reads from the code (versions, scripts, routes, folders, file counts) into map/<app>.md. Every folder it walks needs a line here, or the check fails.",
+  "about": "Hand-written one-line purposes. gen-map.mjs merges them with what it reads from the code (stack, scripts, routes, folders, file counts) into map/<app>.md. Every folder it walks needs a line here, or the check fails.",
   "apps": {
     "Ortex.Admin": {
       "purpose": "Business console for staff: enquiries to quotations, GST invoices and payments, catalogue, CRM, attendance, leave, payroll, team chat, AI tools, marketing view, insights. Owns the database (see Ortex.Admin/supabase map).",

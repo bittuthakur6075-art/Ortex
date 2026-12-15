@@ -95,6 +95,23 @@ entries.forEach((e, i) => {
   if (i && e.date > entries[i - 1].date) errors.push(`log.json entry ${i + 1} (${e.date}) is newer than the one above it: newest first`)
 })
 
+// AI registry: files exist, display names really appear where people see them.
+const ai = json["ai.json"]
+if (ai) {
+  const groups = { ...ai.assistants, ...ai.tools }
+  for (const [id, a] of Object.entries(groups)) {
+    if (id === "about") continue
+    for (const f of [...(a.files ?? []), ...(a.file ? [a.file] : []), ...(a.shownIn ?? [])]) {
+      if (!existsSync(join(root, f))) errors.push(`ai.json ${id}: ${f} does not exist`)
+    }
+    for (const f of a.shownIn ?? []) {
+      if (existsSync(join(root, f)) && !readFileSync(join(root, f), "utf8").includes(a.displayName)) {
+        errors.push(`ai.json ${id}: display name "${a.displayName}" not found in ${f}`)
+      }
+    }
+  }
+}
+
 if (errors.length) {
   for (const e of errors) console.error(`error: ${e}`)
   console.error(`check-ortex: ${errors.length} problem(s). Fix the code or the .ortex file that is wrong.`)

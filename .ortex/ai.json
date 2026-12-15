@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "about": "Every AI feature across the products: the name people see, the name in code, who uses it, the model, how it connects and what guards it. Read with ai.md. check-ortex.mjs checks that each listed file exists and that each displayName appears in its shownIn files.",
+  "naming": {
+    "rule": "People see the displayName only. Code, file names, database objects and lead sources keep the codeName, because RLS, push-notify and the console's Voice calls match on them. Never rename a code name to match a display name.",
+    "names": {
+      "Alisha": "Website voice assistant for visitors (owner's decision 2026-10-17)",
+      "Orty": "Staff assistant in the console and on the phone, and the Team chat bot",
+      "Sneha": "AI telecaller's default agent name; each company can change it in Settings, Telecaller (agentName)"
+    }
+  },
+  "assistants": {
+    "website-voice": {
+      "displayName": "Alisha",
+      "codeName": "Anu (live-orty, LiveOrty, anu_knowledge, lead source \"Voice assistant (Anu)\")",
+      "audience": "Anonymous website visitors",
+      "products": ["Ortex.Web", "Ortex.Web.Main (byte-for-byte copy)"],
+      "model": "gemini-3.8-live (Gemini Live, voice, from the browser)",
+      "connects": "Browser asks orty-live-token for a single-use 12-minute token locked to the model, then opens the Live WebSocket itself; the Gemini key never reaches the browser",
+      "tools": ["lookup_product", "capture_lead", "find_past_work", "end_call"],
+      "data": "Reads anu_knowledge (public catalogue view) and work; writes one enquiry per call through save_voice_lead; uploads the call recording to the private voice-recordings bucket only when a lead was captured",
+      "guards": "Turnstile, per-IP and per-site token limits (_shared/guard.ts), leads validated in the page (validateLead) and by the database (0092), anonymous insert limits (0050)",
+      "files": ["Ortex.Web/src/components/ui/LiveOrty.jsx", "Ortex.Web/src/components/ui/live-orty/useLiveSession.js", "Ortex.Web/src/components/ui/live-orty/prompt.js", "Ortex.Web/src/components/ui/live-orty/tools.js", "Ortex.Admin/supabase/functions/orty-live-token/index.ts"],
+      "shownIn": ["Ortex.Web/src/components/ui/live-orty/shared.js"],
+      "doc": "Ortex.Web/CLAUDE.md, Anu section"
+    },
+    "staff-assistant": {
+      "displayName": "Orty",
+      "codeName": "Anu (components/anu, features/anu, anu-staff-token; the phone's screen route is named \"Alisha\")",
+      "audience": "Signed-in staff",
+      "products": ["Ortex.Admin", "Ortex.Mobile"],
+      "model": "gemini-3.1-flash-live-preview (Gemini Live, voice and text)",
+      "connects": "Client asks anu-staff-token (requireStaff, per-user quota) for a Live token, then opens the WebSocket itself",
+      "tools": ["get_briefing", "find_customers", "find_enquiries", "find_quotations", "get_quotation", "find_products", "sales_summary", "set_enquiry_status", "start_quotation", "open_record", "end_call"],
+      "data": "Read tools answer from rows the person already holds under their own RLS session (lib/anu.js, domain/anu.ts), so she can never see more than they can. The two write tools only propose: nothing is saved until the person taps Confirm",
+      "guards": "requireStaff, per-user token quota, RLS, confirm-before-write",
+      "files": ["Ortex.Admin/src/components/anu/useAnuSession.js", "Ortex.Admin/src/components/anu/tools.js", "Ortex.Admin/src/components/anu/prompt.js", "Ortex.Admin/src/lib/anu.js", "Ortex.Mobile/src/features/anu/useAnuSession.ts", "Ortex.Mobile/src/features/anu/tools.ts", "Ortex.Mobile/src/features/anu/prompt.ts", "Ortex.Mobile/src/domain/anu.ts", "Ortex.Admin/supabase/functions/anu-staff-token/index.ts"],
+      "shownIn": ["Ortex.Admin/src/components/anu/AnuLauncher.jsx", "Ortex.Mobile/src/features/anu/AnuScreen.tsx"],
+      "doc": "Ortex.Admin/CLAUDE.md, Ortex.Mobile/CLAUDE.md"
+    },
+    "team-chat-bot": {
+      "displayName": "Orty",
+      "codeName": "Anu (ANU_PERSON, anu_bot_tick, anu_daily_update, lib/anuIntent.js, anuReply.js)",
+      "audience": "Staff in Team chat",
+      "products": ["Ortex.Admin", "Ortex.Mobile", "database"],
+      "model": "None. Rules in SQL and in mirrored intent/reply code; no language model",
+      "connects": "pg_cron job anu-bot-tick every 5 minutes posts schedules and daily updates; replies to a person's private Anu thread come from anuIntent/anuReply",
+      "tools": [],
+      "data": "Team channels and each person's private thread (chat_conversations, chat_messages)",
+      "guards": "RLS on chat tables; only admins post to Everyone (0069)",
+      "files": ["Ortex.Admin/src/lib/anuIntent.js", "Ortex.Admin/src/lib/anuReply.js", "Ortex.Admin/src/pages/chat/parts.jsx", "Ortex.Mobile/src/domain/anuIntent.ts", "Ortex.Mobile/src/features/chat/ChatThreadScreen.tsx"],
+      "shownIn": ["Ortex.Admin/src/pages/chat/parts.jsx", "Ortex.Mobile/src/features/chat/ChatThreadScreen.tsx"],
+      "doc": "Ortex.Admin/CLAUDE.md, Team chat"
+    },
+    "telecaller": {
+      "displayName": "Sneha",
+      "codeName": "telecaller (telecaller_jobs, telecaller_calls, _shared/telecaller.ts)",
+      "audience": "Leads and customers, by phone; managed by staff on /telecaller",
+      "products": ["Ortex.Admin", "database"],
+      "model": "Calls: Vapi (provider simulate is the default). Analysis and pulse: GEMINI_MODEL / GEMINI_PULSE_MODEL, default gemini-3.6-flash. Practice call in the browser: gemini-3.1-flash-live-preview",
+      "connects": "telecaller-engine (pg_cron sweep) and telecaller-dial start calls; Vapi reports to telecaller-webhook, which stores the transcript and analysis and schedules the next call",
+      "tools": [],
+      "data": "telecaller_jobs, telecaller_calls, telecaller-recordings bucket; outcomes roll up to the lead or enquiry",
+      "guards": "Calling hours and daily cap in Settings, x-vapi-secret and x-telecaller-secret headers, requireStaff on dial",
+      "files": ["Ortex.Admin/supabase/functions/_shared/telecaller.ts", "Ortex.Admin/supabase/functions/telecaller-engine/index.ts", "Ortex.Admin/supabase/functions/telecaller-dial/index.ts", "Ortex.Admin/supabase/functions/telecaller-webhook/index.ts", "Ortex.Admin/src/pages/Telecaller.jsx", "Ortex.Admin/src/pages/telecaller/useLiveCall.js"],
+      "shownIn": ["Ortex.Admin/src/data/domain/settingsDefaults.js", "Ortex.Admin/src/pages/Telecaller.jsx"],
+      "doc": "docs/guides/TELECALLER_SETUP.md"
+    }
+  },
+  "tools": {
+    "about": "Unnamed AI helpers inside forms. One request, one answer; usage logged to ai_usage (logAiUsage in _shared/gemini.ts).",
+    "ai-writer": { "what": "Write with AI for any text field (console and phone)", "model": "GEMINI_MODEL, default gemini-flash-lite-latest", "file": "Ortex.Admin/supabase/functions/ai-writer/index.ts" },
+    "product-copywriter": { "what": "Product descriptions", "model": "GEMINI_MODEL, default gemini-flash-lite-latest", "file": "Ortex.Admin/supabase/functions/product-copywriter/index.ts" },
+    "category-copywriter": { "what": "Category descriptions", "model": "GEMINI_MODEL, default gemini-flash-lite-latest", "file": "Ortex.Admin/supabase/functions/category-copywriter/index.ts" },
+    "work-copywriter": { "what": "Portfolio work descriptions", "model": "GEMINI_MODEL, default gemini-flash-lite-latest", "file": "Ortex.Admin/supabase/functions/work-copywriter/index.ts" },
+    "read-payment-screenshot": { "what": "Reads a payment screenshot into a payment draft (console and phone)", "model": "GEMINI_MODEL, default gemini-2.5-flash", "file": "Ortex.Admin/supabase/functions/read-payment-screenshot/index.ts" },
+    "product-image-studio": { "what": "Edits product photos", "model": "Cloudflare Workers AI, @cf/black-forest-labs/flux-2-klein-4b", "file": "Ortex.Admin/supabase/functions/product-image-studio/index.ts" }
+  },
+  "knownIssues": [
+    "GEMINI_MODEL is one shared secret: once set, it overrides the different defaults of every text function and the telecaller analysis at once (read-payment-screenshot defaults to gemini-2.5-flash, the writers to flash-lite, the telecaller to 3.6-flash). Give each its own secret name if they should differ.",
+    "The phone's staff assistant screen route is named \"Alisha\" in code (RootNavigator) while it shows \"Orty\"; and comments still say \"Ask Anu\". Cosmetic in code, but confusing to read.",
+    "Staff assistant and website assistant use different Live models (3.1 preview vs 3.8): the preview model may be retired by Google before the stable one."
+  ]
+}

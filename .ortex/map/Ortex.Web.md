@@ -5,7 +5,6 @@
 Marketing and lead-gen site bizgift.ortexindustries.in: live catalogue, quote calculator, contact, Alisha voice assistant (code name Anu), consent-based analytics.
 
 **Runs at:** Static files on Hostinger, uploaded by hand
-**Version:** 0.0.0
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.11.0, framer-motion 12.42.2
 **Scripts:** dev, build, build:ci, lint, preview, check:env
 **Routes (19):** / /about /products /products/:slug /products/:slug/:productSlug /industries /oem /work /contact /privacy /terms /cookies /acceptable-use /quote /faq /portfolio /photos /gallery *
