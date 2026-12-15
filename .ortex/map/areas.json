@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "about": "Hand-written one-line purposes. gen-map.mjs merges them with what it reads from the code (versions, scripts, routes, folders, file counts) into map/<app>.md. Every folder it walks needs a line here, or the check fails.",
+  "apps": {
+    "Ortex.Admin": {
+      "purpose": "Business console for staff: enquiries to quotations, GST invoices and payments, catalogue, CRM, attendance, leave, payroll, team chat, AI tools, marketing view, insights. Owns the database (see Ortex.Admin/supabase map).",
+      "runsAt": "Vercel project ortex-admin; deploys on push to Development",
+      "readNext": [
+        "Ortex.Admin/CLAUDE.md",
+        "root CLAUDE.md: Roles and access, GST and document rules"
+      ],
+      "roots": {
+        "src": 2
+      },
+      "routesFrom": "src/App.jsx",
+      "areas": {
+        "src/components": "Shared React components",
+        "src/components/anu": "Staff Anu assistant: launcher, panel, voice session, prompt and tools",
+        "src/components/chat": "Team chat building blocks",
+        "src/components/documents": "Printable quotation (Proforma Invoice), tax invoice, receipt and payslip, with PDF export",
+        "src/components/editors": "Document and record editors: line items, customer picker, ship-to, imports, photo studio",
+        "src/components/layout": "App shell (AdminLayout), page header, command palette, notifications drawer, product tour, first-password chooser, route error boundary",
+        "src/components/sales": "CRM pieces: contact card, deal chain, follow-up log, status timeline",
+        "src/components/ui": "Design-system kit (Button, inputs, overlays); rules enforced by scripts/ui-guard.mjs",
+        "src/data": "Persistence layer",
+        "src/data/domain": "Schema, domain rules (quotations), settings defaults, module registry, What's new. Mirrored in Mobile (.ortex/mirrors.json)",
+        "src/data/seed": "Demo data for the no-database mode",
+        "src/data/store": "repository.js picks apiStore (Supabase) or localStore (browser demo); list cache and auto-refresh",
+        "src/hooks": "useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard",
+        "src/lib": "Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)",
+        "src/lib/analytics": "Dashboard, sales, growth, attendance and messaging statistics",
+        "src/pages": "One page per module (top-level files) plus feature folders below",
+        "src/pages/attendance": "Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings",
+        "src/pages/automation": "Website visitors, automation rules and message logs (Insights module)",
+        "src/pages/billing": "Import from Tally (XML upload): the only way Tally data comes in",
+        "src/pages/catalog": "Category and portfolio work detail pages",
+        "src/pages/chat": "Team chat: list, thread, composer, groups, team update card, automations drawer",
+        "src/pages/dashboard": "Dashboard cards: money, sales, people, follow-ups, needs-you, automation",
+        "src/pages/invoices": "Tax invoices: list, editor, print, Tally badge",
+        "src/pages/leads": "Leads list and actions (mirrored in Mobile leads.ts)",
+        "src/pages/modules": "Modules page (/modules): role matrix, per-person access, module switches (Super Admin)",
+        "src/pages/payroll": "Payroll runs, employees, payslips (payroll grant only)",
+        "src/pages/products": "Product list and editor",
+        "src/pages/profile": "Own profile and password",
+        "src/pages/quotations": "Quotations list, editor, Proforma print",
+        "src/pages/telecaller": "AI telecaller jobs, calls and live test call",
+        "src/pages/users": "Users: list actions, detail, editor",
+        "src/pages/voice-leads": "Voice calls from website Anu: list, detail, recordings",
+        "src/services": "Outbound calls: edge functions (AI, users, telecaller), notifications, attendance, payroll, storage"
+      }
+    },
+    "Ortex.Admin/supabase": {
+      "purpose": "The backend: Postgres schema, RLS, triggers and RPCs (migrations), Deno 2 edge functions, test harness. One production project, no staging. Commands run from Ortex.Admin (npm run test:db, check:functions, sb:*).",
+      "runsAt": "Supabase project pfoeztiakqtemakfgpgs (status in .ortex/migrations.json, functions in .ortex/infra/deployables.json)",
+      "readNext": [
+        "Ortex.Admin/CLAUDE.md",
+        ".ortex/migrations.json",
+        ".ortex/infra/deployables.json",
+        ".ortex/infra/jobs.json"
+      ],
+      "packageJson": "Ortex.Admin/package.json",
+      "roots": {
+        ".": 1
+      },
+      "listFilesIn": [
+        "functions"
+      ],
+      "areas": {
+        "functions": "Deno edge functions, one folder each; shared code in _shared (auth, CORS, Gemini, guard/rate limits, telecaller)",
+        "maintenance": "One-off SQL run by hand, never by db push",
+        "migrations": "Numbered SQL migrations: the only source of the schema. Push after a backup",
+        "qa": "npm run test:db: every migration applied in PGlite plus role and flow scenarios",
+        "templates": "Auth email templates (npm run push:emails in Ortex.Admin)"
+      }
+    },
+    "Ortex.Mobile": {
+      "purpose": "Field-sales Android app for staff: home, leads and enquiries, quotations, catalogue, contacts, chat, attendance, leave, pay and payslips, payments, staff Anu. Second client of the same Supabase project; no backend of its own.",
+      "runsAt": "APK in the app-releases bucket; phones update themselves (docs/guides/MOBILE_RELEASE.md)",
+      "readNext": [
+        "Ortex.Mobile/CLAUDE.md",
+        ".ortex/mirrors.json"
+      ],
+      "roots": {
+        "src": 2
+      },
+      "routesFrom": "src/navigation",
+      "areas": {
+        "src/assets": "Bundled images and fonts",
+        "src/assets/fonts": "App fonts",
+        "src/constants": "App constants and What's new",
+        "src/data": "Supabase client, repo.ts (mirror of Admin apiStore), offline cache, collection store",
+        "src/documents": "A4 HTML for quotation PDFs and payslips",
+        "src/domain": "Pure business logic, most of it a mirror of Ortex.Admin (.ortex/mirrors.json); attendance.ts is the source the Admin file is generated from",
+        "src/features": "One folder per screen area",
+        "src/features/ai": "AI writer and photo studio sheets",
+        "src/features/anu": "Staff Anu voice assistant",
+        "src/features/attendance": "Clock in and out, day view, history, corrections, approvals, team attendance",
+        "src/features/auth": "Sign in, splash, app lock, first-password choice, account unavailable",
+        "src/features/chat": "Team chat and threads",
+        "src/features/company": "Company switcher",
+        "src/features/contacts": "Call and WhatsApp contact directory",
+        "src/features/home": "Home tab and Insights screen: dashboard cards, charts, web traffic",
+        "src/features/leads": "Leads list, enquiry and voice call detail, follow-up timeline, call outcome, Excel import",
+        "src/features/leave": "Leave requests, balances, ledger",
+        "src/features/notifications": "Notification list and settings",
+        "src/features/pay": "Salary and payslips",
+        "src/features/payments": "Payments received (payments module)",
+        "src/features/products": "Catalogue, products and categories",
+        "src/features/profile": "Profile, team, users, sessions, legal text (mirror of Ortex.Web Privacy/Terms), What's new",
+        "src/features/quotations": "Quotations list, editor, detail",
+        "src/features/search": "Global search",
+        "src/features/update": "In-app update prompt",
+        "src/features/work": "Portfolio work items",
+        "src/hooks": "useCollection, useSettings, record history, keyboard handling",
+        "src/lib": "Platform services: auth, push and reminders, PDF, uploads, edge-function calls, app update",
+        "src/navigation": "Root stack, tabs (One UI tab bar), tab access by module",
+        "src/store": "Auth, company and theme contexts",
+        "src/theme": "Design tokens, colours, typography, logo",
+        "src/types": "Type declarations",
+        "src/ui": "Shared UI components"
+      }
+    },
+    "Ortex.Web": {
+      "purpose": "Marketing and lead-gen site bizgift.ortexindustries.in: live catalogue, quote calculator, contact, Alisha voice assistant (code name Anu), consent-based analytics.",
+      "runsAt": "Static files on Hostinger, uploaded by hand",
+      "readNext": [
+        "Ortex.Web/CLAUDE.md",
+        "Ortex.Web/docs/DEPLOY_HOSTINGER.md"
+      ],
+      "roots": {
+        "src": 2
+      },
+      "routesFrom": "src/App.jsx",
+      "areas": {
+        "src/components": "React components",
+        "src/components/home": "Home page sections",
+        "src/components/layout": "Navbar, footer, intro loader, error boundary, scroll handling",
+        "src/components/ui": "Shared UI, RollButton, icons, and the website Anu (LiveOrty.jsx, live-orty/)",
+        "src/constants": "Single source of facts: site.js (contact, address), business.js (stats, terms, Anu facts), founder, products, categories, photos",
+        "src/hooks": "Document metadata, JSON-LD, smooth scroll, work items",
+        "src/lib": "Supabase client, catalogue, leads with offline outbox, quote cart, uploads, tracker and consent, validators",
+        "src/pages": "One file per route",
+        "src/pages/contact": "Contact form",
+        "src/pages/quote-calculator": "Quote wizard"
+      }
+    },
+    "Ortex.Web.Main": {
+      "purpose": "Company site ortexindustries.in: eight static pages, a contact form into enquiries, and the same Alisha voice assistant as Ortex.Web (byte-for-byte copy).",
+      "runsAt": "Static files on Hostinger, uploaded by hand",
+      "readNext": [
+        "Ortex.Web.Main/CLAUDE.md",
+        "Ortex.Web/CLAUDE.md (prerender, hydration, Anu)"
+      ],
+      "roots": {
+        "src": 2
+      },
+      "routesFrom": "src/App.jsx",
+      "areas": {
+        "src/components": "React components",
+        "src/components/layout": "Navbar, footer, scroll handling",
+        "src/components/ui": "Shared UI copied from Ortex.Web, plus the website Anu copy",
+        "src/constants": "content.js (all copy), site.js (contact), business.js (Anu facts, copy of Ortex.Web)",
+        "src/hooks": "Document metadata, JSON-LD, smooth scroll",
+        "src/lib": "Supabase client (loaded on demand), leads with outbox, validators (identical to Ortex.Web)",
+        "src/pages": "One file per route",
+        "src/pages/contact": "Contact form"
+      }
+    }
+  }
+}

@@ -126,5 +126,7 @@ jobs:
           ./gitleaks git --config .ortex/gitleaks.toml --redact --verbose --log-opts="$RANGE" .
       # .ortex against the code: apps, edge functions, pg_cron jobs, migrations, log order.
       - run: node .ortex/checks/check-ortex.mjs
+      # The per-app maps in .ortex/map are current and every folder has a purpose.
+      - run: node .ortex/checks/gen-map.mjs --check
       # Files that must change together across apps (.ortex/mirrors.json).
       - run: node .ortex/checks/check-mirrors.mjs --range "$RANGE"

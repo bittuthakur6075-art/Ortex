@@ -94,6 +94,7 @@ Live status is in `.ortex/`, not here: `.ortex/migrations.json` (what is applied
 
 ## Reference docs
 
+* **Start with `.ortex/map/INDEX.md`**: a short generated map of each app (purpose, routes or screens, every folder with its purpose). A new folder needs a line in `.ortex/map/areas.json`, then `node .ortex/checks/gen-map.mjs`; CI fails otherwise.
 * `README.md`: repo map, quick start.
 * `.ortex/`: operational facts (migration status, production change log, hosting, jobs, integrations, secret scanning); see `.ortex/README.md`.
 * `docs/architecture/ARCHITECTURE.md`: narratives, data flows, design system.
