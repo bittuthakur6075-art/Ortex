@@ -13,7 +13,8 @@
 //   supabase secrets set SMTP_PORT=465                --project-ref <ref>
 //   supabase secrets set SMTP_USER=noreply@ortexindustries.in --project-ref <ref>
 //   supabase secrets set SMTP_PASS=...                --project-ref <ref>
-//   supabase secrets set CONSOLE_URL=https://admin.ortexindustries.in --project-ref <ref>
+//   supabase secrets set CONSOLE_URL=https://ortex-admin.vercel.app --project-ref <ref>
+// (admin.ortexindustries.in has no DNS record; use it only once it is set up)
 //
 // If they are absent, isMailerConfigured() is false and callers should carry on
 // without mail rather than failing the operation they were actually asked to do.

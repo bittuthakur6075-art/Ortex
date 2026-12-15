@@ -3,6 +3,10 @@
   "about": "Follow-ups that are due but not done. Remove an item when it is done and, if it touched production, add a log.json entry.",
   "items": [
     {
+      "what": "The CONSOLE_URL function secret is https://admin.ortexindustries.in, which has no DNS record (checked 2026-12-15), so the welcome email (admin-create-user) and the password-reset email (admin-manage-user) link to a dead address. Fix: supabase secrets set CONSOLE_URL=https://ortex-admin.vercel.app (functions read it per request, no redeploy), or create the subdomain on Hostinger DNS as a CNAME to Vercel and add it to the Vercel project",
+      "since": "2026-12-15"
+    },
+    {
       "since": "2026-09-30",
       "what": "Remove the Staff role's temporary products grant (role_permissions) once every phone runs Mobile 1.8.1 or later"
     },

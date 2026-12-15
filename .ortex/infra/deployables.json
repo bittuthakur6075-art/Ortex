@@ -8,7 +8,9 @@
       "secrets": [
         "VERCEL_TOKEN (GitHub repository secret)",
         "Vercel Production env vars"
-      ]
+      ],
+      "url": "https://ortex-admin.vercel.app",
+      "domain": "No custom domain: admin.ortexindustries.in has no DNS record (checked 2026-12-15), though the CONSOLE_URL secret still holds it (see open.json)"
     },
     "Ortex.Web": {
       "host": "Hostinger static, public_html of bizgift.ortexindustries.in",

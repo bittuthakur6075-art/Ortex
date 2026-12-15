@@ -227,7 +227,8 @@ Still supported, and the fallback if Vercel is ever unavailable:
 2. `npm run build`: the env check runs first and refuses a build that has no
    production credentials of its own.
 3. Upload the **contents of `dist/`** to the subdomain's web root
-   (e.g. `admin.ortexindustries.in`). `dist/.htaccess` ships automatically and
+   (for example a new `admin.ortexindustries.in`: that subdomain does not exist today,
+   the console is served only at https://ortex-admin.vercel.app). `dist/.htaccess` ships automatically and
    provides SPA routing, `X-Robots-Tag: noindex`, and asset caching.
 4. Point the subdomain at that folder and enable SSL.
 
