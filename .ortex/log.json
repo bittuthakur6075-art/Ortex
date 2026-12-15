@@ -5,6 +5,11 @@
     {
       "date": "2026-12-15",
       "area": "console",
+      "what": "Console 1.64.1 deployed to Vercel by deploy-admin.yml (commit 0f96205, with the phone 1.15.0 source): one shared profile read kept per person, every page of a big list requested at once, refreshes download only changed rows for the DELTA_TABLES. CI green"
+    },
+    {
+      "date": "2026-12-15",
+      "area": "console",
       "what": "Console 1.64.0 deployed to Vercel production by deploy-admin.yml on push of Development (84ffb13): one follow-up thread per customer, Follow-ups Mine and full-month calendar, HSN from category and name"
     },
     {
