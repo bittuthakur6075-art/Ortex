@@ -4,6 +4,11 @@
   "entries": [
     {
       "date": "2026-12-15",
+      "area": "console",
+      "what": "Console 1.64.2 deployed to Vercel production by deploy-admin.yml (c680894): Follow-ups rows line up (one width for Follow up / Done), the design-system audit fixes (round buttons from the kit, inline styles only for run-time values, three more ui-guard rules). Verified live: the served bundle reads 1.64.2. CI green"
+    },
+    {
+      "date": "2026-12-15",
       "area": "edge functions",
       "what": "Secret CONSOLE_URL changed from https://admin.ortexindustries.in (no DNS record) to https://ortex-admin.vercel.app, so the welcome (admin-create-user) and password-reset (admin-manage-user) emails link to the live console. Read per request, no redeploy; verified by the secret's digest"
     },
