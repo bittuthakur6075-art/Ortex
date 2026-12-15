@@ -4,6 +4,11 @@
   "entries": [
     {
       "date": "2026-12-15",
+      "area": "database",
+      "what": "Migration 0096 (daily team update says Alisha) applied with db query -f and recorded with migration repair. Only anu_daily_update changed; its previous definition is saved in Ortex.Admin/backups/anu_daily_update-2026-12-15-before.json. Verified live: the function says Alisha and no longer says Anu"
+    },
+    {
+      "date": "2026-12-15",
       "area": "console",
       "what": "Console redeployed to Vercel production by deploy-admin.yml on push of Development: screens show Alisha and Orty instead of Anu (lead sources through sourceLabel, team update card, product tour). No database or function change"
     },

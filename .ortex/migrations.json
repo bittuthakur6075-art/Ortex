@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "project": "pfoeztiakqtemakfgpgs",
-  "lastVerified": "2026-12-13",
-  "appliedThrough": "0094",
+  "lastVerified": "2026-12-15",
+  "appliedThrough": "0096",
   "exceptions": {
     "0093": "No remote record in migration list as of 2026-12-13. Check whether public.social and public.social_connections still exist before assuming either way."
   },
   "howToCheck": "Root CLAUDE.md, Database migration status and operations",
   "recent": {
+    "0096": "Orty's daily team update says \"N Alisha calls\" (anu_daily_update: 0076's body with that one line changed); applied with db query -f and recorded with migration repair",
     "0094": "A new enquiry with no owner gets S L Thakur (AFTER INSERT trigger enquiry_default_owner; AFTER because the anonymous insert policy refuses a row arriving with an owner)",
     "0093": "Drop the retired social publisher tables (social, social_connections); the social-media bucket, marketing table and social module key stay",
     "0092": "An anonymous enquiry with a keyboard-mash name or a placeholder email or phone is refused with 22023; the website forms check the same rules in lib/validators.js",
@@ -25,8 +26,5 @@
     "0080": "Category slug format (NOT VALID)",
     "0079": "Enquiry reference uniqueness, artwork upload bound to its enquiry, anonymous enquiry rate limit (refuses an old site build's artwork upload)"
   },
-  "notInGit": "Older history (0031 to 0078) is summarised in log.json; each migration file's header says what it does.",
-  "pending": {
-    "0096": "Orty's daily team update says \"N Alisha calls\" (anu_daily_update = 0076 body, checked equal to production 2026-12-15, one line changed). Tested in test:db; production definition saved to Ortex.Admin/backups/anu_daily_update-2026-12-15-before.json. Apply: db query --remote -f, then migration repair --status applied 0096"
-  }
+  "notInGit": "Older history (0031 to 0078) is summarised in log.json; each migration file's header says what it does."
 }
