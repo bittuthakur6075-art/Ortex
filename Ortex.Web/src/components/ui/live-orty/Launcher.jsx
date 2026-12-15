@@ -86,7 +86,7 @@ export default function Launcher({ onOpen }) {
         </span>
         {/* A quiet line, then the action: hidden on the narrowest phones so the pill stays small. */}
         <span className="hidden min-[400px]:block whitespace-nowrap text-[15px] font-semibold">Need a quote?</span>
-        <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3 text-[15px] font-semibold text-white transition-colors duration-200 group-hover:bg-[#4764e4]">
+        <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 py-3 text-[15px] font-semibold text-white transition-colors duration-200 group-hover:bg-[#3d78ec]">
           Talk to Expert
           <svg className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M14.4301 5.92993L20.5001 11.9999L14.4301 18.0699" />

@@ -138,10 +138,10 @@
   --background: 228 33.3% 97.1%;  /* #F5F6FA Dark BG: page canvas */
   --foreground: 0 0% 0.4%;  /* #010101 Heading */
   --subtle-foreground: 223.8 15.9% 46%;  /* #636D88 Text 3, 5.2:1 on white (was #78829D, 3.9:1) */
-  --primary: 229 77% 54%;           /* #2F50E4 */
-  --primary-hover: 229 74% 59%;     /* #4764E4 */
-  --primary-pressed: 229 80% 50%;   /* #193EE4 */
-  --primary-soft: 229 77% 86%;      /* #C1CBF7 */
+  --primary: 219.7 80.9% 52.7%;     /* #2567E8, the phone's primary */
+  --primary-hover: 219.8 82.2% 58.2%; /* #3D78EC */
+  --primary-pressed: 220.3 100% 45.9%; /* #004DEA */
+  --primary-soft: 219.7 80.9% 86%;   /* soft tint of #2567E8 */
   --primary-foreground: 0 0% 100%;
   --secondary: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
   --secondary-foreground: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
@@ -159,7 +159,7 @@
   --list-line: 220 20% 95%;     /* V2 list row hairline */
   --skeleton: 225 25% 92.5%;      /* a loading block */
   --skeleton-hi: 225 35% 97.5%;   /* the shimmer passing over it */
-  --list-select: 229 77% 54%;   /* V2 selected-row tint (brand) */
+  --list-select: 219.7 80.9% 52.7%;   /* V2 selected-row tint (brand) */
   --line: 225 25% 93.7%;  /* #EBEDF3 Dark Border */
   --field: 0 0% 100%;  /* #FFFFFF white */
   --well: 200 33.3% 98.2%;  /* #F9FBFC Light BG */

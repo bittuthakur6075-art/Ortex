@@ -42,7 +42,7 @@
 }
 
 .lp-footer-accent {
-  color: #97A8F2; /* brand-300 */
+  color: #97B6F2; /* brand-300 */
   font-family: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   font-style: italic;
   font-weight: 400;
@@ -93,7 +93,7 @@
   padding: 6px;
   background: #fff;
   border-radius: 999px;
-  color: #2f50e4; /* brand-500 */
+  color: #2567e8; /* brand-500 */
 }
 
 .lp-footer-seal-link:hover .lp-footer-seal {

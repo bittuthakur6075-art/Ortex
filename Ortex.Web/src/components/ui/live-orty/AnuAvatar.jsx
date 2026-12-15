@@ -27,9 +27,9 @@ export const ANU_PHOTO = "/img/anu.jpg"
 
 // [core, accent] per mood, matching Orb's palette so the two read as one thing.
 const RINGS = {
-  idle: [[47, 80, 228], [139, 92, 246]],
+  idle: [[37, 103, 232], [139, 92, 246]],
   connecting: [[100, 116, 139], [79, 70, 229]],
-  listening: [[47, 80, 228], [56, 189, 248]],
+  listening: [[37, 103, 232], [56, 189, 248]],
   speaking: [[99, 102, 241], [192, 132, 252]],
   error: [[190, 45, 45], [239, 68, 68]],
   ended: [[71, 85, 105], [148, 163, 184]],

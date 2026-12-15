@@ -212,10 +212,10 @@ export default function Navbar() {
                     isActive(item.path)
                       ? overHero
                         ? "text-white font-semibold"
-                        : "text-[#2f50e4] font-semibold"
+                        : "text-[#2567e8] font-semibold"
                       : overHero
                         ? "text-white/80 hover:text-white font-medium"
-                        : "text-foreground/80 hover:text-[#2f50e4] font-medium"
+                        : "text-foreground/80 hover:text-[#2567e8] font-medium"
                   }`}
                 >
                   {item.name}
@@ -243,9 +243,9 @@ export default function Navbar() {
                 arrow={quoteCount === 0}
                 aria-label={quoteCount > 0 ? `Get quote, ${quoteCount} product${quoteCount > 1 ? "s" : ""} added` : undefined}
                 iconRight={quoteCount > 0 ? (
-                  <span className="ml-0.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-white text-[#2f50e4] text-[12px] font-semibold grid place-items-center" aria-hidden="true">{quoteCount}</span>
+                  <span className="ml-0.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-white text-[#2567e8] text-[12px] font-semibold grid place-items-center" aria-hidden="true">{quoteCount}</span>
                 ) : null}
-                className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2f50e4] hover:bg-[#193ee4] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer !gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2567e8] hover:bg-[#004dea] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer !gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 Get Quote
               </RollButton>
             </div>
@@ -258,7 +258,7 @@ export default function Navbar() {
                   aria-label={`Your quote, ${quoteCount} product${quoteCount > 1 ? "s" : ""}`}
                   className={`relative p-2 rounded-full transition-all duration-200 hover:scale-110 flex items-center justify-center ${inkClass} ${overHero ? "hover:bg-white/10" : "hover:bg-muted"}`}>
                   <Cart className="w-5 h-5" />
-                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2f50e4] text-white text-[11px] font-semibold grid place-items-center" aria-hidden="true">{quoteCount}</span>
+                  <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2567e8] text-white text-[11px] font-semibold grid place-items-center" aria-hidden="true">{quoteCount}</span>
                 </Link>
               )}
               {/* Most mobile buyers would rather ring than type: one tap to the sales desk. */}
@@ -342,8 +342,8 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className={`block py-3.5 text-lg border-b border-border/60 transition-colors duration-200 ${
                 isActive(item.path)
-                  ? "text-[#2f50e4] font-bold"
-                  : "text-foreground hover:text-[#2f50e4] font-normal"
+                  ? "text-[#2567e8] font-bold"
+                  : "text-foreground hover:text-[#2567e8] font-normal"
               }`}
             >
               {item.name}
@@ -353,7 +353,7 @@ export default function Navbar() {
 
         {/* CTA */}
         <RollButton arrow to="/quote" onClick={() => setMobileMenuOpen(false)}
-          className="mt-6 w-full bg-[#2f50e4] hover:bg-[#193ee4] text-white py-3.5 font-medium rounded-full transition-all duration-200">
+          className="mt-6 w-full bg-[#2567e8] hover:bg-[#004dea] text-white py-3.5 font-medium rounded-full transition-all duration-200">
           {quoteCount > 0 ? `Your Quote (${quoteCount})` : "Get Quote"}
         </RollButton>
       </div>

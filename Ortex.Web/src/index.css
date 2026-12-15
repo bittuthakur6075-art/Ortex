@@ -56,11 +56,11 @@
 :root {
   --background: 0 0% 100%;
   --foreground: 222 47% 11%;
-  --primary: 229 77% 54%;
+  --primary: 219.7 80.9% 52.7%;
   --primary-foreground: 0 0% 100%;
   --secondary: 200 33.3% 98.2%;
   --secondary-foreground: 222 47% 11%;
-  --accent: 229 77% 54%;
+  --accent: 219.7 80.9% 52.7%;
   --accent-foreground: 0 0% 100%;
   --muted: 240 5% 96%;
   --muted-foreground: 240 4% 46%;
@@ -70,7 +70,7 @@
   --popover-foreground: 222 47% 11%;
   --border: 240 6% 90%;
   --input: 240 6% 90%;
-  --ring: 229 77% 54%;
+  --ring: 219.7 80.9% 52.7%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --whatsapp: 142 71% 49%;
@@ -80,11 +80,11 @@
 .dark {
   --background: 222 47% 11%;
   --foreground: 0 0% 98%;
-  --primary: 229 77% 54%;
+  --primary: 219.7 80.9% 52.7%;
   --primary-foreground: 0 0% 100%;
   --secondary: 240 4% 16%;
   --secondary-foreground: 0 0% 98%;
-  --accent: 229 77% 54%;
+  --accent: 219.7 80.9% 52.7%;
   --accent-foreground: 0 0% 100%;
   --muted: 240 4% 16%;
   --muted-foreground: 240 5% 65%;
@@ -94,7 +94,7 @@
   --popover-foreground: 0 0% 98%;
   --border: 240 4% 16%;
   --input: 240 4% 16%;
-  --ring: 229 77% 54%;
+  --ring: 219.7 80.9% 52.7%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --whatsapp: 142 71% 49%;
@@ -273,26 +273,26 @@ a:hover > .roll-text .roll-char {
 
 /* Primary Button */
 .btn-primary {
-  background-color: #2f50e4;
+  background-color: #2567e8;
   color: #ffffff;
-  border-color: #2f50e4;
+  border-color: #2567e8;
 }
 
 .btn-primary:hover {
-  background-color: #4764e4;
-  border-color: #4764e4;
+  background-color: #3d78ec;
+  border-color: #3d78ec;
 }
 
 .btn-primary:active {
-  background-color: #193ee4;
-  border-color: #193ee4;
+  background-color: #004dea;
+  border-color: #004dea;
 }
 
 /* Secondary / Outline Button */
 .btn-outline {
   background-color: transparent;
-  color: #2f50e4;
-  border-color: #2f50e4;
+  color: #2567e8;
+  border-color: #2567e8;
 }
 
 .btn-outline:hover {
@@ -312,7 +312,7 @@ a:hover > .roll-text .roll-char {
 
 .btn-ghost:hover {
   background-color: rgba(0, 132, 209, 0.08);
-  color: #2f50e4;
+  color: #2567e8;
 }
 
 .btn-ghost:active {

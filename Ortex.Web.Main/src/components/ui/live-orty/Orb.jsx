@@ -10,11 +10,11 @@ import { useEffect, useRef } from "react"
    states rather than snapping, so a state change reads as a mood shift.
    ============================================================ */
 
-// [core, accent, highlight] per mood. Core is the Ortex brand blue (#2F50E4).
+// [core, accent, highlight] per mood. Core is the Ortex primary blue (#2567E8, as on the phone).
 const PALETTES = {
-  idle: [[47, 80, 228], [139, 92, 246], [199, 210, 254]],
+  idle: [[37, 103, 232], [139, 92, 246], [199, 210, 254]],
   connecting: [[51, 65, 85], [79, 70, 229], [148, 163, 184]],
-  listening: [[47, 80, 228], [56, 189, 248], [224, 231, 255]],
+  listening: [[37, 103, 232], [56, 189, 248], [224, 231, 255]],
   speaking: [[67, 56, 202], [192, 132, 252], [125, 211, 252]],
   muted: [[39, 39, 42], [82, 82, 91], [161, 161, 170]],
   error: [[127, 29, 29], [239, 68, 68], [254, 202, 202]],

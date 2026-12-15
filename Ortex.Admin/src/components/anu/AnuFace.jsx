@@ -14,7 +14,7 @@ import OrtyDisc from "./OrtyDisc"
 
 const cssColor = (name, alpha) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim()
-  return v ? `hsl(${v} / ${alpha})` : `rgba(47,80,228,${alpha})`
+  return v ? `hsl(${v} / ${alpha})` : `rgba(37,103,232,${alpha})`
 }
 
 export default function AnuFace({ size = 120, mood = "idle", readLevel, className, ring = true }) {

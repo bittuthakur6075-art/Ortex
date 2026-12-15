@@ -118,10 +118,10 @@ export default function Navbar() {
                     isActive(item.path)
                       ? overHero
                         ? "text-white font-semibold"
-                        : "text-[#2f50e4] font-semibold"
+                        : "text-[#2567e8] font-semibold"
                       : overHero
                         ? "text-white/80 hover:text-white font-medium"
-                        : "text-foreground/80 hover:text-[#2f50e4] font-medium"
+                        : "text-foreground/80 hover:text-[#2567e8] font-medium"
                   }`}
                 >
                   {item.name}
@@ -145,7 +145,7 @@ export default function Navbar() {
               </a>
 
               <Link to="/contact">
-                <button className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2f50e4] hover:bg-[#193ee4] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer flex items-center gap-1.5 group whitespace-nowrap">
+                <button className="px-6 py-2.5 font-medium text-[15px] text-white bg-[#2567e8] hover:bg-[#004dea] rounded-full transition-all duration-200 active:scale-[0.98] cursor-pointer flex items-center gap-1.5 group whitespace-nowrap">
                   Get quote
                   <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M14.4301 5.92993L20.5001 11.9999L14.4301 18.0699"/>
@@ -220,8 +220,8 @@ export default function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className={`block py-3.5 text-lg border-b border-border/60 transition-colors duration-200 ${
                 isActive(item.path)
-                  ? "text-[#2f50e4] font-bold"
-                  : "text-foreground hover:text-[#2f50e4] font-normal"
+                  ? "text-[#2567e8] font-bold"
+                  : "text-foreground hover:text-[#2567e8] font-normal"
               }`}
             >
               {item.name}
@@ -231,7 +231,7 @@ export default function Navbar() {
 
         {/* CTA */}
         <Link to="/contact" onClick={() => setMobileMenuOpen(false)} className="mt-6">
-          <button className="w-full bg-[#2f50e4] hover:bg-[#193ee4] text-white py-3.5 font-medium rounded-full transition-all duration-200 flex items-center justify-center gap-2 group">
+          <button className="w-full bg-[#2567e8] hover:bg-[#004dea] text-white py-3.5 font-medium rounded-full transition-all duration-200 flex items-center justify-center gap-2 group">
             Get quote
             <svg className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14.4301 5.92993L20.5001 11.9999L14.4301 18.0699"/>

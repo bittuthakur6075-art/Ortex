@@ -10,6 +10,15 @@
 
 export const RELEASES = [
   {
+    id: "1.63.2",
+    version: "1.63.2",
+    date: "2026-12-15",
+    title: "Same blue as the phone",
+    items: [
+      { kind: "improved", title: "One brand colour", detail: "Buttons, links and highlights in the console now use the same blue as the Ortex Sales phone app, so both look like one product. The Ortex logo is unchanged." },
+    ],
+  },
+  {
     id: "1.63.1",
     version: "1.63.1",
     date: "2026-12-13",

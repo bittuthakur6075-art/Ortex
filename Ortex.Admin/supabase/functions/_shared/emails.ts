@@ -10,7 +10,7 @@
 // SVG); its alt text is styled because most clients block remote images on a
 // first open, so the alt is what many people see.
 
-const BLUE = "#2F50E4"
+const BLUE = "#2567E8"
 const INK = "#071437"
 const TEXT2 = "#252F4A"
 const MUTED = "#4B5675"
