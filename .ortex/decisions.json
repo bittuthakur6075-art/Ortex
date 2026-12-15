@@ -16,7 +16,6 @@
           "Ortex.Admin/src/components/anu/AnuFace.jsx",
           "Ortex.Admin/src/index.css",
           "Ortex.Admin/supabase/functions/_shared/emails.ts",
-          "Ortex.Admin/supabase/functions/_shared/fcm.ts",
           "Ortex.Admin/supabase/templates/magic-link.html",
           "Ortex.Mobile/README.md",
           "Ortex.Mobile/android/app/src/main/res/values/colors.xml",
@@ -72,11 +71,12 @@
       "logo": {
         "type": "colour",
         "value": "#2F50E4",
-        "why": "The Ortex logo, favicons, app icon background and the company monogram's first colour. A fixed brand asset, deliberately not the UI primary",
+        "why": "The Ortex logo, favicons, app icon background and the company monogram's first colour. A fixed brand asset, deliberately not the UI primary. Also every notification's accent, on the phone and from push-notify, so a server push and the phone's own copy of an alert look the same",
         "files": [
           "Ortex.Admin/public/img/logo.svg",
           "Ortex.Admin/public/logo.svg",
           "Ortex.Admin/src/lib/companyMark.js",
+          "Ortex.Admin/supabase/functions/_shared/fcm.ts",
           "Ortex.Mobile/android/app/src/main/res/values/ic_launcher_background.xml",
           "Ortex.Mobile/scripts/icons.mjs",
           "Ortex.Mobile/src/domain/companyMark.ts",

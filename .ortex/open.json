@@ -44,7 +44,7 @@
     },
     {
       "since": "2026-12-15",
-      "what": "The new email and push accent colour (#2567E8) needs the edge functions that send email or push redeployed (admin-create-user, admin-manage-user, push-notify) and npm run push:emails for the magic-link template"
+      "what": "The emails' accent colour (#2567E8) needs admin-create-user and admin-manage-user redeployed and npm run push:emails for the magic-link template. push-notify keeps the logo blue (#2F50E4) to match the phone's own notifications; redeploy it only for another reason"
     }
   ]
 }

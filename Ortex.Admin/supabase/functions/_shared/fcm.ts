@@ -107,7 +107,9 @@ export function fcmMessage(token: string, msg: PushMessage) {
           // The silhouette in res/drawable (npm run icons); without it Android
           // draws the launcher icon as a white square.
           icon: "notification_icon",
-          color: "#2567E8",
+          // The phone's own notifications use the logo blue, and a server push replaces
+          // the phone's copy of the same alert (same tag), so the two must match.
+          color: "#2F50E4",
           notification_priority: msg.priority || "PRIORITY_HIGH",
           visibility: msg.visibility || "PRIVATE",
         },

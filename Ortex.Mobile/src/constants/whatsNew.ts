@@ -29,6 +29,20 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.14.1",
+    version: "1.14.1",
+    date: "2026-12-15",
+    title: "Alisha and Orty by name",
+    summary: "The website's voice assistant is Alisha and the team assistant is Orty, everywhere in the app.",
+    items: [
+      {
+        kind: "improved",
+        title: "Alisha's calls",
+        detail: "Leads, customers and Insights now show website calls as Voice assistant (Alisha), and the daily team update counts Alisha's calls.",
+      },
+    ],
+  },
+  {
     id: "1.14.0",
     version: "1.14.0",
     date: "2026-12-13",

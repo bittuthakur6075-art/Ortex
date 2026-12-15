@@ -16,6 +16,7 @@ export const RELEASES = [
     title: "Same blue as the phone",
     items: [
       { kind: "improved", title: "One brand colour", detail: "Buttons, links and highlights in the console now use the same blue as the Ortex Sales phone app, so both look like one product. The Ortex logo is unchanged." },
+      { kind: "improved", title: "Alisha and Orty by name", detail: "Calls from the website now show as Voice assistant (Alisha) in leads, customers and Insights, and Orty's daily team update counts Alisha's calls. The assistant in the console is Orty everywhere." },
     ],
   },
   {
