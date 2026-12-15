@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "dataSensitivity": "financial",
+  "why": "GST invoices, payments, payroll, attendance and customer contact details, all in the one production Supabase project.",
+  "committedSecrets": {
+    "allowed": false,
+    "scanner": "gitleaks",
+    "config": ".ortex/gitleaks.toml",
+    "ci": "The secrets job in .github/workflows/ci.yml scans the commits of every push and pull request (not the whole history).",
+    "publicByDesign": [
+      "The Supabase anon key: it ships in every browser build. It belongs in .env files all the same.",
+      "The Vercel team and project ids in deploy-admin.yml: identifiers, not credentials."
+    ]
+  },
+  "secretsLiveIn": {
+    "supabase": "Edge function secrets (npx.cmd supabase secrets list) and Vault (push_notify_url, push_notify_secret)",
+    "github": "Repository secret VERCEL_TOKEN",
+    "vercel": "Production environment variables of the ortex-admin project",
+    "buildMachine": ".env.production in Ortex.Admin, Ortex.Web and Ortex.Web.Main; Ortex.Mobile .env and .env.release; the release keystore and the four ORTEX_* gradle.properties lines (docs/guides/MOBILE_RELEASE.md)"
+  }
+}

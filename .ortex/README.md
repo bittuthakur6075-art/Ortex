@@ -1,0 +1,27 @@
+# .ortex
+
+The repo's operational facts in one place: what runs where, what was done to
+production and when, and which migrations are live. The `CLAUDE.md` files hold
+rules and architecture; anything that changes with time lives here instead, so
+the instructions stay short and this stays current.
+
+| File | What it holds | Update it when |
+|---|---|---|
+| `settings.json` | The apps, where their versions live, branches, what was removed from the repo | An app or branch is added or removed |
+| `log.json` | One dated entry per change made to production (database, functions, hosting, data fixes, owner decisions) | You change production. Newest first. |
+| `open.json` | Follow-ups that are due but not done | You find one, or finish one |
+| `migrations.json` | Which migrations are applied, how, and what the recent ones hold | A migration is written, pushed or found missing |
+| `security.json` | Data sensitivity, the secret-scanning setup | The secret rules change |
+| `gitleaks.toml` | Secret-scanner config used by CI (`secrets` job in `.github/workflows/ci.yml`) | A false positive needs allowing |
+| `infra/environments.json` | Production domains, the one Supabase project, what dev builds touch | A domain or environment changes |
+| `infra/deployables.json` | Every deployable unit: where it runs, how it deploys, its secrets by name | A function, site or app is added, moved or removed |
+| `infra/jobs.json` | Scheduled work: pg_cron jobs, Windows scheduled tasks | A schedule is added, changed or dropped |
+| `infra/integrations.json` | Outside services and the keys they need (names only) | A provider is added or dropped |
+
+Rules:
+
+* **Never put a secret value here.** Name the secret and where it is set.
+* A fact lives in one file. If `CLAUDE.md` and this folder disagree, fix the
+  wrong one rather than adding a third copy.
+* Verify before trusting: `migrations.json` records what was checked and when;
+  run `npx.cmd supabase migration list` and query the objects before relying on it.

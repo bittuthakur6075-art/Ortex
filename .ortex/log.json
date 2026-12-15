@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "about": "Changes made to production, newest first. Area: database, functions, hosting, data, mobile, decision. Code changes belong in git history, not here.",
+  "entries": [
+    {
+      "date": "2026-12-13",
+      "area": "database",
+      "what": "Migration 0094 (enquiry_default_owner trigger) applied with db query -f and recorded with migration repair"
+    },
+    {
+      "date": "2026-12-13",
+      "area": "data",
+      "what": "Every unowned enquiry (1,663) set to owner S L Thakur; 4 rows keep another owner"
+    },
+    {
+      "date": "2026-12-13",
+      "area": "database",
+      "what": "Verified read-only against the live database that 0087 to 0091 are applied (must_change_password, password_changed(), aa_customers_validate_doc, aa0_customers_number, artwork storage policies)"
+    },
+    {
+      "date": "2026-12-13",
+      "area": "decision",
+      "what": "Owner decided to drop the retired social publisher tables (migration 0093); migration list shows no remote record for it yet"
+    },
+    {
+      "date": "2026-12-06",
+      "area": "database",
+      "what": "Migration 0092 (refuse junk anonymous enquiries) applied alone with db query -f and recorded with migration repair; no data rewritten"
+    },
+    {
+      "date": "2026-12-06",
+      "area": "decision",
+      "what": "GST and document rules decided (rates 0/5/18/40, proforma layout, no place-of-supply or reverse-charge rows); see the GST section of CLAUDE.md"
+    },
+    {
+      "date": "2026-11-28",
+      "area": "database",
+      "what": "Migrations 0079 to 0086 pushed after a full dump"
+    },
+    {
+      "date": "2026-11-28",
+      "area": "functions",
+      "what": "orty-live-token, admin-create-user and admin-manage-user redeployed; indiamart-lead and indiamart-pull deleted"
+    },
+    {
+      "date": "2026-10-24",
+      "area": "decision",
+      "what": "IndiaMART integration removed (settings keys dropped in 0085); every other unused feature kept"
+    },
+    {
+      "date": "2026-10-03",
+      "area": "decision",
+      "what": "Tally Connector not in use: no connector, API or server access. Tally data comes in only through the manual Import from Tally XML upload"
+    },
+    {
+      "date": "2026-10-03",
+      "area": "database",
+      "what": "Migrations 0065 to 0078 pushed (0074 to 0077 after a backup): attendance fixes, payments fixes, Owner + several Super Admins, late marks, Anu audit, Tally import stamps, enquiry delete admins-only, push prefs, companies, per-company RLS, simple payroll, company-logos bucket"
+    },
+    {
+      "date": "2026-10-03",
+      "area": "data",
+      "what": "Louis Sharma flagged profiles.is_owner (0067); every unlocked attendance day since 2026-09-01 recalculated (0068)"
+    },
+    {
+      "date": "2026-10-03",
+      "area": "functions",
+      "what": "orty-live-token and anu-staff-token redeployed (tokens locked to the Live model, per-user limit on the staff token); push-notify deployed for 0065"
+    },
+    {
+      "date": "2026-10-02",
+      "area": "database",
+      "what": "Migrations 0063 (Login sessions) and 0064 (team_contacts()) pushed by this date"
+    },
+    {
+      "date": "2026-09-30",
+      "area": "data",
+      "what": "Staff role given a temporary products grant for Mobile 1.8.0 phones (removal tracked in open.json)"
+    },
+    {
+      "date": "2026-09-30",
+      "area": "database",
+      "what": "Migrations 0053 to 0059 applied; 0057 to 0059 via db query -f + migration repair, so 0056 then needed db push --include-all"
+    },
+    {
+      "date": "2026-09-30",
+      "area": "database",
+      "what": "Selfies removed (0060, 0062); dropping selfie_path broke every punch until 0062 fixed the lock-guard trigger"
+    },
+    {
+      "date": "2026-09-26",
+      "area": "database",
+      "what": "Migration 0050 security audit applied"
+    },
+    {
+      "date": "2026-09-23",
+      "area": "database",
+      "what": "Missed migrations 0041 and 0044 applied together with 0045"
+    },
+    {
+      "date": "2026-09-23",
+      "area": "functions",
+      "what": "anu-chat function deleted; Anu in Team chat runs as SQL (pg_cron anu-bot-tick)"
+    },
+    {
+      "date": "2026-09-19",
+      "area": "mobile",
+      "what": "Mobile 1.3.0 published with the release key in use since (SHA-256 in docs/guides/MOBILE_RELEASE.md)"
+    },
+    {
+      "date": "2026-09-18",
+      "area": "mobile",
+      "what": "A new signing key forced every rep to uninstall and reinstall (second time)"
+    },
+    {
+      "date": "2026-09-14",
+      "area": "mobile",
+      "what": "A new signing key forced every rep to uninstall and reinstall"
+    }
+  ]
+}

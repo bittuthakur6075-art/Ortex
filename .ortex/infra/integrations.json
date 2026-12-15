@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "about": "Outside services. Key names only; values live where security.json says.",
+  "services": {
+    "Supabase": {
+      "use": "Database, auth, storage, edge functions, pg_cron, Vault",
+      "keys": [
+        "anon key (public)",
+        "service_role key (backup script, mobile release)"
+      ]
+    },
+    "Vercel": {
+      "use": "Hosts Ortex.Admin",
+      "keys": [
+        "VERCEL_TOKEN"
+      ]
+    },
+    "Hostinger": {
+      "use": "Static hosting for both websites, DNS, SSL",
+      "keys": [
+        "hPanel login"
+      ]
+    },
+    "Google Gemini": {
+      "use": "AI writer and copywriters, payment screenshot reader, website and staff Anu (Live API), telecaller analysis",
+      "keys": [
+        "GEMINI_API_KEY",
+        "GEMINI_MODEL",
+        "GEMINI_PULSE_MODEL"
+      ]
+    },
+    "Cloudflare": {
+      "use": "Turnstile on the public voice token; Workers AI for the product image studio",
+      "keys": [
+        "TURNSTILE_SECRET",
+        "site key in both web .env.production files",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "CLOUDFLARE_API_TOKEN"
+      ]
+    },
+    "Vapi": {
+      "use": "AI telecaller phone calls (provider simulate is the default)",
+      "keys": [
+        "VAPI_API_KEY",
+        "VAPI_ASSISTANT_ID",
+        "VAPI_PHONE_NUMBER_ID",
+        "TELECALLER_WEBHOOK_SECRET"
+      ]
+    },
+    "Firebase Cloud Messaging": {
+      "use": "Remote push to phones",
+      "keys": [
+        "FIREBASE_SERVICE_ACCOUNT",
+        "google-services.json"
+      ],
+      "status": "Inert until docs/guides/PUSH_SETUP.md is done"
+    },
+    "SMTP": {
+      "use": "Account emails from admin-create-user and admin-manage-user",
+      "keys": [
+        "SMTP_HOST",
+        "SMTP_PORT",
+        "SMTP_USER",
+        "SMTP_PASS"
+      ]
+    },
+    "Marketing project": {
+      "use": "Separate repo (C:\\Code\\Marketing) that pushes Instagram and LinkedIn records into the marketing table",
+      "keys": [
+        "MARKETING_SYNC_KEY"
+      ]
+    },
+    "Google Search Console": {
+      "use": "bizgift.ortexindustries.in property, verified by HTML file",
+      "keys": []
+    },
+    "TallyPrime": {
+      "use": "Accounting. Data comes in only through the console's Import from Tally XML upload; the outbound connector was removed 2026-12-15",
+      "keys": []
+    }
+  },
+  "removed": {
+    "IndiaMART": "2026-10-24 (owner's decision)"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "about": "Follow-ups that are due but not done. Remove an item when it is done and, if it touched production, add a log.json entry.",
+  "items": [
+    { "since": "2026-09-30", "what": "Remove the Staff role's temporary products grant (role_permissions) once every phone runs Mobile 1.8.1 or later" },
+    { "since": "2026-10-24", "what": "Staff role still has the payroll grant per the 2026-10-24 audit; 0086 removes it. Confirm it is gone in role_permissions" },
+    { "since": "2026-10-24", "what": "Telecaller cron ran every 10 minutes while the feature was off (2026-10-24 audit). Confirm in cron.job and unschedule it if the feature stays off" },
+    { "since": "2026-10-24", "what": "The phone called read-payment-screenshot while it was not deployed (2026-10-24 audit). Confirm it is deployed now" },
+    { "since": "2026-10-24", "what": "Turnstile: confirm a real visitor passes the check on both sites (automated browsers get Cloudflare code 600010 by design)" },
+    { "since": "2026-09-30", "what": "attendance-housekeeping function: delete it if still deployed (its cron job was removed by 0060). Check whether the attendance-selfies bucket is still needed" },
+    { "since": "2026-12-13", "what": "Migration 0093 has no remote record. Check whether public.social and public.social_connections still exist, then push it or record it" },
+    { "since": "2026-09", "what": "Remote push is inert until the Firebase files and secrets in docs/guides/PUSH_SETUP.md exist" },
+    { "since": "2026-12-15", "what": "Add the console's production domain to infra/environments.json" }
+  ]
+}

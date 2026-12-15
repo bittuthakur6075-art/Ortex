@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "about": "Where production lives. What a dev build of each app touches, and what CI can reach, is in the root CLAUDE.md (Environments, CI).",
+  "supabase": {
+    "project": "pfoeztiakqtemakfgpgs",
+    "note": "The only Supabase project. It holds the live business data. There is no staging database.",
+    "plan": "Free according to the header of Ortex.Admin/scripts/backup.mjs (no automated backups); not checked against the dashboard"
+  },
+  "sites": {
+    "https://bizgift.ortexindustries.in": "Ortex.Web, static on Hostinger",
+    "https://ortexindustries.in": "Ortex.Web.Main, static on Hostinger (www 301s to the bare domain)",
+    "Ortex.Admin": "Vercel project ortex-admin (team ortex-industries). Its public domain is not recorded in the repo: add it here."
+  }
+}

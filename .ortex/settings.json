@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "product": "Ortex Industries",
+  "about": "What each app is, its stack and the checks CI runs are in the root CLAUDE.md (Repository overview, CI). This file only lists the apps and where their versions live.",
+  "git": {
+    "branches": { "working": "Development", "release": "main" },
+    "note": "A push to Development that touches Ortex.Admin deploys the console to production (.github/workflows/deploy-admin.yml)."
+  },
+  "apps": {
+    "Ortex.Admin": { "versionFile": "Ortex.Admin/package.json", "doc": "Ortex.Admin/CLAUDE.md" },
+    "Ortex.Mobile": { "versionFile": "Ortex.Mobile/package.json", "doc": "Ortex.Mobile/CLAUDE.md" },
+    "Ortex.Web": { "versionFile": "Ortex.Web/package.json", "doc": "Ortex.Web/CLAUDE.md" },
+    "Ortex.Web.Main": { "versionFile": "Ortex.Web.Main/package.json", "doc": "Ortex.Web.Main/CLAUDE.md" }
+  },
+  "removedFromRepo": {
+    "2026-12-15": {
+      "PanditJi": "Not an Ortex app. Moved to its own repository at C:\\Code\\PanditJi with its history.",
+      "Ortex.Tally.Connector": "Unused since 2026-10-03. In git history; the database's tally_mark() hook remains.",
+      "Ortex.WhatsApp.Bot": "Stale QR page and runtime state, no code.",
+      "GEMINI.md (root and per app)": "Out-of-date copies of the CLAUDE.md files.",
+      ".vite/": "Committed Vite cache; now ignored.",
+      "Ortex.Web.Print": "Empty folder."
+    }
+  }
+}

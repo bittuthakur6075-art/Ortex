@@ -9,7 +9,6 @@ products, lanyards, badges, corporate gifts, OEM/white-label manufacturing).
 | Marketing site | [`Ortex.Web/`](Ortex.Web/README.md) | React 19 · Vite 8 · Tailwind v4 · Framer Motion | Public website, catalogue, quote wizard, lead capture, Live Orty voice assistant |
 | Admin console | [`Ortex.Admin/`](Ortex.Admin/README.md) | React 19 · Vite 8 · Tailwind v4 · Supabase | Quote-to-cash back office: enquiries → quotations → GST invoices → payments, plus growth, marketing and automation modules |
 | Mobile app | [`Ortex.Mobile/`](Ortex.Mobile/README.md) | React Native 0.85 (bare) · Expo SDK 56 modules · TypeScript | Field-sales companion: quick quotations, enquiries and voice leads, catalogue, a call/WhatsApp contact directory, and notifications (in-app and in the phone's shade) |
-| Tally connector | [`Ortex.Tally.Connector/`](Ortex.Tally.Connector/README.md) | Node CLI | Pushes Admin records into TallyPrime through its local XML gateway |
 
 The four apps are **independent npm projects** (no root workspace). The mobile app is a
 second client of the Admin's Supabase project, same anon key, same `profiles` roles and
@@ -30,19 +29,18 @@ cd Ortex.Admin && npm install && npm run dev
 # Mobile app (needs Supabase env vars: see Ortex.Mobile/.env.example)
 cd Ortex.Mobile && npm install && cp .env.example .env && npm run android
 
-# Tally connector (Windows + TallyPrime running)
-cd Ortex.Tally.Connector && npm install && cp config.example.json config.json && npm run dry-run
 ```
 
 Both front-ends expose `dev`, `build`, `preview` and `lint` (Admin also has `test`); the
-mobile app has `start`, `android`, `ios`, `lint`, `typecheck` and `test`; the connector has
-`start`, `once`, `dry-run` and `fixture`. CI (`.github/workflows/ci.yml`) runs lint + build for both
-front-ends and the XML fixture for the connector on every push to `Development` / `main`.
+mobile app has `start`, `android`, `ios`, `lint`, `typecheck` and `test`. CI (`.github/workflows/ci.yml`) runs lint +
+build for both websites, lint + test + build for the console, lint + typecheck + test for the mobile
+app, and a gitleaks secret scan of the new commits on every push to `Development` / `main`.
 
 ## Repository layout
 
 ```text
 Ortex/
+├── .ortex/                    # ops facts: migration status, production log, hosting, jobs, gitleaks config
 ├── Ortex.Web.Main/            # ortexindustries.in company site (static, prerendered)
 ├── Ortex.Web/                 # marketing SPA
 │   ├── docs/                  # app-specific guides (Hostinger deploy)
@@ -78,7 +76,6 @@ Ortex/
 │       ├── domain/            # MIRROR of Ortex.Admin pure logic. Keep in step
 │       ├── documents/ lib/    # printable A4 quotation; pdf, contact, auth, haptics
 │       └── features/          # quotations, leads, products, contacts, auth, profile
-├── Ortex.Tally.Connector/     # Node CLI (src/, test/)
 ├── docs/                      # cross-cutting: architecture, backlog, guides
 ├── .github/workflows/ci.yml
 └── CLAUDE.md                  # AI assistant notes (each app also has its own CLAUDE.md)

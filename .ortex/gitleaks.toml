@@ -1,0 +1,17 @@
+# Secret-scanner config for the `secrets` job in .github/workflows/ci.yml.
+# Gitleaks' default rules, plus the few paths that only ever hold placeholders.
+# Allow a real false positive by adding a narrow path or regex here, with a
+# comment saying why. Never allow a real key: rotate it, then remove it.
+
+title = "Ortex"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Placeholders and generated lockfiles"
+paths = [
+  '''(^|/)package-lock\.json$''',
+  '''(^|/)[^/]*\.example(\.[a-z]+)?$''',
+  '''(^|/)\.env\.example$''',
+]

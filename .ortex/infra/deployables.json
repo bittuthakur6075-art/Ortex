@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "about": "Every unit that is deployed somewhere. Secrets are named, never written. Edge functions also read SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY, which Supabase sets itself.",
+  "sites": {
+    "Ortex.Admin": {
+      "host": "Vercel, project ortex-admin",
+      "deploy": "Automatic: push to Development touching Ortex.Admin/ runs .github/workflows/deploy-admin.yml (lint, test, vercel deploy --prod). By hand: vercel deploy --prod from Ortex.Admin.",
+      "secrets": [
+        "VERCEL_TOKEN (GitHub repository secret)",
+        "Vercel Production env vars"
+      ]
+    },
+    "Ortex.Web": {
+      "host": "Hostinger static, public_html of bizgift.ortexindustries.in",
+      "deploy": "By hand: npm run build with .env.production, then upload the contents of dist/ over the old build and keep the old assets/ for a few days (Ortex.Web/docs/DEPLOY_HOSTINGER.md, Ortex.Web/CLAUDE.md Deploy).",
+      "keepForever": "public/googled41e542536c1f8f5.html (Search Console verification)"
+    },
+    "Ortex.Web.Main": {
+      "host": "Hostinger static, public_html of ortexindustries.in",
+      "deploy": "By hand: npm run build, upload the contents of dist/ (Ortex.Web.Main/CLAUDE.md, Deploy)."
+    },
+    "Ortex.Mobile": {
+      "host": "Supabase public bucket app-releases (android/latest.json + APK); phones update themselves",
+      "deploy": "npm run release:android on a PC holding the release keystore (docs/guides/MOBILE_RELEASE.md). Never generate a new signing key.",
+      "secrets": [
+        "android/app/ortex-release.keystore",
+        "ORTEX_STORE_FILE, ORTEX_STORE_PASSWORD, ORTEX_KEY_ALIAS, ORTEX_KEY_PASSWORD in ~/.gradle/gradle.properties",
+        ".env.release SUPABASE_SERVICE_ROLE_KEY",
+        "android/app/google-services.json"
+      ]
+    }
+  },
+  "database": {
+    "migrations": "Ortex.Admin/supabase/migrations, pushed with npx.cmd supabase db push after a backup; status in .ortex/migrations.json",
+    "buckets": "product-images, social-media (marketing/ holds the Marketing project's post images), company-logos, app-releases, artwork, avatars, chat-files, claim-receipts, leave-documents, voice-recordings, telecaller-recordings, attendance-selfies (selfies retired in 0060/0062; check whether the bucket is still needed). Public buckets serve by URL but cannot be listed anonymously"
+  },
+  "edgeFunctions": {
+    "deploy": "From Ortex.Admin: npx.cmd supabase functions deploy <name>, adding --no-verify-jwt where noVerifyJwt is true (a redeploy without it breaks that function's callers). npm run provision -- <ref> pushes migrations and deploys every function to a project.",
+    "functions": {
+      "admin-create-user": {
+        "caller": "console, Super Admin / Admin",
+        "auth": "requireStaff",
+        "secrets": [
+          "CONSOLE_URL",
+          "SMTP_HOST",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "SMTP_PASS"
+        ],
+        "noVerifyJwt": false
+      },
+      "admin-manage-user": {
+        "caller": "console, Super Admin / Admin",
+        "auth": "requireStaff",
+        "secrets": [
+          "CONSOLE_URL",
+          "SMTP_HOST",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "SMTP_PASS"
+        ],
+        "noVerifyJwt": false
+      },
+      "ai-writer": {
+        "caller": "console and phone",
+        "auth": "requireStaff",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "anu-staff-token": {
+        "caller": "console and phone (staff Anu)",
+        "auth": "requireStaff, per-user limit",
+        "secrets": [
+          "GEMINI_API_KEY"
+        ],
+        "noVerifyJwt": false
+      },
+      "automation-engine": {
+        "caller": "public website (anon key) on visitor events",
+        "auth": "public; known event types only, bounded strings, capped fan-out, 30 requests per IP per 10 minutes (withinLimit)",
+        "secrets": [],
+        "noVerifyJwt": false
+      },
+      "category-copywriter": {
+        "caller": "console",
+        "auth": "requireStaff",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "marketing-sync": {
+        "caller": "the separate Marketing project (npm run sync:ortex)",
+        "auth": "x-sync-key header",
+        "secrets": [
+          "MARKETING_SYNC_KEY"
+        ],
+        "noVerifyJwt": true
+      },
+      "orty-live-token": {
+        "caller": "public websites (voice assistant) and the console's Call agent test",
+        "auth": "public; Turnstile, rate limit, single-use token locked to the Live model",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "TURNSTILE_SECRET"
+        ],
+        "noVerifyJwt": false
+      },
+      "product-copywriter": {
+        "caller": "console",
+        "auth": "requireStaff",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "product-image-studio": {
+        "caller": "console",
+        "auth": "requireStaff",
+        "secrets": [
+          "CLOUDFLARE_ACCOUNT_ID",
+          "CLOUDFLARE_API_TOKEN"
+        ],
+        "noVerifyJwt": false
+      },
+      "push-notify": {
+        "caller": "database AFTER triggers through pg_net",
+        "auth": "x-push-secret header",
+        "secrets": [
+          "PUSH_NOTIFY_SECRET",
+          "FIREBASE_SERVICE_ACCOUNT",
+          "Vault: push_notify_url, push_notify_secret"
+        ],
+        "status": "Inert until the Firebase files and secrets in docs/guides/PUSH_SETUP.md exist",
+        "noVerifyJwt": true
+      },
+      "read-payment-screenshot": {
+        "caller": "console and phone",
+        "auth": "requireStaff",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "telecaller-dial": {
+        "caller": "console",
+        "auth": "requireStaff",
+        "secrets": [
+          "VAPI_API_KEY",
+          "VAPI_ASSISTANT_ID",
+          "VAPI_PHONE_NUMBER_ID",
+          "TELECALLER_WEBHOOK_SECRET",
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "telecaller-engine": {
+        "caller": "pg_cron (see jobs.json) or console",
+        "auth": "service role bearer, or anon bearer + x-telecaller-secret",
+        "secrets": [
+          "VAPI_API_KEY",
+          "VAPI_ASSISTANT_ID",
+          "VAPI_PHONE_NUMBER_ID",
+          "TELECALLER_WEBHOOK_SECRET",
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL",
+          "GEMINI_PULSE_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "telecaller-webhook": {
+        "caller": "Vapi server messages",
+        "auth": "x-vapi-secret header (anon key as the gateway JWT)",
+        "secrets": [
+          "TELECALLER_WEBHOOK_SECRET",
+          "VAPI_API_KEY",
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "work-copywriter": {
+        "caller": "console",
+        "auth": "requireStaff",
+        "secrets": [
+          "GEMINI_API_KEY",
+          "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      }
+    },
+    "deleted": {
+      "anu-chat": "2026-09-23",
+      "indiamart-lead": "2026-11-28",
+      "indiamart-pull": "2026-11-28"
+    },
+    "noVerifyJwtSource": "push-notify and marketing-sync per their docs; the rest are called with a user or anon JWT. Confirm in the Supabase dashboard if in doubt."
+  }
+}

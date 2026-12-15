@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "about": "Scheduled work. pg_cron times are UTC (18:30 UTC is midnight IST). Check the live list with: npx.cmd supabase db query --remote --read-only \"select jobname, schedule, active from cron.job\"",
+  "pgCron": {
+    "anu-bot-tick": {
+      "schedule": "*/5 * * * *",
+      "runs": "public.anu_bot_tick(): Anu's Team chat posts and schedules (no language model)",
+      "since": "0046"
+    },
+    "attendance-close-day": {
+      "schedule": "35 18 * * *",
+      "runs": "public.attendance_close_day_all(yesterday IST), 00:05 IST",
+      "since": "0034"
+    },
+    "leave-accrue-month": {
+      "schedule": "50 18 $ * *",
+      "runs": "public.leave_accrue_month(), 00:20 IST on the 1st ($ = last day of the month in pg_cron)",
+      "since": "0036"
+    },
+    "leave-new-year": {
+      "schedule": "45 18 31 12 *",
+      "runs": "public.leave_close_year(old) and leave_grant_year(new), 00:15 IST on 1 January",
+      "since": "0036"
+    },
+    "leave-expire-comp-off": {
+      "schedule": "0 19 * * *",
+      "runs": "public.leave_expire_comp_off()",
+      "since": "0038"
+    },
+    "telecaller-engine": {
+      "schedule": "every 10 minutes (2026-10-24 audit)",
+      "runs": "POST to the telecaller-engine function, body { mode: \"sweep\" }",
+      "since": "set by hand from docs/guides/TELECALLER_SETUP.md, not by a migration",
+      "note": "Was running while the feature was off; see open.json"
+    }
+  },
+  "removedPgCron": {
+    "attendance-housekeeping": "Unscheduled by 0060 (selfie storage cleanup). If the function is still deployed: npx.cmd supabase functions delete attendance-housekeeping",
+    "social-publish jobs": "Unscheduled by 0052",
+    "indiamart jobs": "Unscheduled by 0085"
+  },
+  "windows": {
+    "Ortex daily backup": {
+      "where": "The PC where scripts/schedule-backup.ps1 was run. Not confirmed which machine, or that the task is still registered: schtasks /query on it",
+      "runs": "Ortex.Admin/scripts/backup-daily.cmd -> npm run backup -- --keep 30 (JSON dump of every table via the service-role key)",
+      "register": "powershell -ExecutionPolicy Bypass -File scripts\\schedule-backup.ps1 [-At 02:30] [-Remove]",
+      "log": "Ortex.Admin/backups/backup.log",
+      "covers": "Business data only: not the schema (migrations), auth users or Storage objects"
+    }
+  }
+}

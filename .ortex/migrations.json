@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "project": "pfoeztiakqtemakfgpgs",
+  "lastVerified": "2026-12-13",
+  "appliedThrough": "0094",
+  "exceptions": {
+    "0093": "No remote record in migration list as of 2026-12-13. Check whether public.social and public.social_connections still exist before assuming either way."
+  },
+  "howToCheck": "Root CLAUDE.md, Database migration status and operations",
+  "recent": {
+    "0094": "A new enquiry with no owner gets S L Thakur (AFTER INSERT trigger enquiry_default_owner; AFTER because the anonymous insert policy refuses a row arriving with an owner)",
+    "0093": "Drop the retired social publisher tables (social, social_connections); the social-media bucket, marketing table and social module key stay",
+    "0092": "An anonymous enquiry with a keyboard-mash name or a placeholder email or phone is refused with 22023; the website forms check the same rules in lib/validators.js",
+    "0091": "Readable ids LD-2627-0001 and CUS-00001 per company; a website reference such as ORT-... is never replaced",
+    "0090": "Database guards on a customer's phone, email, GSTIN and state and a product's prices, HSN and MOQ (direct writes only)",
+    "0089": "Lead, quotation and invoice links",
+    "0088": "profiles.must_change_password (an Admin-set password is replaced at first sign-in); notifications log editable by admins only",
+    "0087": "Customer artwork readable only with the Enquiries, Voice calls or Quotations module",
+    "0086": "Security round two: Staff loses payroll, old open analytics and automation policies dropped, leads follows enquiries, Admins cannot grant Super Admin-only modules or touch other companies' people, chat throttle, staff_directory, settings_staff gains notifications, settings_mirror_ortex dropped, money rules on document lines",
+    "0085": "IndiaMART settings keys removed",
+    "0084": "Per-company number prefixes (Aman AMN/AMNQ/AMNP, Medinetix MDX/MDXQ/MDXP, Nidhi NDH/NDHQ/NDHP); fills blank keys only",
+    "0083": "Row metadata on the remaining tables",
+    "0082": "Unique invoice and quotation numbers per company; Tally GUID keys",
+    "0081": "One voice lead per call (save_voice_lead)",
+    "0080": "Category slug format (NOT VALID)",
+    "0079": "Enquiry reference uniqueness, artwork upload bound to its enquiry, anonymous enquiry rate limit (refuses an old site build's artwork upload)"
+  },
+  "notInGit": "Older history (0031 to 0078) is summarised in log.json; each migration file's header says what it does."
+}

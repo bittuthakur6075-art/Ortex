@@ -90,18 +90,30 @@ jobs:
       # a Metro bundle still catches every broken import, alias and missing peer.
       - run: npx react-native bundle --platform android --dev false --entry-file index.js --bundle-output /tmp/android.bundle
 
-  connector:
-    name: Ortex.Tally.Connector — XML fixture
+  secrets:
+    name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Ortex.Tally.Connector
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: Ortex.Tally.Connector/package-lock.json
-      - run: npm ci
-      - run: npm run fixture
+          fetch-depth: 0
+      # Scans only the commits this push or pull request adds, so a key that
+      # slips into a commit fails CI before it spreads. Config and allow-list:
+      # .ortex/gitleaks.toml. A real hit means rotate the key, then remove it.
+      - name: Scan new commits
+        env:
+          GITLEAKS_VERSION: 8.21.2
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
+          if [ -n "$BASE" ]; then
+            RANGE="$BASE..$HEAD"
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            RANGE="$BEFORE..$HEAD"
+          else
+            RANGE="$HEAD~1..$HEAD"
+          fi
+          echo "Scanning $RANGE"
+          ./gitleaks git --config .ortex/gitleaks.toml --redact --verbose --log-opts="$RANGE" .
