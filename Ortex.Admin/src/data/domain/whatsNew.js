@@ -10,6 +10,17 @@
 
 export const RELEASES = [
   {
+    id: "1.64.2",
+    version: "1.64.2",
+    date: "2026-12-15",
+    title: "Tidier lists",
+    items: [
+      { kind: "fixed", title: "Follow-ups line up", detail: "In the Follow-ups list the amounts, due dates and buttons now sit in the same place on every row. Payment rows used to sit a little to the right of quotation rows." },
+      { kind: "improved", title: "Same buttons everywhere", detail: "Call, WhatsApp, Email and the star on the lead page and in the quotation editor are now the same size and look as everywhere else in the console." },
+      { kind: "fixed", title: "Welcome and password emails open the console", detail: "The link in a new user's welcome email and in a password reset email now opens the console at ortex-admin.vercel.app. It used to point at an address that did not open." },
+    ],
+  },
+  {
     id: "1.64.1",
     version: "1.64.1",
     date: "2026-12-15",
