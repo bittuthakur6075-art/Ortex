@@ -6,6 +6,7 @@
 import { round2, daysUntil } from "../format"
 import { resolveInvoiceStatus, outstandingBalance } from "../invoiceMoney"
 import { inRange, periodBounds } from "./period"
+import { sourceLabel } from "../../data/domain/schema"
 
 export function computeAnalytics({ products = [], enquiries = [], quotations = [], invoices = [], payments = [] }, period = "mtd") {
   const { from, to } = periodBounds(period)
@@ -102,7 +103,7 @@ export function computeAnalytics({ products = [], enquiries = [], quotations = [
   // ---- lead source performance ----
   const sourceMap = {}
   enquiries.forEach((e) => {
-    const s = (sourceMap[e.source] = sourceMap[e.source] || { source: e.source, enquiries: 0, won: 0 })
+    const s = (sourceMap[e.source] = sourceMap[e.source] || { source: sourceLabel(e.source), enquiries: 0, won: 0 })
     s.enquiries += 1
     if (e.status === "won") s.won += 1
   })

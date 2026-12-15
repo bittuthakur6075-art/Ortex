@@ -172,5 +172,28 @@
         ]
       }
     }
+  },
+  "names": {
+    "about": "The names people see. Code, files, database objects and the stored lead source keep the code name (RLS and push-notify match on it). sync --check fails when a retired name appears in on-screen text (a string or JSX text in app code), outside comments, logs and the allowed spots below.",
+    "display": {
+      "website": "Alisha",
+      "staff": "Orty",
+      "telecaller": "Sneha (default; each company can change it in Settings)"
+    },
+    "retired": [
+      {
+        "name": "Anu",
+        "use": "Alisha on the websites and for call leads; Orty for the staff assistant and Team chat",
+        "allowText": [
+          "Voice assistant (Anu)",
+          "[Anu]",
+          "\"(Anu)\""
+        ],
+        "allowFiles": [
+          "Ortex.Admin/src/data/domain/whatsNew.js",
+          "Ortex.Mobile/src/constants/whatsNew.ts"
+        ]
+      }
+    ]
   }
 }

@@ -24,7 +24,7 @@ import { useCollection } from "../hooks/useCollection"
 import { sameCustomer, resolveInvoiceStatus, outstandingBalance, paymentsOrStored, isSettled } from "../data/domain/domain"
 import { useProfile } from "../hooks/useProfile"
 import { canAccess } from "../data/domain/modules"
-import { newCustomer, INVOICE_STATUS, QUOTATION_STATUS, ENQUIRY_STATUS } from "../data/domain/schema"
+import { newCustomer, INVOICE_STATUS, QUOTATION_STATUS, ENQUIRY_STATUS, sourceLabel } from "../data/domain/schema"
 import { customerStats, purchasedItems, whatsappNumber, CUSTOMER_STATUS, DORMANT_AFTER_DAYS } from "../lib/customerStats"
 import { formatCurrency, formatDate, formatNumber, relativeTime } from "../lib/format"
 import { stateLabel } from "../lib/gstStates"
@@ -431,7 +431,7 @@ export default function CustomerDetail() {
                         <StatusBadge list={ENQUIRY_STATUS} status={e.status} />
                       </div>
                       <div className="truncate text-xs text-muted-foreground">
-                        {e.source || "Website"} · {relativeTime(e.createdAt)}
+                        {sourceLabel(e.source) || "Website"} · {relativeTime(e.createdAt)}
                       </div>
                       {e.message && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{e.message}</p>}
                     </div>

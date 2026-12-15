@@ -187,7 +187,7 @@ function CompanyReport({
           <Tile
             label="Leads yesterday"
             value={String(b.leads.web + b.leads.anu)}
-            sub={`${b.leads.web} website, ${b.leads.anu} Anu`}
+            sub={`${b.leads.web} website, ${b.leads.anu} Alisha`}
           />
         ) : null}
         {b.stillNew?.count ? (

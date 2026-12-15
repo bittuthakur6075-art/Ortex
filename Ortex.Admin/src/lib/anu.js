@@ -11,7 +11,7 @@
 // Tested in anu.test.js.
 
 import { formatDate } from "./format"
-import { ENQUIRY_STATUS, QUOTATION_STATUS, newLine, statusMeta } from "../data/domain/schema"
+import { ENQUIRY_STATUS, QUOTATION_STATUS, newLine, sourceLabel, statusMeta } from "../data/domain/schema"
 import { VOICE_SOURCE, parseQuantity, voiceCallsFrom } from "../pages/voice-leads/helpers"
 
 export const DAY_MS = 24 * 60 * 60 * 1000
@@ -214,7 +214,7 @@ export function findEnquiries(enquiries, opts, access, now = Date.now()) {
         customer: who(e.customer),
         phone: e.customer?.phone || "not captured",
         wants: e.productInterest || "not stated",
-        source: e.source || "unknown",
+        source: sourceLabel(e.source) || "unknown",
         status: statusMeta(ENQUIRY_STATUS, e.status).label,
         received: spokenAge(e.createdAt, now),
         _at: time(e.createdAt),

@@ -230,10 +230,37 @@ function copies(groups) {
   }
 }
 
+// Retired display names must not reach the screen. Only strings and JSX text in app
+// code count; comments, imports and console output are ignored.
+function retiredNames() {
+  const names = JSON.parse(read(".ortex/decisions.json")).names
+  for (const r of names?.retired ?? []) {
+    let out = ""
+    try {
+      out = git("grep", "-n", "-w", "-F", r.name, "--", ...APPS.map((a) => `${a}/src`), "Ortex.Admin/supabase/functions", ":!*.test.*", ":!*.md")
+    } catch {
+      continue
+    }
+    for (const hit of out.split("\n").filter(Boolean)) {
+      const [file, line, ...rest] = hit.split(":")
+      let text = rest.join(":").trim()
+      if ((r.allowFiles ?? []).includes(file)) continue
+      if (/^(\/\/|\*|\/\*|import |export \{)/.test(text) || /console\.(log|info|warn|error)/.test(text)) continue
+      text = text.replace(/\/\/.*$/, "")
+      for (const a of r.allowText ?? []) text = text.split(a).join("")
+      const visible = new RegExp(`(>[^<{]*\\b${r.name}\\b[^<{]*<)|(["'\`][^"'\`]*\\b${r.name}\\b[^"'\`]*["'\`])`)
+      if (visible.test(text)) problems.push(`${file}:${line}: shows the retired name "${r.name}" (use ${r.use})`)
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 const mirrors = JSON.parse(read(".ortex/mirrors.json"))
-if (runs("decisions")) decisions()
+if (runs("decisions")) {
+  decisions()
+  retiredNames()
+}
 if (runs("generated")) await generated(mirrors.groups.filter((g) => g.kind === "generated"))
 if (runs("copies")) copies(mirrors.groups.filter((g) => g.kind === "identical" && g.owner))
 

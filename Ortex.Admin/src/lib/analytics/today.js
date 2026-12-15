@@ -1,3 +1,4 @@
+import { sourceLabel } from "../../data/domain/schema"
 // The Dashboard's numbers: what needs a person today, and how the chosen window
 // is going against the one before it. Pure functions over the raw collections,
 // every one taking `now` so a test is not a race with the clock.
@@ -183,7 +184,7 @@ export function attentionItems(
         tone: age > DAY ? "amber" : "blue",
         kind: "New enquiry",
         title: partyName(e.customer),
-        detail: `${e.productInterest || e.source || "Website"} · ${age > DAY ? `waiting since ${ageWords(age)}` : ageWords(age)}`,
+        detail: `${e.productInterest || sourceLabel(e.source) || "Website"} · ${age > DAY ? `waiting since ${ageWords(age)}` : ageWords(age)}`,
         phone: e.customer?.phone || "",
         to: `/enquiries/${e.id}`,
       })

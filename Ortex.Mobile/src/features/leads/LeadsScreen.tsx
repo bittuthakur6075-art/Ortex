@@ -15,7 +15,7 @@ import {
 } from "@/domain/lists"
 import { canAccess } from "@/domain/modules"
 import { parseQuoteRfq, rfqArtwork, rfqUnits } from "@/domain/quoteRfq"
-import { ENQUIRY_STATUS, statusMeta, type Enquiry } from "@/domain/schema"
+import { ENQUIRY_STATUS, sourceLabel, statusMeta, type Enquiry } from "@/domain/schema"
 import { VOICE_SOURCE, voiceCallsFrom, type VoiceCall } from "@/domain/voice"
 import EnquiryImportSheet from "@/features/leads/EnquiryImportSheet"
 import { useCollection } from "@/hooks/useCollection"
@@ -239,7 +239,7 @@ function enquirySource(e: Enquiry, quoteBuilder: boolean): { icon: IconName; lab
   if (quoteBuilder) return { icon: "calculator", label: "Builder" }
   if (e.imported) return { icon: "upload", label: "Excel" }
   if (e.source === "Website contact form") return { icon: "website", label: "Form" }
-  return { icon: "enquiry", label: e.source || "Enquiry" }
+  return { icon: "enquiry", label: sourceLabel(e.source) || "Enquiry" }
 }
 
 function EnquiryRow({

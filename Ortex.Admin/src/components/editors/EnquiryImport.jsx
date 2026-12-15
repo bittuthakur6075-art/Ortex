@@ -3,7 +3,7 @@ import { createPortal } from "react-dom"
 import { toast } from "sonner"
 import { ImportFile, FileSpreadsheet, CheckCircle2, AlertTriangle, Download, Search, Info } from "../ui/Icons"
 import { repo } from "../../data/store/repository"
-import { ENQUIRY_STATUS, LEAD_SOURCES } from "../../data/domain/schema"
+import { ENQUIRY_STATUS, LEAD_SOURCES, sourceLabel } from "../../data/domain/schema"
 import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
@@ -324,7 +324,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
 
               {/* Batch settings */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <Pick label="Source" value={source} onChange={setSource} options={LEAD_SOURCES.map((s) => [s, s])} />
+                <Pick label="Source" value={source} onChange={setSource} options={LEAD_SOURCES.map((s) => [s, sourceLabel(s)])} />
                 <Pick label="Assign to" value={owner} onChange={setOwner} options={[["", "No one yet"], ...(me ? [[me, `Me (${me})`]] : []), ...staff.filter((n) => n !== me).map((n) => [n, n])]} />
                 <label className="block">
                   <span className="mb-1 block text-xs font-medium text-muted-foreground">Tag every lead (optional)</span>

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { formatCurrency, relativeTime } from "@/domain/format"
 import { stateLabel } from "@/domain/gstStates"
 import { sameCustomer } from "@/domain/quotations"
-import { ENQUIRY_STATUS, QUOTATION_STATUS, type Enquiry, type Quotation } from "@/domain/schema"
+import { ENQUIRY_STATUS, QUOTATION_STATUS, sourceLabel, type Enquiry, type Quotation } from "@/domain/schema"
 import { VOICE_SOURCE, voiceCallsFrom } from "@/domain/voice"
 import type { CustomerRow } from "@/features/contacts/directory"
 import CustomerEditSheet from "@/features/contacts/CustomerEditSheet"
@@ -387,7 +387,7 @@ export default function CustomerDetailScreen({ route, navigation }: StackScreenP
                 e.id,
                 i,
                 "leads",
-                e.productInterest || e.source || "Enquiry",
+                e.productInterest || sourceLabel(e.source) || "Enquiry",
                 relativeTime(e.createdAt),
                 () => navigation.navigate("EnquiryDetail", { id: e.id }),
                 <StatusBadge list={ENQUIRY_STATUS} id={e.status} small />,

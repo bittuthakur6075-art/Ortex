@@ -152,6 +152,9 @@ export const GST_RATES = [0, 5, 18, 40]
 // they are accepted, printed and recalculated as they were, never offered for a new line.
 export const LEGACY_GST_RATES = [12, 28]
 
+// The voice source keeps its stored name (RLS and the database match on it); people see Alisha.
+export const sourceLabel = (source) => String(source ?? "").replace("(Anu)", "(Alisha)")
+
 export const LEAD_SOURCES = ["Website contact form", "Quote calculator", "Orty chatbot", "Voice assistant (Anu)", "WhatsApp", "Phone", "Referral", "Trade show", "Email", "Other"]
 
 // Captured on every lost quotation, turns losses into a fixable list.

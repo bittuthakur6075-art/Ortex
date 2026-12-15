@@ -9,6 +9,7 @@
 //
 //   node .ortex/checks/check-ortex.mjs      (from the repo root; plain Node, no dependencies)
 
+import { execFileSync } from "node:child_process"
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
@@ -44,11 +45,17 @@ if (json["settings.json"]) {
   }
 }
 
+// Only files git knows (committed or staged) count: another session's untracked work
+// must not fail someone else's commit. It is checked when it is staged.
+const tracked = new Set(
+  execFileSync("git", ["ls-files", "Ortex.Admin/supabase"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean),
+)
+
 // Edge functions.
 const fnDir = join(root, "Ortex.Admin/supabase/functions")
 if (json["infra/deployables.json"] && existsSync(fnDir)) {
   const inCode = readdirSync(fnDir, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && !e.name.startsWith("_") && existsSync(join(fnDir, e.name, "index.ts")))
+    .filter((e) => e.isDirectory() && !e.name.startsWith("_") && tracked.has(`Ortex.Admin/supabase/functions/${e.name}/index.ts`))
     .map((e) => e.name)
   const fns = json["infra/deployables.json"].edgeFunctions?.functions ?? {}
   diff("Edge function", inCode, Object.keys(fns), ".ortex/infra/deployables.json")
@@ -59,7 +66,7 @@ if (json["infra/deployables.json"] && existsSync(fnDir)) {
 
 // pg_cron jobs, replayed in migration order (and in text order inside a file).
 const migDir = join(root, "Ortex.Admin/supabase/migrations")
-const migrations = existsSync(migDir) ? readdirSync(migDir).filter((f) => /^\d{4}_.*\.sql$/.test(f)).sort() : []
+const migrations = existsSync(migDir) ? readdirSync(migDir).filter((f) => /^\d{4}_.*\.sql$/.test(f) && tracked.has(`Ortex.Admin/supabase/migrations/${f}`)).sort() : []
 if (json["infra/jobs.json"]) {
   const active = new Set()
   const re = /cron\.schedule\(\s*'([a-z0-9_-]+)'|cron\.unschedule\(\s*'([a-z0-9_-]+)'|cron\.unschedule\(jobid\)\s+from\s+cron\.job\s+where\s+jobname\s*(=\s*'([a-z0-9_-]+)'|in\s*\(([^)]*)\))/gi

@@ -15,7 +15,7 @@ import {
   rfqToQuotationLines,
 } from "@/domain/quoteRfq"
 import type { LeadDoc } from "@/domain/leads"
-import { LOST_REASONS, newLine, type Enquiry, type Product, type Quotation } from "@/domain/schema"
+import { LOST_REASONS, newLine, sourceLabel, type Enquiry, type Product, type Quotation } from "@/domain/schema"
 import { useCollection } from "@/hooks/useCollection"
 import { callNumber, copy, email as sendEmail, prettyPhone, whatsapp } from "@/lib/contact"
 import { feedback } from "@/lib/feedback"
@@ -190,7 +190,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
           <Text style={[styles.name, { color: t.text }]}>{name}</Text>
           <View style={styles.metaLine}>
             <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-              {enquiry.source || "Unknown source"} · {formatDateTime(enquiry.createdAt)}
+              {sourceLabel(enquiry.source) || "Unknown source"} · {formatDateTime(enquiry.createdAt)}
             </Text>
           </View>
           {!!enquiry.customer?.company && enquiry.customer.company !== name && (

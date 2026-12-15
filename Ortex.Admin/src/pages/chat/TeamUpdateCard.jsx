@@ -94,7 +94,7 @@ function CompanyReport({ block: b, titled, day, posts }) {
         {b.overdue && <Tile label="Overdue" value={shortMoney(b.overdue.amount)} sub={plural(b.overdue.count, "invoice", "invoices")} tone={b.overdue.count ? "danger" : null} />}
         {b.received && <Tile label="Received yesterday" value={shortMoney(b.received.amount)} sub={b.received.count ? plural(b.received.count, "payment", "payments") : "None"} tone={b.received.count ? "success" : null} />}
         {b.overdue?.dueSoon && <Tile label="Due in 3 days" value={shortMoney(b.overdue.dueSoon.amount)} sub={plural(b.overdue.dueSoon.count, "invoice", "invoices")} tone="warning" />}
-        {b.leads && <Tile label="Leads yesterday" value={String(b.leads.web + b.leads.anu)} sub={`${b.leads.web} website, ${b.leads.anu} Anu`} />}
+        {b.leads && <Tile label="Leads yesterday" value={String(b.leads.web + b.leads.anu)} sub={`${b.leads.web} website, ${b.leads.anu} Alisha`} />}
         {b.stillNew?.count > 0 && <Tile label="Not contacted" value={String(b.stillNew.count)} sub={b.stillNew.waiting ? `${b.stillNew.waiting} over 2 days` : "All recent"} tone={b.stillNew.waiting ? "warning" : null} />}
         {b.quotes && <Tile label="Quotes sent" value={String(b.quotes.sent)} sub={shortMoney(b.quotes.sentAmount)} />}
         {b.quotes && <Tile label="Quotes won" value={String(b.quotes.won)} sub={shortMoney(b.quotes.wonAmount)} tone={b.quotes.won ? "success" : null} />}

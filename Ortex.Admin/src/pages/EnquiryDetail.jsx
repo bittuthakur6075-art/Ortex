@@ -10,7 +10,7 @@ import { useCollection, useSettingsFor } from "../hooks/useCollection"
 import { useProfile } from "../hooks/useProfile"
 import { isAdmin } from "../lib/roles"
 import { OUTCOMES, TYPE_LABEL, attemptsOf, touchSummary, lastTouch, touchesOf } from "../lib/followUpLog"
-import { ENQUIRY_STATUS, LEAD_SOURCES, PRODUCT_CATEGORIES, QUOTATION_STATUS, newEnquiry } from "../data/domain/schema"
+import { ENQUIRY_STATUS, LEAD_SOURCES, PRODUCT_CATEGORIES, QUOTATION_STATUS, newEnquiry, sourceLabel } from "../data/domain/schema"
 import { sameCustomer } from "../data/domain/domain"
 import { enquiryAdvisories } from "../lib/advisories"
 import { rfqToQuotationLines } from "../lib/quoteRfq"
@@ -973,7 +973,7 @@ function EditModal({ kind, e, onClose }) {
             <Field label="Source">
               <Select value={form.source} onChange={(ev) => set("source", ev.target.value)}>
                 {[...new Set([form.source, ...LEAD_SOURCES].filter(Boolean))].map((s) => (
-                  <option key={s} value={s}>{s}</option>
+                  <option key={s} value={s}>{sourceLabel(s)}</option>
                 ))}
               </Select>
             </Field>

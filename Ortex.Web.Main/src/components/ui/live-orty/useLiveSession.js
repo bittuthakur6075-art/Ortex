@@ -315,7 +315,7 @@ export function useLiveSession() {
     inBufRef.current = ""
     outBufRef.current = ""
     if (u) convoRef.current.push(`Customer: ${u}`)
-    if (a) convoRef.current.push(`Anu: ${a}`)
+    if (a) convoRef.current.push(`Alisha: ${a}`)
     if (u || a) {
       convoRef.current = convoRef.current.slice(-MAX_MEMORY_LINES * 2)
       persistMemory()

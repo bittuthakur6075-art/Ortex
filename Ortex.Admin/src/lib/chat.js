@@ -255,7 +255,7 @@ export function parseTeamUpdate(body) {
     } else if ((m = /^Coming up: (.+) holiday on (.+)\.$/.exec(line))) {
       report.holiday = { name: m[1], on: m[2] }
       block = null
-    } else if ((m = /^Leads yesterday: (\d+) website enquir(?:y|ies), (\d+) Anu calls?\.$/.exec(line))) {
+    } else if ((m = /^Leads yesterday: (\d+) website enquir(?:y|ies), (\d+) (?:Anu|Alisha) calls?\.$/.exec(line))) {
       ensure().leads = { web: intOf(m[1]), anu: intOf(m[2]) }
     } else if ((m = /^Still new, not contacted: (\d+)(?: \((\d+) waiting over 2 days\))?\.$/.exec(line))) {
       ensure().stillNew = { count: intOf(m[1]), waiting: intOf(m[2]) }

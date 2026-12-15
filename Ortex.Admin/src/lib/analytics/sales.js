@@ -1,3 +1,4 @@
+import { sourceLabel } from "../../data/domain/schema"
 // Insights → Sales: the analysis the phone's Insights page carries, as pure
 // functions over the collections the console already holds. The maths follows
 // Ortex.Mobile/src/domain/dashboard.ts (computeDashboard + leadHeatmap) so a
@@ -63,7 +64,7 @@ export function leadsFrom(enquiries = []) {
       id: e.id,
       kind: "web",
       at: ms(e.createdAt),
-      source: e.source || "Other",
+      source: sourceLabel(e.source) || "Other",
       status: e.status || "new",
       name: partyName(e.customer),
       rowIds: [e.id],

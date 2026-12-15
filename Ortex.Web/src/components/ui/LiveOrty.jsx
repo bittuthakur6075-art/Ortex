@@ -7,7 +7,7 @@ import Launcher from "./live-orty/Launcher"
 import { primeTurnstile } from "./live-orty/turnstile"
 
 /* ============================================================
-   Live Orty: realtime VOICE assistant (Gemini Live API), "Anu" on screen.
+   Live Orty: realtime VOICE assistant (Gemini Live API), shown to visitors as Alisha (code name Anu).
 
    One floating object in the bottom-right corner that changes shape with the
    call, never a page-blocking modal:

@@ -126,11 +126,6 @@ jobs:
         run: |
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar -xz gitleaks
           ./gitleaks git --config .ortex/gitleaks.toml --redact --verbose --log-opts="$RANGE" .
-      # .ortex against the code: apps, edge functions, pg_cron jobs, migrations, log order.
-      - run: node .ortex/checks/check-ortex.mjs
-      # The per-app maps in .ortex/map are current and every folder has a purpose.
-      - run: node .ortex/checks/gen-map.mjs --check
-      # Files that must change together across apps (.ortex/mirrors.json).
-      - run: node .ortex/checks/check-mirrors.mjs --range "$RANGE"
-      # Decided values (decisions.json) and owned copies are in step everywhere.
-      - run: node .ortex/engine/sync.mjs --check --only decisions,copies
+      # Everything the repo has decided: decisions and names, copies, .ortex facts,
+      # AI registry, app maps, cross-app mirrors, and the documents that own each area.
+      - run: node .ortex/check.mjs --range "$RANGE"

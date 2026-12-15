@@ -1,0 +1,5 @@
+#!/bin/sh
+# Checks every commit against the repo's decisions, rules and owning documents.
+# Enable once per clone: git config core.hooksPath .githooks
+# Errors stop the commit; warnings are printed as questions.
+exec node "$(git rev-parse --show-toplevel)/.ortex/check.mjs" --staged

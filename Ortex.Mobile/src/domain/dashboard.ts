@@ -22,7 +22,7 @@
 // is coming from. The screen follows that order; so does this file.
 
 import { round2 } from "@/domain/format"
-import type { Enquiry, Quotation } from "@/domain/schema"
+import { sourceLabel, type Enquiry, type Quotation } from "@/domain/schema"
 import { VOICE_SOURCE, voiceCallsFrom, type VoiceCall } from "@/domain/voice"
 
 export const DAY = 86400000
@@ -112,7 +112,7 @@ export function leadsFrom(enquiries: Enquiry[] = []): Lead[] {
       id: e.id,
       kind: "web" as const,
       at: ms(e.createdAt),
-      source: e.source || "Other",
+      source: sourceLabel(e.source) || "Other",
       status: e.status || "new",
       name: partyName(e.customer),
       rowIds: [e.id],
