@@ -65,3 +65,35 @@ Ortex Industries serves B2B clients who purchase in bulk. For B2B procurement, *
 *   **Product Manager Perspective**: Supporting dark mode enhances visual comfort and matches native operating systems.
 *   **Actionable Recommendation**:
     *   Implement a theme toggle context (e.g., a simple custom hook/state in `App.jsx`) and place a theme switcher (Sun/Moon icon) in the header of [Navbar.jsx](file:///C:/Dev/Code/Ortex/src/components/Navbar.jsx).
+
+---
+
+## 3. Console engineering backlog (from the design-system check, 2026-12-15)
+
+Found by checking whether the console's screens build from the shared kit (`Ortex.Admin/src/components/ui/`). The design-system fixes from the same check are done and live (round buttons, foreground tokens, inline styles, ui-guard rules). These are waiting, in the order to do them. Estimates are working time.
+
+| # | Item | Priority | Estimate |
+| :--- | :--- | :--- | :--- |
+| 1 | Kit confirm dialog instead of the browser's pop-ups | **High** | 30–40 min |
+| 2 | Hand-made full-screen views onto the kit's `useDialog` | **High** | 20–30 min |
+| 3 | Merge the duplicated small parts into the kit | Medium | 1–2 h |
+| 4 | Lead page tab rows, the last native dropdowns and inputs | Low | 30 min |
+
+### 3.1. Kit confirm dialog (35 browser pop-ups)
+Deleting, cancelling leave, unlocking payroll and similar actions ask through the browser's own `window.confirm()` (33), `alert()` (1) and `prompt()` (1, undoing a leave adjustment). They don't look like the console, can't colour the risky button red, and Chrome's "don't show again" can silently skip the check. The kit's own "Discard your changes?" in `Modal` and `Drawer` (`confirmDiscard` in `Ui.jsx`) uses `window.confirm` too.
+* **Build**: in `Ui.jsx`, promise-based `confirmDialog({ title, message, confirmLabel, cancelLabel, danger })`, `alertDialog()` and `promptDialog({ label, required })` drawn by one `<DialogHost />` mounted in `App.jsx` (a queue, so two asks wait in turn); `confirmDiscard` becomes async. Each call site becomes `if (!(await confirmDialog(...))) return`, keeping today's wording, with a short title and `danger` on deletes.
+* **Tricky ones**: `hooks/useLeaveGuard.js` must answer a link click at once, so it should always stop the click, ask, then replay `link.click()` with the guard off. `pages/attendance/leave/Requests.jsx` `confirmBalances` returns the answer (make it async; callers await). `AgentTab.jsx` asks inside a Select/Check `onChange` (await, then set).
+* **Call sites**: useLeaveGuard; attendance Corrections, MyLeave (confirm and prompt), leave Requests, attendance Settings, SettingsExtra; automation useRuleEditor, useTemplateEditor; billing TallyImport; Categories; chat GroupInfoDrawer (2), Thread (2); invoices InvoiceEditor (5 confirms and 1 alert); Modules; Payments; payroll EmployeeProfile (2), PayRun; products ProductForm; Settings (4); telecaller AgentTab (2), AiCallButton; Work. (`lib/enquiryImport.js:103` is not one: the word is inside a text pattern.)
+* **Then**: a ui-guard rule failing `window.confirm|alert|prompt(`.
+
+### 3.2. Hand-made full-screen views onto `useDialog`
+Eight overlays close on Escape themselves but neither hold keyboard focus nor join the kit's overlay stack, so one Escape can close two layers: `pages/leads/LeadPreview.jsx`, `pages/quotations/SendScreen.jsx`, `components/documents/DocumentView.jsx`, `components/documents/ReceiptView.jsx`, `components/editors/EnquiryImport.jsx`, `components/sales/ContactCard.jsx`, `pages/attendance/QrCodeDisplay.jsx` (gate kiosk) and `components/layout/ProductTour.jsx`; also the dialog at `pages/Quotations.jsx:607`. Use `const ref = useDialog(open, onClose)` on the panel (`ref`, `tabIndex={-1}`, `aria-modal`) and drop each one's own Escape listener, as `CommandPalette.jsx` and the mobile menu in `AdminLayout.jsx` already do.
+
+### 3.3. Duplicated small parts
+Redrawn in several screens instead of shared: `Tile` (6 versions; `DocumentEditorShell.jsx` exports the shared one), `Section` (7; the kit has `SectionCard`), `StatStrip` (2: `CrmParts.jsx`, `attendance/parts.jsx`), `Check` checkbox (3: `ListParts.jsx`, `payroll/setup/common.jsx`, `telecaller/AgentTab.jsx`), `Empty` (3; the kit has `EmptyState`), `Initials` (2; the kit has `Avatar`), `Legend` (3), `Box` and `TextBtn` copied between `EnquiryDetail.jsx` and `Quotations.jsx`, a local `Chip` in `LogFollowUp.jsx` that shares the kit's name, and `attendance/StatusDayDrawer.jsx`, the one drawer not built on the kit's `Drawer`. Merging changes how some of these spots look, so check each screen after.
+
+### 3.4. Smaller leftovers
+The two tab rows on the lead page (`EnquiryDetail.jsx` feed pills and the underline switch) are hand-made rather than `PillTabs` / `Tabs`. The pager's page-size picker (`ListParts.jsx`) and the gate card's station picker (`dashboard/GateCard.jsx`) are native `<select>`s, since the kit `Select` is 45px; decide whether the kit needs a compact size. 28 text inputs and 3 textareas are native (the chat box grows as you type, which is fine); review the rest for `Input` / `Textarea`.
+
+### Not doing
+* **Move the database from Sydney to Mumbai** (would make every request about six times faster; 2–3 days, about an hour's switchover, everyone signs in again, a phone release): declined by the owner on 2026-12-15. Speed work stays in code.
