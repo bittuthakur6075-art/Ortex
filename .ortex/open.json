@@ -36,15 +36,15 @@
     },
     {
       "since": "2026-12-15",
-      "what": "Add the console's production domain to infra/environments.json"
-    },
-    {
-      "since": "2026-12-15",
       "what": "Mobile src/data/repo.ts still loads list pages one after another; the console (apiStore.js, commit c08d382) asks for the count with page 1 and fetches the rest in parallel. Port it (mirror group data-store) for faster lists on phones"
     },
     {
       "since": "2026-12-15",
       "what": "Mirror group payments: Admin Payments.jsx changed (d0620b2, phone cards) without the Mobile side. Confirm the totals logic is untouched"
+    },
+    {
+      "since": "2026-12-15",
+      "what": "The new email and push accent colour (#2567E8) needs the edge functions that send email or push redeployed (admin-create-user, admin-manage-user, push-notify) and npm run push:emails for the magic-link template"
     }
   ]
 }

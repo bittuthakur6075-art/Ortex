@@ -9,6 +9,6 @@
   "sites": {
     "https://bizgift.ortexindustries.in": "Ortex.Web, static on Hostinger",
     "https://ortexindustries.in": "Ortex.Web.Main, static on Hostinger (www 301s to the bare domain)",
-    "Ortex.Admin": "Vercel project ortex-admin (team ortex-industries). Its public domain is not recorded in the repo: add it here."
+    "Ortex.Admin": "Vercel project ortex-admin (team ortex-industries), served at https://ortex-admin.vercel.app (the auth email template loads its logo from there). If a custom domain is added, record it here and in the CONSOLE_URL function secret."
   }
 }
