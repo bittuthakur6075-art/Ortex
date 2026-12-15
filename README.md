@@ -12,10 +12,10 @@ products, lanyards, badges, corporate gifts, OEM/white-label manufacturing).
 
 The four apps are **independent npm projects** (no root workspace). The mobile app is a
 second client of the Admin's Supabase project, same anon key, same `profiles` roles and
-RLS, and mirrors the Admin's pure logic under `Ortex.Mobile/src/domain/`, which must be
-kept in step (its `npm test` asserts the two GST engines agree). The connector must run on
-the Windows PC where TallyPrime is open and shares nothing with the Admin except the
-`doc.tally` field written back onto each Supabase record.
+RLS, and shares the Admin's pure logic under `Ortex.Mobile/src/domain/`. Shared values
+(brand colours, contact details) and shared logic are decided once and written into every
+app by the decision engine, `node .ortex/engine/sync.mjs` (see `.ortex/README.md`); CI fails
+when any app is out of step, and the phone's `npm test` asserts the two GST engines agree.
 
 ## Quick start
 
@@ -40,7 +40,7 @@ app, and a gitleaks secret scan of the new commits on every push to `Development
 
 ```text
 Ortex/
-├── .ortex/                    # ops facts: migration status, production log, hosting, jobs, gitleaks config
+├── .ortex/                    # ops facts (migrations, production log, hosting, deploy, AI), app maps, decisions.json + engine/sync.mjs
 ├── Ortex.Web.Main/            # ortexindustries.in company site (static, prerendered)
 ├── Ortex.Web/                 # marketing SPA
 │   ├── docs/                  # app-specific guides (Hostinger deploy)

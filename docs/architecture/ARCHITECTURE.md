@@ -93,13 +93,13 @@ Ortex/
 The project utilizes Tailwind v4's direct CSS `@theme` configuration. The layout overrides standard Tailwind shadows to maintain a flat/flat-bordered aesthetic:
 
 *   **Shadow overrides**: All default box shadows (`--shadow`, `--shadow-md`, `--shadow-lg`, etc.) are explicitly configured to `none`.
-*   **Font Family**: Custom sans font defined as `"Inter", sans-serif`.
+*   **Font Family**: Custom sans font defined as `"Manrope", sans-serif`.
 *   **Theme Color Tokens (HSL)**:
     *   `--background`: HSL `0 0% 100%` (Dark: `222 47% 11%`)
     *   `--foreground`: HSL `222 47% 11%` (Dark: `0 0% 98%`)
-    *   `--primary`: HSL `217 91% 60%`
+    *   `--primary`: HSL `219.7 80.9% 52.7%` (#2567E8, the phone's primary; decided in `.ortex/decisions.json` and written by `node .ortex/engine/sync.mjs`, never edited here by hand)
     *   `--secondary`: HSL `200 33.3% 98.2%` (#f9fbfc) (Dark: `240 4% 16%`)
-    *   `--accent`: HSL `217 91% 50%`
+    *   `--accent`: same as `--primary`. Hover `#3D78EC`, pressed `#004DEA`; the logo keeps its own `#2F50E4`
     *   `--whatsapp`: HSL `142 71% 49%` (Brand color helper for WhatsApp integration)
 
 ### 4.2. Layout Container Wrapper (`.lp-wrap`)

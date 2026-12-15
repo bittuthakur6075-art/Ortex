@@ -52,14 +52,18 @@ src/
                   notifications · profile
 ```
 
-## `src/domain/` is a mirror of `Ortex.Admin`: keep it in step
+## `src/domain/` is shared with `Ortex.Admin`: keep it in step
 
-These files are line-for-line ports. They are the contract with the console: a
-divergence means a phone and a desk disagree about a customer's GST.
+These files are the contract with the console: a divergence means a phone and a desk
+disagree about a customer's GST. Some are now the **source**: `pricing.ts`, `address.ts`,
+`companyMark.ts`, `sessions.ts`, `anuReply.ts` and `attendance.ts` generate the console's
+`src/lib/*.js` (`npm run sync`, which runs `node ../.ortex/engine/sync.mjs`); edit them here
+only. The rest below are still kept in step by hand, and CI fails a change to one side
+only (`.ortex/mirrors.json`).
 
 | Mobile | Ported from |
 |---|---|
-| `pricing.ts` | `Ortex.Admin/src/lib/pricing.js` |
+| `pricing.ts` | generates `Ortex.Admin/src/lib/pricing.js` |
 | `format.ts` | `Ortex.Admin/src/lib/format.js` |
 | `id.ts` | `Ortex.Admin/src/lib/id.js` |
 | `gstStates.ts` | `Ortex.Admin/src/lib/gstStates.js` |
