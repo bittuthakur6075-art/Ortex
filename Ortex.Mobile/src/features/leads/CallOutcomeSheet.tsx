@@ -18,6 +18,7 @@ import {
   type FollowType,
   type OutcomeKey,
 } from "@/domain/followUpLog"
+import { leadCloseFor, type QuoteDoc as ThreadQuote } from "@/domain/followUpThread"
 import { snoozePresets, undoPatch, type LeadDoc } from "@/domain/leads"
 import { ENQUIRY_STATUS, statusMeta } from "@/domain/schema"
 import { dayLabel, timeLabel, TYPE_ICON } from "@/features/leads/followUpFormat"
@@ -44,6 +45,9 @@ export default function CallOutcomeSheet({
   channel,
   rows,
   quotation,
+  history,
+  lead,
+  siblings = [],
   me,
   onClose,
 }: {
@@ -53,6 +57,11 @@ export default function CallOutcomeSheet({
   rows: LeadDoc[]
   /** Set to log a follow-up on a quotation instead of a lead. */
   quotation?: QuoteDoc
+  /** The customer's whole thread (lead and quotations), so tries made on either count. */
+  history?: unknown[]
+  /** On a quotation: its lead and that lead's quotations, so a closing outcome closes the lead too. */
+  lead?: LeadDoc | null
+  siblings?: ThreadQuote[]
   me: string
   onClose: () => void
 }) {
@@ -90,7 +99,7 @@ export default function CallOutcomeSheet({
   if (!target) return null
   const isQuote = !!quotation
   const current = target.status || (isQuote ? "draft" : "new")
-  const attempts = attemptsOf(target as never)
+  const attempts = attemptsOf((history ? { activity: history } : target) as never)
   const def = outcome ? OUTCOMES[outcome] : null
   const closes = !!def?.close
   const presets = snoozePresets(now)
@@ -139,12 +148,29 @@ export default function CallOutcomeSheet({
         ? planQuoteLog(target, input, newPunchId)
         : planLog(target, input, newPunchId)
       let undo: () => Promise<unknown>
+      let closedLead = ""
       if (isQuote) {
         const before = Object.fromEntries(
           Object.keys(patch).map((k) => [k, target[k] ?? (k === "activity" ? [] : null)]),
         )
         await repo.update("quotations", target.id, patch)
-        undo = () => repo.update("quotations", target.id, before)
+        // Order confirmed wins the lead; a closing No loses it when nothing else is open.
+        // Best effort: the quotation is saved whatever happens to the lead.
+        const leadPatch = leadCloseFor(patch as never, lead as never, siblings, target.id)
+        let leadBefore: Record<string, unknown> | null = null
+        if (lead && leadPatch) {
+          try {
+            await repo.update("enquiries", lead.id, leadPatch)
+            leadBefore = { ...undoPatch(lead), nextStep: lead.nextStep || "" }
+            closedLead = leadPatch.status
+          } catch {
+            // The lead keeps its stage; the person can move it on the lead page.
+          }
+        }
+        undo = async () => {
+          await repo.update("quotations", target.id, before)
+          if (lead && leadBefore) await repo.update("enquiries", lead.id, leadBefore)
+        }
       } else {
         const { activity: _activity, ...rest } = patch
         const moved = "status" in rest
@@ -167,9 +193,9 @@ export default function CallOutcomeSheet({
       toast.show({
         message:
           patch.status === "rejected"
-            ? "Logged. Quotation marked rejected"
+            ? `Logged. Quotation marked rejected${closedLead ? " and lead lost" : ""}`
             : patch.status === "accepted"
-              ? "Logged. Quotation marked accepted"
+              ? `Logged. Quotation marked accepted${closedLead ? " and lead won" : ""}`
               : patch.followUpAt
                 ? "Logged. Next follow-up set"
                 : "Follow-up logged",

@@ -39,7 +39,8 @@ import {
 import MainHeader from "@/ui/MainHeader"
 import { StatRow } from "@/features/home/homeCards"
 import CallOutcomeSheet from "@/features/leads/CallOutcomeSheet"
-import FollowUpTimeline from "@/features/leads/FollowUpTimeline"
+import FollowUpTimeline, { type TimelineThread } from "@/features/leads/FollowUpTimeline"
+import { followUpThread, linkQuotes } from "@/domain/followUpThread"
 import { useAfterContact, writeLeadStatus } from "@/features/leads/leadWrites"
 import {
   Advisory,
@@ -83,6 +84,16 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
   const outcome = useAfterContact()
 
   const enquiry = items.find((e) => e.id === route.params.id) as LeadDoc | undefined
+
+  // The customer's one follow-up thread: this lead and the quotations that
+  // belong to it (domain/followUpThread.ts, the console's rules).
+  const thread = React.useMemo((): TimelineThread | null => {
+    if (!enquiry) return null
+    const mine = linkQuotes(items as never[], quotations as never[]).quotesOf.get(enquiry.id) || []
+    if (!mine.length) return null
+    const sharedWith = mine.length === 1 ? (mine[0] as Quotation).number || "its quotation" : `${mine.length} quotations`
+    return { ...followUpThread({ lead: enquiry as never, quotes: mine }), sharedWith }
+  }, [enquiry, items, quotations])
 
   const rfq = React.useMemo(() => parseQuoteRfq(enquiry), [enquiry])
   const summary = React.useMemo(() => (rfq ? rfqSummary(rfq.items, products) : null), [rfq, products])
@@ -271,7 +282,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
         {/* WHAT THEY ASKED FOR. The website sends items and quantities only, so
             the money here is ours: catalogue rates, and honest about how much of
             the order it could actually price. */}
-        <FollowUpTimeline record={enquiry as never} onLog={() => outcome.setOpen("call")} />
+        <FollowUpTimeline record={enquiry as never} thread={thread} onLog={() => outcome.setOpen("call")} />
 
         <Panel title="What They Want">
           {rfq && summary ? (
@@ -414,6 +425,7 @@ export default function EnquiryDetailScreen({ route, navigation }: StackScreenPr
       <CallOutcomeSheet
         channel={outcome.open}
         rows={[enquiry]}
+        history={thread?.touches}
         me={profile?.name || ""}
         onClose={() => outcome.setOpen(null)}
       />

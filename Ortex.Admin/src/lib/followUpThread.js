@@ -10,7 +10,7 @@
 //      in the same company, preferring an open lead, then the newest.
 // So every quotation belongs to at most one lead.
 
-import { sameCustomer } from "../data/domain/domain"
+import { nationalDigits } from "./validateCustomer"
 import { touchesOf } from "./followUpLog"
 import { OPEN_LEAD, leadNextStep, quoteFollowUp, quoteStatus } from "./salesWork"
 
@@ -21,6 +21,17 @@ const time = (t) => {
 // What to do next on a quotation, in words (quoteFollowUp's own label is a due time).
 const QUOTE_ACTION = { send: "Send the quotation", remind: "Ask for a decision", invoice: "Convert to invoice" }
 const quoteAction = (q, f) => q.nextStep || QUOTE_ACTION[f.action] || "Follow up"
+
+// data/domain/domain.js `sameCustomer` (email, then national phone digits),
+// kept here so this module stays pure (domain.js loads the database client)
+// and the phone's copy can be parity-tested against it.
+function sameCustomer(a, b) {
+  const email = (a?.email || "").trim().toLowerCase()
+  const phone = nationalDigits(a?.phone)
+  if (email && (b?.email || "").trim().toLowerCase() === email) return true
+  if (phone && nationalDigits(b?.phone) === phone) return true
+  return false
+}
 
 const sameCompany = (a, b) => !a?.companyId || !b?.companyId || a.companyId === b.companyId
 const isOpenLead = (e) => OPEN_LEAD.includes(e?.status || "new")

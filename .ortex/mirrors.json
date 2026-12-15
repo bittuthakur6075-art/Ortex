@@ -288,6 +288,19 @@
       }
     },
     {
+      "id": "follow-up-thread",
+      "kind": "logic",
+      "test": "Ortex.Mobile/test/followUpThread.test.mjs",
+      "sides": {
+        "admin": [
+          "Ortex.Admin/src/lib/followUpThread.js"
+        ],
+        "mobile": [
+          "Ortex.Mobile/src/domain/followUpThread.ts"
+        ]
+      }
+    },
+    {
       "id": "sessions",
       "kind": "generated",
       "test": "Ortex.Mobile/test/sessions.test.mjs",

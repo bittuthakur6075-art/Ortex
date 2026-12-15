@@ -29,6 +29,30 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.15.0",
+    version: "1.15.0",
+    date: "2026-12-15",
+    title: "One follow-up history per customer",
+    summary: "A lead and the quotations made for that customer now share one follow-up history, on the phone as in the console.",
+    items: [
+      {
+        kind: "improved",
+        title: "Leads and quotations share their follow-ups",
+        detail: "The Follow-ups panel on a lead also shows the calls and messages logged on its quotations, and the other way round, each marked where it was logged. The next follow-up is the same on both: whichever was decided last, and sending a quotation counts.",
+      },
+      {
+        kind: "improved",
+        title: "Closing a quotation closes the lead",
+        detail: "Logging Order confirmed on a quotation also marks its lead won. Not interested or Wrong number marks the lead lost when the customer has no other open quotation. Undo puts both back.",
+      },
+      {
+        kind: "improved",
+        title: "Call First knows about the quotation",
+        detail: "A lead whose quotation follow-up is due now comes up in Call First on the Leads tab, and tries made on the quotation count when the app suggests switching to WhatsApp.",
+      },
+    ],
+  },
+  {
     id: "1.14.1",
     version: "1.14.1",
     date: "2026-12-15",

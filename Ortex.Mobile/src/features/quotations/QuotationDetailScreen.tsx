@@ -7,8 +7,12 @@ import { repo } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
 import { daysUntil, formatCurrency, formatDate, formatNumber, relativeTime } from "@/domain/format"
 import { stateLabel } from "@/domain/gstStates"
-import { LOST_REASONS, QUOTATION_STATUS, statusMeta, type Quotation } from "@/domain/schema"
+import { LOST_REASONS, QUOTATION_STATUS, statusMeta, type Enquiry, type Quotation } from "@/domain/schema"
 import { useSettings } from "@/hooks/useSettings"
+import { useCollection } from "@/hooks/useCollection"
+import { followUpThread, linkQuotes } from "@/domain/followUpThread"
+import type { LeadDoc } from "@/domain/leads"
+import type { TimelineThread } from "@/features/leads/FollowUpTimeline"
 import MainHeader from "@/ui/MainHeader"
 import { Fact, FactList } from "@/features/leads/leadUi"
 import { callNumber, prettyPhone, whatsapp } from "@/lib/contact"
@@ -115,6 +119,27 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
   // Back from a call or WhatsApp, "How did it go?" opens, as on a lead.
   const outcome = useAfterContact()
 
+  // The customer's one follow-up thread: the lead this quotation belongs to
+  // and that lead's other quotations (domain/followUpThread.ts).
+  const { items: enquiries } = useCollection<Enquiry>("enquiries", { everyCompany: true })
+  const { items: allQuotes } = useCollection<Quotation>("quotations", { everyCompany: true })
+  const link = React.useMemo(() => {
+    if (!doc) return { lead: null as LeadDoc | null, quotes: [] as Quotation[] }
+    // The page's own copy of this quotation is the freshest; the list may lag a moment.
+    const quotes = allQuotes.some((q) => q.id === doc.id) ? allQuotes.map((q) => (q.id === doc.id ? doc : q)) : [...allQuotes, doc]
+    const links = linkQuotes(enquiries as never[], quotes as never[])
+    const lead = (links.leadOf.get(doc.id) as LeadDoc | undefined) || null
+    return { lead, quotes: lead ? ((links.quotesOf.get(lead.id) || [doc]) as Quotation[]) : [doc] }
+  }, [doc, enquiries, allQuotes])
+  const thread = React.useMemo((): TimelineThread | null => {
+    if (!doc || !link.lead) return null
+    const others = link.quotes.filter((q) => q.id !== doc.id).length
+    return {
+      ...followUpThread({ lead: link.lead as never, quotes: link.quotes as never[] }),
+      sharedWith: others ? `the lead and ${others} other quotation${others === 1 ? "" : "s"}` : "the lead",
+    }
+  }, [doc, link])
+
   const load = React.useCallback(async () => {
     try {
       setDoc(await repo.get<Quotation>("quotations", route.params.id))
@@ -198,7 +223,12 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
     const via = askSent
     setAskSent(null)
     try {
-      await repo.update("quotations", doc.id, { status: "sent", sentAt: new Date().toISOString() })
+      // A date set while it was a draft (or one already past) belonged to that
+      // stage: clear it so the chase starts three days after this send, as the
+      // console's `sentPatch` does.
+      const fu = (doc as { followUpAt?: string | null }).followUpAt
+      const stale = !!fu && (doc.status === "draft" || new Date(fu).getTime() <= Date.now())
+      await repo.update("quotations", doc.id, { status: "sent", sentAt: new Date().toISOString(), ...(stale ? { followUpAt: null } : {}) })
       feedback.created()
       toast.show({ message: `${doc.number} marked sent`, tone: "success" })
     } catch (e) {
@@ -377,7 +407,7 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         </View>
 
         <PanelBand />
-        <FollowUpTimeline record={doc as never} onLog={() => outcome.setOpen("call")} />
+        <FollowUpTimeline record={doc as never} thread={thread} onLog={() => outcome.setOpen("call")} />
 
         <SectionTitle text="Items" meta={lines.length ? String(lines.length) : undefined} />
         {lines.map((line, i) => {
@@ -519,6 +549,9 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
         channel={outcome.open}
         rows={[]}
         quotation={doc as never}
+        history={thread?.touches}
+        lead={link.lead}
+        siblings={link.quotes as never[]}
         me={profile?.name || ""}
         onClose={() => outcome.setOpen(null)}
       />

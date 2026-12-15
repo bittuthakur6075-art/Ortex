@@ -4,6 +4,7 @@ import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothVie
 
 import { relativeTime } from "@/domain/format"
 import { OUTCOMES, TYPES, TYPE_LABEL, touchesOf, type FollowType, type OutcomeKey } from "@/domain/followUpLog"
+import type { ThreadNext, ThreadTouch } from "@/domain/followUpThread"
 import { dayLabel, timeLabel, TYPE_ICON } from "@/features/leads/followUpFormat"
 import { feedback } from "@/lib/feedback"
 import { gutter, spacing } from "@/theme/tokens"
@@ -19,19 +20,28 @@ type Doc = {
 
 const SHOWN = 4
 
+/** The customer's whole thread (domain/followUpThread.ts) and what else is in it. */
+export type TimelineThread = { touches: ThreadTouch[]; next: ThreadNext | null; sharedWith: string }
+
 /**
  * The follow-up history of a lead or quotation, newest first: what is due next
  * (red once it is overdue) above every call, message, meeting or visit that was
  * logged, each with what happened, the note and what was planned after it.
  * Reads the `activity` entries `domain/followUpLog.ts` writes, so the console's
- * entries and the phone's look the same.
+ * entries and the phone's look the same. With `thread` (a lead and its
+ * quotations) it shows the customer's one history and one next follow-up, each
+ * entry logged elsewhere marked "on QTN-0042" or "on the lead".
  */
-export default function FollowUpTimeline({ record, onLog }: { record: Doc; onLog: () => void }) {
+export default function FollowUpTimeline({ record, onLog, thread }: { record: Doc; onLog: () => void; thread?: TimelineThread | null }) {
   const t = useTheme()
   const [all, setAll] = React.useState(false)
-  const touches = touchesOf(record as never).reverse() as NonNullable<Doc["activity"]>
+  const touches = (thread ? [...thread.touches].reverse() : touchesOf(record as never).reverse()) as (NonNullable<Doc["activity"]>[number] & Partial<ThreadTouch>)[]
   const shown = all ? touches : touches.slice(0, SHOWN)
-  const due = record.followUpAt || ""
+  const next = thread ? thread.next : null
+  const due = thread ? (next ? new Date(next.at).toISOString() : "") : record.followUpAt || ""
+  const step = thread ? next?.label || "" : record.nextStep || ""
+  const where = (id?: string, label?: string, source?: string) => (id && id !== record.id ? (source === "lead" ? "on the lead" : `on ${label}`) : "")
+  const setOn = next ? where(next.record.id, (next.record as { number?: string }).number || "the quotation", next.source) : ""
   const overdue = !!due && new Date(due).getTime() < Date.now()
 
   const tone = (outcome?: string) => {
@@ -60,6 +70,9 @@ export default function FollowUpTimeline({ record, onLog }: { record: Doc; onLog
         </Pressable>
       }
     >
+      {thread?.sharedWith ? (
+        <Text style={[textVariants.small, styles.shared, { color: t.textTertiary }]}>{`Shared with ${thread.sharedWith}`}</Text>
+      ) : null}
       {due ? (
         <View style={[styles.next, { backgroundColor: overdue ? t.dangerBg : t.primaryBg }]}>
           <Icon name="clock" size={20} color={overdue ? t.dangerText : t.primaryText} variant="Bold" />
@@ -67,8 +80,8 @@ export default function FollowUpTimeline({ record, onLog }: { record: Doc; onLog
             <Text style={[styles.nextWhen, { color: overdue ? t.dangerText : t.primaryText }]}>
               {`${overdue ? "Overdue · " : ""}${dayLabel(due)}, ${timeLabel(due)}`}
             </Text>
-            {record.nextStep ? (
-              <Text style={[textVariants.small, { color: t.textSecondary }]}>{record.nextStep}</Text>
+            {step || setOn ? (
+              <Text style={[textVariants.small, { color: t.textSecondary }]}>{[step, setOn && `set ${setOn}`].filter(Boolean).join(" · ")}</Text>
             ) : null}
           </View>
         </View>
@@ -106,7 +119,7 @@ export default function FollowUpTimeline({ record, onLog }: { record: Doc; onLog
                   {note ? <Text style={[textVariants.body, { color: t.textSecondary }]}>{note}</Text> : null}
                   {next ? <Text style={[textVariants.small, { color: t.primaryText }]}>{next}</Text> : null}
                   <Text style={[textVariants.caption, { color: t.textTertiary }]}>
-                    {`${relativeTime(a.at)}${a.by ? ` · ${a.by}` : ""}`}
+                    {[relativeTime(a.at), a.by, where(a.sourceId, a.sourceLabel, a.source)].filter(Boolean).join(" · ")}
                   </Text>
                 </View>
               </View>
@@ -141,6 +154,7 @@ const styles = StyleSheet.create({
   },
   nextText: { flex: 1, gap: 2 },
   nextWhen: { fontFamily: font.semibold, fontSize: 16, lineHeight: 22 },
+  shared: { paddingHorizontal: gutter, paddingBottom: spacing.sm },
   empty: { paddingHorizontal: gutter, paddingBottom: spacing.md },
   list: { paddingHorizontal: gutter },
   item: { flexDirection: "row", gap: 12 },

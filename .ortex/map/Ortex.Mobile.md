@@ -16,7 +16,7 @@ Field-sales Android app for staff: home, leads and enquiries, quotations, catalo
 - `src/constants` (2): App constants and What's new
 - `src/data` (5): Supabase client, repo.ts (mirror of Admin apiStore), offline cache, collection store
 - `src/documents` (5): A4 HTML for quotation PDFs and payslips
-- `src/domain` (32): Pure business logic, most of it a mirror of Ortex.Admin (.ortex/mirrors.json); attendance.ts is the source the Admin file is generated from
+- `src/domain` (33): Pure business logic, most of it a mirror of Ortex.Admin (.ortex/mirrors.json); attendance.ts is the source the Admin file is generated from
 - `src/features` (140): One folder per screen area
   - `src/features/ai` (2): AI writer and photo studio sheets
   - `src/features/anu` (7): Staff Anu voice assistant

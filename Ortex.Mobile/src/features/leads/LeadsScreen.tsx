@@ -15,9 +15,10 @@ import {
 } from "@/domain/lists"
 import { canAccess } from "@/domain/modules"
 import { parseQuoteRfq, rfqArtwork, rfqUnits } from "@/domain/quoteRfq"
-import { ENQUIRY_STATUS, sourceLabel, statusMeta, type Enquiry } from "@/domain/schema"
+import { ENQUIRY_STATUS, sourceLabel, statusMeta, type Enquiry, type Quotation } from "@/domain/schema"
 import { VOICE_SOURCE, voiceCallsFrom, type VoiceCall } from "@/domain/voice"
 import EnquiryImportSheet from "@/features/leads/EnquiryImportSheet"
+import { followUpThread, isOpenQuote, linkQuotes, quoteStatus } from "@/domain/followUpThread"
 import { useCollection } from "@/hooks/useCollection"
 import { feedback } from "@/lib/feedback"
 import type { TabScreenProps } from "@/navigation/types"
@@ -95,13 +96,51 @@ export default function LeadsScreen({ navigation }: TabScreenProps<"Leads">) {
     setNow(Date.now())
   }, [items])
 
+  // A lead with an open quotation follows the customer's thread: its next
+  // follow-up may be set on the quotation (domain/followUpThread.ts). Only a
+  // CHASE moves it, as in the console's queue: a date a person set, or a sent
+  // quotation waiting on the customer. A draft to send or an acceptance to
+  // bill is quotation work, not a call, so it never lifts the lead into Call
+  // First (on live data it would have added 30 rows). Only the sorting and the
+  // row label read this date; writes use the lead itself.
+  const canQuotes = canAccess(profile, "quotations")
+  const { items: quotations } = useCollection<Quotation>("quotations")
+  const threadDue = React.useMemo(() => {
+    const due = new Map<string, string>()
+    if (!canQuotes) return due
+    // Every row, Alisha's calls included, as the lead and quotation pages and the
+    // console link them, so a quotation lands on the same lead everywhere.
+    const { quotesOf } = linkQuotes(items as never[], quotations as never[])
+    for (const e of enquiries) {
+      const mine = quotesOf.get(e.id) || []
+      if (!mine.some((q) => isOpenQuote(q as never, now))) continue
+      const next = followUpThread({ lead: e as never, quotes: mine }, now).next
+      if (!next || next.record.id === e.id) continue
+      const chase = next.record.followUpAt || quoteStatus(next.record as never, now) === "sent"
+      if (chase) due.set(e.id, new Date(next.at).toISOString())
+    }
+    return due
+  }, [items, enquiries, quotations, canQuotes, now])
+  const withThread = React.useCallback(
+    <T extends { id: string; followUpAt?: string | null }>(e: T): T => (threadDue.has(e.id) ? { ...e, followUpAt: threadDue.get(e.id) } : e),
+    [threadDue],
+  )
+
+
   const sections = React.useMemo((): ListSection<Row>[] => {
     const keep = <T extends Row>(list: T[]) =>
       filter === "all" || filter === "anu" ? list : list.filter((r) => (r.status || "new") === filter)
-    const e = filter === "anu" ? [] : (enquirySections(keep(enquiries), now) as ListSection<Row>[])
+    const own = new Map(enquiries.map((x) => [x.id, x]))
+    const e =
+      filter === "anu"
+        ? []
+        : (enquirySections(keep(enquiries).map(withThread), now).map((sec) => ({
+            ...sec,
+            data: sec.data.map((x) => own.get(x.id) || x),
+          })) as ListSection<Row>[])
     const c = callSections(keep(calls), now) as ListSection<Row>[]
     return filter === "anu" ? c : mergeSections(e, c)
-  }, [filter, enquiries, calls, now])
+  }, [filter, enquiries, calls, now, withThread])
 
   const rows: Row[] = [...enquiries, ...calls]
   const counts = statusCounts(rows as { status?: string }[], "new")
@@ -195,6 +234,7 @@ export default function LeadsScreen({ navigation }: TabScreenProps<"Leads">) {
                 e={r}
                 first={s.key === "first"}
                 now={now}
+                dueAt={threadDue.get(r.id)}
                 onPress={() => {
                   feedback.tap()
                   navigation.navigate("EnquiryDetail", { id: r.id })
@@ -246,11 +286,14 @@ function EnquiryRow({
   e,
   first,
   now,
+  dueAt,
   onPress,
 }: {
   e: Enquiry
   first: boolean
   now: number
+  /** The customer's shared next follow-up when it differs from the lead's own. */
+  dueAt?: string
   onPress: () => void
 }) {
   const rfq = parseQuoteRfq(e)
@@ -266,7 +309,7 @@ function EnquiryRow({
         artwork?.failed
           ? { label: "Artwork failed", tone: "danger" }
           : first
-          ? { label: callFirstLabel(e.status, e.createdAt, e as LeadDoc, now), tone: "warning" }
+          ? { label: callFirstLabel(e.status, e.createdAt, dueAt ? { followUpAt: dueAt } : (e as LeadDoc), now), tone: "warning" }
           : null
       }
       statusId={e.status || "new"}
