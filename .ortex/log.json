@@ -4,6 +4,11 @@
   "entries": [
     {
       "date": "2026-12-15",
+      "area": "edge functions",
+      "what": "Secret CONSOLE_URL changed from https://admin.ortexindustries.in (no DNS record) to https://ortex-admin.vercel.app, so the welcome (admin-create-user) and password-reset (admin-manage-user) emails link to the live console. Read per request, no redeploy; verified by the secret's digest"
+    },
+    {
+      "date": "2026-12-15",
       "area": "console",
       "what": "Console 1.64.1 deployed to Vercel by deploy-admin.yml (commit 0f96205, with the phone 1.15.0 source): one shared profile read kept per person, every page of a big list requested at once, refreshes download only changed rows for the DELTA_TABLES. CI green"
     },

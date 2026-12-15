@@ -10,7 +10,7 @@
         "Vercel Production env vars"
       ],
       "url": "https://ortex-admin.vercel.app",
-      "domain": "No custom domain: admin.ortexindustries.in has no DNS record (checked 2026-12-15), though the CONSOLE_URL secret still holds it (see open.json)"
+      "domain": "No custom domain: admin.ortexindustries.in has no DNS record (checked 2026-12-15). The CONSOLE_URL function secret (welcome and password-reset email links) is https://ortex-admin.vercel.app"
     },
     "Ortex.Web": {
       "host": "Hostinger static, public_html of bizgift.ortexindustries.in",
