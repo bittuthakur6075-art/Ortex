@@ -55,6 +55,13 @@
       ],
       "status": "Inert until docs/guides/PUSH_SETUP.md is done"
     },
+    "Resend": {
+      "use": "Supabase Auth email (sign-in and Forgot password codes) through custom SMTP: smtp.resend.com:465, user resend, sender no-reply@mail.ortexindustries.in (name Ortex). Set 2026-12-19 in the Supabase dashboard (Authentication, SMTP Settings); auth email rate limit 30 an hour",
+      "keys": [
+        "Resend API key (Sending access), stored only in Supabase Auth SMTP settings"
+      ],
+      "status": "Domain mail.ortexindustries.in verified in Resend (Tokyo, ap-northeast-1). DNS at Hostinger: TXT resend._domainkey.mail (DKIM), CNAME rsend.mail and send.mail (SPF / return path). Company mail on the root domain (Hostinger MX and SPF) untouched"
+    },
     "SMTP": {
       "use": "Account emails from admin-create-user and admin-manage-user",
       "keys": [

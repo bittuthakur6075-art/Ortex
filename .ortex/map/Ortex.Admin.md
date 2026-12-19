@@ -6,7 +6,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
 
 **Runs at:** Vercel project ortex-admin; deploys on push to Development
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.21.0
-**Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, backup:schedule, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
+**Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, backup:schedule, build:emails, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
 **Routes (39):** /login / profile whats-new components chat crm leads voice-leads enquiries enquiries/:id customers customers/:id catalog products categories work marketing social telecaller quotations billing invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
 
 ## Folders

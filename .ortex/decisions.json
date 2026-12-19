@@ -106,7 +106,9 @@
         "why": "Sales and WhatsApp number on both websites, the default company phone in the console and the phone app, and the automation message footer",
         "files": [
           "Ortex.Admin/src/data/domain/settingsDefaults.js",
+          "Ortex.Admin/supabase/functions/_shared/emails.ts",
           "Ortex.Admin/supabase/functions/automation-engine/index.ts",
+          "Ortex.Admin/supabase/templates/magic-link.html",
           "Ortex.Mobile/src/domain/settings.ts",
           "Ortex.Web.Main/index.html",
           "Ortex.Web.Main/scripts/routes-meta.mjs",
@@ -137,6 +139,8 @@
         "why": "Sales email on the websites, legal pages and the default company email",
         "files": [
           "Ortex.Admin/src/data/domain/settingsDefaults.js",
+          "Ortex.Admin/supabase/functions/_shared/emails.ts",
+          "Ortex.Admin/supabase/templates/magic-link.html",
           "Ortex.Mobile/src/domain/settings.ts",
           "Ortex.Mobile/src/features/profile/legal.ts",
           "Ortex.Web.Main/index.html",

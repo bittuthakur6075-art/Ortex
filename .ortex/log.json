@@ -3,6 +3,11 @@
   "about": "Changes made to production, newest first. Area: database, functions, hosting, data, mobile, decision. Code changes belong in git history, not here.",
   "entries": [
     {
+      "date": "2026-12-19",
+      "area": "hosting",
+      "what": "Auth email moved to Resend: Supabase Auth had sent no code since 2026-10-01 (every Forgot password failed with \"Error sending magic link email\"). Domain mail.ortexindustries.in added in Resend (Tokyo) and verified; DNS records added at Hostinger (TXT resend._domainkey.mail, CNAME rsend.mail, CNAME send.mail); Supabase Auth custom SMTP set to smtp.resend.com:465 as no-reply@mail.ortexindustries.in, email rate limit 30 an hour. Verified: one test code request answered 200 and auth.users.recovery_sent_at moved"
+    },
+    {
       "date": "2026-12-15",
       "area": "console",
       "what": "Console 1.64.2 deployed to Vercel production by deploy-admin.yml (c680894): Follow-ups rows line up (one width for Follow up / Done), the design-system audit fixes (round buttons from the kit, inline styles only for run-time values, three more ui-guard rules). Verified live: the served bundle reads 1.64.2. CI green"

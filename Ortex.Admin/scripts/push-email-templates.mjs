@@ -40,8 +40,8 @@ const TEMPLATES = [
     file: "supabase/templates/magic-link.html",
     subjectField: "mailer_subjects_magic_link",
     contentField: "mailer_templates_magic_link_content",
-    subject: "Your Ortex sign-in code",
-    label: "Magic Link (sign-in code)",
+    subject: "{{ .Token }} is your Ortex password reset code",
+    label: "Magic Link (password reset code)",
   },
 ]
 
@@ -68,9 +68,14 @@ if (!token) {
   )
 }
 
+// The project the app is pointed at, else the one the Supabase CLI is linked to
+// (supabase/.temp/project-ref), so a PC without .env.production can still push.
 const url = readEnv(".env.production").VITE_SUPABASE_URL
-if (!url) die("No VITE_SUPABASE_URL in .env.production -- nothing to target.")
-const ref = url.replace(/^https:\/\//, "").split(".")[0]
+const linked = resolve(root, "supabase/.temp/project-ref")
+const ref = url
+  ? url.replace(/^https:\/\//, "").split(".")[0]
+  : existsSync(linked) ? readFileSync(linked, "utf8").trim() : ""
+if (!ref) die("No VITE_SUPABASE_URL in .env.production and no linked project (npx supabase link) -- nothing to target.")
 
 // The templates carry long HTML comments explaining their own constraints,
 // which is right for the file and wrong for the wire: they would be mailed to

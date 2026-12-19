@@ -9,7 +9,8 @@ npm run build           # check-env -> production build
 npm run build:staging
 npm run check:env
 npm run provision -- <ref>  # push migrations + deploy every function to a project
-npm run check:functions     # Deno 2 type-check of every edge function (CI runs it)
+npm run check:functions     # Deno 2 type-check of every edge function, and that magic-link.html matches emails.ts (CI runs it)
+npm run build:emails        # write supabase/templates/magic-link.html from _shared/emails.ts resetCodeEmail(); then npm run push:emails
 npm run icons               # regenerate icons from public/icons/app-icon-1000.png
 npm run lint                # oxlint, then scripts/ui-guard.mjs (em dashes, button sizes, shadows, raw hex, raw Tailwind colours, rgb/hsl in classes, odd font sizes, fixed inline padding and <col> widths)
 npm test                    # vitest (pure lib tests)

@@ -48,6 +48,11 @@ export async function sendResetCode(email: string): Promise<AuthResult> {
     options: { shouldCreateUser: false },
   })
   if (error && /signups? not allowed|user not found/i.test(error.message)) return { ok: true }
+  // A failure to SEND, or the per-address send throttle, only ever happens for
+  // an address that has an account, so its own message ("Error sending magic
+  // link email") would reveal one. It gets the same answer, as in the console
+  // (Ortex.Admin lib/auth.js); the code screen says to resend if nothing arrives.
+  if (error && /sending (magic link|recovery|confirmation) email|rate limit|only request this after|over_email_send_rate_limit/i.test(`${error.message} ${(error as { code?: string }).code || ""}`)) return { ok: true }
   return error ? { error: errorMessage(error, "Could not send the code") } : { ok: true }
 }
 

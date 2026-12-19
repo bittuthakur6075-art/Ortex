@@ -1,133 +1,157 @@
+<!doctype html>
 <!--
   Supabase email template: Magic Link (used by signInWithOtp).
 
-  Pushed by `npm run push:emails` (scripts/push-email-templates.mjs).
-  Subject: Your Ortex sign-in code
+  Pushed by `npm run push:emails` (scripts/push-email-templates.mjs), or pasted
+  into the dashboard (Authentication -> Emails -> Templates -> Magic Link) with
+  these comments left out.
+  Subject: {{ .Token }} is your Ortex password reset code
+
+  WHAT IT IS FOR
+  Signing in is by password only (the emailed sign-in code was removed
+  2026-10-01). signInWithOtp now runs only for Forgot password, in the console
+  (src/lib/auth.js sendResetCode) and the phone (Ortex.Mobile src/lib/auth.ts),
+  so this email is a password reset code and says so.
 
   WHY THIS SENDS A CODE AND NOT A LINK
   Supabase decides which to mail purely from what the template references. The
-  stock template renders {{ .ConfirmationURL }}, so it sends a link -- but
-  src/lib/auth.js verifies with verifyOtp({ token, type: "email" }), which needs
-  a code. Referencing {{ .Token }} and nothing else is what makes the two agree.
+  stock template renders {{ .ConfirmationURL }}, so it sends a link, but both
+  apps verify with verifyOtp({ token, type: "email" }), which needs a code.
+  Referencing {{ .Token }} and nothing else is what makes the two agree.
+  Deliberately no {{ .ConfirmationURL }} anywhere: a link is a bearer
+  credential sitting in an inbox, and it redirects to the Site URL.
 
-  Deliberately no {{ .ConfirmationURL }} anywhere. Including both mails both,
-  and the link is the riskier half: it redirects to the project's Site URL (not
-  localhost, not a preview deploy), so it fails confusingly, and it is a bearer
-  credential sitting in an inbox for as long as the code lives.
+  THE CODE is one string, not six boxes: a table of cells copies as tabs, and
+  iOS and Gmail offer "Copy code" only for a plain run of digits.
 
-  THE LOGO
-  public/img/logo-email.png (450x133, transparent, 3x for retina), served
-  publicly by the console's Vercel deployment at
-  https://ortex-admin.vercel.app/img/logo-email.png. PNG because Gmail will not
-  render SVG; data: URIs and relative paths are blocked too. Same URL as
-  LOGO_URL in supabase/functions/_shared/emails.ts, whose invite and reset
-  emails share this design: change one, change the other.
+  IMAGES are PNGs on the console's Vercel deployment (Gmail will not render
+  SVG). Most clients block remote images until "show images", so the logo's alt
+  text is styled as the wordmark.
 
-  The styled alt text matters more than it looks: most clients block remote
-  images until the reader clicks "show images", so on a first open the alt is
-  what people actually see.
-
-  FONT
-  Inter loads where the client allows web fonts (Apple Mail, iOS, Outlook for
-  Mac); Gmail and Outlook for Windows fall back down the system stack.
-
-  Variables available: .Token, .TokenHash, .ConfirmationURL, .SiteURL, .Email,
-  .RedirectTo, .Data
-
-  This file is the source of truth; the dashboard is a copy.
+  GENERATED from resetCodeEmail() in supabase/functions/_shared/emails.ts by
+  `npm run build:emails`: change the design there, never here. Then push it
+  (`npm run push:emails`) or paste it into Authentication -> Emails -> Magic Link.
 
   Tables + inline styles on purpose: Outlook and several webmail clients strip
-  <style> blocks and understand little modern CSS.
+  <style> blocks and understand little modern CSS. Sent by Resend from
+  no-reply@mail.ortexindustries.in (.ortex/infra/integrations.json).
+
+  The dashboard is a copy of this file.
 -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">
-  Your Ortex sign-in code is {{ .Token }}. It can be used once and expires shortly.
-</div>
-
-<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"
-       style="background:#F4F6FA;margin:0;padding:40px 12px;
-              font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-  <tr>
-    <td align="center">
-
-      <!-- Logo, above the card. width/height attributes because Outlook
-           ignores CSS sizes on images. -->
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="max-width:480px">
-        <tr>
-          <td align="center" style="padding:0 0 24px 0">
-            <img src="https://ortex-admin.vercel.app/img/logo-email.png"
-                 alt="Ortex Industries" width="150" height="44"
-                 style="display:block;width:150px;height:44px;border:0;outline:none;text-decoration:none;
-                        font-family:Inter,Arial,sans-serif;font-size:18px;font-weight:700;color:#2567E8">
-          </td>
-        </tr>
-      </table>
-
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"
-             style="max-width:480px;background:#ffffff;border:1px solid #E6E9F0;border-radius:16px;overflow:hidden">
-
-        <!-- Heading -->
-        <tr>
-          <td align="center" style="padding:36px 40px 0 40px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
-            <h1 style="margin:0;font-size:24px;line-height:32px;font-weight:600;color:#071437;letter-spacing:-0.4px">
-              Your sign-in code
-            </h1>
-            <p style="margin:10px 0 0 0;font-size:15px;line-height:24px;color:#252F4A">
-              Enter this code in the Ortex Operations Console to finish signing in.
-            </p>
-          </td>
-        </tr>
-
-        <!-- The code: the point of the whole email, large enough to read on a
-             phone at arm's length without zooming. -->
-        <tr>
-          <td style="padding:28px 40px 0 40px">
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"
-                   style="background:#F3F5FF;border:1px solid #D7DDFB;border-radius:14px">
-              <tr>
-                <td align="center" style="padding:24px 16px 22px 16px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif">
-                  <div style="font-size:11px;font-weight:600;color:#2567E8;letter-spacing:1.4px;
-                              text-transform:uppercase;margin-bottom:12px">Verification code</div>
-                  <div style="font-size:40px;font-weight:700;letter-spacing:12px;color:#071437;
-                              line-height:48px;text-indent:12px;font-variant-numeric:tabular-nums">{{ .Token }}</div>
-                </td>
-              </tr>
-            </table>
-            <p style="margin:14px 0 0 0;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-                      font-size:13px;line-height:20px;color:#78829D;text-align:center">
-              Single use. It expires shortly.
-            </p>
-          </td>
-        </tr>
-
-        <!-- Security note -->
-        <tr>
-          <td style="padding:24px 40px 36px 40px">
-            <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">
-              <tr>
-                <td style="border-top:1px solid #E6E9F0;padding-top:18px;
-                           font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-                           font-size:13px;line-height:20px;color:#4B5675">
-                  <strong style="color:#071437;font-weight:600">Didn't try to sign in?</strong>
-                  Ignore this email and the code expires on its own. Nobody at Ortex Industries will ever ask you for it.
-                </td>
-              </tr>
-            </table>
-          </td>
-        </tr>
-
-      </table>
-
-      <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="max-width:480px">
-        <tr>
-          <td align="center" style="padding:22px 24px 0 24px;font-family:Inter,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
-                                    font-size:12px;line-height:19px;color:#78829D">
-            Sent to {{ .Email }} &middot; Ortex Industries<br>
-            Custom MDF and acrylic manufacturing, lanyards and corporate gifting.
-          </td>
-        </tr>
-      </table>
-
-    </td>
-  </tr>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="x-apple-disable-message-reformatting">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Your Ortex password reset code</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0 !important; padding: 0 !important; width: 100% !important; -webkit-text-size-adjust: 100%; }
+  @media only screen and (min-width: 520px) {
+    .ox-x, .ox-bar { padding-left: 40px !important; padding-right: 40px !important; }
+  }
+  @media only screen and (max-width: 400px) {
+    .ox-x, .ox-bar { padding-left: 20px !important; padding-right: 20px !important; }
+    .ox-h1 { font-size: 26px !important; line-height: 34px !important; }
+    .ox-big { font-size: 30px !important; line-height: 38px !important; }
+    .ox-code { font-size: 34px !important; letter-spacing: 6px !important; }
+  }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#FFFFFF">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">Your password reset code is {{ .Token }}. Use it once, on the screen where you asked for it.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<div lang="en" role="article" aria-label="Password reset">
+<table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#FFFFFF" style="background:#FFFFFF;margin:0;padding:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+  <tr><td align="center" style="padding:0">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="max-width:600px;margin:0 auto">
+      <tr><td class="ox-bar" bgcolor="#2567E8" style="background:#2567E8;padding:18px 24px">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
+          <td align="left" valign="middle"><img src="https://ortex-admin.vercel.app/img/logo-email-white.png" alt="Ortex Industries" width="108" height="32"
+           style="display:block;width:108px;height:32px;border:0;outline:none;text-decoration:none;
+                  font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:18px;font-weight:800;line-height:32px;color:#FFFFFF"></td>
+          <td align="right" valign="middle" style="font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#FFFFFF">Password reset</td>
+        </tr></table>
+      </td></tr>
+      <tr><td bgcolor="#EEF3FD" style="background:#EEF3FD;line-height:0;font-size:0">
+        <img src="https://ortex-admin.vercel.app/img/email/code.png" alt="" width="600" height="260"
+             style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none">
+      </td></tr>
+      
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:32px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:600;color:#2567E8">Password reset</td></tr>
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:8px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+    <h1 class="ox-h1" style="margin:0;font-size:30px;line-height:38px;font-weight:800;color:#0B1220;letter-spacing:-0.6px">Reset your password</h1>
+    <p style="margin:16px 0 0 0;font-size:16px;line-height:26px;color:#344054">We received a request to reset the password for <strong style="color:#0B1220;font-weight:700">{{ .Email }}</strong>. Enter this code on the screen where you asked for it.</p>
+  </td></tr>
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:24px">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
+      <td bgcolor="#EEF3FD" style="background:#EEF3FD;border-radius:12px;padding:20px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+        <div style="font-size:14px;line-height:20px;font-weight:600;color:#5B6478">Your one-time code</div>
+        <div class="ox-code" style="margin-top:8px;font-size:38px;line-height:46px;font-weight:800;
+                    letter-spacing:8px;color:#0B1220;font-variant-numeric:tabular-nums;white-space:nowrap">{{ .Token }}</div>
+        <div style="margin-top:8px;font-size:14px;line-height:20px;color:#5B6478">It works once, for a limited time. If it has expired, request a new one.</div>
+      </td>
+    </tr></table>
+  </td></tr>
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:32px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+    <h2 style="margin:0;font-size:18px;line-height:26px;font-weight:700;color:#0B1220;letter-spacing:-0.2px">Next steps</h2>
+  </td></tr>
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:16px">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation">
+      
+      <tr>
+        <td width="36" valign="top" style="padding:0 0 16px 0">
+          <div style="width:24px;height:24px;border-radius:12px;background:#2567E8;color:#FFFFFF;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+                      font-size:12px;font-weight:700;line-height:24px;text-align:center">1</div>
+        </td>
+        <td valign="top" style="padding:1px 0 16px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;color:#344054">Return to the Ortex console or the Ortex app.</td>
+      </tr>
+      <tr>
+        <td width="36" valign="top" style="padding:0 0 16px 0">
+          <div style="width:24px;height:24px;border-radius:12px;background:#2567E8;color:#FFFFFF;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+                      font-size:12px;font-weight:700;line-height:24px;text-align:center">2</div>
+        </td>
+        <td valign="top" style="padding:1px 0 16px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;color:#344054">Enter the six-digit code shown above.</td>
+      </tr>
+      <tr>
+        <td width="36" valign="top" style="padding:0 0 0px 0">
+          <div style="width:24px;height:24px;border-radius:12px;background:#2567E8;color:#FFFFFF;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+                      font-size:12px;font-weight:700;line-height:24px;text-align:center">3</div>
+        </td>
+        <td valign="top" style="padding:1px 0 0px 0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:16px;line-height:22px;color:#344054">Choose a new password of at least 8 characters that you do not use anywhere else.</td>
+      </tr>
+    </table>
+  </td></tr>
+    
+  <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:32px">
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
+      <td bgcolor="#EEF3FD" style="background:#EEF3FD;border-radius:10px;padding:16px 18px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+                 font-size:14px;line-height:21px;color:#344054"><strong style="color:#0B1220;font-weight:700">Did not request this?</strong> You can safely ignore this email. Your password will not change, and the code expires on its own. Never share this code with anyone. Ortex will never ask you for your password or a code by phone, email or WhatsApp.</td>
+    </tr></table>
+  </td></tr>
+      <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:48px">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr><td style="border-top:1px solid #E3E8F2;font-size:0;line-height:0">&nbsp;</td></tr></table>
+      </td></tr>
+      <tr><td class="ox-x" style="padding-left:24px;padding-right:24px;padding-top:24px;padding-bottom:48px;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;color:#5B6478">
+        <div style="font-size:14px;line-height:20px;font-weight:700;color:#0B1220">Ortex Industries Private Limited</div>
+        <div style="margin-top:4px">New Delhi, India &middot; GSTIN 07AADCO6923A1ZR</div>
+        <div style="margin-top:4px"><a href="mailto:sales@ortexindustries.in" style="color:#2567E8;text-decoration:underline">sales@ortexindustries.in</a> &middot; <a href="tel:+919211947188" style="color:#2567E8;text-decoration:underline;white-space:nowrap">+91 92119 47188</a></div>
+        <div style="margin-top:16px">You are receiving this because a password reset was requested for your Ortex account. This email was sent to {{ .Email }}.
+          Replies to this address are not read; please write to sales@ortexindustries.in instead.</div>
+        <div style="margin-top:8px">
+          <a href="https://ortexindustries.in/privacy" style="color:#5B6478;text-decoration:underline">Privacy Policy</a> &middot;
+          <a href="https://ortexindustries.in/terms" style="color:#5B6478;text-decoration:underline">Terms of Service</a>
+        </div>
+      </td></tr>
+    </table>
+  </td></tr>
 </table>
+</div>
+</body>
+</html>
