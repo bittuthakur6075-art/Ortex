@@ -5,7 +5,7 @@
 // same look by hand does not, which is why the backlog merges those into the kit.
 import { useMemo, useState } from "react"
 import usage from "virtual:kit-usage"
-import PageHeader from "../components/layout/PageHeader"
+import PageHeader, { ActionBar } from "../components/layout/PageHeader"
 import {
   Avatar,
   BackButton,
@@ -38,6 +38,7 @@ import {
   SortTh,
   Spinner,
   StatCard,
+  PageHeadSkeleton,
   StatStripSkeleton,
   StatusBadge,
   Switch,
@@ -57,6 +58,13 @@ import { AreaChart, BarChart, ColumnChart, DonutChart, PaceChart } from "../comp
 import {
   ActionMenu,
   Check,
+  CursorBar,
+  GroupRow,
+  ListFooter,
+  ListSearch,
+  PhoneCard,
+  RoundTool,
+  SortMenu,
   FilterChip,
   InlineSelect,
   Initials,
@@ -70,7 +78,15 @@ import {
   ToolButton,
 } from "../components/sales/ListParts"
 import { DealDots, FactTile, MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
-import { Dot, Pill, Tile, Track } from "./dashboard/parts"
+import { Change, Dot, Kicker, MonthNav, PairBars, Panel, PanelLink, Pill, Row, Rows, Seg, Spark, SplitBar, Tile, Track } from "./dashboard/parts"
+import { StatusTimeline } from "../components/sales/StatusTimeline"
+import { Section, Tiles } from "../components/editors/DocumentEditorShell"
+import ListTextarea from "../components/ui/ListTextarea"
+import ClauseEditor from "../components/ui/ClauseEditor"
+import LoadErrorBanner from "../components/ui/LoadErrorBanner"
+import { ImageViewer } from "../components/ui/ImageViewer"
+import OrtyDisc from "../components/anu/OrtyDisc"
+import AnuFace from "../components/anu/AnuFace"
 import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../data/domain/schema"
 
 const { Mail, MessageCircle, PhoneOutgoing, Pencil, Trash2, Plus, Download, Inbox, Users, Wallet, FileText, Star } = Icons
@@ -80,7 +96,9 @@ const LIST = "src/components/sales/ListParts.jsx"
 const CRM = "src/components/sales/CrmParts.jsx"
 const DASH = "src/pages/dashboard/parts.jsx"
 
-const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Charts", "Icons"]
+const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Dashboard", "Editors", "Charts", "Record pieces", "Icons"]
+const EDIT = "src/components/editors/DocumentEditorShell.jsx"
+const TIMELINE = "src/components/sales/StatusTimeline.jsx"
 
 // Colour tokens (src/index.css). Brand colours are decided in .ortex/decisions.json.
 const TOKENS = [
@@ -303,6 +321,72 @@ function PagerDemo() {
     </div>
   )
 }
+
+function SegDemo() {
+  const [v, setV] = useState("month")
+  return <Seg items={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} value={v} onChange={setV} />
+}
+
+function MonthNavDemo() {
+  const [m, setM] = useState(0)
+  const d = new Date(2026, 11 + m, 1)
+  return <MonthNav label={d.toLocaleDateString("en-IN", { month: "long", year: "numeric" })} onPrev={() => setM(m - 1)} onNext={() => setM(m + 1)} canNext={m < 0} onToday={() => setM(0)} isCurrent={m === 0} />
+}
+
+function SortMenuDemo() {
+  const presets = [{ value: "new", label: "Newest", sort: { key: "date", desc: true } }, { value: "az", label: "A to Z", sort: { key: "name", desc: false } }]
+  const [sort, setSort] = useState(presets[0].sort)
+  return <SortMenu presets={presets} sort={sort} setSort={setSort} />
+}
+
+function TimelineDemo() {
+  const [at, setAt] = useState(1)
+  const steps = ENQUIRY_STATUS.filter((x) => x.id !== "lost").map((x, i) => ({ id: x.id, label: x.label, when: i <= at ? new Date(2026, 11, 10 + i).toISOString() : null }))
+  return <div className="w-full"><StatusTimeline steps={steps} reached={at} onPick={(id) => setAt(steps.findIndex((x) => x.id === id))} /></div>
+}
+
+function ListTextareaDemo() {
+  const [v, setV] = useState("1. Prices are ex-works Delhi\n2. Delivery in 7 working days")
+  return <ListTextarea className="w-full max-w-lg" value={v} onChange={(e) => setV(e.target.value)} />
+}
+
+function ClauseDemo() {
+  const [v, setV] = useState("1. 50% advance with the order\n2. Balance before dispatch")
+  return <div className="w-full max-w-xl"><ClauseEditor value={v} onChange={setV} suggestions={[{ id: "gst", label: "GST", text: "GST extra as applicable" }, { id: "freight", label: "Freight", text: "Freight extra" }]} /></div>
+}
+
+function ImageViewerDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open the viewer</Button>
+      <ImageViewer open={open} images={["/logo.svg"]} alt="Ortex logo" onClose={() => setOpen(false)} />
+    </>
+  )
+}
+
+// Pieces that need a real record or the live database to show: listed with
+// where to see them working, never drawn here (no reads or writes from this page).
+const ON_ITS_PAGE = [
+  ["StickyActionBar", TIMELINE, "The save bar at the foot of a lead page."],
+  ["EditorHeader and EditorFooter", EDIT, "The invoice editor's header and save bar.", ["EditorHeader", "EditorFooter"]],
+  ["HeaderBand", "src/components/layout/PageHeader.jsx", "The white band behind a record page's header."],
+  ["Scrim", UI, "The dimmed backdrop behind every Modal and Drawer."],
+  ["CompanyChip and CompanyField", "src/components/ui/CompanyChip.jsx", "Lists in All companies view, and the Company field in every editor.", ["CompanyChip", "CompanyField"]],
+  ["AiWriter", "src/components/ui/AiWriter.jsx", "Write with AI in product and quotation fields (calls the AI, so not run here)."],
+  ["RecordActivity", "src/components/ui/RecordActivity.jsx", "Who made and changed a customer, lead, quotation, invoice or payment."],
+  ["DealChain", "src/components/sales/DealChain.jsx", "Lead, quotation and invoice links on a record page."],
+  ["LogFollowUp", "src/components/sales/LogFollowUp.jsx", "The Follow up dialog on leads and quotations."],
+  ["CustomerPicker, CustomerFields and ShipToFields", "src/components/editors/", "The customer block of the quotation and invoice editors.", ["CustomerPicker", "CustomerFields", "ShipToFields"]],
+  ["LineItemsEditor", "src/components/editors/LineItemsEditor.jsx", "The items table of quotations and invoices."],
+  ["LivePreview", "src/components/editors/LivePreview.jsx", "The invoice editor's live A4 preview."],
+  ["FixSummary", "src/components/editors/FixSummary.jsx", "\"N things to fix\" in an editor's save bar."],
+  ["ImageField and PhotoStudioModal", "src/components/editors/", "Product photos and the AI photo studio.", ["ImageField", "PhotoStudioModal"]],
+  ["ProductImport and EnquiryImport", "src/components/editors/", "Excel imports on Products and Leads.", ["ProductImport", "EnquiryImport"]],
+  ["DocumentView, ReceiptView and CompanyMark", "src/components/documents/", "Printed quotations, invoices and receipts.", ["DocumentView", "ReceiptView", "CompanyMark"]],
+  ["PasswordCard", "src/components/ui/PasswordCard.jsx", "My profile, Change password."],
+  ["OfficeMap", "src/components/ui/OfficeMap.jsx", "A work site's pin in the attendance settings."],
+].map(([name, file, note, names]) => ({ group: "Record pieces", name, names: names || [name], file, note, demo: () => <p className="text-[14px] text-muted-foreground">Needs a real record, so it is shown on its own page, not here.</p> }))
 
 // ---- the library -------------------------------------------------------------------
 
@@ -590,11 +674,97 @@ const ENTRIES = [
   { group: "Lists", name: "ListHeader and FilterChip", names: ["ListHeader", "FilterChip"], file: LIST, demo: () => (<div className="w-full space-y-3"><ListHeader title="Leads" summary="559 leads, 12 due today" /><FilterChip onClear={() => {}}>City: Delhi</FilterChip></div>) },
 
   // Charts
+  // Lists (continued)
+  {
+    group: "Lists",
+    name: "GroupRow and CursorBar",
+    names: ["GroupRow", "CursorBar"],
+    file: LIST,
+    note: "A group heading inside a V2 list, and the blue bar on the row the keyboard is on.",
+    demo: () => (
+      <div className="w-full overflow-hidden rounded-card bg-card">
+        <table className="w-full">
+          <thead className="v2-head"><tr><th>Lead</th><th>Next step</th></tr></thead>
+          <tbody className="v2-body">
+            <GroupRow tone="rose" label="Overdue" count={2} hint="Oldest first" colSpan={2} />
+            <tr className="relative"><td><CursorBar on />Aarav Traders</td><td>Call back</td></tr>
+            <tr><td>Bharat Gifts</td><td>Send quotation</td></tr>
+          </tbody>
+        </table>
+      </div>
+    ),
+  },
+  { group: "Lists", name: "ListSearch, RoundTool and SortMenu", names: ["ListSearch", "RoundTool", "SortMenu"], file: LIST, note: "The V2 list toolbar.", demo: () => (<><ListSearch placeholder="Search leads" /><RoundTool icon={Download} label="Export" onClick={() => {}} /><SortMenuDemo /></>) },
+  { group: "Lists", name: "ListFooter", file: LIST, demo: () => <div className="w-full rounded-card bg-card"><ListFooter shown={25} total={80} help="J and K move" onMore={() => {}} /></div> },
+  {
+    group: "Lists",
+    name: "PhoneCard",
+    file: LIST,
+    note: "One row of a list on a phone, where the wide table is hidden.",
+    demo: () => (
+      <div className="w-full max-w-sm overflow-hidden rounded-card bg-card">
+        <PhoneCard avatar={<Initials name="Aarav Traders" size={40} />} title="Aarav Traders" sub="QTN-2627-0042 · Delhi" amount={<Money value={48500} />} amountSub="Sent 2 days ago" status={<StatusDot tone="violet">Sent</StatusDot>} next="Follow up today" actions={<RowAction icon={PhoneOutgoing} label="Call" tone="blue" onClick={() => {}} />} onOpen={() => {}} />
+      </div>
+    ),
+  },
+  { group: "Lists", name: "StatusTimeline", file: TIMELINE, note: "The progress track on a lead or quotation page. Click a stage.", demo: () => <TimelineDemo /> },
+
+  // Dashboard
+  {
+    group: "Dashboard",
+    name: "Panel, PanelLink and Kicker",
+    names: ["Panel", "PanelLink", "Kicker"],
+    file: DASH,
+    note: "The Dashboard's cards. Panel is drawn on Card.",
+    demo: () => (
+      <Panel title="Receivables" description="What customers owe" action={<PanelLink to="/billing">Open billing</PanelLink>} className="w-full max-w-md">
+        <Kicker>Due this week</Kicker>
+        <p className="text-[20px] font-semibold text-foreground"><Money value={185000} /></p>
+      </Panel>
+    ),
+  },
+  { group: "Dashboard", name: "Rows and Row", names: ["Rows", "Row"], file: DASH, demo: () => (<Rows className="w-full max-w-md"><Row><Dot tone="emerald" />Collected today<span className="ml-auto tabular"><Money value={42000} /></span></Row><Row><Dot tone="rose" />Overdue<span className="ml-auto tabular"><Money value={128000} /></span></Row></Rows>) },
+  { group: "Dashboard", name: "Change", file: DASH, note: "The small up or down change pill.", demo: () => (<><Change d={{ dir: "up", pct: 12 }} /><Change d={{ dir: "down", pct: -6 }} /><Change d={{ dir: "up", pct: null }} /><Change d={{ dir: "flat" }} /></>) },
+  { group: "Dashboard", name: "Seg", file: DASH, note: "The Dashboard's period switch (Segmented elsewhere).", demo: () => <SegDemo /> },
+  { group: "Dashboard", name: "MonthNav", file: DASH, demo: () => <MonthNavDemo /> },
+  { group: "Dashboard", name: "SplitBar", file: DASH, demo: () => <SplitBar className="w-full max-w-md" parts={[{ key: "p", label: "Paid", value: 62, tone: "emerald" }, { key: "d", label: "Due", value: 28, tone: "amber" }, { key: "o", label: "Overdue", value: 10, tone: "rose" }]} /> },
+  { group: "Dashboard", name: "Spark", file: DASH, demo: () => <div className="w-40"><Spark values={[3, 5, 4, 8, 6, 9, 12]} /></div> },
+  { group: "Dashboard", name: "PairBars", file: DASH, note: "Invoiced against collected.", demo: () => <div className="w-full max-w-xl"><PairBars height={180} format={(v) => `₹${Math.round(v / 1000)}k`} series={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((label, i) => ({ label, invoiced: 120000 + i * 20000, collected: 90000 + i * 22000 }))} /></div> },
+  { group: "Dashboard", name: "OrtyDisc and AnuFace", names: ["OrtyDisc", "AnuFace"], file: "src/components/anu/", note: "Orty as drawn in the panel, the chat avatar and the welcome.", demo: () => (<><OrtyDisc size={28} /><OrtyDisc size={48} /><AnuFace size={96} /></>) },
+
+  // Editors
+  {
+    group: "Editors",
+    name: "Section and Tiles",
+    names: ["Section", "Tiles"],
+    file: EDIT,
+    note: "A titled card and the fact strip on record and editor pages.",
+    demo: () => (
+      <div className="w-full">
+        <Tiles>
+          <Tile label="Items" value="4" />
+          <Tile label="Taxable" value="₹41,100" />
+          <Tile label="Total" value="₹48,500" />
+        </Tiles>
+        <Section title="Terms" description="Printed under the items" action={<Button size="sm" variant="outline">Use standard terms</Button>}>
+          <p className="text-[14px] text-foreground">Section body.</p>
+        </Section>
+      </div>
+    ),
+  },
+  { group: "Editors", name: "ActionBar", file: "src/components/layout/PageHeader.jsx", note: "PageHeader without the title, for a page shown as a tab.", demo: () => <div className="w-full"><ActionBar subtitle="27 invoices this month"><Button size="sm">New invoice</Button></ActionBar></div> },
+  { group: "Editors", name: "ListTextarea", file: "src/components/ui/ListTextarea.jsx", note: "A textarea that keeps numbered and bulleted lists.", demo: () => <ListTextareaDemo /> },
+  { group: "Editors", name: "ClauseEditor", file: "src/components/ui/ClauseEditor.jsx", note: "The quotation's terms, one clause a row.", demo: () => <ClauseDemo /> },
+  { group: "Feedback", name: "LoadErrorBanner", file: "src/components/ui/LoadErrorBanner.jsx", demo: () => <LoadErrorBanner className="w-full" error={new Error("Network request failed")} onRetry={() => {}} /> },
+  { group: "Feedback", name: "PageHeadSkeleton", file: UI, demo: () => <div className="w-full"><PageHeadSkeleton /></div> },
+  { group: "Overlays", name: "ImageViewer", file: "src/components/ui/ImageViewer.jsx", demo: () => <ImageViewerDemo /> },
+
   { group: "Charts", name: "BarChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><BarChart categories={["Website", "Calls", "IndiaMART", "Referral"]} series={[{ name: "Leads", data: [42, 31, 18, 9] }]} height={200} /></div> },
   { group: "Charts", name: "ColumnChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><ColumnChart categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Sales", data: [12, 18, 15, 22, 26, 30] }]} height={200} /></div> },
   { group: "Charts", name: "AreaChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><AreaChart categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]} series={[{ name: "Visits", data: [120, 180, 150, 210, 260, 190] }]} height={200} /></div> },
   { group: "Charts", name: "DonutChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-sm"><DonutChart labels={["Paid", "Due", "Overdue"]} series={[62, 28, 10]} height={220} /></div> },
   { group: "Charts", name: "PaceChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><PaceChart labels={["1", "5", "10", "15", "20", "25", "30"]} current={[2, 6, 9, 14, 18]} previous={[1, 4, 8, 11, 15, 19, 24]} /></div> },
+  ...ON_ITS_PAGE,
 ]
 
 // Every icon Icons.jsx exports (components only).
