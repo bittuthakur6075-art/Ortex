@@ -29,7 +29,7 @@ import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
-import { Banner, Button, Card, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
+import { askConfirm, Banner, Button, Card, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
 import { DISPATCH_LABEL, addressFromLegacy, hasAddress, isValidPincode, registeredLines } from "../lib/address"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import { cn } from "../lib/cn"
@@ -223,9 +223,9 @@ export default function Settings() {
   const set = (group, key, v) => setDraft((d) => ({ ...d, [group]: { ...d[group], [key]: v } }))
   const setEmailjs = (key, v) => setDraft((d) => ({ ...d, notifications: { ...d.notifications, emailjs: { ...d.notifications.emailjs, [key]: v } } }))
   const setC = (group, key, v) => setCedit((e) => ({ ...e, draft: group ? { ...e.draft, [group]: { ...e.draft[group], [key]: v } } : { ...e.draft, [key]: v } }))
-  const pickCompanyToEdit = (id) => {
+  const pickCompanyToEdit = async (id) => {
     if (id === chosen?.id) return
-    if (cchanges.length && !window.confirm(`Discard the unsaved changes to ${chosen?.name}?`)) return
+    if (cchanges.length && !(await askConfirm({ message: `Discard the unsaved changes to ${chosen?.name}?`, confirmLabel: "Discard", tone: "danger" }))) return
     setCedit(null)
     setCompanyId(id)
   }
@@ -279,12 +279,12 @@ export default function Settings() {
     setEdit({ base: settings, draft: structuredClone(settings) })
     setCedit(null)
   }
-  const go = (id) => {
+  const go = async (id) => {
     if (id === section) return
     // Embedded sections lose their edits when they unmount; the shared draft
     // follows only to the other draft sections, where its bar is shown.
     const losing = embeddedDirty || (allChanges.length > 0 && !DRAFT_SECTIONS.includes(id))
-    if (losing && !window.confirm("You have unsaved changes. Leave this section and discard them?")) return
+    if (losing && !(await askConfirm({ message: "You have unsaved changes. Leave this section and discard them?", confirmLabel: "Discard", tone: "danger" }))) return
     if (losing) {
       setUnsaved({})
       if (!DRAFT_SECTIONS.includes(id)) discard()
@@ -1137,7 +1137,7 @@ function DataSection() {
         .filter(([, c]) => c > 0)
         .map(([name, c]) => `${c} ${name}`)
         .join(", ")
-      if (!window.confirm(`Delete the demo dataset? This removes ${lines}. Records from the website or entered by hand are not touched. This cannot be undone.`)) return
+      if (!(await askConfirm({ message: `Delete the demo dataset? This removes ${lines}. Records from the website or entered by hand are not touched. This cannot be undone.`, confirmLabel: "Delete", tone: "danger" }))) return
       const removed = await removeDemoData()
       toast.success(`Demo data removed (${Object.values(removed).reduce((n, c) => n + c, 0)} records)`)
     } catch (e) {
@@ -1193,7 +1193,7 @@ function DataSection() {
             size="sm"
             className="mt-4"
             onClick={async () => {
-              if (window.confirm("Delete ALL data: products, enquiries, quotations, invoices, payments and settings? This cannot be undone.")) {
+              if ((await askConfirm({ message: "Delete ALL data: products, enquiries, quotations, invoices, payments and settings? This cannot be undone.", confirmLabel: "Delete", tone: "danger" }))) {
                 await repo.clearAll()
                 toast.success("All data cleared")
               }

@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { AlertTriangle, Eye, EyeOff, IndianRupee, Plus, Trash2, Wallet } from "../../components/ui/Icons"
 import { EditorHeader, Section, Tile, Tiles } from "../../components/editors/DocumentEditorShell"
-import { Avatar, Badge, Banner, Button, Card, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Avatar, Badge, Banner, Button, Card, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { PAY_TYPES, payTermsOf } from "../../lib/payroll"
 import { addRevision, deleteRevision, getEmployee, listLoans, revealSecrets, revisionFor, saveEmployee } from "../../services/payroll"
 import { LoadError } from "./setup/common"
@@ -352,7 +352,7 @@ function PaymentSection({ e, userId, onSave }) {
 
 function SalarySection({ person, current, upcoming, onRevise, onChanged }) {
   const remove = async (r) => {
-    if (!window.confirm(`Delete the pay from ${monthLabel(r.effective_from)}? Pay runs not yet calculated will use the one before it.`)) return
+    if (!(await askConfirm({ message: `Delete the pay from ${monthLabel(r.effective_from)}? Pay runs not yet calculated will use the one before it.`, confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await deleteRevision(r.id)
       toast.success("Deleted")
@@ -538,9 +538,9 @@ function ExitSection({ e, onSave }) {
   const [d, set, changes, reset] = useFields(e, EXIT)
   const [busy, run] = useSaver(onSave, "Exit details")
 
-  const submit = () => {
+  const submit = async () => {
     if (d.status !== "active" && !d.exit_date) return toast.error("Give the last working day")
-    if (d.status !== "active" && e.status === "active" && !window.confirm("Mark this person as left? They are paid up to the last working day in the next pay run and then left out of later runs.")) return
+    if (d.status !== "active" && e.status === "active" && !(await askConfirm({ message: "Mark this person as left? They are paid up to the last working day in the next pay run and then left out of later runs.", confirmLabel: "Mark as left", tone: "danger" }))) return
     return run(changes)
   }
 

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react"
+import { useNavigate } from "react-router-dom"
+import { askConfirm } from "../components/ui/Ui"
 
 // While `when` is true, leaving the page asks first: closing or reloading the
 // tab (beforeunload) and clicking any in-app link, the sidebar included. The
@@ -8,6 +10,7 @@ import { useEffect, useRef } from "react"
 export default function useLeaveGuard(when, message = "Leave without saving? Your changes will be lost.") {
   const active = useRef(when)
   active.current = when
+  const navigate = useNavigate()
 
   useEffect(() => {
     const onUnload = (e) => {
@@ -23,10 +26,14 @@ export default function useLeaveGuard(when, message = "Leave without saving? You
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin) return
       if (url.pathname === window.location.pathname && url.search === window.location.search) return
-      if (!window.confirm(message)) {
-        e.preventDefault()
-        e.stopPropagation()
-      }
+      // Hold the click, ask in the console's own dialog, then go there ourselves.
+      e.preventDefault()
+      e.stopPropagation()
+      void askConfirm({ title: "Leave without saving?", message, confirmLabel: "Leave", tone: "danger" }).then((ok) => {
+        if (!ok) return
+        active.current = false
+        navigate(url.pathname + url.search + url.hash)
+      })
     }
     window.addEventListener("beforeunload", onUnload)
     document.addEventListener("click", onClick, true)
@@ -34,5 +41,5 @@ export default function useLeaveGuard(when, message = "Leave without saving? You
       window.removeEventListener("beforeunload", onUnload)
       document.removeEventListener("click", onClick, true)
     }
-  }, [message])
+  }, [message, navigate])
 }

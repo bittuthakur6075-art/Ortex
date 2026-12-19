@@ -6,7 +6,7 @@ import { useCollection, useSorting } from "../hooks/useCollection"
 import { newCategory, slugifyCategory, GST_RATES, PRODUCT_CATEGORIES } from "../data/domain/schema"
 import { supabase, hasSupabase } from "../data/store/supabaseClient"
 import ImageField from "../components/editors/ImageField"
-import { Button, Card, CardHeader, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, SortTh, Textarea } from "../components/ui/Ui"
+import { askConfirm, Button, Card, CardHeader, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, SortTh, Textarea } from "../components/ui/Ui"
 import CategoryDetail from "./catalog/CategoryDetail"
 import { friendlyError } from "../lib/friendlyError"
 import { suggestHsn, hsnTitle } from "../lib/hsnDirectory"
@@ -227,7 +227,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
 
   const remove = async () => {
     if (usage > 0) return toast.error(`${usage} product(s) use this category. Reassign them first.`)
-    if (!window.confirm(`Delete category "${category.name}"?`)) return
+    if (!(await askConfirm({ message: `Delete category "${category.name}"?`, confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await repo.remove("categories", category.id)
       toast.success("Category deleted")

@@ -30,7 +30,7 @@ import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
-import { Button, Chip, EmptyNote, Field, Input, RoundButton, StatusBadge, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Button, Chip, EmptyNote, Field, Input, RoundButton, showNotice, StatusBadge, Textarea } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { useCompany } from "../../hooks/useCompany"
 import { cn } from "../../lib/cn"
@@ -74,8 +74,8 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   const dirty = JSON.stringify(form) !== JSON.stringify(saved)
   // A sidebar link or a closing tab asks first too, as the quotation editor does.
   useLeaveGuard(dirty && !saving, "Leave without saving? Your changes to this invoice will be lost.")
-  const leave = () => {
-    if (dirty && !window.confirm("Discard the changes to this invoice?")) return
+  const leave = async () => {
+    if (dirty && !(await askConfirm({ message: "Discard the changes to this invoice?", confirmLabel: "Discard", tone: "danger" }))) return
     onClose()
   }
 
@@ -130,7 +130,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
       const was = saved.shipTo?.stateCode || saved.customer?.stateCode || ""
       const now = form.shipTo?.stateCode || form.customer?.stateCode || ""
       const partyChanged = String(saved.customer?.gstin || "").trim() !== String(form.customer?.gstin || "").trim() || String(saved.customer?.name || "").trim() !== String(form.customer?.name || "").trim()
-      if ((was !== now || partyChanged) && !window.confirm("Payments are already recorded against this invoice. Changing the customer, GSTIN or place of supply can change its tax. Save anyway?")) return
+      if ((was !== now || partyChanged) && !(await askConfirm("Payments are already recorded against this invoice. Changing the customer, GSTIN or place of supply can change its tax. Save anyway?"))) return
     }
     // The editor's line items are the source of truth. Drop any aggregate
     // `totals` carried in from a Tally import so createInvoice recomputes them.
@@ -167,8 +167,8 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
     if (status === form.status) return
     if (hasPayments && (status === "cancelled" || status === "draft")) {
       const ask = `${formatCurrency(paid)} has been received against this invoice. Mark it ${status === "cancelled" ? "cancelled" : "as a draft"} anyway? The payments stay recorded; refund or move them separately.`
-      if (!window.confirm(ask)) return
-    } else if (status === "cancelled" && !window.confirm(`Mark invoice ${form.number} as cancelled? It stops counting as money owed.`)) {
+      if (!(await askConfirm(ask))) return
+    } else if (status === "cancelled" && !(await askConfirm(`Mark invoice ${form.number} as cancelled? It stops counting as money owed.`))) {
       return
     }
     try {
@@ -183,10 +183,10 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   const remove = async () => {
     // The database refuses it too (migration 0066).
     if (hasPayments) {
-      window.alert("This invoice has payments, so it cannot be deleted. Mark it cancelled instead, or delete its payments first.")
+      await showNotice({ title: "This invoice cannot be deleted", message: "It has payments. Mark it cancelled instead, or delete its payments first." })
       return
     }
-    if (!window.confirm(`Delete invoice ${form.number}? This cannot be undone.`)) return
+    if (!(await askConfirm({ message: `Delete invoice ${form.number}? This cannot be undone.`, confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await repo.remove("invoices", form.id)
       toast.success("Invoice deleted")

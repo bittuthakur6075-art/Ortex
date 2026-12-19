@@ -53,7 +53,7 @@ export const CUSTOM_PATTERNS = {
   dropZone: /className="(?![^"]*\bborder-[tb]\b)[^"]*\bborder-dashed\b[^"]*"/g,
   fileInput: /<input\b[^>]*type="file"/g,
   accordion: /<details\b/g,
-  confirmPopup: /(?:window\.)?\bconfirm\(/g,
+  confirmPopup: /\bwindow\.(?:confirm|alert|prompt)\(|(?<![\w.])(?:confirm|alert|prompt)\(/g,
   badge: /<span\b[^>]*className=["{][^>]*\brounded-(?:full|md|\[999px\])\b[^>]*\bpx-[12](?:\.5)?\b[^>]*\b(?:bg-[a-z-]+\/1\d|text-\[12px\]|text-xs)/g,
   emptyText: /<p\b[^>]*>\s*(?:No |Nothing )[^<{]{3,60}(?:yet|found|here)[^<]*<\/p>/g,
   card: /<(?:div|section)\b[^>]*className=["{][^>]*\b(?:rounded-(?:card|xl|2xl|\[1\dpx\])\b[^>]*\bborder\b[^>]*\bbg-card|bg-card\b[^>]*\bborder\b[^>]*\brounded-(?:card|xl|2xl))/g,

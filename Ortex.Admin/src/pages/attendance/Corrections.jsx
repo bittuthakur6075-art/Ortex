@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { CheckCircle2, FileText, X } from "../../components/ui/Icons"
-import { Avatar, Badge, Banner, Button, Card, CardHeader, Chip, ChipGroup, EmptyState, Field, Modal, PageLoader, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Avatar, Badge, Banner, Button, Card, CardHeader, Chip, ChipGroup, EmptyState, Field, Modal, PageLoader, Textarea } from "../../components/ui/Ui"
 import { currentUserId } from "../../lib/auth"
 import { repo } from "../../data/store/repository"
 import { clockIST, REGULARISATION_LABEL } from "../../lib/attendance"
@@ -73,7 +73,7 @@ export default function Corrections() {
     const msg = replaced.length
       ? `Approve this correction? The recorded ${replaced.join(" and ")} on ${dayLabel(r.day, true)} will be replaced by the requested times.`
       : `Approve this correction? The requested times become the punches for ${dayLabel(r.day, true)}.`
-    if (!window.confirm(msg)) return
+    if (!(await askConfirm(msg))) return
     setApproving(r.id)
     try {
       await decideCorrection(r.id, true, null)

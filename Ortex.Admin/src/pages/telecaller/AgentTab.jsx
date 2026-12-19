@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { Mic, RefreshCw, Save, Sparkles } from "../../components/ui/Icons"
 import { TELECALL_KINDS } from "../../data/domain/schema"
 import { TELECALL_LANGUAGES } from "../../data/domain/telecallerLanguages"
-import { Banner, Button, Card, Checkbox, Field, Input, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Banner, Button, Card, Checkbox, Field, Input, Select, Textarea } from "../../components/ui/Ui"
 import { DEFAULT_SETTINGS } from "../../data/domain/settingsDefaults"
 import { repo } from "../../data/store/repository"
 import { useSettings } from "../../hooks/useCollection"
@@ -89,8 +89,8 @@ export default function AgentTab({ onPractice }) {
         <Field label="Provider" hint={t.provider === "simulate" ? "Simulate: Gemini role-plays the customer, no phone rings. Switch to Vapi once the keys are set." : "Vapi places real calls from the number configured in the Edge Function secrets."}>
           <Select
             value={t.provider}
-            onChange={(e) => {
-              if (e.target.value === "vapi" && t.enabled && !window.confirm(REAL_CALLS)) return
+            onChange={async (e) => {
+              if (e.target.value === "vapi" && t.enabled && !(await askConfirm(REAL_CALLS))) return
               set("provider", e.target.value)
             }}
           >
@@ -99,7 +99,7 @@ export default function AgentTab({ onPractice }) {
           </Select>
         </Field>
         <div className="flex flex-col justify-end gap-2">
-          <Check checked={t.enabled} onChange={(v) => (!v || t.provider !== "vapi" || window.confirm(REAL_CALLS)) && set("enabled", v)}>Automatic calling on (scheduler dials due jobs)</Check>
+          <Check checked={t.enabled} onChange={async (v) => (!v || t.provider !== "vapi" || (await askConfirm(REAL_CALLS))) && set("enabled", v)}>Automatic calling on (scheduler dials due jobs)</Check>
           <Check checked={t.autoQueueNewLeads} onChange={(v) => set("autoQueueNewLeads", v)}>Auto-queue new leads and voice leads for follow-up</Check>
         </div>
       </Section>

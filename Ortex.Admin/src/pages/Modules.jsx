@@ -2,7 +2,7 @@ import { useCallback, useContext, useEffect, useState } from "react"
 import { useSearchParams } from "react-router-dom"
 import PageHeader, { HeaderBand } from "../components/layout/PageHeader"
 import { LayoutGrid, ShieldCheck, Users as UsersIcon } from "../components/ui/Icons"
-import { Tabs } from "../components/ui/Ui"
+import { askConfirm, Tabs } from "../components/ui/Ui"
 import { listProfiles } from "../services/users"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import ModuleOverview from "./modules/ModuleOverview"
@@ -56,9 +56,9 @@ export default function Modules({ embedded = false }) {
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty, parentReport])
 
-  const goTab = (v) => {
+  const goTab = async (v) => {
     if (v === tab) return
-    if (dirty && !window.confirm("You have unsaved changes on this tab. Leave it and discard them?")) return
+    if (dirty && !(await askConfirm({ message: "You have unsaved changes on this tab. Leave it and discard them?", confirmLabel: "Discard", tone: "danger" }))) return
     setParams(
       (prev) => {
         const next = new URLSearchParams(prev)

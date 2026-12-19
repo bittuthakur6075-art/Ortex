@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Button, Card, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
+import { askConfirm, Button, Card, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -104,7 +104,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
   }
 
   const remove = async (m) => {
-    if (!window.confirm("Delete this message for everyone?")) return
+    if (!(await askConfirm({ message: "Delete this message for everyone?", confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await chat.remove(m.id)
       thread.setMessages((list) => list.map((x) => (x.id === m.id ? { ...x, body: null, attachment: null, meta: null, deleted_at: new Date().toISOString() } : x)))
@@ -120,7 +120,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
   }
 
   const clearAnu = async () => {
-    if (!window.confirm("Clear your conversation with Orty? This cannot be undone.")) return
+    if (!(await askConfirm({ message: "Clear your conversation with Orty? This cannot be undone.", confirmLabel: "Clear", tone: "danger" }))) return
     try {
       await chat.clearAssistant()
       thread.setMessages([])

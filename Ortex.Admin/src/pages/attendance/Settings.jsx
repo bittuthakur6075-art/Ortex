@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { Globe, MapPin, Pencil, Plus, Search, Target, Trash2 } from "../../components/ui/Icons"
 import OfficeMap from "../../components/ui/OfficeMap"
 import { addressAt, locateMe, searchPlaces } from "../../lib/places"
-import { Avatar, Badge, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Avatar, Badge, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { roleLabel, ROLE_TONE } from "../../lib/roles"
 import { durationWords, weeklyOffOf } from "../../lib/attendance"
 import {
@@ -78,7 +78,7 @@ function Sites() {
   }, [load])
 
   const remove = async (site) => {
-    if (!window.confirm(`Remove "${site.name}"? Past punches keep its name; new clock-ins can no longer use it.`)) return
+    if (!(await askConfirm({ message: `Remove "${site.name}"? Past punches keep its name; new clock-ins can no longer use it.`, confirmLabel: "Remove", tone: "danger" }))) return
     try {
       await deleteSite(site.id)
       toast.success("Location removed")

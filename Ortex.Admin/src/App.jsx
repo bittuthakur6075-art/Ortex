@@ -6,7 +6,7 @@ import Login from "./pages/Login"
 import { useProfile } from "./hooks/useProfile"
 import { isOwner } from "./lib/roles"
 import { canAccess, MODULES } from "./data/domain/modules"
-import { EmptyState } from "./components/ui/Ui"
+import { ConfirmHost, EmptyState } from "./components/ui/Ui"
 
 // Every page is its own chunk, fetched the first time it is opened. The shell
 // and Login stay in the main bundle, so signing in never waits on a download.
@@ -177,6 +177,7 @@ export default function App() {
         </Route>
       </Routes>
       <Toaster position="top-right" richColors />
+      <ConfirmHost />
     </BrowserRouter>
   )
 }

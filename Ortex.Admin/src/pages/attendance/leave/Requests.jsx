@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { CheckCircle2, FileText, X } from "../../../components/ui/Icons"
-import { Avatar, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Skeleton, Textarea } from "../../../components/ui/Ui"
+import { askConfirm, Avatar, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Skeleton, Textarea } from "../../../components/ui/Ui"
 import { repo } from "../../../data/store/repository"
 import { currentUserId } from "../../../lib/auth"
 import { balanceAfter, daysWords } from "../../../lib/attendance"
@@ -49,7 +49,11 @@ async function confirmBalances(list, ctx) {
   })
   const short = lines.length > 12 ? [...lines.slice(0, 12), `and ${lines.length - 12} more`] : lines
   const head = list.length === 1 ? "Approve this leave?" : `Approve ${list.length} leave requests?`
-  return window.confirm([head, "", ...short, ...(error ? ["", `Balances could not all be read: ${error}`] : [])].join("\n"))
+  return askConfirm({
+    title: head,
+    message: [...short, ...(error ? ["", `Balances could not all be read: ${error}`] : [])].join("\n"),
+    confirmLabel: "Approve",
+  })
 }
 
 const STATUSES = [

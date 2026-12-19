@@ -5,7 +5,7 @@ import { repo } from "../../data/store/repository"
 import { currentUserId } from "../../lib/auth"
 import { syncInvoicePaid } from "../../data/domain/domain"
 import { hasSupabase } from "../../data/store/supabaseClient"
-import { Badge, Banner, Button, Checkbox, Disclosure, Drawer, DropZone } from "../../components/ui/Ui"
+import { askConfirm, Badge, Banner, Button, Checkbox, Disclosure, Drawer, DropZone } from "../../components/ui/Ui"
 import { formatCurrency, formatDate } from "../../lib/format"
 import { useCompany } from "../../hooks/useCompany"
 import { isCompanyTable } from "../../data/store/company"
@@ -276,11 +276,11 @@ export default function TallyImport({ open, onClose }) {
     setSummary(result)
   }
 
-  const start = () => {
+  const start = async () => {
     // These are the live books: imported payments are frozen and invoices with
     // payments cannot be deleted, so a stray click must not start it.
     if (blocked) return toast.error("Choose one company in the header first")
-    if (!window.confirm(`Write ${toWrite} record${toWrite === 1 ? "" : "s"} to ${company ? `${company.name}'s ` : ""}${hasSupabase ? "live books" : "demo console"}? Imported payments can then be changed only by the Super Admin.`)) return
+    if (!(await askConfirm(`Write ${toWrite} record${toWrite === 1 ? "" : "s"} to ${company ? `${company.name}'s ` : ""}${hasSupabase ? "live books" : "demo console"}? Imported payments can then be changed only by the Super Admin.`))) return
     setBusy("Starting")
     runImport().catch((e) => {
       setBusy("")

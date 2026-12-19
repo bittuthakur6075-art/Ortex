@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Calendar, Pencil, Plus, RefreshCw, Trash2 } from "../../components/ui/Icons"
-import { Badge, Banner, Button, Card, CardHeader, Checkbox, EmptyState, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
+import { askConfirm, Badge, Banner, Button, Card, CardHeader, Checkbox, EmptyState, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
 import {
   deleteHoliday,
   listHolidays,
@@ -105,8 +105,8 @@ export function Holidays() {
                       variant="ghost"
                       icon
                       aria-label={`Remove ${h.name}`}
-                      onClick={() => {
-                        if (window.confirm(`Remove ${h.name} on ${dayLabel(h.day)}?`)) act(() => deleteHoliday(h.id), "Holiday removed")
+                      onClick={async () => {
+                        if ((await askConfirm({ message: `Remove ${h.name} on ${dayLabel(h.day)}?`, confirmLabel: "Remove", tone: "danger" }))) act(() => deleteHoliday(h.id), "Holiday removed")
                       }}
                     >
                       <Trash2 className="h-4 w-4" />

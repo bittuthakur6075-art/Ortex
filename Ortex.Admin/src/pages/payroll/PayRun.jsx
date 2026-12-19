@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { AlertTriangle, CheckCircle2, IndianRupee, Plus, Wallet } from "../../components/ui/Icons"
-import { BackButton, Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, BackButton, Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { loadDirectory } from "../../hooks/useRecordHistory"
 import { isSuperAdmin } from "../../lib/roles"
@@ -274,10 +274,8 @@ export default function PayRun() {
                 Cancel run
               </Button>
               <Button
-                onClick={() => {
-                  const sure = window.confirm(
-                    `Approve this pay run? ${counts.included} ${counts.included === 1 ? "payslip" : "payslips"}, net pay ${rupees(t.netPay)}. Once approved it can be recalled or recorded as paid, not edited.`,
-                  )
+                onClick={async () => {
+                  const sure = (await askConfirm(`Approve this pay run? ${counts.included} ${counts.included === 1 ? "payslip" : "payslips"}, net pay ${rupees(t.netPay)}. Once approved it can be recalled or recorded as paid, not edited.`,))
                   if (sure) void transition("approve", "Pay run approved")
                 }}
                 disabled={Boolean(busy) || (submittedByMe && !isSuperAdmin(profile)) || (needsLock && state.locked === false)}

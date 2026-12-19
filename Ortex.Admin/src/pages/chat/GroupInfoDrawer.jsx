@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { Button, Drawer, Input, Badge } from "../../components/ui/Ui"
+import { askConfirm, Badge, Button, Drawer, Input } from "../../components/ui/Ui"
 import { Plus, Pencil, LogOut, UserX } from "../../components/ui/Icons"
 import { roleLabel } from "../../lib/roles"
 import { chat } from "../../services/chat"
@@ -36,12 +36,12 @@ export default function GroupInfoDrawer({ open, onClose, conv, meId, presence, o
   }
 
   const leave = async () => {
-    if (!window.confirm(`Leave "${conv.title}"? You will stop receiving its messages.`)) return
+    if (!(await askConfirm({ message: `Leave "${conv.title}"? You will stop receiving its messages.`, confirmLabel: "Leave", tone: "danger" }))) return
     if (await run(() => chat.leave(conv.id), "You left the group")) { onClose(); onLeft() }
   }
 
-  const remove = (m) => {
-    if (!window.confirm(`Remove ${m.name} from the group?`)) return
+  const remove = async (m) => {
+    if (!(await askConfirm({ message: `Remove ${m.name} from the group?`, confirmLabel: "Remove", tone: "danger" }))) return
     run(() => chat.removeMember(conv.id, m.id), `${m.name} removed`)
   }
 

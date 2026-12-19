@@ -1023,8 +1023,8 @@ export function useDialog(open, onEscape) {
 
 // `dirty` overlays ask before throwing work away from Escape, the scrim or the
 // close button. Saving goes through the caller, never through this.
-function confirmDiscard(dirty) {
-  return !dirty || window.confirm("Discard your changes?")
+async function confirmDiscard(dirty) {
+  return !dirty || askConfirm({ title: "Discard your changes?", message: "What you typed here is not saved.", confirmLabel: "Discard", tone: "danger" })
 }
 
 export function CloseButton({ onClick, className, label = "Close" }) {
@@ -1071,8 +1071,8 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
     },
     [onClose],
   )
-  const ask = () => {
-    if (!leaving && confirmDiscard(dirty)) close()
+  const ask = async () => {
+    if (!leaving && (await confirmDiscard(dirty))) close()
   }
   const panelRef = useDialog(open, ask)
   if (!open) return null
@@ -1102,15 +1102,16 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
   )
 }
 
-export function Modal({ open, onClose, title, children, footer, width = "max-w-lg", dirty = false }) {
+// `layer`: the stacking class; the confirm host sits above every overlay.
+export function Modal({ open, onClose, title, children, footer, width = "max-w-lg", dirty = false, layer = "z-50" }) {
   const titleId = useId()
-  const ask = () => {
-    if (confirmDiscard(dirty)) onClose?.()
+  const ask = async () => {
+    if (await confirmDiscard(dirty)) onClose?.()
   }
   const panelRef = useDialog(open, ask)
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-5">
+    <div className={cn("fixed inset-0 flex items-center justify-center p-5", layer)}>
       <Scrim onClick={ask} />
       <div
         ref={panelRef}
@@ -1644,4 +1645,87 @@ function useEscapeLayer(open, onEscape) {
       if (at >= 0) overlayStack.splice(at, 1)
     }
   }, [open])
+}
+
+// ---- Confirm, ask, tell: the console's only pop-ups ---------------------------
+// Never window.confirm / prompt / alert: those block the page, cannot be styled
+// and read differently in every browser. Each call returns a promise:
+//   if (!(await askConfirm({ title, message, confirmLabel, tone: "danger" }))) return
+//   const why = await askText({ title, message, label })   // null when cancelled
+//   await showNotice({ title, message })
+// A plain string is taken as the message. <ConfirmHost /> is mounted once in App.
+
+const confirmHost = { push: null, seq: 0 }
+
+function requestDialog(kind, opts) {
+  const o = typeof opts === "string" ? { message: opts } : opts || {}
+  return new Promise((resolve) => {
+    // No host (a test rendering one component): treat as cancelled, never act.
+    if (!confirmHost.push) return resolve(kind === "confirm" ? false : kind === "text" ? null : undefined)
+    confirmHost.push({ id: ++confirmHost.seq, kind, ...o, resolve })
+  })
+}
+
+export const askConfirm = (opts) => requestDialog("confirm", opts)
+export const askText = (opts) => requestDialog("text", opts)
+export const showNotice = (opts) => requestDialog("notice", opts)
+
+export function ConfirmHost() {
+  const [queue, setQueue] = useState([])
+  useEffect(() => {
+    confirmHost.push = (item) => setQueue((q) => [...q, item])
+    return () => {
+      confirmHost.push = null
+    }
+  }, [])
+  const item = queue[0]
+  if (!item) return null
+  const done = (value) => {
+    item.resolve(value)
+    setQueue((q) => q.slice(1))
+  }
+  return <ConfirmDialog key={item.id} item={item} onDone={done} />
+}
+
+function ConfirmDialog({ item, onDone }) {
+  const [text, setText] = useState(item.defaultValue || "")
+  const cancelValue = item.kind === "confirm" ? false : item.kind === "text" ? null : undefined
+  const ok = () => onDone(item.kind === "confirm" ? true : item.kind === "text" ? text : undefined)
+  const danger = item.tone === "danger"
+  const fallbackTitle = item.kind === "notice" ? "Please note" : item.kind === "text" ? "One more thing" : "Are you sure?"
+  return (
+    <Modal
+      open
+      layer="z-[400]"
+      width="max-w-md"
+      title={item.title || fallbackTitle}
+      onClose={() => onDone(cancelValue)}
+      footer={
+        <>
+          {item.kind !== "notice" && (
+            <Button variant="outline" onClick={() => onDone(cancelValue)}>
+              {item.cancelLabel || "Cancel"}
+            </Button>
+          )}
+          <Button variant={danger ? "danger" : "primary"} onClick={ok} autoFocus={item.kind !== "text"}>
+            {item.confirmLabel || (item.kind === "notice" ? "OK" : "Continue")}
+          </Button>
+        </>
+      }
+    >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          ok()
+        }}
+      >
+        {item.message && <p className="whitespace-pre-line text-[14px] leading-relaxed text-foreground">{item.message}</p>}
+        {item.kind === "text" && (
+          <Field label={item.label || "Your answer"} className={item.message ? "mt-4" : ""}>
+            <Input autoFocus value={text} placeholder={item.placeholder} onChange={(e) => setText(e.target.value)} />
+          </Field>
+        )}
+      </form>
+    </Modal>
+  )
 }

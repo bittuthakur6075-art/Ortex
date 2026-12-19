@@ -2,7 +2,7 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { Sparkles } from "../../components/ui/Icons"
-import { Button } from "../../components/ui/Ui"
+import { askConfirm, Button } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
 import { dialNow } from "../../services/telecaller"
@@ -24,7 +24,7 @@ export default function AiCallButton({ target, size = "sm", variant = "outline",
     setBusy(true)
     // Read at click time, not per card: a Vapi call rings a real phone.
     const provider = await repo.getSettings().then((s) => s?.telecaller?.provider, () => null)
-    if (provider !== "simulate" && !window.confirm(`This places a real phone call to ${target.contactName || target.phone} now. Continue?`)) {
+    if (provider !== "simulate" && !(await askConfirm(`This places a real phone call to ${target.contactName || target.phone} now. Continue?`))) {
       setBusy(false)
       return
     }

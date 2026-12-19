@@ -14,7 +14,7 @@ import { formatDate, formatCurrency, round2 } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
-import { Button, ExportButton, Card, CardHeader, SearchInput, EmptyState, PageLoader, SortTh, RoundButton } from "../components/ui/Ui"
+import { askConfirm, Button, Card, CardHeader, EmptyState, ExportButton, PageLoader, RoundButton, SearchInput, SortTh } from "../components/ui/Ui"
 import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
 import { SortMenu, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
@@ -135,7 +135,7 @@ export default function Payments() {
     const ask = inTally
       ? `Delete payment ${what}? It is already in Tally: delete it in Tally too, or the books will not match. This cannot be undone.`
       : `Delete payment ${what}? This cannot be undone.`
-    if (!window.confirm(ask)) return
+    if (!(await askConfirm(ask))) return
     try {
       await removePayment(p)
       toast.success("Payment deleted")

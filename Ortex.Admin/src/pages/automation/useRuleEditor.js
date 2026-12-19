@@ -2,6 +2,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { repo } from "../../data/store/repository"
 import { friendlyError } from "../../lib/friendlyError"
+import { askConfirm } from "../../components/ui/Ui"
 
 // Drawer + form state and CRUD handlers for automation_rules.
 export function useRuleEditor(templates) {
@@ -59,7 +60,7 @@ export function useRuleEditor(templates) {
   }
 
   const handleDeleteRule = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this automation rule?")) return
+    if (!(await askConfirm("Are you sure you want to delete this automation rule?"))) return
     try {
       await repo.remove("automation_rules", id)
       toast.success("Rule deleted")

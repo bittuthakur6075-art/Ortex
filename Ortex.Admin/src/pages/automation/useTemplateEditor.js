@@ -2,6 +2,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { repo } from "../../data/store/repository"
 import { friendlyError } from "../../lib/friendlyError"
+import { askConfirm } from "../../components/ui/Ui"
 
 // Drawer + form state and CRUD handlers for message_templates.
 export function useTemplateEditor() {
@@ -54,7 +55,7 @@ export function useTemplateEditor() {
   }
 
   const handleDeleteTemplate = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this template?")) return
+    if (!(await askConfirm("Are you sure you want to delete this template?"))) return
     try {
       await repo.remove("message_templates", id)
       toast.success("Template deleted")

@@ -8,7 +8,7 @@ import { supabase, hasSupabase } from "../data/store/supabaseClient"
 import { WORK_SEED } from "../data/seed/workSeed"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
 import ImageField from "../components/editors/ImageField"
-import { Button, Card, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, Textarea } from "../components/ui/Ui"
+import { askConfirm, Button, Card, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, Textarea } from "../components/ui/Ui"
 import WorkDetail from "./catalog/WorkDetail"
 import { friendlyError } from "../lib/friendlyError"
 
@@ -216,7 +216,7 @@ function WorkForm({ open, work, onClose }) {
   }
 
   const remove = async () => {
-    if (!window.confirm(`Delete work item "${work.title || "Untitled"}"?`)) return
+    if (!(await askConfirm({ message: `Delete work item "${work.title || "Untitled"}"?`, confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await repo.remove("work", work.id)
       toast.success("Work item deleted")

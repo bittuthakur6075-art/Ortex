@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Calendar, Plus } from "../../../components/ui/Icons"
-import { Banner, Button, Card, CardHeader, Drawer, EmptyNote, EmptyState, PageLoader } from "../../../components/ui/Ui"
+import { askConfirm, askText, Banner, Button, Card, CardHeader, Drawer, EmptyNote, EmptyState, PageLoader } from "../../../components/ui/Ui"
 import { currentUserId } from "../../../lib/auth"
 import { cn } from "../../../lib/cn"
 import { LEDGER_REASON_LABEL } from "../../../lib/attendance"
@@ -35,7 +35,7 @@ export default function MyLeave({ ctx }) {
   }, [load])
 
   const cancel = async (r) => {
-    if (!window.confirm(r.status === "approved" ? "Cancel this leave? The days go back to your balance." : "Withdraw this request?")) return
+    if (!(await askConfirm(r.status === "approved" ? "Cancel this leave? The days go back to your balance." : "Withdraw this request?"))) return
     try {
       await cancelLeave(r.id, null)
       toast.success(r.status === "approved" ? "Leave cancelled. The days are back in your balance." : "Request withdrawn")
@@ -182,7 +182,12 @@ export function LedgerDrawer({ balance, userId, onClose, personName, canUndo = f
 
   const undone = new Set((rows || []).filter((r) => r.reason === "reversal" && r.ref_id).map((r) => r.ref_id))
   const undo = async (r) => {
-    const why = window.prompt(`Undo ${r.delta > 0 ? "+" : ""}${num(r.delta)} (${r.note || "adjustment"})? Say why:`, "")
+    const why = await askText({
+      title: "Undo this adjustment?",
+      message: `${r.delta > 0 ? "+" : ""}${num(r.delta)} (${r.note || "adjustment"})`,
+      label: "Why",
+      confirmLabel: "Undo",
+    })
     if (why === null) return
     setUndoing(r.id)
     try {

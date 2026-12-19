@@ -6,7 +6,7 @@ import { repo } from "../../data/store/repository"
 import { hasSupabase } from "../../data/store/supabaseClient"
 import { PRODUCT_STATUS, UNITS, GST_RATES, newProduct, autoDetectCategory } from "../../data/domain/schema"
 import { formatCurrency, round2 } from "../../lib/format"
-import { Button, Checkbox, Drawer, Field, Input, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Button, Checkbox, Drawer, Field, Input, Select, Textarea } from "../../components/ui/Ui"
 import AiCopyPanel from "./AiCopyPanel"
 import ImageField from "../../components/editors/ImageField"
 import { MAX_IMAGES } from "./helpers"
@@ -203,7 +203,7 @@ export default function ProductForm({ open, product, categories = [], presetCate
   }
 
   const remove = async () => {
-    if (!window.confirm(`Delete "${product.name}"? This cannot be undone.`)) return
+    if (!(await askConfirm({ message: `Delete "${product.name}"? This cannot be undone.`, confirmLabel: "Delete", tone: "danger" }))) return
     try {
       await repo.remove("products", product.id)
       toast.success("Product deleted")
