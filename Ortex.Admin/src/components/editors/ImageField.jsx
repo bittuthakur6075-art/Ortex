@@ -2,7 +2,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { Sparkles, Upload, X } from "../ui/Icons"
 import { uploadImage, MAX_IMAGE_BYTES, MAX_IMAGE_MB } from "../../lib/imageUpload"
-import { Button, DropZone, Field, Input } from "../ui/Ui"
+import { Button, DropZone, Field, Input, MiniButton, RoundButton } from "../ui/Ui"
 import PhotoStudioModal from "./PhotoStudioModal"
 import { isStoredPhoto } from "../../services/ai"
 
@@ -101,24 +101,24 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
               <div key={`${img}-${idx}`} className="group relative aspect-square overflow-hidden rounded-lg bg-muted">
                 <img src={img} alt={`Image ${idx + 1}`} className="h-full w-full object-cover" />
                 <div className="absolute inset-0 flex flex-col justify-between bg-foreground/50 p-1 opacity-0 transition-opacity group-hover:opacity-100">
-                  <button
-                    type="button"
+                  <RoundButton
+                    tone="dangerSolid" size="mini"
                     onClick={() => remove(idx)}
-                    className="self-end cursor-pointer rounded-full bg-destructive p-1 text-destructive-foreground transition-colors hover:bg-destructive/90"
                     title="Remove image"
+                    className="self-end"
                   >
                     <X className="h-3.5 w-3.5" />
-                  </button>
+                  </RoundButton>
                   {idx === 0 ? (
                     <span className="self-start rounded bg-primary px-1.5 py-0.5 text-[12px] font-bold text-primary-foreground">Primary</span>
                   ) : (
-                    <button
-                      type="button"
+                    <MiniButton
+                      tone="overlay"
                       onClick={() => makePrimary(idx)}
-                      className="self-start cursor-pointer rounded bg-background/90 px-1.5 py-0.5 text-[12px] font-bold text-foreground transition-colors hover:bg-background"
+                      className="self-start"
                     >
                       Make primary
-                    </button>
+                    </MiniButton>
                   )}
                 </div>
                 {idx === 0 && (
@@ -127,14 +127,14 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
                   </span>
                 )}
                 {enhance && isStoredPhoto(img) && (
-                  <button
-                    type="button"
+                  <MiniButton
+                    tone="overlayPrimary"
                     onClick={() => setStudioFor(img)}
-                    className="absolute bottom-1 right-1 inline-flex cursor-pointer items-center gap-1 rounded bg-background/90 px-1.5 py-0.5 text-[12px] font-bold text-primary transition-colors hover:bg-background"
                     title="Enhance with AI"
+                    className="absolute bottom-1 right-1"
                   >
                     <Sparkles className="h-3 w-3" /> Enhance
-                  </button>
+                  </MiniButton>
                 )}
               </div>
             ))}

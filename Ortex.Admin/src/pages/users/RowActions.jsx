@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { toast } from "sonner"
 import { MoreHorizontal, Pencil, KeyRound, UserCheck, UserX, Trash2, AlertTriangle } from "../../components/ui/Icons"
-import { Banner, Button, Checkbox, Field, Input, Modal, PopoverPanel } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, Field, Input, MenuItem, Modal, PopoverPanel, RoundButton } from "../../components/ui/Ui"
 import { setUserActive, resetUserPassword, deleteUser } from "../../services/users"
 import { randomPassword, superAdminOnlyTarget } from "./helpers"
 import { useProfile } from "../../hooks/useProfile"
@@ -66,50 +66,45 @@ export default function RowActions({ user, selfId, onEdit, onChanged }) {
     return <span className="block whitespace-nowrap text-right text-[12px] text-subtle-foreground">You cannot manage this account</span>
   }
 
-  const item = "flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-secondary-foreground hover:bg-accent disabled:pointer-events-none disabled:opacity-40"
 
   return (
     <div ref={ref} className="relative flex justify-end" onClick={(e) => e.stopPropagation()}>
-      <button
-        type="button"
+      <RoundButton
+        tone="ghost" size="sm"
         onClick={() => setOpen((o) => !o)}
         disabled={busy}
         aria-label={`Actions for ${user.email}`}
         aria-expanded={open}
-        className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
       >
         <MoreHorizontal variant="Linear" className="h-4 w-4" />
-      </button>
+      </RoundButton>
 
       {open && (
         <PopoverPanel className="absolute right-0 top-9 z-20 w-56">
-          <button type="button" className={item} onClick={() => { setOpen(false); onEdit() }}>
+          <MenuItem onClick={() => { setOpen(false); onEdit() }}>
             <Pencil variant="Linear" className="h-4 w-4 text-muted-foreground" /> Edit role &amp; access
-          </button>
-          <button type="button" className={item} onClick={toggleActive} disabled={isSelf || restricted} title={restrictedTitle}>
+          </MenuItem>
+          <MenuItem onClick={toggleActive} disabled={isSelf || restricted} title={restrictedTitle}>
             {user.active
               ? <><UserX variant="Linear" className="h-4 w-4 text-muted-foreground" /> Deactivate account</>
               : <><UserCheck variant="Linear" className="h-4 w-4 text-muted-foreground" /> Activate account</>}
-          </button>
-          <button
-            type="button"
-            className={item}
+          </MenuItem>
+          <MenuItem
             disabled={restricted}
             title={restrictedTitle}
             onClick={() => { setOpen(false); setDialog("reset") }}
           >
             <KeyRound variant="Linear" className="h-4 w-4 text-muted-foreground" /> Reset password
-          </button>
+          </MenuItem>
           <div className="my-1.5 h-px bg-border" />
-          <button
-            type="button"
-            className={`${item} text-destructive-text hover:bg-destructive/10`}
+          <MenuItem
+            danger
             onClick={() => { setOpen(false); setDialog("delete") }}
             disabled={isSelf || restricted}
             title={restrictedTitle}
           >
             <Trash2 variant="Linear" className="h-4 w-4" /> Delete user
-          </button>
+          </MenuItem>
           {isSelf && <p className="px-2 pt-1 text-[12px] text-subtle-foreground">You can't disable or delete your own account.</p>}
         </PopoverPanel>
       )}

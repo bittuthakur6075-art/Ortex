@@ -29,6 +29,8 @@ const BTN_VARIANTS = {
   dangerTonal: "bg-destructive/10 text-destructive-text hover:bg-destructive/15 active:bg-destructive/20",
   success: "bg-success text-white hover:opacity-90",
   dark: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed", // kept for old callers: the same brand blue
+  // a hairline button on the navy kiosk
+  onDark: "border border-primary-foreground/25 text-primary-foreground hover:bg-primary-foreground/10",
 }
 
 // Three sizes, and only three. Height, text size, weight and radius are fixed
@@ -1145,16 +1147,27 @@ export function Modal({ open, onClose, title, label, children, footer, width = "
 // ---- Filter chips / segmented control --------------------------------------
 
 // Metronic filter toggle: an outline button that fills blue when active.
-export function Chip({ active, onClick, children, className, ...props }) {
+// `size`: "lg" (default, 38px in a ChipGroup), "md" 36px, "sm" 28px 12px text.
+// `variant`: "soft" (default, a tint when on), "solid" (blue when on, on a white
+// card), "quiet" (page-colour off, a tint when on: quick suggestions).
+const CHIP_SIZE = { lg: "h-[38px] px-4 text-sm", md: "h-9 px-3.5 text-[14px]", sm: "h-7 px-3 text-[12px]" }
+const CHIP_LOOK = {
+  soft: ["bg-primary/10 text-primary", "text-secondary-foreground hover:bg-muted"],
+  solid: ["bg-primary text-primary-foreground", "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary"],
+  quiet: ["bg-primary/15 text-primary", "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary"],
+}
+export function Chip({ active, onClick, size = "lg", variant = "soft", children, className, ...props }) {
+  const look = CHIP_LOOK[variant] ?? CHIP_LOOK.soft
   return (
     <button
       type="button"
-      aria-pressed={Boolean(active)}
+      aria-pressed={active === undefined ? undefined : Boolean(active)}
       onClick={onClick}
       {...props}
       className={cn(
-        "inline-flex h-[38px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
-        active ? "bg-primary/10 text-primary" : "text-secondary-foreground hover:bg-muted",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-40",
+        CHIP_SIZE[size] ?? CHIP_SIZE.lg,
+        active ? look[0] : look[1],
         className,
       )}
     >
@@ -1169,9 +1182,19 @@ export function ChipGroup({ className, children, ...props }) {
 }
 
 // Segmented control (Metronic tab-toggle): options in one bordered pill.
-export function Segmented({ items, value, onChange, size = "sm", className }) {
+// `variant` "track": white options sliding in a grey track (the lead page's
+// feed filter, the send screen's channel), `fill` stretches them to the width.
+export function Segmented({ items, value, onChange, size = "sm", variant = "outline", fill = false, className }) {
+  const track = variant === "track"
   return (
-    <div role="group" className={cn("inline-flex items-center gap-0.5 rounded-btn border border-input bg-card p-0.5 shadow-sm", className)}>
+    <div
+      role="group"
+      className={cn(
+        track ? "squircle inline-flex items-center gap-0.5 rounded-[10px] bg-muted p-0.5" : "inline-flex items-center gap-0.5 rounded-btn border border-input bg-card p-0.5 shadow-sm",
+        fill && "flex w-full",
+        className,
+      )}
+    >
       {items.map((it) => {
         const active = it.value === value
         return (
@@ -1181,12 +1204,14 @@ export function Segmented({ items, value, onChange, size = "sm", className }) {
             aria-pressed={active}
             onClick={() => onChange(it.value)}
             className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[4px] font-medium transition-colors",
-              size === "sm" ? "h-7 px-2.5 text-[12px]" : "h-[30px] px-3 text-[14px]",
-              active ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
+              "inline-flex items-center justify-center gap-1.5 whitespace-nowrap font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+              track ? "rounded-lg" : "rounded-[4px]",
+              size === "sm" ? "h-7 px-2.5 text-[12px]" : track ? "h-9 px-3 text-[14px]" : "h-[30px] px-3 text-[14px]",
+              fill && "flex-1",
+              active ? (track ? "bg-card font-semibold text-foreground" : "bg-accent text-foreground") : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {it.icon && <it.icon className="h-3.5 w-3.5" />}
+            {it.icon && <it.icon className={cn(size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4", it.iconClassName)} />}
             {it.label}
             {it.count != null && (
               <span className={cn("rounded px-1 text-[12px] font-semibold tabular", active ? "bg-card text-foreground" : "bg-accent text-muted-foreground")}>{it.count}</span>
@@ -1321,8 +1346,18 @@ export function Banner({ tone = "info", className, children }) {
 
 // ---- Misc ------------------------------------------------------------------
 
-export function Kbd({ children, className }) {
-  return <kbd className={cn("kbd", className)}>{children}</kbd>
+// `tone`: "box" (default, a white key with a hairline), "pill" (round, no line:
+// the header search), "tag" (grey, capitals: a menu's hotkey), "dark" (on the
+// navy kiosk), "plain" (the character alone, as in a search field's "/").
+const KBD_TONE = {
+  box: "kbd",
+  pill: "kbd rounded-full border-0 px-2",
+  tag: "kbd border-0 bg-secondary font-semibold uppercase text-subtle-foreground",
+  dark: "kbd border-0 bg-primary-foreground/15 text-primary-foreground",
+  plain: "text-[14px] text-subtle-foreground",
+}
+export function Kbd({ tone = "box", children, className }) {
+  return <kbd className={cn(KBD_TONE[tone] ?? KBD_TONE.box, className)}>{children}</kbd>
 }
 
 // Key/value property row for detail panels: label column like Metronic forms.
@@ -1356,7 +1391,19 @@ export const ROUND_TONE = {
   neutral: "bg-border text-foreground hover:bg-primary/10 hover:text-primary",
   // no fill until hovered: header actions (Team chat's back, mute, info)
   ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
+  // the page-colour disc of the header and popovers (close, menu, refresh)
+  plain: "bg-background text-foreground hover:bg-primary/10 hover:text-primary",
+  // a white disc with a hairline, on a tinted card
+  card: "border border-line bg-card text-muted-foreground hover:text-primary",
+  // the one filled action of a bar (send, change photo)
+  solid: "bg-primary text-primary-foreground hover:bg-primary-hover disabled:bg-muted disabled:text-subtle-foreground disabled:opacity-100",
+  dangerSolid: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+  // quiet until hovered, then red: remove a row
+  dangerGhost: "text-muted-foreground hover:bg-destructive/10 hover:text-destructive-text",
+  // quiet until hovered, then blue: a card's small quick actions
+  quiet: "text-muted-foreground hover:bg-primary/10 hover:text-primary",
 }
+export const ROUND_SIZE = { mini: "h-7 w-7", sm: "h-8 w-8", md: "h-9 w-9", lg: "h-10 w-10", xl: "h-11 w-11", field: "h-[45px] w-[45px]" }
 
 /** The round icon action every list row and card uses (call, WhatsApp, preview, edit, delete...).
  *  `tone` picks the tint; the icon goes in as children (Bold, 18px). Its `aria-label` doubles as the tooltip. */
@@ -1365,7 +1412,328 @@ export function RoundButton({ tone = "primary", size = "md", className, children
     <button
       type="button"
       {...props}
-      className={cn("grid flex-none place-items-center rounded-full disabled:opacity-40", size === "sm" ? "h-8 w-8" : "h-9 w-9", ROUND_TONE[tone] || ROUND_TONE.primary, className)}
+      className={cn(
+        "grid flex-none place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-40",
+        ROUND_SIZE[size] || ROUND_SIZE.md,
+        ROUND_TONE[tone] || ROUND_TONE.primary,
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+// ---- Bare fields ---------------------------------------------------------------
+// A field with no box of its own, for a control that draws the box around it
+// (the Orty box, the palette, a composer, a search row). Same props as <input>.
+const BARE = "min-w-0 bg-transparent text-[14px] text-foreground outline-none placeholder:text-subtle-foreground disabled:opacity-60"
+export function BareInput({ className, ...props }) {
+  return <input {...props} className={cn(BARE, "flex-1", className)} />
+}
+export function BareTextarea({ className, ...props }) {
+  return <textarea {...props} className={cn(BARE, "flex-1 resize-none", className)} />
+}
+/** A native <select> laid invisibly over a label that shows the choice (the list Sort and Group menus). */
+export function OverlaySelect({ className, children, ...props }) {
+  return (
+    <select {...props} className={cn("absolute inset-0 cursor-pointer opacity-0", className)}>
+      {children}
+    </select>
+  )
+}
+/** A native <select> that reads as words in a line (the gate card's station). */
+export function BareSelect({ className, children, ...props }) {
+  return (
+    <select {...props} className={cn("cursor-pointer appearance-none bg-transparent pr-4 outline-none focus-visible:underline", className)}>
+      {children}
+    </select>
+  )
+}
+/** A small boxed number inside a line of figures (a discount %). */
+export function MiniInput({ className, ...props }) {
+  return (
+    <input
+      {...props}
+      className={cn(
+        "h-6 w-12 rounded-md border border-line bg-card px-1.5 text-right text-xs text-foreground outline-none focus:border-primary aria-invalid:border-destructive",
+        className,
+      )}
+    />
+  )
+}
+/** The round message box of a chat: grows with its text up to 10 lines. */
+export function ChatInput({ className, ...props }) {
+  return (
+    <textarea
+      rows={1}
+      {...props}
+      className={cn(
+        "squircle scroll-thin max-h-40 min-h-[45px] flex-1 resize-none rounded-[22px] border border-input bg-field px-4 py-[11px] text-sm leading-[22px] text-foreground placeholder:text-subtle-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60",
+        className,
+      )}
+    />
+  )
+}
+
+// ---- Text buttons, menu rows, pressable rows and images ------------------------
+// Every clickable thing that is not a Button, RoundButton, Chip or tab is one of
+// these. Pages pass layout only (margins, flex, width), never colour or size.
+
+const LINK_TONE = {
+  primary: "text-primary",
+  muted: "text-muted-foreground hover:text-foreground",
+  danger: "text-destructive-text",
+  // the colour of the text around it (a name in a bubble, a toast)
+  inherit: "",
+}
+const LINK_SIZE = { sm: "text-[12px]", md: "text-[14px]", inherit: "" }
+
+/** Words that act: "Show all", "Undo", "Resend code". `underline` "hover" (default), "always" or "none". */
+export function LinkButton({ tone = "primary", size = "inherit", strong = false, underline = "hover", className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "inline-flex items-center gap-1 text-left underline-offset-2 transition-colors focus-visible:underline focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50",
+        strong ? "font-semibold" : "font-medium",
+        LINK_SIZE[size] ?? "",
+        LINK_TONE[tone] ?? LINK_TONE.primary,
+        underline === "always" ? "underline hover:no-underline" : underline === "hover" ? "hover:underline" : "",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+const MINI_TONE = {
+  // a tinted word-button inside a row: "+ Add", "Save to catalogue", "Change"
+  primary: "text-primary hover:bg-primary/10",
+  // a hairline tag-button: "+ tag", "Use template"
+  outline: "border border-line text-muted-foreground hover:border-primary/40 hover:text-primary",
+  // over a photo
+  overlay: "bg-background/90 text-foreground hover:bg-background",
+  overlayPrimary: "bg-background/90 text-primary hover:bg-background",
+}
+
+/** A small 12px word-button that sits inside a row, a field or a photo. */
+export function MiniButton({ tone = "primary", className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "inline-flex flex-none items-center gap-1 rounded-md px-1.5 py-0.5 text-[12px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50",
+        MINI_TONE[tone] ?? MINI_TONE.primary,
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** The icon inside the right end of a field: show password, clear. Put it in a `relative` wrapper. */
+export function InsetButton({ className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "absolute right-3 top-1/2 grid -translate-y-1/2 place-items-center text-muted-foreground transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:outline-none",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+const MENU_ITEM = {
+  // a small popover menu: the account menu, a row's More menu
+  compact: "gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent",
+  // a full-width sheet menu: the New menu, ActionMenu
+  sheet: "min-h-11 gap-3 px-5 py-2.5 text-[14px] font-medium text-foreground hover:bg-border",
+  // a result in a picker or search list; `active` is the keyboard cursor
+  option: "gap-3 rounded-md px-3 py-2 text-[14px] text-foreground hover:bg-muted",
+  // a section in a side list (Control centre)
+  nav: "squircle h-10 gap-2.5 rounded-[10px] px-2.5 text-[14px] font-medium text-muted-foreground hover:bg-card/70",
+}
+const MENU_ACTIVE = { compact: "bg-accent", sheet: "bg-primary/10 font-semibold text-primary", option: "bg-muted", nav: "bg-card font-semibold text-foreground hover:bg-card" }
+
+/** One row of a menu or list of choices. `as` renders a link (NavLink) in its place. */
+export function MenuItem({ as: As = "button", variant = "compact", active = false, danger = false, className, children, ...props }) {
+  return (
+    <As
+      {...(As === "button" ? { type: "button" } : {})}
+      {...props}
+      className={cn(
+        "flex w-full items-center text-left transition-colors focus-visible:bg-accent focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40",
+        MENU_ITEM[variant] ?? MENU_ITEM.compact,
+        active && MENU_ACTIVE[variant],
+        danger && "text-destructive-text hover:bg-destructive/10",
+        className,
+      )}
+    >
+      {children}
+    </As>
+  )
+}
+
+const ROW_LOOK = {
+  // no look of its own: the row's content is the look (a header, a name)
+  plain: "",
+  // a list row that tints when hovered
+  list: "hover:bg-subtle",
+  // a white card with a hairline that tints blue when hovered (suggestions, choices)
+  card: "squircle rounded-2xl border border-border bg-card hover:border-primary/30 hover:bg-primary/5",
+  // a white card with no line (summary tiles)
+  tile: "squircle rounded-card bg-card hover:bg-subtle",
+  // a hairline box that reads as a field (the preview's owner and stage pickers)
+  field: "squircle rounded-[10px] border border-line hover:border-primary/40",
+  // a round step of a chain (lead, quotation, invoice)
+  pill: "rounded-full hover:bg-border",
+  // a blue note across a panel ("3 unread, show")
+  notice: "rounded-xl bg-primary/8 text-primary hover:bg-primary/12",
+  // a strip tinted by its state, passed as a class (a pipeline card's next step)
+  strip: "squircle rounded-lg hover:brightness-95",
+  // a grey well (the account box at the foot of the sidebar, a file in a chat)
+  well: "squircle rounded-xl bg-subtle hover:bg-accent",
+}
+
+/** A whole row or card that opens something. Lay out its content inside; `selected` marks the open one. */
+export function RowButton({ look = "plain", selected = false, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "block w-full min-w-0 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40 disabled:cursor-not-allowed disabled:opacity-60",
+        ROW_LOOK[look] ?? "",
+        selected && "bg-primary/10 hover:bg-primary/10",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** A photo that opens bigger (`zoom`) or picks itself (`selected` in a strip of thumbnails). */
+export function ImageButton({ zoom = true, selected, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "squircle relative block overflow-hidden rounded-[16px] bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        zoom && "cursor-zoom-in",
+        selected !== undefined && cn("rounded-[10px] border", selected ? "border-primary ring-2 ring-primary/25" : "border-border hover:border-border-strong"),
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** The 44px round-ended controls of the header bar: search, New, company, Ask Orty.
+ *  `tone` "plain" (page colour, blue when hovered or `active`) or "primary" (filled). Pass padding for the shape. */
+export function HeaderPill({ tone = "plain", active = false, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "flex h-11 items-center rounded-full text-[14px] leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+        tone === "primary"
+          ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
+          : active
+            ? "bg-primary/10 font-medium text-primary"
+            : "bg-background font-medium text-foreground hover:bg-primary/10 hover:text-primary",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** A tall action with an icon, its name and its key: Call C, WhatsApp W, Email E.
+ *  `href` makes it a link (`external` opens a new tab); `tone` "green" tints the icon WhatsApp green. */
+export function ActionTile({ icon: Icon, label, k, href, external, onClick, primary, tone, disabled }) {
+  const cls = cn(
+    "squircle flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl border text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+    primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover" : "border-line bg-card text-foreground hover:border-primary/40",
+    (disabled || (!href && !onClick)) && "pointer-events-none opacity-40",
+  )
+  const body = (
+    <>
+      <Icon className={cn("mb-0.5 h-[18px] w-[18px]", primary ? "" : tone === "green" ? "text-whatsapp" : "text-muted-foreground")} />
+      {label}
+      <span className={cn("text-[12px] font-normal", primary ? "text-primary-foreground/70" : "text-muted-foreground")}>{k}</span>
+    </>
+  )
+  if (href) {
+    return (
+      <a href={href} className={cls} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
+        {body}
+      </a>
+    )
+  }
+  return (
+    <button type="button" className={cls} onClick={onClick}>
+      {body}
+    </button>
+  )
+}
+
+const DAY_SIZE = {
+  // one letter in the attendance register grid
+  dot: "grid h-8 w-8 place-items-center rounded text-[12px] font-semibold hover:opacity-80",
+  // a day of the month in My attendance
+  tile: "flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[14px] hover:opacity-80",
+  // a day of the follow-up calendar, holding its items
+  cell: "flex min-h-[64px] flex-col items-stretch gap-1 border-b border-r border-line p-1.5 text-left hover:bg-subtle sm:min-h-[92px] sm:p-2",
+}
+
+/** One day in a calendar or register. `tone` is the day's status colour (a class from its
+ *  status map); `today` rings it, `selected` marks the open one, `outside` dims a day of another month. */
+export function DayCell({ size = "tile", tone, today = false, selected = false, outside = false, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={cn(
+        "relative transition-[opacity,background-color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 disabled:pointer-events-none",
+        DAY_SIZE[size] ?? DAY_SIZE.tile,
+        tone,
+        today && "ring-2 ring-primary",
+        outside && (size === "cell" ? "bg-background/60 text-subtle-foreground" : "invisible"),
+        selected && "bg-primary/5 ring-2 ring-inset ring-primary/40",
+        className,
+      )}
+    >
+      {children}
+    </button>
+  )
+}
+
+/** A choice drawn as a filled tile (date presets, follow-up types); blue when `on`. */
+export function OptionTile({ on = false, className, children, ...props }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      {...props}
+      className={cn(
+        "squircle rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-40",
+        on ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-primary/10 hover:text-primary",
+        className,
+      )}
     >
       {children}
     </button>

@@ -7,6 +7,7 @@ import { formatCurrency } from "../../lib/format"
 import { QUOTATION_STATUS, INVOICE_STATUS, ENQUIRY_STATUS, statusMeta } from "../../data/domain/schema"
 import { cn } from "../../lib/cn"
 import { MovePill } from "./CrmParts"
+import { RowButton } from "../ui/Ui"
 
 
 // Lead -> Quotation -> Invoice -> Payment, on every page of the deal. Each card
@@ -85,11 +86,11 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
           <Fragment key={s.key}>
             {i > 0 && <ArrowRight variant="Bold" aria-hidden="true" className="h-4 w-4 flex-none text-primary" />}
             {s.open && !here ? (
-              <button type="button" onClick={s.open} className={cn(box, "transition-colors hover:bg-border")}>{body}</button>
+              <RowButton look="pill" onClick={s.open} className={box}>{body}</RowButton>
             ) : s.create ? (
-              <button type="button" onClick={s.create.run} className={cn(box, "text-[14px] font-semibold text-primary transition-colors hover:bg-primary/10")}>
+              <RowButton look="pill" onClick={s.create.run} className={cn(box, "text-[14px] font-semibold text-primary hover:bg-primary/10")}>
                 <Icon variant="Bold" className="h-5 w-5 flex-none text-primary" /> {s.create.label}
-              </button>
+              </RowButton>
             ) : (
               <div className={box}>{body}</div>
             )}

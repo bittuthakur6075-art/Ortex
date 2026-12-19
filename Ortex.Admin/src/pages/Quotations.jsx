@@ -29,7 +29,7 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { Avatar, BackButton, Badge, Banner, Button, Chip, EmptyNote, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
+import { Avatar, BackButton, Badge, Banner, Button, Chip, EmptyNote, LinkButton, MiniInput, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { FactTile, MovePill } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
@@ -644,7 +644,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
           <BackButton label="Back to quotations" onClick={requestClose} />
-          <button type="button" onClick={requestClose} className="hover:text-foreground">Quotations</button>
+          <LinkButton tone="muted" underline="none" onClick={requestClose} className="font-normal">Quotations</LinkButton>
           <span>/</span>
           <span className="font-medium text-foreground">{isEdit ? draft.number : "New quotation"}</span>
         </div>
@@ -679,9 +679,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               {!lead && suggestedLead && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="font-medium text-primary hover:underline">
+                  <LinkButton onClick={() => set({ enquiryId: suggestedLead.id })}>
                     Link open lead {suggestedLead.reference || suggestedLead.customer?.name}
-                  </button>
+                  </LinkButton>
                 </>
               )}
             </p>
@@ -962,7 +962,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               <div className="flex items-center justify-between gap-3">
                 <dt className="flex items-center gap-1.5 text-muted-foreground">
                   Extra discount
-                  <input
+                  <MiniInput
                     type="number"
                     min="0"
                     max="100"
@@ -971,7 +971,6 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                     aria-label="Extra discount percent"
                     data-path="extraDiscountPercent"
                     aria-invalid={v.shown.extraDiscountPercent ? true : undefined}
-                    className="h-6 w-12 rounded-md border border-line bg-card px-1.5 text-right text-xs text-foreground outline-none focus:border-primary aria-invalid:border-destructive"
                   />
                   %
                 </dt>
@@ -1022,9 +1021,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                     <span className="font-medium text-destructive-text" role="alert">Not saved: {saveError}</span>
                   ) : v.count && dirty ? (
                     // The full list is in Ready to send; this says how many and shows them.
-                    <button type="button" onClick={revealAll} className="inline-flex items-center gap-1.5 font-medium text-destructive-text hover:underline">
+                    <LinkButton tone="danger" onClick={revealAll}>
                       <AlertTriangle className="h-3.5 w-3.5" /> {v.count} thing{v.count === 1 ? "" : "s"} to fix before creating
-                    </button>
+                    </LinkButton>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                       <span className={cn("h-2 w-2 rounded-full", dirty ? "bg-warning" : "bg-border-strong")} /> {dirty ? "Not created yet · kept in this browser" : "Nothing entered yet"}
@@ -1057,9 +1056,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                   {x.tone === "ok" ? <CheckCircle2 className="mt-px h-4 w-4 flex-none text-success-text" /> : <AlertTriangle className="mt-px h-4 w-4 flex-none" />}
                   <span className="min-w-0 flex-1">{x.text}</span>
                   {x.act && x.path && (
-                    <button type="button" onClick={() => jumpTo(x.path)} className="flex-none text-[12px] font-medium text-primary hover:underline">
+                    <LinkButton size="sm" onClick={() => jumpTo(x.path)} className="flex-none">
                       {x.act}
-                    </button>
+                    </LinkButton>
                   )}
                 </li>
               ))}
@@ -1098,9 +1097,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                 <Mini label="Billed" value={compactRs(party.billed)} />
               </div>
               {!lead && suggestedLead && (
-                <button type="button" onClick={() => set({ enquiryId: suggestedLead.id })} className="mt-3 flex items-center gap-2 text-[12px] font-medium text-primary hover:underline">
+                <LinkButton size="sm" onClick={() => set({ enquiryId: suggestedLead.id })} className="mt-3 gap-2">
                   Link open lead {suggestedLead.reference || suggestedLead.customer?.name} <ArrowRight className="h-3.5 w-3.5" />
-                </button>
+                </LinkButton>
               )}
               {lead && (
                 <Link to={`/enquiries/${lead.id}`} className="mt-3 flex items-center gap-2 text-[12px] font-medium text-primary hover:underline">
@@ -1306,9 +1305,9 @@ const Mini = ({ label, value }) => (
 )
 
 const TextBtn = ({ onClick, children }) => (
-  <button type="button" onClick={onClick} className="flex-none text-[12px] font-medium text-primary hover:underline">
+  <LinkButton size="sm" onClick={onClick} className="flex-none">
     {children}
-  </button>
+  </LinkButton>
 )
 
 const TOUCH_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }

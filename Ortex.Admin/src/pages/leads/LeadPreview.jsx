@@ -4,7 +4,7 @@ import { formatReceived } from "../../lib/format"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { ArrowDownLeft as Chevron, PhoneOutgoing, MessageCircle, Mail, FileText, Send, Clock, CheckCircle2, ImageIcon, ShieldCheck, Maximize, FileSpreadsheet } from "../../components/ui/Icons"
-import { Badge, Button, CloseButton, Overlay } from "../../components/ui/Ui"
+import { ActionTile, Badge, Button, CloseButton, LinkButton, Overlay, RoundButton, RowButton } from "../../components/ui/Ui"
 import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { sameCustomer } from "../../data/domain/domain"
 import { enquiryAdvisories } from "../../lib/advisories"
@@ -73,12 +73,12 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
             {[e.reference, formatReceived(stamp).full].filter(Boolean).join(" · ")}
           </span>
           <span className="ml-auto flex flex-none items-center gap-0.5 text-muted-foreground" title={position}>
-            <button type="button" onClick={() => onMove(-1)} aria-label="Previous lead (K)" className="grid h-7 w-5 place-items-center hover:text-foreground">
+            <RoundButton tone="ghost" size="mini" onClick={() => onMove(-1)} aria-label="Previous lead (K)">
               <span className="text-sm">↑</span>
-            </button>
-            <button type="button" onClick={() => onMove(1)} aria-label="Next lead (J)" className="grid h-7 w-5 place-items-center hover:text-foreground">
+            </RoundButton>
+            <RoundButton tone="ghost" size="mini" onClick={() => onMove(1)} aria-label="Next lead (J)">
               <span className="text-sm">↓</span>
-            </button>
+            </RoundButton>
           </span>
           <Link to={`/enquiries/${l.id}`} state={linkState} title="Open full lead" aria-label="Open full lead" className="grid h-[30px] w-[30px] flex-none place-items-center rounded-full border border-line text-muted-foreground hover:text-primary">
             <Maximize className="h-3.5 w-3.5" />
@@ -93,9 +93,9 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="truncate text-lg font-semibold text-foreground">{l.name || "Unnamed caller"}</span>
-                <button type="button" title={e.starred ? "Remove star" : "Star"} aria-label="Star this lead" aria-pressed={!!e.starred} onClick={() => actions.patch(e, { starred: !e.starred })} className={cn("text-base leading-none", e.starred ? "text-warning" : "text-muted-foreground hover:text-warning")}>
+                <LinkButton tone="inherit" underline="none" title={e.starred ? "Remove star" : "Star"} aria-label="Star this lead" aria-pressed={!!e.starred} onClick={() => actions.patch(e, { starred: !e.starred })} className={cn("text-base leading-none", e.starred ? "text-warning" : "text-muted-foreground hover:text-warning")}>
                   ★
-                </button>
+                </LinkButton>
               </div>
               <div className="truncate text-xs text-muted-foreground">{org || prettyPhone(c.phone) || "No company given"}</div>
             </div>
@@ -123,13 +123,13 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
 
           {/* Big actions */}
           <div className="grid grid-cols-2 gap-2 min-[400px]:grid-cols-4">
-            <BigAction icon={PhoneOutgoing} label="Call" k="C" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} />
-            <BigAction icon={MessageCircle} label="WhatsApp" k="W" href={waHref(c.phone)} external tone="green" />
-            <BigAction icon={Mail} label="Email" k="E" href={mailHref(c.email)} />
+            <ActionTile icon={PhoneOutgoing} label="Call" k="C" onClick={(ev) => callContact(ev, contactOf(e))} disabled={!telHref(c.phone)} />
+            <ActionTile icon={MessageCircle} label="WhatsApp" k="W" href={waHref(c.phone)} external tone="green" />
+            <ActionTile icon={Mail} label="Email" k="E" href={mailHref(c.email)} />
             {l.quote ? (
-              <BigAction icon={Send} label="Resend" k="R" primary onClick={() => actions.openQuote(l.quote)} />
+              <ActionTile icon={Send} label="Resend" k="R" primary onClick={() => actions.openQuote(l.quote)} />
             ) : (
-              <BigAction icon={FileText} label="Quote" k="Q" primary onClick={() => actions.quote({ ...e, rfqItems: l.items })} disabled={!l.open} />
+              <ActionTile icon={FileText} label="Quote" k="Q" primary onClick={() => actions.quote({ ...e, rfqItems: l.items })} disabled={!l.open} />
             )}
           </div>
 
@@ -237,40 +237,13 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
 
 function Picker({ label, onClick, children }) {
   return (
-    <button type="button" onClick={onClick} className="squircle flex min-w-0 items-center gap-1 rounded-[10px] border border-line px-2.5 py-1.5 text-left hover:border-primary/40">
+    <RowButton look="field" onClick={onClick} className="flex w-auto items-center gap-1 px-2.5 py-1.5">
       <span className="min-w-0 flex-1">
         <span className="block text-[12px] leading-3 text-muted-foreground">{label}</span>
         <span className="mt-0.5 flex items-center gap-1.5 truncate text-[14px] font-semibold leading-4 text-foreground">{children}</span>
       </span>
       <Chevron className="h-3.5 w-3.5 flex-none text-muted-foreground" />
-    </button>
-  )
-}
-
-function BigAction({ icon: Icon, label, k, href, external, onClick, primary, tone, disabled }) {
-  const cls = cn(
-    "squircle flex h-[72px] flex-col items-center justify-center gap-0.5 rounded-xl border text-[14px] font-medium transition-colors",
-    primary ? "border-primary bg-primary text-primary-foreground hover:bg-primary-hover" : "border-line bg-card text-foreground hover:border-primary/40",
-    (disabled || (!href && !onClick)) && "pointer-events-none opacity-40",
-  )
-  const body = (
-    <>
-      <Icon className={cn("mb-0.5 h-[18px] w-[18px]", primary ? "" : tone === "green" ? "text-whatsapp" : "text-muted-foreground")} />
-      {label}
-      <span className={cn("text-[12px] font-normal", primary ? "text-primary-foreground/70" : "text-muted-foreground")}>{k}</span>
-    </>
-  )
-  if (href) {
-    return (
-      <a href={href} className={cls} target={external ? "_blank" : undefined} rel={external ? "noopener noreferrer" : undefined}>
-        {body}
-      </a>
-    )
-  }
-  return (
-    <button type="button" className={cls} onClick={onClick}>
-      {body}
-    </button>
+    </RowButton>
   )
 }
 
@@ -280,9 +253,9 @@ function ContactLine({ icon: Icon, text, action, onAction }) {
       <Icon className="h-3.5 w-3.5 flex-none text-muted-foreground" />
       <span className="min-w-0 flex-1 truncate text-foreground">{text}</span>
       {action && (
-        <button type="button" onClick={onAction} className="flex-none font-medium text-primary hover:underline">
+        <LinkButton onClick={onAction} className="flex-none">
           {action}
-        </button>
+        </LinkButton>
       )}
     </div>
   )

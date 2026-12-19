@@ -25,7 +25,7 @@ import { NotificationsDrawer } from "./NotificationsDrawer"
 import { ProductTour, startProductTour } from "./ProductTour"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
-import { Button, CountBadge, Overlay, PageLoader, PopoverPanel, Scrim, Skeleton } from "../ui/Ui"
+import { Button, CountBadge, HeaderPill, Kbd, MenuItem, Overlay, PageLoader, PopoverPanel, RoundButton, RowButton, Scrim, Skeleton } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
 // The assistant panel is not needed to draw the page: it loads after it.
 const AnuPanel = lazy(() => import("../anu/AnuPanel"))
@@ -255,32 +255,32 @@ function NewMenu() {
 
   return (
     <div ref={ref} className="relative">
-      <button data-tour="new"
-        type="button"
+      <HeaderPill
+        tone="primary"
+        data-tour="new"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex h-11 items-center gap-1.5 rounded-full bg-primary py-1 pl-1 pr-5 text-[14px] font-semibold leading-none text-primary-foreground transition-colors hover:bg-primary-hover"
+        className="gap-1.5 py-1 pl-1 pr-5"
       >
         <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-card">
           <Plus variant="Bold" className="h-5 w-5 text-primary" />
         </span>
         <span className="hidden sm:inline">New</span>
-      </button>
+      </HeaderPill>
       {open && (
         <div role="menu" className="squircle absolute right-0 z-30 mt-2 w-64 overflow-hidden rounded-2xl bg-card py-2 shadow-menu animate-pop-in">
           {items.map((it) => (
-            <button
+            <MenuItem
+              variant="sheet"
               key={it.label}
-              type="button"
               role="menuitem"
               onClick={() => go(it)}
-              className="flex h-12 w-full items-center gap-3 rounded-none px-5 text-left text-[14px] font-medium text-foreground transition-colors hover:bg-border"
             >
               <it.icon className="h-[18px] w-[18px] flex-none text-primary" />
               <span className="flex-1">{it.label}</span>
-              <kbd className="rounded-md bg-secondary px-1.5 text-[12px] font-semibold uppercase text-subtle-foreground">{it.hotkey}</kbd>
-            </button>
+              <Kbd tone="tag">{it.hotkey}</Kbd>
+            </MenuItem>
           ))}
         </div>
       )}
@@ -300,23 +300,20 @@ function CompanySwitcher() {
   const label = displayNameOf(options.find((c) => c.id === current)) || "Company"
   return (
     <div ref={ref} className="relative">
-      <button
-        type="button"
+      <HeaderPill
+        active={open}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-label={`Company: ${label}`}
-        className={cn(
-          "group flex h-11 max-w-[60vw] flex-none items-center sm:max-w-none gap-2 rounded-full bg-background py-1 pl-1 pr-3.5 text-[14px] font-medium text-foreground transition-colors hover:bg-primary/10 hover:text-primary",
-          open && "bg-primary/10",
-        )}
+        className="group max-w-[60vw] flex-none gap-2 py-1 pl-1 pr-3.5 sm:max-w-none"
       >
         <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary">
           <Companies variant="Bold" className="h-5 w-5 text-primary-foreground" />
         </span>
         <span className="truncate whitespace-nowrap">{label}</span>
         <ArrowDownLeft variant="Bold" className={cn("h-3.5 w-3.5 flex-none text-foreground transition-[transform,color] duration-200 group-hover:text-primary", open && "rotate-180")} />
-      </button>
+      </HeaderPill>
       {open && (
         <div
           role="listbox"
@@ -329,23 +326,20 @@ function CompanySwitcher() {
           {options.map((c) => {
             const active = c.id === current
             return (
-              <button
+              <MenuItem
+                variant="sheet" active={active}
                 key={c.id}
-                type="button"
                 role="option"
                 aria-selected={active}
                 onClick={() => {
                   set(c.id)
                   setOpen(false)
                 }}
-                className={cn(
-                  "flex h-12 w-full items-center justify-between gap-2.5 rounded-none px-5 text-left text-[14px] font-medium transition-colors hover:bg-border",
-                  active ? "bg-primary/10 font-semibold text-primary" : "text-foreground",
-                )}
+                className="justify-between gap-2.5"
               >
                 <span className="truncate">{displayNameOf(c)}</span>
                 {active && <CheckCircle2 className="h-4 w-4 flex-none text-primary" />}
-              </button>
+              </MenuItem>
             )
           })}
         </div>
@@ -373,11 +367,12 @@ function AccountMenu({ onSignOut, onNavigate }) {
 
   return (
     <div ref={ref} className="relative">
-      <button
+      <RowButton
+        look="well"
         onClick={() => setOpen((o) => !o)}
         aria-label="Account menu"
         aria-expanded={open}
-        className="squircle flex w-full items-center gap-2.5 rounded-xl bg-subtle p-2.5 text-left transition-colors hover:bg-accent"
+        className="flex items-center gap-2.5 p-2.5"
       >
         <span className="grid h-[34px] w-[34px] flex-none place-items-center overflow-hidden rounded-full bg-primary text-[12px] font-semibold text-primary-foreground">
           {photo ? <img src={photo} alt="" className="h-full w-full object-cover" /> : initial}
@@ -387,7 +382,7 @@ function AccountMenu({ onSignOut, onNavigate }) {
           {role && <span className="block truncate text-[12px] font-medium text-info-text">{role}</span>}
         </span>
         <ArrowDownLeft className={cn("h-3.5 w-3.5 flex-none text-subtle-foreground transition-transform", !open && "rotate-180")} />
-      </button>
+      </RowButton>
       {open && (
         <PopoverPanel className="absolute bottom-full left-0 right-0 mb-2">
           {email && <p className="truncate px-2 pb-1.5 pt-1 text-xs text-muted-foreground">{email}</p>}
@@ -402,22 +397,20 @@ function AccountMenu({ onSignOut, onNavigate }) {
               <LayoutGrid variant="Linear" className="h-4 w-4 text-muted-foreground" /> Components
             </NavLink>
           )}
-          <button
+          <MenuItem
             onClick={() => (close(), startProductTour())}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-secondary-foreground hover:bg-accent"
           >
             <Sparkles variant="Linear" className="h-4 w-4 text-muted-foreground" /> Product tour
-          </button>
+          </MenuItem>
           <div className="my-1.5 h-px bg-border" />
-          <button
+          <MenuItem
             onClick={() => {
               setOpen(false)
               onSignOut()
             }}
-            className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent"
           >
             <LogOut variant="Linear" className="h-4 w-4 text-muted-foreground" /> Sign out
-          </button>
+          </MenuItem>
         </PopoverPanel>
       )}
     </div>
@@ -566,13 +559,13 @@ export default function AdminLayout() {
             <aside className={cn("absolute inset-y-0 left-0 flex flex-col bg-card shadow-overlay-lg", SIDEBAR_W)}>
               <div className="flex h-17.5 items-center gap-2 px-5">
                 <Brand />
-                <button
+                <RoundButton
+                  tone="plain" size="sm"
                   onClick={() => setMobileOpen(false)}
-                  className="grid h-8 w-8 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                   aria-label="Close menu"
                 >
                   <Cross className="h-4 w-4" />
-                </button>
+                </RoundButton>
               </div>
               {sidebarBody(() => setMobileOpen(false))}
               {sidebarFoot(() => setMobileOpen(false))}
@@ -584,21 +577,21 @@ export default function AdminLayout() {
         {/* On a wide screen the page makes room for Anu instead of hiding under her. */}
         <div className={cn("flex min-h-screen w-full flex-col transition-[padding] duration-200", SIDEBAR_PAD, anu.open && "xl:pr-[400px]")}>
           <header className="no-print sticky top-0 z-30 flex h-17.5 flex-none items-center gap-3 border-b border-line bg-card px-4 lg:px-6">
-            <button
+            <RoundButton
+              tone="plain" size="xl"
               onClick={() => setMobileOpen(true)}
-              className="grid h-11 w-11 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary lg:hidden [&>svg]:block"
               aria-label="Open menu"
+              className="lg:hidden [&>svg]:block"
             >
               <Menu variant="Linear" className="h-5 w-5" />
-            </button>
+            </RoundButton>
 
             {/* Search looks like a field, so every page stays one keystroke away
                 while the sidebar shows only the everyday modules. */}
-            <button
-              type="button"
+            <HeaderPill
               onClick={() => setPaletteOpen(true)}
-              className="group flex h-11 min-w-0 flex-none items-center justify-center gap-3 rounded-full bg-background max-sm:w-11 sm:flex-1 sm:justify-start sm:px-4 text-left text-[14px] font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary sm:max-w-[520px]"
               aria-label={`Search (${SEARCH_SHORTCUT})`}
+              className="group min-w-0 flex-none justify-center gap-3 text-left text-muted-foreground max-sm:w-11 sm:max-w-[520px] sm:flex-1 sm:justify-start sm:px-4"
             >
               <Search variant="Linear" className="h-5 w-5 flex-none text-foreground transition-colors group-hover:text-primary" />
               <span className="hidden flex-1 items-center gap-1.5 truncate sm:flex">
@@ -610,8 +603,8 @@ export default function AdminLayout() {
                   </span>
                 ))}
               </span>
-              <kbd className="hidden rounded-full bg-card px-2 py-0.5 text-[12px] font-semibold text-muted-foreground sm:inline">{SEARCH_SHORTCUT}</kbd>
-            </button>
+              <Kbd tone="pill" className="hidden sm:inline-flex">{SEARCH_SHORTCUT}</Kbd>
+            </HeaderPill>
 
             <div className="ml-auto flex items-center gap-2">
               <CompanySwitcher />

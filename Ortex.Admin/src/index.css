@@ -479,9 +479,8 @@ input[type="search"]::-webkit-search-decoration {
 .lgn-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .lgn-brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; color: hsl(var(--foreground)); }
 .lgn-tophelp { font-size: clamp(14px, 1.4vw, 16px); font-weight: 400; color: hsl(var(--muted-foreground)); }
-.lgn-tophelp a, .lgn-tophelp button { margin-left: 4px; font-weight: 500; color: hsl(var(--primary)); text-decoration: none; background: none; border: 0; padding: 0; font-size: inherit; cursor: pointer; }
-.lgn-tophelp a:hover, .lgn-tophelp button:hover:not(:disabled) { text-decoration: underline; }
-.lgn-tophelp button:disabled { color: hsl(var(--muted-foreground)); cursor: default; }
+.lgn-tophelp a { margin-left: 4px; font-weight: 500; color: hsl(var(--primary)); text-decoration: none; background: none; border: 0; padding: 0; font-size: inherit; cursor: pointer; }
+.lgn-tophelp a:hover { text-decoration: underline; }
 .lgn-brand-top { display: flex; justify-content: center; margin-bottom: 32px; }
 .lgn-help-below { margin-top: 50px; text-align: center; }
 .lgn-help-alt { margin-top: 10px; text-align: center; }

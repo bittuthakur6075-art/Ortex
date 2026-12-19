@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { LayoutGrid, Pencil } from "../../components/ui/Icons"
-import { Badge, Button, Drawer } from "../../components/ui/Ui"
+import { Badge, Button, Drawer, ImageButton } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
 import { Section, Pair, Copy } from "./DetailParts"
@@ -35,14 +35,13 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
     >
       <div className="space-y-6">
         {work.image ? (
-          <button
-            type="button"
+          <ImageButton
             onClick={() => setViewerOpen(true)}
             aria-label="View photo full screen"
-            className="squircle block aspect-square w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-muted"
+            className="aspect-square w-full"
           >
             <img src={work.image} alt={work.alt || title} className="h-full w-full object-cover" />
-          </button>
+          </ImageButton>
         ) : (
           <div className="squircle flex aspect-square w-full flex-col items-center justify-center gap-1.5 rounded-[16px] bg-muted text-muted-foreground">
             <LayoutGrid className="h-8 w-8 opacity-50" />

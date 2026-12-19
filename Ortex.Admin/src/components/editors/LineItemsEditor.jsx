@@ -3,7 +3,7 @@ import { AlertTriangle, Package, Plus, Save, Search, Trash2 } from "../ui/Icons"
 import { newLine, GST_RATES, LEGACY_GST_RATES } from "../../data/domain/schema"
 import { computeDocument } from "../../lib/pricing"
 import { formatCurrency, round2 } from "../../lib/format"
-import { Badge, Button, Card, EmptyState, Input, Select } from "../ui/Ui"
+import { Badge, Button, Card, EmptyState, Input, Kbd, MiniButton, Select } from "../ui/Ui"
 import { cn } from "../../lib/cn"
 import { errorsUnder } from "../../lib/validateDocument"
 
@@ -130,9 +130,9 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                       ))}
                     </Select>
                   </div>
-                  <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] font-medium text-subtle-foreground shadow-2xs">
+                  <Kbd className="hidden sm:inline-flex">
                     /
-                  </kbd>
+                  </Kbd>
                 </div>
                 <Button
                   type="button"
@@ -227,14 +227,12 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                             />
                           </label>
                           {custom && onSaveToCatalogue && (
-                            <button
-                              type="button"
+                            <MiniButton
                               onClick={() => saveToCatalogue(i)}
                               disabled={savingAt === i}
-                              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] font-medium text-primary hover:bg-primary/5 transition-colors disabled:opacity-50"
                             >
                               <Save className="h-3.5 w-3.5" /> {savingAt === i ? "Saving..." : "Save to catalogue"}
-                            </button>
+                            </MiniButton>
                           )}
                         </div>
                       </td>
@@ -369,9 +367,9 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                 ))}
               </Select>
             </div>
-            <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/70 px-2 py-1 font-mono text-[12px] text-muted-foreground shadow-2xs">
+            <Kbd className="hidden sm:inline-flex">
               /
-            </kbd>
+            </Kbd>
             <Button
               type="button"
               variant="outline"

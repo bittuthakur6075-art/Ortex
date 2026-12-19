@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client"
 import { toast } from "sonner"
 import { PhoneOutgoing, MessageCircle, Mail, Copy, Cross } from "../ui/Icons"
 import { waNumber, prettyPhone } from "../../pages/voice-leads/helpers"
-import { Avatar, PopoverPanel } from "../ui/Ui"
+import { Avatar, PopoverPanel, RoundButton } from "../ui/Ui"
 
 // "Call" on a laptop: a tel: link there only asks the browser to pick an app,
 // which nobody at a desk wants. So on a mouse-driven screen Call opens this
@@ -85,9 +85,9 @@ function Card({ contact, rect, onClose }) {
           <div className="truncate text-[16px] font-semibold text-foreground">{c.name || "Unnamed contact"}</div>
           {c.company && <div className="truncate text-xs text-muted-foreground">{c.company}</div>}
         </div>
-        <button type="button" onClick={onClose} aria-label="Close" className="grid h-8 w-8 flex-none place-items-center rounded-full bg-background text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+        <RoundButton tone="plain" size="sm" onClick={onClose} aria-label="Close">
           <Cross className="h-4 w-4" />
-        </button>
+        </RoundButton>
       </div>
 
       {numbers.length ? (
@@ -100,9 +100,9 @@ function Card({ contact, rect, onClose }) {
                   {prettyPhone(n)}
                 </a>
               </div>
-              <button type="button" onClick={() => copy(n)} title="Copy number" aria-label="Copy number" className="grid h-8 w-8 flex-none place-items-center rounded-full border border-line bg-card text-muted-foreground hover:text-primary">
+              <RoundButton tone="card" size="sm" onClick={() => copy(n)} title="Copy number" aria-label="Copy number">
                 <Copy className="h-4 w-4" />
-              </button>
+              </RoundButton>
             </li>
           ))}
         </ul>

@@ -10,7 +10,7 @@ import { hasPhone, quotationFileName, quotationShareMessage } from "../../lib/qu
 import { quoteChecks, rupees } from "../../lib/salesWork"
 import { prettyPhone } from "../voice-leads/helpers"
 import { Initials } from "../../components/sales/ListParts"
-import { BackButton, Button, Overlay } from "../../components/ui/Ui"
+import { BackButton, BareTextarea, Button, Overlay, OverlaySelect, RoundButton, Segmented } from "../../components/ui/Ui"
 import { downloadPdf, sendQuotation, startWhatsAppShare } from "./actions"
 import { useProfile } from "../../hooks/useProfile"
 
@@ -105,13 +105,13 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
           </div>
           <div className="ml-auto flex items-center gap-2">
             <div className="squircle hidden items-center rounded-[10px] border border-line sm:flex">
-              <button type="button" onClick={() => setZoom((z) => Math.max(50, z - 10))} aria-label="Zoom out" className="grid h-8 w-8 place-items-center text-muted-foreground hover:text-foreground">
+              <RoundButton tone="ghost" size="sm" onClick={() => setZoom((z) => Math.max(50, z - 10))} aria-label="Zoom out">
                 <Minus className="h-3.5 w-3.5" />
-              </button>
+              </RoundButton>
               <span className="w-12 text-center text-xs font-semibold tabular">{zoom}%</span>
-              <button type="button" onClick={() => setZoom((z) => Math.min(150, z + 10))} aria-label="Zoom in" className="grid h-8 w-8 place-items-center text-muted-foreground hover:text-foreground">
+              <RoundButton tone="ghost" size="sm" onClick={() => setZoom((z) => Math.min(150, z + 10))} aria-label="Zoom in">
                 <Plus className="h-3.5 w-3.5" />
-              </button>
+              </RoundButton>
             </div>
             <ToolbarBtn icon={Printer} onClick={() => window.print()}>Print</ToolbarBtn>
             <ToolbarBtn icon={Download} onClick={() => downloadPdf(q, settings)}>Download PDF</ToolbarBtn>
@@ -135,22 +135,18 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
         </div>
 
         <div className="scroll-thin flex flex-1 flex-col gap-5 overflow-y-auto px-5 py-4">
-          <div className="squircle grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
-            {[
-              { key: "whatsapp", label: "WhatsApp", icon: MessageCircle },
-              { key: "email", label: "Email", icon: Mail },
-              { key: "copy", label: "Copy text", icon: Copy },
-            ].map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setChannel(t.key)}
-                className={cn("flex h-9 items-center justify-center gap-1.5 rounded-lg text-[14px]", channel === t.key ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground")}
-              >
-                <t.icon className={cn("h-4 w-4", t.key === "whatsapp" && "text-success-text")} /> {t.label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            variant="track"
+            size="md"
+            fill
+            items={[
+              { value: "whatsapp", label: "WhatsApp", icon: MessageCircle, iconClassName: "text-success-text" },
+              { value: "email", label: "Email", icon: Mail },
+              { value: "copy", label: "Copy text", icon: Copy },
+            ]}
+            value={channel}
+            onChange={setChannel}
+          />
 
           <div>
             <p className="mb-1.5 text-[14px] font-medium text-foreground">To</p>
@@ -172,15 +168,15 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
                 <p className="text-[14px] font-medium text-foreground">Message</p>
                 <label className="relative text-xs text-muted-foreground">
                   Template: <span className="font-semibold text-primary">{TEMPLATES.find((t) => t.value === kind).label} ▾</span>
-                  <select value={kind} onChange={(e) => setKind(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label="Template">
+                  <OverlaySelect value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Template">
                     {TEMPLATES.map((t) => (
                       <option key={t.value} value={t.value}>{t.label}</option>
                     ))}
-                  </select>
+                  </OverlaySelect>
                 </label>
               </div>
               <div className="squircle rounded-xl border border-line focus-within:border-primary">
-                <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} className="block w-full resize-none bg-transparent px-3.5 pt-3 text-[14px] leading-[21px] text-foreground outline-none" />
+                <BareTextarea value={message} onChange={(e) => setMessage(e.target.value)} rows={8} className="block w-full px-3.5 pt-3 leading-[21px]" />
                 <div className="flex justify-end px-2.5 pb-2.5">
                   <AiWriter
                     value={message}

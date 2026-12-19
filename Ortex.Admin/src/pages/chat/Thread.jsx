@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { askConfirm, Button, Card, ChatBubble, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
+import { askConfirm, Button, Card, ChatBubble, LinkButton, RoundButton, RowButton, Skeleton, TypingDots } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -150,13 +150,13 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
         <RoundButton tone="ghost" onClick={onBack} className="lg:hidden" aria-label="Back to chats">
           <ArrowLeft className="h-5 w-5" />
         </RoundButton>
-        <button type="button" onClick={isMultiPerson(conv) ? onInfo : undefined} className={cn("flex min-w-0 flex-1 items-center gap-3 text-left", !isMultiPerson(conv) && "cursor-default")}>
+        <RowButton onClick={isMultiPerson(conv) ? onInfo : undefined} className={cn("flex flex-1 items-center gap-3", !isMultiPerson(conv) && "cursor-default")}>
           <ConversationAvatar conv={conv} meId={meId} online={presence?.online} size="h-10 w-10" />
           <span className="min-w-0">
             <span className="block truncate text-[16px] font-semibold text-foreground">{conversationTitle(conv, meId)}</span>
             <span className={cn("block truncate text-xs", typers.length ? "font-medium text-success-text" : "text-muted-foreground")}>{subtitle}</span>
           </span>
-        </button>
+        </RowButton>
         <div className="flex flex-none items-center gap-1">
           {!isAnu && (
             <RoundButton tone="ghost" onClick={toggleMute} className={cn(conv.muted && "text-warning-text")} title={conv.muted ? "Unmute notifications" : "Mute notifications"} aria-label={conv.muted ? "Unmute" : "Mute"}>
@@ -249,7 +249,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
           <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[14px] text-destructive-text">
             <AlertTriangle className="mt-px h-4 w-4 flex-none" />
             <span className="flex-1">{assistant.error}</span>
-            <button type="button" onClick={assistant.clearError} className="font-semibold hover:underline">Dismiss</button>
+            <LinkButton tone="inherit" strong onClick={assistant.clearError}>Dismiss</LinkButton>
           </div>
         )}
       </div>
@@ -288,15 +288,15 @@ function AnuWelcome({ name, onAsk, disabled }) {
       </p>
       <div className="mt-5 grid w-full gap-2 sm:grid-cols-2">
         {ANU_SUGGESTIONS.map((q) => (
-          <button
+          <RowButton
+            look="card"
             key={q}
-            type="button"
             disabled={disabled}
             onClick={() => onAsk(q)}
-            className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-3 text-left text-[14px] font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 disabled:opacity-60"
+            className="flex items-center gap-2 rounded-xl px-3.5 py-3 text-[14px] font-medium text-foreground"
           >
             <Sparkles className="h-4 w-4 flex-none text-primary" /> {q}
-          </button>
+          </RowButton>
         ))}
       </div>
     </div>

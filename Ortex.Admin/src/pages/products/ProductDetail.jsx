@@ -6,7 +6,7 @@ import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { formatCurrency, formatNumber, formatDate, relativeTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Button, Drawer, EmptyNote, Money, StatusBadge } from "../../components/ui/Ui"
+import { Button, Drawer, EmptyNote, ImageButton, Money, StatusBadge } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
 import { productAnalytics } from "./helpers"
@@ -77,29 +77,25 @@ export default function ProductDetail({ open, product, quotations = [], invoices
           <div className="w-[38%] flex-none space-y-2">
             {images.length ? (
               <>
-                <button
-                  type="button"
+                <ImageButton
                   onClick={() => setViewerOpen(true)}
                   aria-label={`View photo ${activeImg + 1} full screen`}
-                  className="squircle relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-muted"
+                  className="aspect-square w-full"
                 >
                   <img src={images[activeImg]} alt={product.name} className="h-full w-full object-cover" />
-                </button>
+                </ImageButton>
                 {images.length > 1 && (
                   <div className="scroll-thin flex gap-1.5 overflow-x-auto pb-1">
                     {images.map((img, i) => (
-                      <button
+                      <ImageButton
+                        zoom={false} selected={i === activeImg}
                         key={i}
-                        type="button"
                         onClick={() => setActiveImg(i)}
                         aria-label={`Photo ${i + 1}`}
-                        className={cn(
-                          "squircle h-11 w-11 flex-none overflow-hidden rounded-[10px] border",
-                          i === activeImg ? "border-primary ring-2 ring-primary/25" : "border-border hover:border-border-strong",
-                        )}
+                        className="h-11 w-11 flex-none"
                       >
                         <img src={img} alt="" className="h-full w-full object-cover" />
-                      </button>
+                      </ImageButton>
                     ))}
                   </div>
                 )}

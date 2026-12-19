@@ -1,6 +1,5 @@
 import { Mic, MicOff } from "../ui/Icons"
-import { Button, Kbd, LiveDot, RoundButton } from "../ui/Ui"
-import { cn } from "../../lib/cn"
+import { Button, HeaderPill, Kbd, LiveDot, RoundButton, RowButton } from "../ui/Ui"
 import AnuFace from "./AnuFace"
 import OrtyDisc from "./OrtyDisc"
 import { useAnu } from "./AnuContext"
@@ -17,16 +16,13 @@ export function AnuHeaderButton() {
   return (
     <span className="gemini-edge">
       <span className="relative rounded-full bg-background">
-        <button
-          type="button"
+        <HeaderPill
+          active={open}
           onClick={toggle}
           aria-pressed={open}
           aria-label="Ask Orty (Ctrl J)"
           title="Ask Orty (Ctrl J)"
-          className={cn(
-            "flex h-11 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-2 text-[14px] font-semibold leading-none transition-colors sm:pr-4",
-            open ? "bg-primary/10 text-primary" : "bg-background text-foreground hover:bg-primary/10 hover:text-primary",
-          )}
+          className="gap-2 py-1.5 pl-1.5 pr-2 font-semibold sm:pr-4"
         >
           <span className="relative grid place-items-center">
             <OrtyDisc size={32} />
@@ -34,7 +30,7 @@ export function AnuHeaderButton() {
           </span>
           <span className="hidden sm:inline">Ask Orty</span>
           <Kbd className="hidden rounded-[999px]! px-3 xl:inline-flex">Ctrl J</Kbd>
-        </button>
+        </HeaderPill>
       </span>
     </span>
   )
@@ -52,18 +48,18 @@ export function AnuMiniCall() {
   const mood = moodOf(session)
   return (
     <div className="no-print fixed bottom-6 right-6 z-30 flex items-center gap-1 rounded-full border border-border bg-card p-1.5 pr-2 shadow-overlay-lg animate-pop-in">
-      <button
-        type="button"
+      <RowButton
+        look="pill"
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-full pr-2 text-left transition-colors hover:bg-accent"
         aria-label="Open Orty"
+        className="flex w-auto items-center gap-2 pr-2"
       >
         <AnuFace size={30} mood={mood} readLevel={session.readLevel} />
         <span className="leading-tight">
           <span className="block text-[14px] font-semibold text-foreground">{statusText(session)}</span>
           <span className="tabular block text-xs text-muted-foreground">Orty · {clock(session.seconds)}</span>
         </span>
-      </button>
+      </RowButton>
       <RoundButton
         tone={session.muted ? "destructive" : "info"}
         onClick={session.toggleMute}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Minus, Plus } from "../../../components/ui/Icons"
-import { Avatar, Banner, Button, Card, CardHeader, ExportButton, Field, Input, Modal, PageLoader, SearchInput, Segmented, Select, Textarea } from "../../../components/ui/Ui"
+import { Avatar, Banner, Button, Card, CardHeader, ExportButton, Field, Input, LinkButton, Modal, PageLoader, SearchInput, Segmented, Select, Textarea } from "../../../components/ui/Ui"
 import { exportCsv } from "../../../lib/csv"
 import { todayIST } from "../../../services/attendance"
 import { adjustLeave, balancesFor } from "../../../services/leave"
@@ -112,17 +112,17 @@ export default function Balances({ ctx, canAdjust, ownId = null }) {
                       const b = bal(id, t.code)
                       return (
                         <td key={t.code}>
-                          <button
-                            type="button"
-                            className="text-left hover:underline"
+                          <LinkButton
+                            tone="inherit"
                             onClick={() => b && setLedger({ userId: id, balance: b })}
                             disabled={!b}
+                            className="font-normal"
                           >
                             <span className="font-semibold text-foreground tabular">{num(b?.available ?? 0)}</span>
                             <span className="text-[12px] text-muted-foreground tabular">
                               {" "}· {num(b?.taken_year ?? 0)} · {num(b?.pending ?? 0)}
                             </span>
-                          </button>
+                          </LinkButton>
                         </td>
                       )
                     })}

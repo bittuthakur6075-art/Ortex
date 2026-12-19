@@ -29,7 +29,7 @@ import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
-import { askConfirm, Banner, Button, Card, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
+import { askConfirm, Banner, Button, Card, Field, FileInput, Input, MenuItem, MiniButton, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
 import { DISPATCH_LABEL, addressFromLegacy, hasAddress, isValidPincode, registeredLines } from "../lib/address"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import { cn } from "../lib/cn"
@@ -325,20 +325,17 @@ export default function Settings() {
             const active = s.id === section
             const pill = s.id === "notifications" ? (emailOn ? null : ["Off", "slate"]) : null
             return (
-              <button
+              <MenuItem
+                variant="nav" active={active}
                 key={s.id}
-                type="button"
                 onClick={() => go(s.id)}
                 aria-current={active ? "page" : undefined}
-                className={cn(
-                  "squircle flex h-10 flex-none items-center gap-2.5 rounded-[10px] px-2.5 text-[14px] transition-colors",
-                  active ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:bg-card/70",
-                )}
+                className="flex-none"
               >
                 <s.icon className={cn("h-[18px] w-[18px] flex-none", active ? "text-primary" : "text-subtle-foreground")} />
                 <span className="flex-1 whitespace-nowrap text-left">{s.label}</span>
                 {pill && <Pill tone={pill[1]}>{pill[0]}</Pill>}
-              </button>
+              </MenuItem>
             )
             }),
           ])}
@@ -545,14 +542,13 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
                   className="pr-16"
                 />
                 {acct && (
-                  <button
-                    type="button"
+                  <MiniButton
                     onClick={() => setShowAcct((s) => !s)}
-                    className="absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-lg px-2 py-1 text-[12px] font-semibold text-primary hover:bg-primary/10"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1"
                   >
                     {showAcct ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                     {showAcct ? "Hide" : "Show"}
-                  </button>
+                  </MiniButton>
                 )}
               </div>
             </Row>

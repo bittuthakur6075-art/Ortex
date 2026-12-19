@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { CheckCircle2, Calendar } from "../../components/ui/Icons"
-import { Chip, Field, Input, Switch, Tabs } from "../../components/ui/Ui"
+import { Chip, Field, Input, LinkButton, Switch, Tabs } from "../../components/ui/Ui"
 import ListTextarea from "../../components/ui/ListTextarea"
 import ClauseEditor from "../../components/ui/ClauseEditor"
 import { SUGGESTED_CLAUSES } from "../../lib/termsClauses"
@@ -55,9 +55,9 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
           <p className="mt-0.5 text-xs text-muted-foreground">Filled from your Quotation defaults. Change anything for this customer.</p>
         </div>
         {changed && (
-          <button type="button" onClick={reset} className="flex-none text-[12px] font-medium text-muted-foreground hover:text-foreground">
+          <LinkButton size="sm" tone="muted" underline="none" onClick={reset} className="flex-none">
             Reset to my defaults
-          </button>
+          </LinkButton>
         )}
       </header>
 
@@ -137,7 +137,7 @@ export default function TermsCard({ form, set, v, validUntil, left, defaults }) 
               <ClauseEditor value={form.terms || ""} onChange={(e) => set({ terms: e.target.value })} suggestions={SUGGESTED_CLAUSES} standard={defaults?.terms || DEFAULT_SETTINGS.quotation.terms} onText={() => setAsText(true)} />
             ) : (
             <>
-            <button type="button" onClick={() => setAsText(false)} className="mb-2 text-[12px] font-medium text-primary hover:underline">Back to clauses</button>
+            <LinkButton size="sm" onClick={() => setAsText(false)} className="mb-2">Back to clauses</LinkButton>
             <ListTextarea
               ai={{
                 purpose: "Terms and conditions printed at the foot of a sales quotation from Ortex Industries: validity, payment, artwork approval, production and delivery, one term per line",

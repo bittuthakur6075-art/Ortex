@@ -2,7 +2,7 @@ import { useMemo } from "react"
 import { cn } from "../../lib/cn"
 import { MonthNav } from "../dashboard/parts"
 import { dayKey, monthCells, groupByDay } from "../../lib/followUpCalendar"
-import { CountBadge } from "../../components/ui/Ui"
+import { CountBadge, DayCell } from "../../components/ui/Ui"
 
 // The Follow-ups queue laid out on a month: every follow-up sits on the day it
 // is due, so a week's calls can be planned at a glance. Pure drawing; the page
@@ -44,18 +44,13 @@ export default function FollowUpCalendar({ items, month, onMonth, selected, onSe
           const on = selected === k
           const overdue = list.some((x) => x.group === "overdue" || x.group === "stale")
           return (
-            <button
+            <DayCell
+              size="cell" outside={out} selected={on}
               key={k}
-              type="button"
               role="gridcell"
               aria-selected={on}
               aria-label={`${d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}, ${list.length} follow-up${list.length === 1 ? "" : "s"}`}
               onClick={() => onSelect(k)}
-              className={cn(
-                "flex min-h-[64px] flex-col items-stretch gap-1 border-b border-r border-line p-1.5 text-left transition-colors hover:bg-subtle sm:min-h-[92px] sm:p-2",
-                out && "bg-background/60 text-subtle-foreground",
-                on && "bg-primary/5 ring-2 ring-inset ring-primary/40",
-              )}
             >
               <span className={cn("grid h-6 w-6 place-items-center rounded-full text-[12px] font-semibold tabular", k === todayKey ? "bg-primary text-primary-foreground" : out ? "text-subtle-foreground" : "text-foreground")}>{d.getDate()}</span>
               {/* A phone has room for dots and a count; a wider screen names the first few. */}
@@ -71,7 +66,7 @@ export default function FollowUpCalendar({ items, month, onMonth, selected, onSe
               {list.length > 0 && (
                 <CountBadge tone={overdue ? "danger" : "soft"} className="self-start sm:hidden">{list.length}</CountBadge>
               )}
-            </button>
+            </DayCell>
           )
         })}
       </div>

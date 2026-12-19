@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock, Smartphone } from "../../components/ui/Icons"
-import { Banner, Card, CardHeader, EmptyState, PageLoader } from "../../components/ui/Ui"
+import { Banner, Card, CardHeader, DayCell, EmptyState, PageLoader } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { currentUserId } from "../../lib/auth"
 import { repo } from "../../data/store/repository"
@@ -159,26 +159,19 @@ export default function Mine() {
                 const s = c.entry ? effectiveStatus(c.entry) : null
                 const isToday = c.day === today
                 return (
-                  <button
+                  <DayCell
+                    tone={s ? toneFor(s) : "bg-subtle text-muted-foreground"} today={isToday} outside={!c.inMonth}
                     key={c.day}
-                    type="button"
                     disabled={!c.inMonth}
                     onClick={() => setOpenDay(c.day)}
                     title={c.inMonth ? `${dayLabel(c.day, true)}: ${s ? STATUS_LABEL[s] : "no record"}` : undefined}
                     aria-label={c.inMonth ? `${dayLabel(c.day, true)}: ${s ? STATUS_LABEL[s] : "no record"}${c.entry && countsAsLate(c.entry) ? ", late" : ""}` : undefined}
                     aria-current={isToday ? "date" : undefined}
-                    className={cn(
-                      "relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-lg text-[14px] transition-opacity",
-                      !c.inMonth && "invisible",
-                      s ? toneFor(s) : "bg-subtle text-muted-foreground",
-                      isToday && "ring-2 ring-primary",
-                      c.inMonth && "hover:opacity-80",
-                    )}
                   >
                     <span className="font-semibold tabular">{c.date}</span>
                     {s && <span className="text-[12px] font-semibold">{s}</span>}
                     {c.entry && countsAsLate(c.entry) && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-warning" />}
-                  </button>
+                  </DayCell>
                 )
               })}
             </div>

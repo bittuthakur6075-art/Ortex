@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { Globe, MapPin, Pencil, Plus, Search, Target, Trash2 } from "../../components/ui/Icons"
 import OfficeMap from "../../components/ui/OfficeMap"
 import { addressAt, locateMe, searchPlaces } from "../../lib/places"
-import { askConfirm, Avatar, Badge, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Avatar, Badge, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, Field, Input, MenuItem, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { roleLabel, ROLE_TONE } from "../../lib/roles"
 import { durationWords, weeklyOffOf } from "../../lib/attendance"
 import {
@@ -285,17 +285,17 @@ function SiteEditor({ site, onClose, onSaved }) {
             <ul className="max-h-40 overflow-y-auto rounded-lg border border-border bg-card text-sm">
               {results.map((r) => (
                 <li key={`${r.lat},${r.lng}`}>
-                  <button
-                    type="button"
-                    className="w-full px-3 py-2 text-left text-foreground hover:bg-subtle"
+                  <MenuItem
+                    variant="option"
                     onClick={() => {
                       placePin(r)
                       if (!form.address) set("address", r.label)
                       setResults(null)
                     }}
+                    className="rounded-none"
                   >
                     {r.label}
-                  </button>
+                  </MenuItem>
                 </li>
               ))}
             </ul>

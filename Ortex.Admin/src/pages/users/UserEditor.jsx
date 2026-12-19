@@ -3,7 +3,7 @@ import { emailFormatProblem } from "../../lib/validateDocument"
 import { personNameProblem } from "../../lib/fieldRules"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
-import { Banner, Button, Checkbox, ChoiceCard, Disclosure, Drawer, Field, Input } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, ChoiceCard, Disclosure, Drawer, Field, Input, LinkButton } from "../../components/ui/Ui"
 import { updateProfile, createUser, setUserActive, setUserCompanies } from "../../services/users"
 import { useCompany } from "../../hooks/useCompany"
 import { ASSIGNABLE_MODULES } from "../../data/domain/modules"
@@ -244,9 +244,9 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                     {companies[0] === c.id ? (
                       <span className="text-[12px] font-medium text-primary">Default</span>
                     ) : companies.includes(c.id) ? (
-                      <button type="button" onClick={(e) => (e.preventDefault(), makeDefault(c.id))} className="text-[12px] font-medium text-primary hover:underline">
+                      <LinkButton size="sm" onClick={(e) => (e.preventDefault(), makeDefault(c.id))}>
                         Make default
-                      </button>
+                      </LinkButton>
                     ) : null}
                   </label>
                 ))}
@@ -281,9 +281,9 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                   <div key={section}>
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">{section}</span>
-                      <button type="button" onClick={() => toggleSection(items)} className="text-[12px] font-medium text-primary hover:underline">
+                      <LinkButton size="sm" onClick={() => toggleSection(items)}>
                         {allOn ? "Clear" : "Select all"}
-                      </button>
+                      </LinkButton>
                     </div>
                     <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                       {items.map((m) => (

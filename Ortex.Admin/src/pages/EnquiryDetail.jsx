@@ -21,7 +21,7 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, Button, EmptyNote, EmptyState, Field, Input, Modal, PageLoader, RoundButton, Select, Tabs, Textarea } from "../components/ui/Ui"
+import { BackButton, BareTextarea, Button, EmptyNote, EmptyState, Field, Input, LinkButton, MiniButton, Modal, PageLoader, RoundButton, RowButton, Segmented, Select, Tabs, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import { FactTile, MovePill } from "../components/sales/CrmParts"
@@ -138,16 +138,16 @@ export default function EnquiryDetail() {
       <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
         <div className="flex items-center gap-2 text-muted-foreground">
           <BackButton label="Back to leads" onClick={back} />
-          <button type="button" onClick={back} className="hover:text-foreground">Leads</button>
+          <LinkButton tone="muted" underline="none" onClick={back} className="font-normal">Leads</LinkButton>
           <span>/</span>
           <span className="font-medium text-foreground">{e.reference || l.name || "Lead"}</span>
         </div>
         {pos >= 0 && siblings.length > 1 && (
           <div className="flex items-center gap-2 text-muted-foreground">
             {pos + 1} of {siblings.length}{listIds ? "" : " open"}
-            <button type="button" onClick={() => navigate(`/enquiries/${nextSibling.id}`, { state: location.state, replace: true })} title="Next lead" aria-label="Next lead" className="grid h-8 w-8 place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+            <RoundButton tone="neutral" size="sm" onClick={() => navigate(`/enquiries/${nextSibling.id}`, { state: location.state, replace: true })} title="Next lead" aria-label="Next lead">
               <ArrowRight variant="Linear" className="h-4 w-4" />
-            </button>
+            </RoundButton>
           </div>
         )}
       </div>
@@ -418,7 +418,7 @@ export default function EnquiryDetail() {
                     {(e.tags || []).map((t) => (
                       <Tag key={t} tone="blue" className="h-5">{t}</Tag>
                     ))}
-                    <button type="button" onClick={(ev) => setMenu(ev.currentTarget)} className="h-5 rounded-full border border-line px-2 text-[12px] text-muted-foreground hover:text-primary">+ Add</button>
+                    <MiniButton tone="outline" onClick={(ev) => setMenu(ev.currentTarget)} className="rounded-full font-normal">+ Add</MiniButton>
                   </span>
                 }
               />
@@ -590,9 +590,9 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
         <EmptyNote boxed>No follow-ups yet. Log the first call or message and set what happens next.</EmptyNote>
       )}
       {limit && touches.length > limit && (
-        <button type="button" onClick={onAll} className="mt-3 text-[14px] font-medium text-primary hover:underline">
+        <LinkButton size="md" onClick={onAll} className="mt-3">
           See all {touches.length} follow-ups
-        </button>
+        </LinkButton>
       )}
     </Box>
   )
@@ -756,26 +756,20 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
       sub="Team notes, WhatsApp and what the website and Alisha captured."
       action={
         <div className="flex flex-wrap items-center gap-2">
-        <div className="squircle flex rounded-[10px] bg-muted p-0.5">
-          {FEED.map((f) => (
-            <button key={f.key} type="button" onClick={() => setFeed(f.key)} className={cn("rounded-lg px-2.5 py-1 text-xs", feed === f.key ? "bg-card font-semibold text-foreground" : "text-muted-foreground hover:text-foreground")}>
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <Segmented variant="track" items={FEED.map((f) => ({ value: f.key, label: f.label }))} value={feed} onChange={setFeed} />
         </div>
       }
     >
       <div id="composer" className="squircle rounded-xl border border-line">
         <Tabs variant="compact" className="border-b border-border px-3.5" items={COMPOSER.map((m) => ({ value: m.key, label: m.label }))} value={mode} onChange={setMode} />
         <div className="flex flex-wrap items-end gap-2 p-3">
-          <textarea
+          <BareTextarea
             value={text}
             onChange={(ev) => setText(ev.target.value)}
             placeholder={current.placeholder}
             rows={text.includes("\n") ? 3 : 1}
-            className="min-h-9 min-w-[200px] flex-1 resize-none bg-transparent py-2 text-[14px] text-foreground outline-none placeholder:text-subtle-foreground"
             onKeyDown={(ev) => ev.key === "Enter" && (ev.metaKey || ev.ctrlKey) && submit()}
+            className="min-h-9 min-w-[200px] py-2"
           />
           {(
             <AiWriter
@@ -832,7 +826,7 @@ function QuoteList({ quotes, onOpen, compact }) {
         const s = QUOTATION_STATUS.find((x) => x.id === q.status)
         return (
           <li key={q.id}>
-            <button type="button" onClick={() => onOpen(q)} className="flex w-full items-center gap-2.5 py-2.5 text-left hover:opacity-80">
+            <RowButton onClick={() => onOpen(q)} className="flex items-center gap-2.5 py-2.5 hover:opacity-80">
               <FileText className="h-4 w-4 flex-none text-muted-foreground" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold text-foreground">{q.number}</span>
@@ -844,7 +838,7 @@ function QuoteList({ quotes, onOpen, compact }) {
                 <span className="text-[14px] font-semibold text-foreground tabular">{rupees(q.totals?.taxable)}</span>
                 {s && <Pill tone={s.tone === "cyan" ? "blue" : s.tone}>{s.label}</Pill>}
               </span>
-            </button>
+            </RowButton>
           </li>
         )
       })}
@@ -870,13 +864,13 @@ function Fold({ title, sub, children }) {
   const [open, setOpen] = useState(false)
   return (
     <section className="squircle rounded-card bg-card">
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center gap-3 px-[18px] py-3.5 text-left" aria-expanded={open}>
+      <RowButton onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-3 px-[18px] py-3.5">
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] font-semibold text-foreground">{title}</span>
           <span className="block truncate text-xs text-muted-foreground">{sub}</span>
         </span>
         <ArrowRight className={cn("h-4 w-4 flex-none text-muted-foreground transition-transform", open && "rotate-90")} />
-      </button>
+      </RowButton>
       {open && <div className="border-t border-border px-[18px] py-3.5">{children}</div>}
     </section>
   )
@@ -908,9 +902,9 @@ function Row({ label, value, copy, action }) {
 }
 
 const TextBtn = ({ onClick, children, plain }) => (
-  <button type="button" onClick={onClick} className={cn("flex-none text-[14px] font-medium hover:underline", plain ? "text-foreground" : "text-primary")}>
+  <LinkButton size="md" tone={plain ? "inherit" : "primary"} onClick={onClick} className="flex-none">
     {children}
-  </button>
+  </LinkButton>
 )
 
 // ---- edit dialogs ---------------------------------------------------------

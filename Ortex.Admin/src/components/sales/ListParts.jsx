@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { ROUND_TONE } from "../ui/Ui"
+import { BareInput, Kbd, OverlaySelect, ROUND_TONE } from "../ui/Ui"
 import { createPortal } from "react-dom"
 import { ArrowDownLeft as Chevron, Search, LayoutGrid, Tick } from "../ui/Icons"
 import { Dot, TONE } from "../../pages/dashboard/parts"
@@ -78,8 +78,8 @@ export function SmartViews({ views, value, onChange, className = "md:grid-cols-3
 export const ListSearch = ({ inputRef, className, ...props }) => (
   <label className={cn("squircle flex h-[34px] w-full items-center gap-2 rounded-[10px] border border-line bg-muted px-3 md:w-[280px]", className)}>
     <Search className="h-[15px] w-[15px] flex-none text-subtle-foreground" />
-    <input ref={inputRef} className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-subtle-foreground" {...props} />
-    <kbd className="flex-none text-[14px] text-subtle-foreground">/</kbd>
+    <BareInput ref={inputRef} {...props} />
+    <Kbd tone="plain" className="flex-none">/</Kbd>
   </label>
 )
 
@@ -117,11 +117,11 @@ export function InlineSelect({ label, value, onChange, options }) {
       <span className="text-muted-foreground">{label}</span>
       <span className="font-semibold text-foreground">{options.find((o) => o.value === value)?.label}</span>
       <Chevron className="h-3 w-3 text-foreground" />
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 cursor-pointer opacity-0" aria-label={label}>
+      <OverlaySelect value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
-      </select>
+      </OverlaySelect>
     </label>
   )
 }
@@ -333,7 +333,7 @@ export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
               )}
               {it.checked && <Tick variant="Bold" className="h-5 w-5 flex-none text-primary" />}
               {it.hint && <span className="flex-none text-[12px] font-normal text-muted-foreground">{it.hint} ›</span>}
-              {(it.key || it.keyHint) && <kbd className="grid h-[17px] min-w-5 flex-none place-items-center rounded-[5px] border border-line bg-background px-1.5 text-[12px] font-semibold text-muted-foreground">{it.key || it.keyHint}</kbd>}
+              {(it.key || it.keyHint) && <Kbd className="flex-none">{it.key || it.keyHint}</Kbd>}
             </button>
           ))}
         </div>
@@ -419,7 +419,7 @@ export function Pager({ page, pageSize, total, noun = "rows", onPage, onPageSize
       <div className="ml-auto flex items-center gap-1">
         {shortcuts && (
           <button type="button" onClick={(e) => setKeysAt(keysAt ? null : e.currentTarget)} className="mr-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted hover:text-foreground">
-            <kbd className="grid h-[18px] min-w-[18px] place-items-center rounded border border-line bg-background px-1 text-[12px] font-semibold">?</kbd>
+            <Kbd>?</Kbd>
             Shortcuts
           </button>
         )}

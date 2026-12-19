@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Card, CardHeader, Badge, PillTabs, Segmented, StatCard } from "../../components/ui/Ui"
+import { Badge, Card, CardHeader, LinkButton, PillTabs, Segmented, StatCard } from "../../components/ui/Ui"
 import { Users, UserCheck, Flame, RefreshCw } from "../../components/ui/Icons"
 import { formatDateTime, relativeTime } from "../../lib/format"
 import { repo } from "../../data/store/repository"
@@ -310,13 +310,12 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
                       {/* The visitor id opens the same visitor view as the Visitors
                           tab; the session is only ever read as "the same tab". */}
                       <td className="px-4 py-3">
-                        <button
-                          type="button"
-                          className="text-xs font-semibold text-primary hover:underline"
+                        <LinkButton
+                          size="sm" strong
                           onClick={() => act.userId && setOpenId(act.userId)}
                         >
                           {act.userId || (act.anonymous ? "Anonymous" : "")}
-                        </button>
+                        </LinkButton>
                         <div className="font-mono text-[12px] text-muted-foreground">{act.sessionId}</div>
                       </td>
                       <td className="px-4 py-3">

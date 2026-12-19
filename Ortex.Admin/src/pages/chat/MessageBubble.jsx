@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { Badge, ChatBubble } from "../../components/ui/Ui"
+import { Badge, ChatBubble, LinkButton, RoundButton, RowButton } from "../../components/ui/Ui"
 import { ArrowRight, Pencil, Trash2, RefreshCw, X, Search, Users, FileText, Package, Inbox, Headset, Sparkles } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { clock, firstName, isMultiPerson, linkSegments, tickState } from "../../lib/chat"
@@ -79,8 +79,8 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
         {m.local === "failed" && (
           <div className="mt-1.5 flex items-center gap-3 border-t border-white/20 pt-1.5 text-xs">
             <span className="flex-1">{m.error || "Not sent."}</span>
-            <button type="button" onClick={() => onRetry(m)} className="inline-flex items-center gap-1 font-semibold hover:underline"><RefreshCw className="h-3.5 w-3.5" /> Retry</button>
-            <button type="button" onClick={() => onDiscard(m)} className="inline-flex items-center gap-1 hover:underline"><X className="h-3.5 w-3.5" /> Discard</button>
+            <LinkButton tone="inherit" strong onClick={() => onRetry(m)}><RefreshCw className="h-3.5 w-3.5" /> Retry</LinkButton>
+            <LinkButton tone="inherit" onClick={() => onDiscard(m)} className="font-normal"><X className="h-3.5 w-3.5" /> Discard</LinkButton>
           </div>
         )}
       </ChatBubble>
@@ -133,11 +133,11 @@ function AssistantExtras({ meta }) {
           {cards.map((card, i) => {
             const Icon = CARD_ICON[card.kind] || Search
             return (
-              <button
+              <RowButton
+                look="list"
                 key={card.key}
-                type="button"
                 onClick={() => open(card)}
-                className={cn("group/card flex w-full items-center gap-2.5 bg-card px-3 py-2 text-left transition-colors hover:bg-primary/5", i > 0 && "border-t border-border")}
+                className={cn("group/card flex items-center gap-2.5 bg-card px-3 py-2", i > 0 && "border-t border-border")}
               >
                 <span className="grid h-7 w-7 flex-none place-items-center rounded-lg bg-well text-muted-foreground group-hover/card:text-primary">
                   <Icon className="h-4 w-4" />
@@ -151,7 +151,7 @@ function AssistantExtras({ meta }) {
                   {card.subtitle && <span className="block truncate text-xs text-muted-foreground">{card.subtitle}</span>}
                 </span>
                 <ArrowRight variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground group-hover/card:text-primary" />
-              </button>
+              </RowButton>
             )
           })}
         </div>
@@ -164,14 +164,13 @@ function AssistantExtras({ meta }) {
 // Shown on hover or keyboard focus with a mouse; always on phones and touch
 // screens, which have no hover.
 function Actions({ onReply, onEdit, onDelete }) {
-  const btn = "grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-card hover:text-primary"
   return (
     <div className="flex flex-none items-center gap-0.5 self-center transition-opacity sm:opacity-0 sm:focus-within:opacity-100 sm:group-hover:opacity-100 pointer-coarse:opacity-100">
-      <button type="button" className={btn} onClick={onReply} title="Reply" aria-label="Reply">
+      <RoundButton tone="quiet" size="mini" onClick={onReply} title="Reply" aria-label="Reply">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14L4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 010 11H11" /></svg>
-      </button>
-      {onEdit && <button type="button" className={btn} onClick={onEdit} title="Edit" aria-label="Edit"><Pencil className="h-4 w-4" /></button>}
-      {onDelete && <button type="button" className={cn(btn, "hover:text-destructive")} onClick={onDelete} title="Delete for everyone" aria-label="Delete for everyone"><Trash2 className="h-4 w-4" /></button>}
+      </RoundButton>
+      {onEdit && <RoundButton tone="quiet" size="mini" onClick={onEdit} title="Edit" aria-label="Edit"><Pencil className="h-4 w-4" /></RoundButton>}
+      {onDelete && <RoundButton tone="dangerGhost" size="mini" onClick={onDelete} title="Delete for everyone" aria-label="Delete for everyone"><Trash2 className="h-4 w-4" /></RoundButton>}
     </div>
   )
 }

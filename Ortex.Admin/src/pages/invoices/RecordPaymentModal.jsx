@@ -12,7 +12,7 @@ import { useCompany } from "../../hooks/useCompany"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import ScreenshotReader from "./ScreenshotReader"
-import { Button, Disclosure, Drawer, Field, Input, Select, Switch, Textarea } from "../../components/ui/Ui"
+import { Button, Disclosure, Drawer, Field, Input, LinkButton, Select, Switch, Textarea } from "../../components/ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 
 // Today's date in India, yyyy-mm-dd: the latest a payment can be dated.
@@ -325,9 +325,9 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
             {pinned ? (
               "A payment against this invoice is always money received."
             ) : (
-              <button type="button" className="font-medium underline" onClick={switchWay}>
+              <LinkButton tone="inherit" underline="always" onClick={switchWay}>
                 Record it as {reading.direction === "payout" ? "a payout" : "money received"}
-              </button>
+              </LinkButton>
             )}
           </Notice>
         )}
@@ -343,9 +343,9 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
           required
           error={errors.amount || amountError || (over ? `More than the ${formatCurrency(due)} due` : undefined)}
           hint={due !== null && !over && amt !== due ? (
-            <button type="button" className="text-primary hover:underline" onClick={() => setAmount(String(due))}>
+            <LinkButton onClick={() => setAmount(String(due))}>
               {formatCurrency(due)} due. Use it
-            </button>
+            </LinkButton>
           ) : undefined}
         >
           <div className="relative">
@@ -477,9 +477,9 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
             key={w}
             tone={serious && i === 0 ? "danger" : "warning"}
             action={amountAlt && amount !== amountAlt && w.startsWith("Check the amount") && (
-              <button type="button" className="shrink-0 font-semibold underline-offset-2 hover:underline" onClick={onUseAlt}>
+              <LinkButton tone="inherit" strong onClick={onUseAlt} className="shrink-0">
                 Use {formatCurrency(amountAlt).replace(/\.00$/, "")}
-              </button>
+              </LinkButton>
             )}
           >
             {w}

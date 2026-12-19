@@ -233,9 +233,9 @@ function BankFile({ settings, onSave }) {
           {unused.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-1.5">
               {unused.map((c) => (
-                <button key={c} type="button" onClick={() => set("columns", [...cols, c])} className="rounded-btn border border-border px-2.5 py-1 text-xs font-medium text-muted-foreground hover:bg-subtle">
+                <Button variant="outline" size="sm" key={c} onClick={() => set("columns", [...cols, c])}>
                   + {BANK_COLUMNS[c]}
-                </button>
+                </Button>
               ))}
             </div>
           )}

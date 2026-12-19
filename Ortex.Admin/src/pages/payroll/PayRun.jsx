@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { AlertTriangle, CheckCircle2, IndianRupee, Plus, Wallet } from "../../components/ui/Icons"
-import { askConfirm, BackButton, Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { askConfirm, BackButton, Badge, Banner, Button, Card, CardHeader, Delta, EmptyState, Field, Input, LinkButton, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { loadDirectory } from "../../hooks/useRecordHistory"
 import { isSuperAdmin } from "../../lib/roles"
@@ -343,9 +343,9 @@ export default function PayRun() {
       {draft && dirty && (
         <Banner tone="brand">
           You have changes for {Object.keys(edits).length} {Object.keys(edits).length === 1 ? "person" : "people"}. Calculate to apply them.{" "}
-          <button type="button" className="font-medium underline" onClick={() => setEdits({})}>
+          <LinkButton tone="inherit" underline="always" onClick={() => setEdits({})}>
             Discard
-          </button>
+          </LinkButton>
         </Banner>
       )}
       {run.note && <Banner tone="info">Note: {run.note}</Banner>}

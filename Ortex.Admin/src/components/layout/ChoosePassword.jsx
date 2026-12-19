@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { KeyRound } from "../ui/Icons"
-import { Button, Input } from "../ui/Ui"
+import { Button, Input, LinkButton } from "../ui/Ui"
 import { login, changePassword, currentEmail, logout } from "../../lib/auth"
 import { refreshProfile } from "../../hooks/useProfile"
 
@@ -49,9 +49,9 @@ export default function ChoosePassword() {
         <Button type="submit" disabled={busy}>
           {busy ? "Saving…" : "Set password"}
         </Button>
-        <button type="button" onClick={() => logout()} className="justify-self-start text-ui text-muted-foreground underline">
+        <LinkButton tone="muted" underline="always" onClick={() => logout()} className="justify-self-start text-ui font-normal">
           Sign out
-        </button>
+        </LinkButton>
       </form>
     </section>
   )

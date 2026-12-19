@@ -30,7 +30,7 @@ import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
-import { askConfirm, Button, Chip, EmptyNote, Field, Input, RoundButton, showNotice, StatusBadge, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Button, Chip, EmptyNote, Field, Input, RoundButton, RowButton, showNotice, StatusBadge, Textarea } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { useCompany } from "../../hooks/useCompany"
 import { cn } from "../../lib/cn"
@@ -388,7 +388,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
           </Section>
 
           <div className="rounded-card bg-card shadow-card">
-            <button type="button" onClick={() => setMoreOpen((o) => !o)} className="flex w-full items-center justify-between gap-3 px-5 py-3.5 text-left" aria-expanded={moreOpen}>
+            <RowButton onClick={() => setMoreOpen((o) => !o)} aria-expanded={moreOpen} className="flex items-center justify-between gap-3 px-5 py-3.5">
               <div>
                 <h3 className="text-[16px] font-semibold leading-5 text-foreground">Ship to & notes</h3>
                 <p className="mt-0.5 text-[14px] text-muted-foreground">
@@ -397,7 +397,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
                 </p>
               </div>
               <span className="text-[14px] font-medium text-primary">{moreOpen ? "Hide" : "Edit"}</span>
-            </button>
+            </RowButton>
             {(moreOpen || shipShown) && (
               <div className="space-y-5 border-t border-border px-5 py-5">
                 <ShipToFields value={form.shipTo} onChange={(shipTo) => set({ shipTo })} customers={customers} errors={errorsUnder(v.shown, "shipTo")} warnings={errorsUnder(v.shownWarnings, "shipTo")} />

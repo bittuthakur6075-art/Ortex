@@ -1,6 +1,6 @@
 import { toast } from "sonner"
 import { repo } from "../../data/store/repository"
-import { Button, Card, CardHeader, Badge } from "../../components/ui/Ui"
+import { Badge, Button, Card, CardHeader, LinkButton } from "../../components/ui/Ui"
 import { Trash2 } from "../../components/ui/Icons"
 import { TRIGGER_EVENTS } from "./helpers"
 
@@ -52,7 +52,8 @@ export default function RulesTab({ rules, templateNameFor, onEdit, onDelete }) {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <button
+                    <LinkButton
+                      tone="inherit" underline="none"
                       onClick={async () => {
                         await repo.update("automation_rules", rule.id, { active: !rule.active })
                         toast.success(`Rule ${!rule.active ? "enabled" : "disabled"}`)
@@ -61,7 +62,7 @@ export default function RulesTab({ rules, templateNameFor, onEdit, onDelete }) {
                       <Badge tone={rule.active ? "emerald" : "slate"}>
                         {rule.active ? "Active" : "Disabled"}
                       </Badge>
-                    </button>
+                    </LinkButton>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3 text-right">
                     <div className="flex justify-end gap-1.5">

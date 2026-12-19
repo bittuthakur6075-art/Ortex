@@ -3,7 +3,7 @@ import { isHttpUrl } from "../lib/safeUrl"
 import { useSearchParams } from "react-router-dom"
 import { ImageIcon, Instagram, Search } from "../components/ui/Icons"
 import { useCollection } from "../hooks/useCollection"
-import { Drawer, EmptyState, PageLoader, PropertyRow } from "../components/ui/Ui"
+import { Drawer, EmptyState, PageLoader, PropertyRow, RowButton } from "../components/ui/Ui"
 import { ListHeader, SmartViews, ListSearch, InlineSelect, GroupRow, StatusDot, Tag, Initials, ListFooter, useListKeys } from "../components/sales/ListParts"
 import { formatDate, formatDateTime, relativeTime } from "../lib/format"
 import { clock, dayLabel } from "../lib/chat"
@@ -159,11 +159,11 @@ function PostGrid({ rows, onOpen }) {
       {rows.map((p) => {
         const [label, tone] = POST_STATUS[p.status] || [p.status, "slate"]
         return (
-          <button
+          <RowButton
+            look="card"
             key={p.id}
-            type="button"
             onClick={() => onOpen(p.id)}
-            className="squircle group flex flex-col overflow-hidden rounded-xl border border-line bg-card text-left transition-colors hover:border-primary/40"
+            className="group flex flex-col overflow-hidden rounded-xl border-line"
           >
             <div className="relative aspect-square w-full bg-muted">
               {p.image ? (
@@ -189,7 +189,7 @@ function PostGrid({ rows, onOpen }) {
                 {p.cta && <Tag>{p.cta}</Tag>}
               </div>
             </div>
-          </button>
+          </RowButton>
         )
       })}
     </div>

@@ -17,7 +17,7 @@ import { downloadListWorkbook } from "../lib/excelExport"
 import { cn } from "../lib/cn"
 import { LEAD_GROUPS, dueLabel, rupees } from "../lib/salesWork"
 import EnquiryImport from "../components/editors/EnquiryImport"
-import { Button, Drawer, EmptyState, Field, Input, PageLoader, Select } from "../components/ui/Ui"
+import { Button, Drawer, EmptyState, Field, Input, LinkButton, PageLoader, RowButton, Select } from "../components/ui/Ui"
 import { CompanyChip, CompanyField } from "../components/ui/CompanyChip"
 import { useCompany } from "../hooks/useCompany"
 import {
@@ -621,7 +621,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
       <td>
         <div className="whitespace-nowrap font-medium text-foreground tabular">
           {c.phone ? (
-            <button type="button" onClick={(ev) => callContact(ev, contactOf(e))} className="tabular hover:text-primary hover:underline">{prettyPhone(c.phone)}</button>
+            <LinkButton tone="inherit" strong onClick={(ev) => callContact(ev, contactOf(e))} className="tabular hover:text-primary">{prettyPhone(c.phone)}</LinkButton>
           ) : (
             <span className="font-normal text-subtle-foreground">No phone</span>
           )}
@@ -664,14 +664,14 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
       </td>
       <td onClick={(ev) => ev.stopPropagation()}>
         {e.owner ? (
-          <button type="button" onClick={(ev) => onAssign(ev.currentTarget)} className="flex min-w-0 items-center gap-1.5" title={`Owner: ${e.owner}`}>
+          <RowButton onClick={(ev) => onAssign(ev.currentTarget)} title={`Owner: ${e.owner}`} className="flex w-auto items-center gap-1.5">
             <Initials name={e.owner} size={22} />
             <span className="truncate text-xs font-medium text-muted-foreground">{firstName(e.owner)}</span>
-          </button>
+          </RowButton>
         ) : (
-          <button type="button" onClick={(ev) => onAssign(ev.currentTarget)} className="text-xs font-medium text-primary hover:underline">
+          <LinkButton size="sm" onClick={(ev) => onAssign(ev.currentTarget)}>
             + Assign
-          </button>
+          </LinkButton>
         )}
       </td>
       <td className="whitespace-nowrap text-muted-foreground">

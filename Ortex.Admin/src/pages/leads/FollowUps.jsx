@@ -12,7 +12,7 @@ import { buildFollowUps, summarize, nextDate, GROUPS, KIND_LABEL, STALE_DAYS } f
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
 import { cn } from "../../lib/cn"
-import { Button, Drawer, EmptyState, PageLoader, SearchInput } from "../../components/ui/Ui"
+import { Button, Drawer, EmptyState, LinkButton, PageLoader, RoundButton, RowButton, SearchInput } from "../../components/ui/Ui"
 import { ListHeader, ActionMenu, Initials } from "../../components/sales/ListParts"
 import { MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
 import { formatCurrency } from "../../lib/format"
@@ -181,7 +181,7 @@ export default function FollowUps({ onList }) {
                   const phone = hasPhone(x.phone)
                   return (
                     <li key={key(x)} className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3.5 transition-colors hover:bg-background/60">
-                      <button type="button" onClick={() => open(x)} className="flex min-w-0 flex-1 basis-80 items-center gap-3.5 text-left" aria-label={`Open ${x.name}`}>
+                      <RowButton onClick={() => open(x)} aria-label={`Open ${x.name}`} className="flex flex-1 basis-80 items-center gap-3.5">
                         <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full", KIND_CHIP[x.kind])}>
                           <Icon variant="Bold" className="h-5 w-5" />
                         </span>
@@ -197,7 +197,7 @@ export default function FollowUps({ onList }) {
                           </span>
                           <span className="block truncate text-[12px] text-subtle-foreground">{x.touch || (x.kind === "lead" ? "Not contacted yet" : "")}</span>
                         </span>
-                      </button>
+                      </RowButton>
                       <span className="flex w-36 flex-none flex-col items-start gap-1">
                         <MovePill tone={x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"}>
                           {dueShort(x, now)}
@@ -207,12 +207,12 @@ export default function FollowUps({ onList }) {
                       <span className="hidden w-24 flex-none text-right text-[14px] font-semibold tabular text-foreground lg:block">{x.amount ? formatCurrency(x.amount, { compact: true }) : ""}</span>
                       <span className="hidden w-9 flex-none lg:block">{x.owner ? <Initials name={x.owner} size={32} /> : null}</span>
                       <div className="flex flex-none items-center gap-2">
-                        <button type="button" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })} className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20 disabled:opacity-40">
+                        <RoundButton size="lg" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })}>
                           <PhoneOutgoing variant="Bold" className="h-5 w-5" />
-                        </button>
-                        <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
+                        </RoundButton>
+                        <RoundButton tone="whatsapp" size="lg" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")}>
                           <MessageCircle variant="Bold" className="h-5 w-5" />
-                        </button>
+                        </RoundButton>
                         {/* One width for "Follow up" and "Done", so every row's columns line up. */}
                         <Button className="w-32" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
                           {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
@@ -233,7 +233,7 @@ export default function FollowUps({ onList }) {
     const chipTone = x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"
     return (
       <li key={key(x)} className="space-y-3 px-4 py-4">
-        <button type="button" onClick={() => open(x)} className="flex w-full items-start gap-3 text-left" aria-label={`Open ${x.name}`}>
+        <RowButton onClick={() => open(x)} aria-label={`Open ${x.name}`} className="flex items-start gap-3">
           <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", KIND_CHIP[x.kind])}>
             <Icon variant="Bold" className="h-5 w-5" />
           </span>
@@ -256,14 +256,14 @@ export default function FollowUps({ onList }) {
               {(x.touch || x.kind === "lead") && <span>{x.touch || "Not contacted yet"}</span>}
             </span>
           </span>
-        </button>
+        </RowButton>
         <div className="flex items-center gap-2 sm:pl-[52px]">
-          <button type="button" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-primary transition-colors hover:bg-primary/20 disabled:opacity-40">
+          <RoundButton size="lg" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })}>
             <PhoneOutgoing variant="Bold" className="h-5 w-5" />
-          </button>
-          <button type="button" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")} className="grid h-10 w-10 flex-none place-items-center rounded-full bg-whatsapp/10 text-whatsapp transition-colors hover:bg-whatsapp/20 disabled:opacity-40">
+          </RoundButton>
+          <RoundButton tone="whatsapp" size="lg" disabled={!phone} aria-label={`WhatsApp ${x.name}`} title="WhatsApp" onClick={() => window.open(whatsappLink(x.phone, x.message), "_blank", "noopener")}>
             <MessageCircle variant="Bold" className="h-5 w-5" />
-          </button>
+          </RoundButton>
           <Button className="flex-1" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
             {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
           </Button>
@@ -341,9 +341,9 @@ export default function FollowUps({ onList }) {
                 {g.label}
                 <span className="text-[12px] font-medium text-muted-foreground">{all.length.toLocaleString("en-IN")}</span>
                 {cold && (
-                  <button type="button" onClick={() => setShowCold((v) => !v)} className="ml-1 text-[14px] font-medium text-primary hover:underline">
+                  <LinkButton size="md" onClick={() => setShowCold((v) => !v)} className="ml-1">
                     {showCold ? "Hide" : "Review"}
-                  </button>
+                  </LinkButton>
                 )}
               </h2>
               {cold && !showCold && <p className="squircle rounded-card bg-card px-4 py-3 text-[14px] text-muted-foreground">These have waited over {STALE_DAYS} days, so they are kept out of the way. Review them to follow up once more, or close them as lost from Leads.</p>}

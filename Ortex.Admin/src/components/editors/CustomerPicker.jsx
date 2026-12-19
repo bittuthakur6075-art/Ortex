@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { Search, Plus, Pencil, X, Users } from "../ui/Icons"
-import { Avatar, Button, Input } from "../ui/Ui"
+import { Avatar, Button, Input, LinkButton, MenuItem } from "../ui/Ui"
 import { newCustomer } from "../../data/domain/schema"
 import CustomerFields from "./CustomerFields"
-import { cn } from "../../lib/cn"
 import { stateName } from "../../lib/gstStates"
 import { cleanPhoneInput } from "../../lib/validateCustomer"
 
@@ -151,9 +150,9 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
       <div>
         <div className="mb-3 flex items-center justify-between gap-3">
           <p className="text-[14px] text-muted-foreground">{hasCustomer ? "Editing details for this document only." : "New customer - details are saved with the document."}</p>
-          <button type="button" onClick={hasCustomer ? () => setEditing(false) : clear} className="text-[14px] font-medium text-primary hover:underline">
+          <LinkButton size="md" onClick={hasCustomer ? () => setEditing(false) : clear}>
             {hasCustomer ? "Done" : "Choose existing instead"}
-          </button>
+          </LinkButton>
         </div>
         <CustomerFields value={value} onChange={onChange} errors={errors} warnings={warnings} />
       </div>
@@ -198,16 +197,16 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
         <div className="absolute left-0 right-0 z-30 mt-1.5 overflow-hidden rounded-lg border border-border bg-card shadow-overlay-lg animate-pop-in">
           <ul ref={listRef} className="max-h-80 overflow-y-auto py-1">
             <li>
-              <button
-                type="button"
+              <MenuItem
+                variant="option" active={cursor === 0}
                 data-active={cursor === 0 ? "true" : undefined}
                 onMouseEnter={() => setCursor(0)}
                 onClick={createNew}
-                className={cn("flex w-full items-center gap-3 px-3 py-2 text-left text-[14px] font-medium text-primary", cursor === 0 && "bg-muted")}
+                className="font-medium text-primary"
               >
                 <span className="grid h-7 w-7 flex-none place-items-center rounded-md bg-primary/10"><Plus className="h-4 w-4" /></span>
                 {q.trim() ? <>Create “{q.trim()}” as a new customer</> : "Create new customer"}
-              </button>
+              </MenuItem>
             </li>
             {matches.length > 0 && (
               <li className="flex items-center justify-between px-3 pb-1 pt-2 text-[12px] font-semibold uppercase tracking-[0.05em] text-subtle-foreground">
@@ -224,19 +223,18 @@ export default function CustomerPicker({ value, onChange, customers = [], errors
               const active = cursor === i + 1
               return (
                 <li key={c.id}>
-                  <button
-                    type="button"
+                  <MenuItem
+                    variant="option" active={active}
                     data-active={active ? "true" : undefined}
                     onMouseEnter={() => setCursor(i + 1)}
                     onClick={() => pick(c)}
-                    className={cn("flex w-full items-center gap-3 px-3 py-2 text-left", active && "bg-muted")}
                   >
                     <Avatar name={title} className="h-7 w-7 text-[12px]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14px] font-medium text-foreground">{title}</span>
                       <span className="block truncate text-xs text-muted-foreground">{[c.company && c.name ? c.name : null, c.email || c.phone, c.gstin ? `GSTIN ${c.gstin}` : null].filter(Boolean).join(" · ")}</span>
                     </span>
-                  </button>
+                  </MenuItem>
                 </li>
               )
             })}

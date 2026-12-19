@@ -3,7 +3,7 @@ import {
   AlertTriangle, ArrowRight, ArrowUp, CheckCircle2, Clock, FileText, Headset, Inbox, IndianRupee, Mic, MicOff,
   Minus, Package, RefreshCw, Search, Sparkles, TrendingUp, Users,
 } from "../ui/Icons"
-import { Badge, Button, CloseButton, Kbd, Skeleton, TypingCaret } from "../ui/Ui"
+import { Badge, BareInput, Button, CloseButton, Kbd, LinkButton, RowButton, Skeleton, TypingCaret } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { attentionCounts } from "../../lib/anu"
 import { cn } from "../../lib/cn"
@@ -117,15 +117,15 @@ export default function AnuPanel() {
         </div>
         <Kbd className="hidden sm:inline-flex">Ctrl J</Kbd>
         {live && (
-          <button
-            type="button"
+          <Button
+            variant="ghost" size="sm" icon
             onClick={() => setOpen(false)}
             aria-label="Minimise, keep talking"
             title="Minimise, keep talking"
-            className="squircle grid h-[30px] w-[30px] flex-none place-items-center rounded-btn-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="text-muted-foreground"
           >
             <Minus variant="Linear" className="h-[18px] w-[18px]" />
-          </button>
+          </Button>
         )}
         <CloseButton onClick={closePanel} label={live ? "End and close" : "Close"} />
       </div>
@@ -185,13 +185,13 @@ function Welcome({ first }) {
                 {forYou.map((item, i) => (
                   <SuggestionRow key={item.text} item={item} index={i} onClick={() => ask(item.ask)} />
                 ))}
-                <button
-                  type="button"
+                <LinkButton
+                  size="md"
                   onClick={() => ask("Aaj mere liye kya pending hai? Poora briefing do.")}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-[14px] font-medium text-primary transition-colors hover:bg-primary/5"
+                  className="w-full justify-center py-2"
                 >
                   <Sparkles className="h-4 w-4" /> Full briefing for today
-                </button>
+                </LinkButton>
               </div>
             ) : (
               <div className="flex items-center gap-3 rounded-2xl border border-border bg-well px-3.5 py-3">
@@ -205,15 +205,15 @@ function Welcome({ first }) {
         <Section title="Ask Orty">
           <div className="grid grid-cols-2 gap-2">
             {ASK.map((q) => (
-              <button
+              <RowButton
+                look="card"
                 key={q.label}
-                type="button"
                 onClick={() => ask(q.ask)}
-                className="group flex min-h-[72px] flex-col items-start justify-between gap-2 rounded-2xl border border-border bg-card p-3 text-left transition-colors hover:border-primary/30 hover:bg-primary/5"
+                className="group flex min-h-[72px] flex-col items-start justify-between gap-2 p-3"
               >
                 <q.icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
                 <span className="text-[14px] font-medium leading-tight text-foreground">{q.label}</span>
-              </button>
+              </RowButton>
             ))}
           </div>
         </Section>
@@ -246,18 +246,18 @@ const ROW_TONE = {
 
 function SuggestionRow({ item, index, onClick }) {
   return (
-    <button
-      type="button"
+    <RowButton
+      look="card"
       onClick={onClick}
       style={{ animationDelay: `${index * 40}ms` }}
-      className="group flex w-full items-center gap-3 rounded-2xl border border-border bg-card px-3 py-2.5 text-left transition-colors animate-row-in hover:border-primary/30 hover:bg-primary/5"
+      className="group flex items-center gap-3 px-3 py-2.5 animate-row-in"
     >
       <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-xl", ROW_TONE[item.tone])}>
         <item.icon className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1 text-[14px] font-medium text-foreground">{item.text}</span>
       <ArrowRight variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-    </button>
+    </RowButton>
   )
 }
 
@@ -392,13 +392,13 @@ function ToolStep({ turn }) {
             <RecordCard key={card.key} card={card} onOpen={() => session.openCard(card)} first={i === 0} />
           ))}
           {cards.length > 3 && (
-            <button
-              type="button"
+            <LinkButton
+              size="sm"
               onClick={() => setExpanded((e) => !e)}
-              className="w-full border-t border-border py-2 text-xs font-medium text-primary transition-colors hover:bg-primary/5"
+              className="w-full justify-center border-t border-border py-2"
             >
               {expanded ? "Show fewer" : `Show ${cards.length - 3} more`}
-            </button>
+            </LinkButton>
           )}
         </div>
       )}
@@ -413,14 +413,11 @@ function MinusIconSafe(props) {
 function RecordCard({ card, onOpen, first }) {
   const meta = KIND[card.kind] || { icon: Search, label: "Record" }
   return (
-    <button
-      type="button"
+    <RowButton
+      look="list"
       onClick={onOpen}
       title={`Open ${meta.label.toLowerCase()}`}
-      className={cn(
-        "group flex w-full items-center gap-3 bg-card px-3 py-2.5 text-left transition-colors hover:bg-primary/5",
-        !first && "border-t border-border",
-      )}
+      className={cn("group flex items-center gap-3 bg-card px-3 py-2.5", !first && "border-t border-border")}
     >
       <span className="grid h-8 w-8 flex-none place-items-center rounded-xl bg-well text-muted-foreground group-hover:text-primary">
         <meta.icon className="h-[18px] w-[18px]" />
@@ -434,7 +431,7 @@ function RecordCard({ card, onOpen, first }) {
         {card.subtitle && <span className="block truncate text-xs text-muted-foreground">{card.subtitle}</span>}
       </span>
       <ArrowRight variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-    </button>
+    </RowButton>
   )
 }
 
@@ -513,13 +510,13 @@ function Composer({ idle = false }) {
   return (
     <form onSubmit={submit} className="flex-none border-t border-border p-4">
       <div className="flex items-center gap-2 rounded-[20px] border border-border bg-well p-1.5 pl-4 transition-colors focus-within:border-primary/40 focus-within:bg-card">
-        <input
+        <BareInput
           ref={inputRef}
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={idle ? "Type a question, or tap the mic" : connecting ? "Connecting…" : "Type instead of speaking"}
-          className="min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-subtle-foreground disabled:opacity-60"
           aria-label="Message Orty"
+          className="text-sm"
         />
         {text.trim() ? (
           <Button type="submit" icon size="sm" aria-label="Send">

@@ -8,7 +8,7 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot } from "../../pages/dashboard/parts"
-import { Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Overlay } from "../ui/Ui"
+import { BareInput, Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Field, Input, LinkButton, Overlay, Select } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import { MovePill } from "../sales/CrmParts"
 
@@ -198,9 +198,9 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               <div>
                 <div className="mb-2 flex items-center justify-between">
                   <p className="text-[14px] font-semibold text-foreground">Columns it reads</p>
-                  <button type="button" onClick={downloadTemplate} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-primary hover:underline">
+                  <LinkButton size="md" onClick={downloadTemplate}>
                     <Download className="h-4 w-4" /> Download template
-                  </button>
+                  </LinkButton>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {FIELDS.map(([key, label, req]) => (
@@ -267,8 +267,8 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                     </b>
                     Asked about another product or on another day. {repeatOf.size === 1 ? "It is" : "They are"} unticked below; tick a row to add it as a new enquiry.
                   </div>
-                  <button
-                    type="button"
+                  <LinkButton
+                    tone="inherit" strong
                     onClick={() =>
                       setOff((s) => {
                         const n = new Set(s)
@@ -277,10 +277,10 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                         return n
                       })
                     }
-                    className="flex-none font-semibold hover:underline"
+                    className="flex-none"
                   >
                     {[...repeatOf.keys()].every((r) => off.has(r)) ? "Tick them all" : "Untick them all"}
-                  </button>
+                  </LinkButton>
                 </div>
               )}
 
@@ -305,10 +305,9 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <Pick label="Source" value={source} onChange={setSource} options={LEAD_SOURCES.map((s) => [s, sourceLabel(s)])} />
                 <Pick label="Assign to" value={owner} onChange={setOwner} options={[["", "No one yet"], ...(me ? [[me, `Me (${me})`]] : []), ...staff.filter((n) => n !== me).map((n) => [n, n])]} />
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-muted-foreground">Tag every lead (optional)</span>
-                  <input value={tag} maxLength={24} onChange={(e) => setTag(e.target.value)} placeholder="e.g. Expo Sep 2026" className="squircle h-10 w-full rounded-[10px] border border-line bg-card px-3 text-[14px] text-foreground outline-none placeholder:text-subtle-foreground focus:border-primary" />
-                </label>
+                <Field label="Tag every lead (optional)">
+                  <Input value={tag} maxLength={24} onChange={(e) => setTag(e.target.value)} placeholder="e.g. Expo Sep 2026" />
+                </Field>
               </div>
 
               {counts.length > 0 && (
@@ -326,7 +325,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               <div className="squircle overflow-hidden rounded-xl border border-line">
                 <div className="flex items-center gap-3 border-b border-border px-3 py-2">
                   <Search className="h-4 w-4 text-subtle-foreground" />
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a row" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-subtle-foreground" />
+                  <BareInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Find a row" />
                   <span className="text-xs text-muted-foreground">
                     {formatNumber(chosen.length)} of {formatNumber(all.length)} ticked
                   </span>
@@ -529,9 +528,9 @@ function FileCard({ name, rows, onChange }) {
         <div className="truncate text-[14px] font-semibold text-foreground">{name}</div>
         <div className="text-xs text-muted-foreground">{formatNumber(Math.max(0, rows))} rows under the header</div>
       </div>
-      <button type="button" onClick={onChange} className="flex-none text-[14px] font-medium text-primary hover:underline">
+      <LinkButton size="md" onClick={onChange} className="flex-none">
         Change file
-      </button>
+      </LinkButton>
     </div>
   )
 }
@@ -547,14 +546,13 @@ function Stat({ label, value, tone, small }) {
 
 function Pick({ label, value, onChange, options }) {
   return (
-    <label className="block">
-      <span className="mb-1 block text-xs font-medium text-muted-foreground">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className="squircle h-10 w-full cursor-pointer rounded-[10px] border border-line bg-card px-3 text-[14px] text-foreground outline-none focus:border-primary">
+    <Field label={label}>
+      <Select value={value} onChange={(e) => onChange(e.target.value)}>
         {options.map(([v, l]) => (
           <option key={v} value={v}>{l}</option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </Field>
   )
 }
 

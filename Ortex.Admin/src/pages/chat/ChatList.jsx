@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Button, CountBadge, RoundButton, SearchInput, Skeleton } from "../../components/ui/Ui"
+import { Button, CountBadge, RoundButton, RowButton, SearchInput, Skeleton } from "../../components/ui/Ui"
 import { Pills } from "../../components/sales/CrmParts"
 import { Pencil, MessageCircle, Bell, Settings } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
@@ -52,9 +52,9 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
       </div>
 
       {permission === "default" && (
-        <button type="button" onClick={askPermission} className="mx-5 mb-3 flex flex-none items-center gap-2 rounded-xl bg-primary/8 px-3 py-2 text-left text-xs text-primary hover:bg-primary/12">
+        <RowButton look="notice" onClick={askPermission} className="mx-5 mb-3 flex w-auto flex-none items-center gap-2 px-3 py-2 text-xs">
           <Bell className="h-4 w-4 flex-none" /> Get desktop alerts for new messages while the console is in the background
-        </button>
+        </RowButton>
       )}
       <div className="scroll-thin min-h-0 flex-1 overflow-y-auto border-t border-line">
         {loading && !list.length && <ListSkeleton />}
@@ -71,14 +71,11 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
           const typingHere = presence?.typing.get(c.id)
           const typers = typingHere ? [...typingHere].filter((id) => id !== meId) : []
           return (
-            <button
+            <RowButton
+              look="list" selected={activeId === c.id}
               key={c.id}
-              type="button"
               onClick={() => onOpen(c.id)}
-              className={cn(
-                "flex w-full items-center gap-3 border-b border-list-line px-5 py-3 text-left",
-                activeId === c.id ? "bg-primary/10" : "hover:bg-subtle",
-              )}
+              className="flex items-center gap-3 border-b border-list-line px-5 py-3"
             >
               <ConversationAvatar conv={c} meId={meId} online={presence?.online} />
               <span className="min-w-0 flex-1">
@@ -105,7 +102,7 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
                   )}
                 </span>
               </span>
-            </button>
+            </RowButton>
           )
         })}
       </div>

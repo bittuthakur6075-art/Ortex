@@ -14,7 +14,7 @@ import {
   ReceiptIndianRupee,
   Wallet,
 } from "../../components/ui/Icons"
-import { Button } from "../../components/ui/Ui"
+import { Button, LinkButton } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
 import { Dot, Kicker, Panel, PanelLink, Pill, Seg, TONE, money } from "./parts"
 import { friendlyError } from "../../lib/friendlyError"
@@ -121,9 +121,9 @@ export default function NeedsYou({ items, onApprove }) {
 
           <div className="flex items-center justify-between gap-3">
             {list.length > PREVIEW ? (
-              <button type="button" onClick={() => setExpanded((e) => !e)} className="text-[14px] font-semibold text-primary hover:underline">
+              <LinkButton size="md" strong onClick={() => setExpanded((e) => !e)}>
                 {expanded ? "Show fewer" : `Show all ${list.length} →`}
-              </button>
+              </LinkButton>
             ) : (
               <PanelLink to="/crm">All leads</PanelLink>
             )}

@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
 import { useStoredChoice } from "../../hooks/useCollection"
 import { QUOTE_GROUPS, QUOTE_TONE, rupees } from "../../lib/salesWork"
-import { Button, Chip, EmptyState, Modal, PageLoader } from "../../components/ui/Ui"
+import { Button, Chip, EmptyState, LinkButton, Modal, PageLoader } from "../../components/ui/Ui"
 import { CompanyChip } from "../../components/ui/CompanyChip"
 import {
   ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
@@ -513,9 +513,9 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
         <Check checked={checked} onChange={onCheck} label={`Select ${q.number}`} />
       </td>
       <td>
-        <button type="button" onClick={(e) => (e.stopPropagation(), onOpen())} className="block max-w-full truncate font-semibold text-foreground tabular hover:underline">
+        <LinkButton tone="inherit" strong onClick={(e) => (e.stopPropagation(), onOpen())} className="block max-w-full truncate text-foreground tabular">
           {q.number || "Draft"}
-        </button>
+        </LinkButton>
         <div className="mt-px truncate text-xs text-muted-foreground">
           <CompanyChip companyId={q.companyId} className="mr-1" />
           {r.st === "draft" ? "Draft" : dm(q.issueDate)}

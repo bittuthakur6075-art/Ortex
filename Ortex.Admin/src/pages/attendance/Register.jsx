@@ -2,24 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { CalendarClock, Lock } from "../../components/ui/Icons"
-import {
-  Avatar,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  ChipGroup,
-  EmptyState,
-  ExportButton,
-  Field,
-  Modal,
-  PageLoader,
-  SearchInput,
-  Textarea,
-  ToolbarButton,
-} from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, Chip, ChipGroup, DayCell, EmptyState, ExportButton, Field, Modal, PageLoader, SearchInput, Textarea, ToolbarButton } from "../../components/ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
 import { isSuperAdmin, roleLabel, ROLE_TONE } from "../../lib/roles"
@@ -469,20 +452,16 @@ export default function Register() {
                       const off = state.weeklyOff.has(h.dow) || state.holidays.has(day)
                       return (
                         <td key={day} className={cn("border-t border-border p-0.5", off && "bg-subtle")}>
-                          <button
-                            type="button"
+                          <DayCell
+                            size="dot" tone={s ? toneFor(s) : "text-subtle-foreground"}
                             onClick={() => setCell({ userId: r.user_id, day })}
                             title={label}
                             aria-label={label}
-                            className={cn(
-                              "relative grid h-8 w-8 place-items-center rounded text-[12px] font-semibold transition-opacity hover:opacity-80",
-                              s ? toneFor(s) : "text-subtle-foreground",
-                            )}
                           >
                             {s || "·"}
                             {e && countsAsLate(e) && <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-warning" />}
                             {e?.override_status && <span className="absolute bottom-0.5 left-0.5 h-1.5 w-1.5 rounded-full bg-primary" />}
-                          </button>
+                          </DayCell>
                         </td>
                       )
                     })}

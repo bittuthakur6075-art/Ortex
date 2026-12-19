@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import { Send, X, Pencil, FileText } from "../../components/ui/Icons"
-import { cn } from "../../lib/cn"
 import { firstName, fileSize } from "../../lib/chat"
 import { MAX_FILE_BYTES } from "../../services/chat"
-import { FileInput } from "../../components/ui/Ui"
+import { ChatInput, FileInput, RoundButton } from "../../components/ui/Ui"
 
 // The message box: Enter sends, Shift+Enter is a new line, the paperclip (or a
 // paste / drop) attaches a file, and a reply or an edit shows as a bar above.
@@ -90,9 +89,9 @@ export default function Composer({
             </p>
             {!editing && <p className="truncate text-muted-foreground">{replyTo.body || replyTo.attachment?.name || "Attachment"}</p>}
           </div>
-          <button type="button" onClick={onCancel} className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground" aria-label="Cancel">
+          <RoundButton tone="ghost" size="mini" onClick={onCancel} aria-label="Cancel">
             <X className="h-4 w-4" />
-          </button>
+          </RoundButton>
         </div>
       )}
 
@@ -107,29 +106,28 @@ export default function Composer({
             <p className="truncate font-medium text-foreground">{file.name}</p>
             <p className="text-muted-foreground">{fileSize(file.size)} · add a caption or press Enter</p>
           </div>
-          <button type="button" onClick={() => setFile(null)} className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground hover:bg-card hover:text-foreground" aria-label="Remove file">
+          <RoundButton tone="ghost" size="mini" onClick={() => setFile(null)} aria-label="Remove file">
             <X className="h-4 w-4" />
-          </button>
+          </RoundButton>
         </div>
       )}
 
       <div className="flex items-end gap-2">
         {allowFiles && !editing && (
           <>
-            <button
-              type="button"
+            <RoundButton
+              tone="ghost" size="field"
               onClick={() => fileRef.current?.click()}
               disabled={disabled}
-              className="grid h-[45px] w-[45px] flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-primary disabled:opacity-50"
               aria-label="Attach a file"
               title="Attach a photo or file"
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 01-8.5-8.5l9.2-9.2a4 4 0 015.7 5.7l-9.2 9.2a2 2 0 01-2.8-2.8l8.5-8.5" /></svg>
-            </button>
+            </RoundButton>
             <FileInput ref={fileRef} onFiles={(files) => pick(files[0])} />
           </>
         )}
-        <textarea
+        <ChatInput
           ref={areaRef}
           rows={1}
           value={text}
@@ -139,21 +137,16 @@ export default function Composer({
           onPaste={onPaste}
           placeholder={placeholder}
           aria-label="Message"
-          className="squircle scroll-thin max-h-40 min-h-[45px] flex-1 resize-none rounded-[22px] border border-input bg-field px-4 py-[11px] text-sm leading-[22px] text-foreground placeholder:text-subtle-foreground focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60"
         />
-        <button
-          type="button"
+        <RoundButton
+          tone="solid" size="field"
           onClick={submit}
           disabled={disabled || (!text.trim() && !file)}
-          className={cn(
-            "grid h-[45px] w-[45px] flex-none place-items-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover",
-            "disabled:bg-muted disabled:text-subtle-foreground",
-          )}
           aria-label={editing ? "Save edit" : "Send"}
           title={editing ? "Save (Enter)" : "Send (Enter)"}
         >
           <Send variant="Bold" className="h-5 w-5" />
-        </button>
+        </RoundButton>
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Avatar, Skeleton } from "../../components/ui/Ui"
+import { Avatar, ImageButton, RowButton, Skeleton } from "../../components/ui/Ui"
 import { Users, FileText, Download, Globe, IndianRupee, Package, ShieldCheck, TrendingUp } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import OrtyDisc from "../../components/anu/OrtyDisc"
@@ -96,21 +96,18 @@ export function Attachment({ att, mine }) {
   if (isImage(att) && !failed) {
     const ratio = att.width && att.height ? att.width / att.height : 4 / 3
     return (
-      <button type="button" onClick={open} className="block w-[280px] max-w-full overflow-hidden rounded-xl bg-muted" style={{ aspectRatio: String(Math.min(2, Math.max(0.6, ratio))) }}>
+      <ImageButton onClick={open} style={{ aspectRatio: String(Math.min(2, Math.max(0.6, ratio))) }} className="w-[280px] max-w-full rounded-xl">
         {url ? <img src={url} alt={att.name || "Photo"} className={cn("h-full w-full object-cover", att.uploading && "opacity-60")} /> : <Skeleton className="h-full w-full rounded-none" />}
-      </button>
+      </ImageButton>
     )
   }
 
   return (
-    <button
-      type="button"
+    <RowButton
+      look="well"
       onClick={open}
       disabled={!att?.path}
-      className={cn(
-        "flex w-[260px] max-w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors",
-        mine ? "bg-white/15 hover:bg-white/25" : "bg-well hover:bg-muted",
-      )}
+      className={cn("flex w-[260px] max-w-full items-center gap-3 px-3 py-2.5", mine && "bg-white/15 hover:bg-white/25")}
     >
       <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-lg", mine ? "bg-white/20" : "bg-card text-primary")}>
         <FileText className="h-5 w-5" />
@@ -122,6 +119,6 @@ export function Attachment({ att, mine }) {
         </span>
       </span>
       {att?.path && <Download className="h-4 w-4 flex-none opacity-70" />}
-    </button>
+    </RowButton>
   )
 }

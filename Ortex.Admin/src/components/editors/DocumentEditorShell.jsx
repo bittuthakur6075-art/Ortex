@@ -1,4 +1,4 @@
-import { BackButton, Card, Tabs } from "../ui/Ui"
+import { BackButton, Card, LinkButton, Tabs } from "../ui/Ui"
 import { FactTile } from "../sales/CrmParts"
 import { cn } from "../../lib/cn"
 
@@ -27,7 +27,7 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
             <span key={i} className={cn("flex min-w-0 items-center gap-2", i === trail.length - 1 && "font-medium text-foreground")}>
               {i > 0 && <span aria-hidden="true">/</span>}
               {i === 0 && trail.length > 1 ? (
-                <button type="button" onClick={onBack} className="hover:text-foreground">{t}</button>
+                <LinkButton tone="muted" underline="none" onClick={onBack} className="font-normal">{t}</LinkButton>
               ) : (
                 <span className="truncate">{t}</span>
               )}

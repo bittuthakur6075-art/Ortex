@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
-import { Avatar, Badge, Banner, Button, Card, CardHeader, Drawer, EmptyState, Modal, Switch } from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, Drawer, EmptyState, LinkButton, Modal, Switch } from "../../components/ui/Ui"
 import { LayoutGrid } from "../../components/ui/Icons"
 import { ASSIGNABLE_MODULES, moduleControl } from "../../data/domain/modules"
 import { useRolePermissions } from "../../hooks/useRolePermissions"
@@ -106,11 +106,11 @@ export default function ModuleOverview({ people, peopleError }) {
                           </div>
                         </td>
                         <td>
-                          <button
-                            type="button"
+                          <LinkButton
+                            tone="inherit" underline="none"
                             onClick={() => setShowWho(m)}
-                            className="flex items-center gap-2 text-left hover:text-primary"
                             disabled={!people.length}
+                            className="gap-2 font-normal hover:text-primary"
                           >
                             <span className="flex -space-x-2">
                               {list.slice(0, 5).map(({ person }) => (
@@ -120,7 +120,7 @@ export default function ModuleOverview({ people, peopleError }) {
                             <span className="text-muted-foreground">
                               {people.length ? `${list.length} ${list.length === 1 ? "person" : "people"}` : "Not loaded"}
                             </span>
-                          </button>
+                          </LinkButton>
                         </td>
                         <td className="text-right">
                           <span className="inline-flex items-center gap-2.5">

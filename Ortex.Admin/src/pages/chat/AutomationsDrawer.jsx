@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Banner, Button, Checkbox, Drawer, Input } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, Drawer, Input, LinkButton, MiniButton } from "../../components/ui/Ui"
 import { supabase } from "../../data/store/supabaseClient"
 import { cn } from "../../lib/cn"
 import { TEAM_TITLES } from "../../lib/anuIntent"
@@ -96,25 +96,23 @@ export default function AutomationsDrawer({ open, onClose, superAdmin }) {
                     const ran = runs.find((r) => r.job === j.key && r.team === t && r.day === today)
                     return (
                       <div key={t} className={cn("flex items-center gap-1 rounded-lg border px-2 py-1 text-xs", on ? "border-primary/40 bg-primary/5" : "border-border")}>
-                        <button
-                          type="button"
+                        <LinkButton
+                          tone={on ? "primary" : "muted"} underline={superAdmin ? "hover" : "none"}
                           disabled={!superAdmin}
                           onClick={() => patch(j.key, { teams: on ? teams.filter((x) => x !== t) : [...teams, t] })}
-                          className={cn("font-medium", on ? "text-primary" : "text-muted-foreground", superAdmin && "hover:underline")}
                           title={superAdmin ? (on ? "Stop posting to this team" : "Post to this team") : undefined}
                         >
                           {TEAM_TITLES[t]}
-                        </button>
+                        </LinkButton>
                         {ran && <span className="text-subtle-foreground" title={`Today: ${ran.outcome}`}>· {ran.outcome === "posted" ? "sent" : ran.outcome}</span>}
-                        <button
-                          type="button"
+                        <MiniButton
                           onClick={() => sendNow(j.key, t)}
                           disabled={Boolean(sending)}
-                          className="ml-1 rounded px-1 font-semibold text-primary hover:bg-primary/10 disabled:opacity-50"
                           title={`Send ${j.title.toLowerCase()} to ${TEAM_TITLES[t]} now`}
+                          className="ml-1"
                         >
                           {sending === `${j.key}:${t}` ? "…" : "Send now"}
-                        </button>
+                        </MiniButton>
                       </div>
                     )
                   })}

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ImageIcon, X } from "../../components/ui/Icons"
 import { combineReadings, evenPolarity, looksLikeRupee, otsuThreshold, parseReceiptText, pickHeadline } from "../../lib/paymentReader"
-import { DropZone } from "../../components/ui/Ui"
+import { DropZone, InsetButton } from "../../components/ui/Ui"
 
 // Drop, paste or pick a UPI / bank-transfer screenshot. It is read IN THE
 // BROWSER: the image is cleaned for recognition, Tesseract's LSTM network turns
@@ -222,14 +222,12 @@ export default function ScreenshotReader({ onRead, onClear }) {
           )}
         </DropZone>
         {preview && !busy && (
-          <button
-            type="button"
+          <InsetButton
             onClick={clear}
             aria-label="Remove screenshot"
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <X size={16} />
-          </button>
+          </InsetButton>
         )}
       </div>
       {error && <p className="mt-1.5 text-xs text-destructive-text" role="alert">{error}</p>}

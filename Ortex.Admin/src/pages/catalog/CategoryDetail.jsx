@@ -5,7 +5,7 @@ import { PRODUCT_STATUS, slugifyCategory } from "../../data/domain/schema"
 import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { formatCurrency, formatNumber } from "../../lib/format"
-import { Badge, Button, Drawer, StatusBadge } from "../../components/ui/Ui"
+import { Badge, Button, Drawer, ImageButton, RowButton, StatusBadge } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
 import { Section, Pair, Empty, Copy } from "./DetailParts"
@@ -61,14 +61,13 @@ export default function CategoryDetail({ open, category, products = [], onClose,
     >
       <div className="space-y-6">
         {category.image ? (
-          <button
-            type="button"
+          <ImageButton
             onClick={() => setViewerOpen(true)}
             aria-label="View category image full screen"
-            className="squircle block aspect-[16/9] w-full cursor-zoom-in overflow-hidden rounded-[16px] bg-muted"
+            className="aspect-[16/9] w-full"
           >
             <img src={category.image} alt={category.displayName || category.name} className="h-full w-full object-cover" />
-          </button>
+          </ImageButton>
         ) : (
           <div className="squircle flex aspect-[16/9] w-full flex-col items-center justify-center gap-1.5 rounded-[16px] bg-muted text-muted-foreground">
             <Tags className="h-8 w-8 opacity-50" />
@@ -132,13 +131,13 @@ export default function CategoryDetail({ open, category, products = [], onClose,
                 return (
                   <li key={p.id}>
                     {canProducts ? (
-                      <button
-                        type="button"
+                      <RowButton
+                        look="list"
                         onClick={() => goTo({ openId: p.id })}
-                        className="flex w-full items-center gap-3 rounded-lg px-1.5 py-2.5 text-left text-[14px] transition-colors hover:bg-accent"
+                        className="flex items-center gap-3 rounded-lg px-1.5 py-2.5 text-[14px]"
                       >
                         {row}
-                      </button>
+                      </RowButton>
                     ) : (
                       <div className="flex items-center gap-3 px-1.5 py-2.5 text-[14px]">{row}</div>
                     )}

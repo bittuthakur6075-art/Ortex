@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Avatar, Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Overlay, Select, Skeleton } from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, Kbd, LiveDot, Overlay, Select, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -309,9 +309,9 @@ function GateDisplay({ gate, onExit }) {
         <span className={cn("squircle inline-flex h-11 items-center gap-2.5 rounded-xl px-4 text-[16px] font-semibold", stale ? "bg-warning/25 text-warning" : "bg-success/20 text-success")}>
           <LiveDot tone={stale ? "warning" : "success"} pulse={!stale} size="lg" /> {stale ? "Reconnecting" : "Live"}
         </span>
-        <button type="button" onClick={onExit} className="squircle inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary-foreground/25 px-4 text-[16px] font-medium transition-colors hover:bg-primary-foreground/10">
-          Exit <kbd className="rounded-md bg-primary-foreground/15 px-2 py-0.5 text-xs font-medium">Esc</kbd>
-        </button>
+        <Button variant="onDark" onClick={onExit} className="gap-2.5 text-[16px] font-medium">
+          Exit <Kbd tone="dark">Esc</Kbd>
+        </Button>
       </header>
 
       <main className="flex min-h-0 flex-1 items-center gap-[4vw] portrait:flex-col portrait:justify-center portrait:gap-[3vh]">

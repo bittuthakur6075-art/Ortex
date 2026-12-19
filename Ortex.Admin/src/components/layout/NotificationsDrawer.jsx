@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { Bell, CheckCircle2, Eye, Settings, Inbox } from "../ui/Icons"
 import { Pills } from "../sales/CrmParts"
-import { Avatar, Badge, Button, CountBadge, Drawer, RoundButton } from "../ui/Ui"
+import { Avatar, Badge, Button, CountBadge, Drawer, RoundButton, RowButton } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { relativeTime, formatCurrency } from "../../lib/format"
@@ -69,11 +69,11 @@ function NotificationRow({ item, read, archived, onOpen, onToggleRead, onArchive
       <span aria-hidden="true" className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", fresh ? TONE_BAR[item.tone] || "bg-primary" : "bg-transparent")} />
       <Avatar name={item.avatar} className="mt-0.5 h-10 w-10 flex-none" />
       <div className="min-w-0 flex-1">
-        <button type="button" onClick={() => onOpen(item)} className="block w-full text-left">
+        <RowButton onClick={() => onOpen(item)}>
           <p className={cn("text-[14px] leading-5 text-foreground [&_b]:font-semibold", fresh && "font-medium")}>
             {item.title.map((part, i) => (typeof part === "string" ? <span key={i}>{part}</span> : <b key={i}>{part.b}</b>))}
           </p>
-        </button>
+        </RowButton>
         <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted-foreground">
           <span>{relativeTime(item.when)}</span>
           <span aria-hidden="true">·</span>
@@ -196,11 +196,12 @@ export function NotificationsDrawer() {
 
   return (
     <>
-      <button
+      <RoundButton
+        tone="plain" size="xl"
         onClick={() => setOpen(true)}
         aria-label={`Notifications${count ? ` (${count} unread)` : ""}`}
         aria-expanded={open}
-        className="relative grid h-11 w-11 place-items-center rounded-full bg-background text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary [&>svg]:block"
+        className="relative text-muted-foreground [&>svg]:block"
       >
         <Bell variant="Bulk" className="h-5 w-5" />
         {count > 0 && (
@@ -208,7 +209,7 @@ export function NotificationsDrawer() {
             {count}
           </CountBadge>
         )}
-      </button>
+      </RoundButton>
 
       <Drawer
         open={open}

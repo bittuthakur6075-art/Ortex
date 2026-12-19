@@ -5,7 +5,7 @@ import { repo } from "../../data/store/repository"
 import { currentUserId } from "../../lib/auth"
 import { syncInvoicePaid } from "../../data/domain/domain"
 import { hasSupabase } from "../../data/store/supabaseClient"
-import { askConfirm, Badge, Banner, Button, Checkbox, Disclosure, Drawer, DropZone } from "../../components/ui/Ui"
+import { askConfirm, Badge, Banner, Button, Checkbox, Disclosure, Drawer, DropZone, RoundButton } from "../../components/ui/Ui"
 import { formatCurrency, formatDate } from "../../lib/format"
 import { useCompany } from "../../hooks/useCompany"
 import { isCompanyTable } from "../../data/store/company"
@@ -380,9 +380,9 @@ export default function TallyImport({ open, onClose }) {
                         <span className="font-medium text-foreground">{f.name}</span>: {f.vouchers} vouchers, {f.ledgers} ledgers, {f.stockItems} stock items
                         {empty && <span className="ml-2 text-warning-text">Nothing recognised. Export it as XML (Data Interchange) from Day Book or List of Accounts.</span>}
                       </span>
-                      <button type="button" onClick={() => removeFile(f.name)} disabled={!!busy} aria-label={`Remove ${f.name}`} title="Remove this file" className="grid h-7 w-7 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive-text disabled:opacity-40">
+                      <RoundButton tone="dangerGhost" size="mini" onClick={() => removeFile(f.name)} disabled={!!busy} aria-label={`Remove ${f.name}`} title="Remove this file">
                         <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      </RoundButton>
                     </li>
                   )
                 })}

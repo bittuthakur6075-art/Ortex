@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Calendar, Plus } from "../../../components/ui/Icons"
-import { askConfirm, askText, Banner, Button, Card, CardHeader, Drawer, EmptyNote, EmptyState, PageLoader } from "../../../components/ui/Ui"
+import { askConfirm, askText, Banner, Button, Card, CardHeader, Drawer, EmptyNote, EmptyState, LinkButton, PageLoader, RowButton } from "../../../components/ui/Ui"
 import { currentUserId } from "../../../lib/auth"
 import { cn } from "../../../lib/cn"
 import { LEDGER_REASON_LABEL } from "../../../lib/attendance"
@@ -59,11 +59,11 @@ export default function MyLeave({ ctx }) {
         {balances
           .filter((b) => b.accrual !== "none")
           .map((b) => (
-            <button
+            <RowButton
+              look="tile"
               key={b.code}
-              type="button"
               onClick={() => setLedgerOf(b)}
-              className="squircle flex flex-col gap-1 rounded-card bg-card p-5 text-left transition-colors hover:bg-subtle"
+              className="flex flex-col gap-1 p-5"
             >
               <span className="flex items-center gap-2 text-[14px] text-muted-foreground">
                 <TypeChip code={b.code} /> {b.name}
@@ -74,7 +74,7 @@ export default function MyLeave({ ctx }) {
               <span className="text-[12px] text-muted-foreground">
                 {num(b.taken_year)} taken this year{b.pending > 0 ? ` · ${num(b.pending)} waiting` : ""}
               </span>
-            </button>
+            </RowButton>
           ))}
       </div>
 
@@ -244,14 +244,13 @@ export function LedgerDrawer({ balance, userId, onClose, personName, canUndo = f
                   undone.has(r.id) ? (
                     <div className="text-[12px] text-muted-foreground">Undone</div>
                   ) : (
-                    <button
-                      type="button"
-                      className="text-[12px] font-medium text-primary hover:underline disabled:opacity-50"
+                    <LinkButton
+                      size="sm"
                       onClick={() => undo(r)}
                       disabled={undoing === r.id}
                     >
                       {undoing === r.id ? "Undoing…" : "Undo"}
-                    </button>
+                    </LinkButton>
                   )
                 )}
               </div>

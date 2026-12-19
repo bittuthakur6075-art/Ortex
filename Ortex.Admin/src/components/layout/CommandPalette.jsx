@@ -1,12 +1,11 @@
 import { useState, useEffect, useMemo, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { Search, ArrowRight, Users, FileText, ReceiptIndianRupee, Inbox, Headset, Package } from "../ui/Icons"
-import { Kbd, Modal } from "../ui/Ui"
+import { BareInput, Kbd, MenuItem, Modal } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
 import { buildSearchIndex, searchIndex, MAX_PER_GROUP } from "../../lib/globalSearch"
-import { cn } from "../../lib/cn"
 
 // Global search (Ctrl/⌘ K): jumps to a module, or straight to a record,
 // a customer, web enquiry, Anu call, quotation, invoice or product, opened on
@@ -102,14 +101,14 @@ export function CommandPalette({ open, onClose, pages }) {
     <Modal open onClose={onClose} label="Search" placement="top" bare layer="z-[60]" width="max-w-xl">
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search className="h-4 w-4 flex-none text-subtle-foreground" />
-          <input
+          <BareInput
             ref={inputRef}
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={onKey}
             aria-label="Search customers, leads, quotes, invoices, products and pages"
             placeholder="Search customers, leads, quotes, invoices, products…"
-            className="h-12 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-subtle-foreground"
+            className="h-12 w-full text-sm"
           />
           <Kbd>Esc</Kbd>
         </div>
@@ -125,16 +124,12 @@ export function CommandPalette({ open, onClose, pages }) {
                   const i = index
                   const Icon = it.icon
                   return (
-                    <button
+                    <MenuItem
+                      variant="option" active={i === cursor}
                       key={it.id}
-                      type="button"
                       data-index={i}
                       onMouseEnter={() => setCursor(i)}
                       onClick={() => go(it)}
-                      className={cn(
-                        "flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm transition-colors",
-                        i === cursor ? "bg-muted text-foreground" : "text-foreground",
-                      )}
                     >
                       {Icon && (
                         <span className="grid h-7 w-7 flex-none place-items-center rounded-md border border-border bg-card text-muted-foreground">
@@ -146,7 +141,7 @@ export function CommandPalette({ open, onClose, pages }) {
                         {it.meta && <span className="block truncate text-xs text-muted-foreground">{it.meta}</span>}
                       </span>
                       {i === cursor && <ArrowRight className="h-4 w-4 flex-none text-subtle-foreground" />}
-                    </button>
+                    </MenuItem>
                   )
                 })}
               </div>

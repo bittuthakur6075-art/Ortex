@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Button, EmptyNote, Field, Input, Modal, SearchInput, Segmented } from "../../components/ui/Ui"
+import { Button, EmptyNote, Field, Input, MenuItem, Modal, SearchInput, Segmented } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
 import { roleLabel } from "../../lib/roles"
 import { chat } from "../../services/chat"
@@ -108,12 +108,12 @@ export default function NewChatModal({ open, onClose, onOpened, presence, mode: 
         {shown.map((p) => {
           const on = picked.includes(p.id)
           return (
-            <button
+            <MenuItem
+              variant="option" active={on}
               key={p.id}
-              type="button"
               disabled={busy}
               onClick={() => (multi ? toggle(p.id) : openDirect(p.id))}
-              className={cn("flex w-full items-center gap-3 px-5 py-2.5 text-left transition-colors hover:bg-subtle", on && "bg-primary/5")}
+              className="rounded-none px-5 py-2.5"
             >
               <PersonAvatar person={p} online={presence?.online.has(p.id)} size="h-10 w-10" />
               <span className="min-w-0 flex-1">
@@ -125,7 +125,7 @@ export default function NewChatModal({ open, onClose, onOpened, presence, mode: 
                   {on && <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5l3 3 7-7" /></svg>}
                 </span>
               )}
-            </button>
+            </MenuItem>
           )
         })}
       </div>

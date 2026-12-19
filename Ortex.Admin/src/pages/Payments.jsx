@@ -14,7 +14,7 @@ import { formatDate, formatCurrency, round2 } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
-import { askConfirm, Button, Card, CardHeader, EmptyState, ExportButton, PageLoader, RoundButton, SearchInput, SortTh } from "../components/ui/Ui"
+import { askConfirm, Button, Card, CardHeader, EmptyState, ExportButton, LinkButton, PageLoader, RoundButton, SearchInput, SortTh } from "../components/ui/Ui"
 import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
 import { SortMenu, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
@@ -290,9 +290,9 @@ export default function Payments() {
                       </td>
                       <td>
                         {p.invoiceId ? (
-                          <button type="button" className="text-[14px] font-semibold tabular text-primary hover:underline" onClick={(e) => { e.stopPropagation(); navigate("/billing?tab=invoices", { state: { openId: p.invoiceId } }) }}>
+                          <LinkButton size="md" strong onClick={(e) => { e.stopPropagation(); navigate("/billing?tab=invoices", { state: { openId: p.invoiceId } }) }} className="tabular">
                             {p.invoiceNumber}
-                          </button>
+                          </LinkButton>
                         ) : unlinked(p) ? (
                           <MovePill tone="warning">Not matched</MovePill>
                         ) : (

@@ -6,7 +6,7 @@ import { updateMyProfile } from "../../services/users"
 import { refreshProfile } from "../../hooks/useProfile"
 import { currentUserId } from "../../lib/auth"
 import { hasSupabase } from "../../data/store/supabaseClient"
-import { FileInput } from "../../components/ui/Ui"
+import { FileInput, LinkButton, RoundButton } from "../../components/ui/Ui"
 
 // Profile photo with a camera button on the corner. Picking a file crops it to
 // a square, uploads it to the "avatars" bucket and stores the URL on the
@@ -68,22 +68,22 @@ export default function AvatarUploader({ photo, name, size = "h-24 w-24" }) {
         ) : (
           <span className={`${size} flex items-center justify-center rounded-full bg-primary/10 text-3xl font-bold text-primary ring-4 ring-card`}>{initial}</span>
         )}
-        <button
-          type="button"
+        <RoundButton
+          tone="solid" size="sm"
           onClick={() => input.current?.click()}
           disabled={busy}
           aria-label={photo ? "Change photo" : "Upload photo"}
           title={photo ? "Change photo" : "Upload photo"}
-          className="absolute bottom-0 right-0 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground ring-2 ring-card transition-colors hover:bg-primary/90 disabled:opacity-60"
+          className="absolute bottom-0 right-0 ring-2 ring-card"
         >
           {busy ? <Loader2 className="h-4 w-4" /> : <Camera variant="Linear" className="h-4 w-4" />}
-        </button>
+        </RoundButton>
         <FileInput ref={input} accept="image/*" onChange={pick} />
       </div>
       {photo && !busy && (
-        <button type="button" onClick={clear} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground transition-colors hover:text-destructive-text">
+        <LinkButton size="sm" tone="muted" underline="none" onClick={clear} className="font-normal hover:text-destructive-text">
           <Trash2 variant="Linear" className="h-3.5 w-3.5" /> Remove photo
-        </button>
+        </LinkButton>
       )}
     </div>
   )

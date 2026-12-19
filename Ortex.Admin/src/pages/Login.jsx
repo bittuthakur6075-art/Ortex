@@ -9,7 +9,7 @@ import {
   finishPasswordReset,
 } from "../lib/auth"
 import { hasSupabase } from "../data/store/supabaseClient"
-import { Button, Input } from "../components/ui/Ui"
+import { Button, Input, InsetButton, LinkButton } from "../components/ui/Ui"
 
 // Supabase rate-limits repeat sends to the same address; keep the resend button
 // disabled a little longer than that so a click can't fail for hitting it.
@@ -208,7 +208,7 @@ export default function Login() {
                 </Button>
 
                 <div className="lgn-tophelp lgn-help-below">
-                  <button type="button" onClick={backToPassword}>Back to sign in</button>
+                  <LinkButton className="ml-1" onClick={backToPassword}>Back to sign in</LinkButton>
                 </div>
               </form>
             ) : step === "reset-password" ? (
@@ -229,15 +229,13 @@ export default function Login() {
                       placeholder="Enter a new password"
                       className="pl-10 pr-10"
                     />
-                    <button
-                      type="button"
+                    <InsetButton
                       onClick={() => setShowPassword((v) => !v)}
                       aria-label={showPassword ? "Hide password" : "Show password"}
                       aria-pressed={showPassword}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                    </button>
+                    </InsetButton>
                   </div>
                 </div>
 
@@ -264,7 +262,7 @@ export default function Login() {
                 </Button>
 
                 <div className="lgn-tophelp lgn-help-below">
-                  <button type="button" onClick={backToPassword}>Back to sign in</button>
+                  <LinkButton className="ml-1" onClick={backToPassword}>Back to sign in</LinkButton>
                 </div>
               </form>
             ) : onCodeStep ? (
@@ -297,12 +295,12 @@ export default function Login() {
                 <div className="lgn-tophelp lgn-help-below">
                   {cooldown > 0
                     ? `Didn't get it? You can resend in ${cooldown}s`
-                    : <>Didn't get it? <button type="button" onClick={handleResend} disabled={busy}>Resend code</button></>}
+                    : <>Didn't get it? <LinkButton className="ml-1" onClick={handleResend} disabled={busy}>Resend code</LinkButton></>}
                 </div>
                 <div className="lgn-tophelp lgn-help-alt">
-                  <button type="button" onClick={backToPassword}>
+                  <LinkButton className="ml-1" onClick={backToPassword}>
                     Back to sign in
-                  </button>
+                  </LinkButton>
                 </div>
               </form>
             ) : (
@@ -340,27 +338,23 @@ export default function Login() {
                   placeholder="Enter password"
                   className="pl-10 pr-10"
                 />
-                <button
-                  type="button"
+                <InsetButton
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
+                </InsetButton>
               </div>
 
               {hasSupabase && (
                 <div className="mt-2 text-right">
-                  <button
-                    type="button"
+                  <LinkButton
                     onClick={startReset}
                     disabled={busy}
-                    className="text-sm font-medium text-primary hover:underline"
                   >
                     Forgot password?
-                  </button>
+                  </LinkButton>
                 </div>
               )}
 

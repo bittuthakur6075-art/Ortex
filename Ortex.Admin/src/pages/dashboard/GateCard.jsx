@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { ArrowDownLeft, Maximize, QrCode, RefreshCw } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { Countdown, QrImage, scanTime } from "../attendance/gate"
-import { Avatar, LiveDot } from "../../components/ui/Ui"
+import { Avatar, BareSelect, Button, LinkButton, LiveDot, RoundButton } from "../../components/ui/Ui"
 import { MovePill } from "../../components/sales/CrmParts"
 
 // The gate code on the Dashboard, for the people who issue it (see
@@ -31,11 +31,11 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
 
   const station = gate.stations.length > 1 ? (
     <label className="relative inline-flex items-center gap-1 text-[12px] text-muted-foreground">
-      <select value={gate.siteId} onChange={(e) => gate.setSiteId(e.target.value)} aria-label="Station" className="cursor-pointer appearance-none bg-transparent pr-4 outline-none">
+      <BareSelect value={gate.siteId} onChange={(e) => gate.setSiteId(e.target.value)} aria-label="Station">
         {gate.stations.map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
         ))}
-      </select>
+      </BareSelect>
       <ArrowDownLeft className="pointer-events-none absolute right-0 h-3.5 w-3.5" />
     </label>
   ) : (
@@ -58,13 +58,13 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
             {live ? "Live" : gate.state === "loading" ? "Starting" : "Reconnecting"}
           </MovePill>
         ) : (
-          <button type="button" onClick={() => setShowing(true)} disabled={!gate.siteId} className="squircle inline-flex h-8 items-center gap-1.5 rounded-full bg-primary/15 px-3.5 text-[14px] font-semibold text-primary transition-colors hover:bg-primary/20 disabled:opacity-50">
+          <Button variant="primaryTonal" size="sm" onClick={() => setShowing(true)} disabled={!gate.siteId} className="rounded-full">
             Show code
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={() => navigate("/attendance?tab=qr&full=1")} title="Open full screen" aria-label="Open full screen" className="grid h-8 w-8 flex-none place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+        <RoundButton tone="neutral" size="sm" onClick={() => navigate("/attendance?tab=qr&full=1")} title="Open full screen" aria-label="Open full screen">
           <Maximize className="h-4 w-4" />
-        </button>
+        </RoundButton>
       </header>
 
       {gate.error && !showing && <p className="mt-3 text-[12px] text-destructive-text" title={gate.errorDetail || undefined}>{gate.error}</p>}
@@ -81,9 +81,9 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
             <p className="text-[12px] text-muted-foreground">
               {gate.state === "stale" ? <span className="font-medium text-warning-text">Could not refresh, retrying</span> : <>New code in <span className="font-semibold text-primary tabular">{gate.left} s</span>. Works once.</>}
             </p>
-            <button type="button" onClick={() => void gate.reload()} className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-primary hover:underline">
+            <LinkButton size="sm" strong onClick={() => void gate.reload()}>
               <RefreshCw className="h-3.5 w-3.5" /> New code now
-            </button>
+            </LinkButton>
           </div>
         </div>
       )}

@@ -7,7 +7,7 @@ import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { dueLabel, DAY } from "../../lib/salesWork"
-import { Button, CountBadge, EmptyNote, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
+import { Button, CountBadge, EmptyNote, EmptyState, PageLoader, RoundButton, RowButton } from "../../components/ui/Ui"
 import { Initials, ListSearch } from "../../components/sales/ListParts"
 import { StatStrip } from "../../components/sales/CrmParts"
 import { callContact } from "../../components/sales/ContactCard"
@@ -209,7 +209,6 @@ function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu, onLog 
   const touch = touchSummary(e, now) || ((e.status || "new") === "new" ? "Not contacted yet" : "")
   const phone = hasPhone(e.customer?.phone)
   const who = { name: l.name, company: e.customer?.company, phone: e.customer?.phone, email: e.customer?.email }
-  const quick = "grid h-7 w-7 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary disabled:pointer-events-none disabled:opacity-40"
   return (
     <article
       draggable
@@ -229,9 +228,9 @@ function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu, onLog 
           <p className="truncate text-[14px] font-semibold text-foreground">{l.name || e.customer?.phone || "Unnamed lead"}</p>
           {l.org && <p className="truncate text-[12px] text-muted-foreground">{l.org}</p>}
         </div>
-        <button type="button" aria-label="Move to another stage" onClick={(ev) => (ev.stopPropagation(), onMenu(ev.currentTarget))} className={cn(quick, "scale-90 opacity-0 transition-[opacity,transform,background-color,color] duration-300 ease-out focus-visible:scale-100 focus-visible:opacity-100 group-hover:scale-100 group-hover:opacity-100 pointer-coarse:scale-100 pointer-coarse:opacity-100")}>
+        <RoundButton tone="quiet" size="mini" aria-label="Move to another stage" onClick={(ev) => (ev.stopPropagation(), onMenu(ev.currentTarget))} className={cn("scale-90 opacity-0 transition-[opacity,transform,background-color,color] duration-300 ease-out focus-visible:scale-100 focus-visible:opacity-100 group-hover:scale-100 group-hover:opacity-100 pointer-coarse:scale-100 pointer-coarse:opacity-100")}>
           <MoreHorizontal className="h-4 w-4 rotate-90" />
-        </button>
+        </RoundButton>
       </div>
       {(product || qty) && (
         <p className="mt-2 truncate text-[14px] text-foreground">
@@ -240,17 +239,17 @@ function Card({ l, dragging, now, onDragStart, onDragEnd, onOpen, onMenu, onLog 
         </p>
       )}
       {step && (
-        <button type="button" title="Follow up on this lead" onClick={(ev) => (ev.stopPropagation(), onLog())} className={cn("squircle mt-2.5 flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[12px] transition-colors hover:brightness-95", tone)}>
+        <RowButton look="strip" title="Follow up on this lead" onClick={(ev) => (ev.stopPropagation(), onLog())} className={cn("mt-2.5 flex items-center justify-between gap-2 px-2.5 py-1.5 text-[12px]", tone)}>
           <span className="truncate font-semibold">{step.label}</span>
           <span className="flex-none">{dueLabel(step.due, now)}</span>
-        </button>
+        </RowButton>
       )}
       {touch && <p className="mt-1.5 truncate text-[12px] text-subtle-foreground">{touch}</p>}
       <div className="mt-2 flex items-center gap-2 border-t border-line pt-2">
         <RoundButton size="sm" tone="primary" disabled={!phone} title={phone ? "Call" : "No phone number"} aria-label={`Call ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), callContact(ev, who))}>
           <PhoneOutgoing variant="Bold" className="h-4 w-4" />
         </RoundButton>
-        <RoundButton size="sm" tone="whatsapp" disabled={!phone} title={phone ? "WhatsApp" : "No phone number"} aria-label={`WhatsApp ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), window.open(whatsappLink(e.customer?.phone, ""), "_blank", "noopener"))} className={cn(quick, "text-whatsapp hover:bg-whatsapp/10 hover:text-whatsapp")}>
+        <RoundButton size="mini" tone="whatsapp" disabled={!phone} title={phone ? "WhatsApp" : "No phone number"} aria-label={`WhatsApp ${l.name || "lead"}`} onClick={(ev) => (ev.stopPropagation(), window.open(whatsappLink(e.customer?.phone, ""), "_blank", "noopener"))}>
           <MessageCircle variant="Bold" className="h-4 w-4" />
         </RoundButton>
         {l.value > 0 && <span className="ml-2 text-[12px] font-semibold tabular text-foreground">{formatCurrency(l.value, { compact: true })}</span>}

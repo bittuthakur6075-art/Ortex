@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
-import { Drawer, Badge, Button } from "../../components/ui/Ui"
+import { Badge, Button, Drawer, LinkButton } from "../../components/ui/Ui"
 import { Smartphone, Monitor, ArrowRight, Copy } from "../../components/ui/Icons"
 import { formatDateTime, relativeTime } from "../../lib/format"
 import { maskPhone, maskEmail } from "./helpers"
@@ -155,10 +155,10 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
           <Fact label="Location">{v.fullPlace || <span className="text-muted-foreground">Not shared</span>}</Fact>
           {net && <Fact label="Network"><span className="font-mono text-xs">{net}</span></Fact>}
           <Fact label="Device ID">
-            <button type="button" onClick={copyId} className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline" title="Copy">
+            <LinkButton size="sm" onClick={copyId} title="Copy" className="font-mono">
               {v.id}
               <Copy className="h-3.5 w-3.5" />
-            </button>
+            </LinkButton>
           </Fact>
         </div>
 

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { RoundButton } from "../../components/ui/Ui"
 import { PhoneOutgoing, MessageCircle, Mail, Users, MapPin, Package, Calendar, CheckCircle2, AlertTriangle } from "../ui/Icons"
 import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../../data/domain/schema"
-import { Button, EmptyNote, Input, Modal, Textarea } from "../ui/Ui"
+import { Button, Chip, EmptyNote, Input, LinkButton, Modal, OptionTile, Textarea } from "../ui/Ui"
 import DateTimePicker from "../ui/DateTimePicker"
 import { Initials } from "./ListParts"
 import { cn } from "../../lib/cn"
@@ -63,23 +63,14 @@ const ago = (at) => {
   return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`
 }
 
-function Chip({ on, onClick, children, dot, icon: Icon, disabled, className }) {
+// The kit Chip with a status dot or an icon in front.
+function PickChip({ on, onClick, children, dot, icon: Icon, disabled, className }) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      aria-pressed={on}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium transition-colors disabled:pointer-events-none disabled:opacity-40",
-        on ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary",
-        className,
-      )}
-    >
+    <Chip size="md" variant="solid" active={on} disabled={disabled} onClick={onClick} className={className}>
       {dot && <span className={cn("h-1.5 w-1.5 rounded-full", on ? "bg-primary-foreground" : dot)} />}
       {Icon && <Icon className="h-4 w-4" />}
       {children}
-    </button>
+    </Chip>
   )
 }
 
@@ -249,18 +240,18 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                   const Icon = TYPE_ICON[t.key]
                   const on = type === t.key
                   return (
-                    <button
+                    <OptionTile
+                      on={on}
                       key={t.key}
-                      type="button"
                       aria-pressed={on}
                       onClick={() => pickType(t.key)}
-                      className={cn("squircle flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center text-[14px] font-medium transition-colors", on ? "bg-primary text-primary-foreground" : "bg-background text-foreground hover:bg-primary/10 hover:text-primary")}
+                      className="flex flex-col items-center gap-1.5 rounded-2xl px-2 py-3 text-center text-[14px] font-medium"
                     >
                       <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full", on ? "bg-card/20 text-primary-foreground" : TYPE_TONE[t.key])}>
                         <Icon variant="Bold" className="h-5 w-5" />
                       </span>
                       <span className="truncate">{t.label}</span>
-                    </button>
+                    </OptionTile>
                   )
                 })}
               </div>
@@ -277,9 +268,9 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                       <p className="mb-1.5 text-[12px] font-medium text-subtle-foreground">{g.label}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {keys.map((k) => (
-                          <Chip key={k} on={outcome === k} dot={TONE_DOT[OUTCOMES[k].tone]} onClick={() => pickOutcome(k)} className={outcome === k ? "" : "bg-background"}>
+                          <PickChip key={k} on={outcome === k} dot={TONE_DOT[OUTCOMES[k].tone]} onClick={() => pickOutcome(k)} className={outcome === k ? "" : "bg-background"}>
                             {OUTCOMES[k].label}
-                          </Chip>
+                          </PickChip>
                         ))}
                       </div>
                     </div>
@@ -293,25 +284,25 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
               <Textarea rows={3} value={note} maxLength={500} onChange={(ev) => setNote(ev.target.value)} placeholder="What was said, what they need, what to remember." />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {QUICK_NOTES.map((q) => (
-                  <button key={q} type="button" onClick={() => setNote((n) => (n.trim() ? `${n.trim()}. ${q}` : q))} className="rounded-full bg-background px-3 py-1 text-[12px] text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary">
+                  <Chip size="sm" variant="quiet" key={q} onClick={() => setNote((n) => (n.trim() ? `${n.trim()}. ${q}` : q))}>
                     + {q}
-                  </button>
+                  </Chip>
                 ))}
               </div>
             </section>
 
             {(
               <section>
-                <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className="text-[12px] font-medium text-primary hover:underline">
+                <LinkButton size="sm" aria-expanded={more} onClick={() => setMore((m) => !m)}>
                   {more ? "Hide details" : "More details (how long, who you spoke to)"}
-                </button>
+                </LinkButton>
                 {more && (
                   <div className="mt-3 space-y-3">
                     {TALKS.has(type) && (
                       <div>
                         <p className="mb-1.5 text-[12px] font-medium text-subtle-foreground">How long</p>
                         <div className="flex flex-wrap gap-1.5">
-                          {DURATIONS.map((d) => <Chip key={d} on={duration === d} onClick={() => setDuration(duration === d ? "" : d)} className={duration === d ? "" : "bg-background"}>{d}</Chip>)}
+                          {DURATIONS.map((d) => <PickChip key={d} on={duration === d} onClick={() => setDuration(duration === d ? "" : d)} className={duration === d ? "" : "bg-background"}>{d}</PickChip>)}
                         </div>
                       </div>
                     )}
@@ -342,16 +333,15 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                     <Label hint={nextAt ? dueLabel(new Date(nextAt).getTime()) : "Choose a date"}>Next follow-up</Label>
                     <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                       {[laterToday && { label: "Later today", at: laterToday }, ...PRESETS.map((p) => ({ label: p.label, at: nextDate(p.days) }))].filter(Boolean).map((p) => (
-                        <button
+                        <OptionTile
+                          on={nextAt === p.at}
                           key={p.label}
-                          type="button"
                           aria-pressed={nextAt === p.at}
                           onClick={() => setNextAt(p.at)}
-                          className={cn("squircle rounded-xl px-3 py-2 text-left transition-colors", nextAt === p.at ? "bg-primary text-primary-foreground" : "bg-card text-foreground hover:bg-primary/10 hover:text-primary")}
                         >
                           <span className="block text-[14px] font-semibold leading-4">{p.label}</span>
                           <span className={cn("block text-[12px] leading-4", nextAt === p.at ? "text-primary-foreground/80" : "text-muted-foreground")}>{shortDay(p.at)}</span>
-                        </button>
+                        </OptionTile>
                       ))}
                     </div>
                     <p className="mb-1.5 mt-3 text-[12px] font-medium text-subtle-foreground">Or pick the exact day and time</p>
@@ -363,7 +353,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                   <section>
                     <Label>How</Label>
                     <div className="flex flex-wrap gap-1.5">
-                      {NEXT_TYPES.map((t) => <Chip key={t.key} on={nextType === t.key} icon={TYPE_ICON[t.key]} onClick={() => setNextType(t.key)}>{t.label}</Chip>)}
+                      {NEXT_TYPES.map((t) => <PickChip key={t.key} on={nextType === t.key} icon={TYPE_ICON[t.key]} onClick={() => setNextType(t.key)}>{t.label}</PickChip>)}
                     </div>
                   </section>
                 )}
@@ -374,9 +364,9 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                     <Input value={nextNote} maxLength={120} onChange={(ev) => setNextNote(ev.target.value)} placeholder="What to do next, for example Send quotation" aria-label="What to do next" />
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {(isQuote ? QUOTE_NEXT_STEPS : NEXT_STEPS).map((q) => (
-                        <button key={q} type="button" onClick={() => setNextNote(q)} className={cn("rounded-full px-3 py-1 text-[12px] transition-colors", nextNote === q ? "bg-primary/15 text-primary" : "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary")}>
+                        <Chip size="sm" variant="quiet" active={nextNote === q} key={q} onClick={() => setNextNote(q)}>
                           {q}
-                        </button>
+                        </Chip>
                       ))}
                     </div>
                   </section>
@@ -385,7 +375,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
                 {!isQuote && <section>
                   <Label hint={chosenStage !== current ? `Moves from ${stageLabel(current)}` : "No change"}>Stage</Label>
                   <div className="flex flex-wrap gap-1.5">
-                    {ENQUIRY_STATUS.map((s) => <Chip key={s.id} on={chosenStage === s.id} onClick={() => setStage(s.id === suggestStage(current, outcome) ? null : s.id)}>{s.label}</Chip>)}
+                    {ENQUIRY_STATUS.map((s) => <PickChip key={s.id} on={chosenStage === s.id} onClick={() => setStage(s.id === suggestStage(current, outcome) ? null : s.id)}>{s.label}</PickChip>)}
                   </div>
                 </section>}
 

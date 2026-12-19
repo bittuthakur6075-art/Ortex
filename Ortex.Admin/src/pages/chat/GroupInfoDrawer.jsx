@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { toast } from "sonner"
-import { askConfirm, Badge, Button, Drawer, Input } from "../../components/ui/Ui"
+import { askConfirm, Badge, Button, Drawer, Input, RoundButton } from "../../components/ui/Ui"
 import { Plus, Pencil, LogOut, UserX } from "../../components/ui/Icons"
 import { roleLabel } from "../../lib/roles"
 import { chat } from "../../services/chat"
@@ -58,9 +58,9 @@ export default function GroupInfoDrawer({ open, onClose, conv, meId, presence, o
           <h3 className="mt-3 flex items-center gap-2 text-lg font-semibold text-foreground">
             {conv.title}
             {owner && (
-              <button type="button" onClick={() => { setTitle(conv.title || ""); setRenaming(true) }} className="text-muted-foreground hover:text-primary" aria-label="Rename group">
+              <RoundButton tone="ghost" size="mini" onClick={() => { setTitle(conv.title || ""); setRenaming(true) }} aria-label="Rename group">
                 <Pencil className="h-4 w-4" />
-              </button>
+              </RoundButton>
             )}
           </h3>
         )}
@@ -86,9 +86,9 @@ export default function GroupInfoDrawer({ open, onClose, conv, meId, presence, o
             </span>
             {m.member_role === "owner" && <Badge tone="blue">Group admin</Badge>}
             {owner && m.id !== meId && (
-              <button type="button" onClick={() => remove(m)} className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground opacity-0 transition-opacity hover:bg-accent hover:text-destructive group-hover:opacity-100 focus:opacity-100" aria-label={`Remove ${m.name}`} title="Remove from group">
+              <RoundButton tone="dangerGhost" size="sm" onClick={() => remove(m)} aria-label={`Remove ${m.name}`} title="Remove from group" className="opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100">
                 <UserX className="h-4 w-4" />
-              </button>
+              </RoundButton>
             )}
           </div>
         ))}
