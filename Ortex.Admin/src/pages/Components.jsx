@@ -89,7 +89,7 @@ import LoadErrorBanner from "../components/ui/LoadErrorBanner"
 import { ImageViewer } from "../components/ui/ImageViewer"
 import OrtyDisc from "../components/anu/OrtyDisc"
 import AnuFace from "../components/anu/AnuFace"
-import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../data/domain/schema"
+import { ENQUIRY_STATUS, INVOICE_STATUS, QUOTATION_STATUS } from "../data/domain/schema"
 
 const { Mail, MessageCircle, PhoneOutgoing, Pencil, Trash2, Plus, Download, Inbox, Users, Wallet, FileText, Star } = Icons
 
@@ -111,7 +111,43 @@ const TOKENS = [
 ]
 
 /** One piece: its name, where to change it, how often it is used, and the live demo. */
-function Entry({ name, names, file, note, children }) {
+/** One state of a piece: its name over it; `force` holds hover, focus or active on (index.css). */
+function St({ label, force, children }) {
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span className="text-[12px] text-muted-foreground">{label}</span>
+      <div className={force ? `force-${force}` : undefined}>{children}</div>
+    </div>
+  )
+}
+
+/** A matrix: one row per variant, one column per state. */
+function StateTable({ rows, cols, render }) {
+  return (
+    <div className="w-full overflow-x-auto">
+      <table className="w-full border-separate border-spacing-x-3 border-spacing-y-2">
+        <thead>
+          <tr>
+            <th />
+            {cols.map(([label]) => <th key={label} className="text-left text-[12px] font-medium text-muted-foreground">{label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r}>
+              <td className="whitespace-nowrap text-[12px] text-muted-foreground">{r}</td>
+              {cols.map(([label, force]) => <td key={label}><div className={force ? `force-${force}` : undefined}>{render(r, label)}</div></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+const POINTER = [["Default"], ["Hover", "hover"], ["Focus", "focus"], ["Pressed", "active"], ["Disabled"]]
+
+function Entry({ name, names, file, note, states, children }) {
   const counted = (names || [name]).map((n) => ({ n, u: usage[n] })).filter((x) => x.u)
   const uses = counted.reduce((s, x) => s + x.u.uses, 0)
   const files = counted.reduce((s, x) => s + x.u.files, 0)
@@ -135,6 +171,12 @@ function Entry({ name, names, file, note, children }) {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
+      {states && (
+        <div className="flex flex-col gap-3 border-t border-line pt-4">
+          <Kicker>States</Kicker>
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-4">{states}</div>
+        </div>
+      )}
       <p className="text-[12px] text-muted-foreground">
         Change it in <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{file}</code>
       </p>
@@ -393,7 +435,7 @@ const ON_ITS_PAGE = [
 // ---- custom pieces: drawn by hand on screens, not shared yet ------------------------
 
 /** A hand-drawn look: a sample of how it is drawn today, and every file drawing it. */
-function CustomEntry({ name, pattern, note, shared, children }) {
+function CustomEntry({ name, pattern, note, shared, states, children }) {
   const c = custom[pattern] || { count: 0, files: [] }
   const [open, setOpen] = useState(false)
   return (
@@ -406,6 +448,12 @@ function CustomEntry({ name, pattern, note, shared, children }) {
         <Badge tone={c.count ? "amber" : "emerald"}>{c.count ? `Drawn by hand ${c.count} ${c.count === 1 ? "time" : "times"} in ${c.files.length} ${c.files.length === 1 ? "file" : "files"}` : "None left"}</Badge>
       </div>
       <div className="flex flex-wrap items-center gap-3">{children}</div>
+      {states && (
+        <div className="flex flex-col gap-3 border-t border-line pt-4">
+          <Kicker>States</Kicker>
+          <div className="flex flex-wrap items-start gap-x-6 gap-y-4">{states}</div>
+        </div>
+      )}
       <p className="text-[12px] text-muted-foreground">
         {shared ? <>The shared piece to use instead: <span className="font-semibold text-foreground">{shared}</span>. </> : "No shared piece yet: a change has to be made in every file below. "}
         {c.files.length > 0 && (
@@ -923,6 +971,314 @@ const ENTRIES = [
 // Every icon Icons.jsx exports (components only).
 const ICON_LIST = Object.entries(Icons).filter(([n, v]) => /^[A-Z]/.test(n) && typeof v !== "string")
 
+const noop = () => {}
+const VARIANTS = ["primary", "secondary", "primaryTonal", "outline", "ghost", "subtle", "danger", "dangerGhost", "dangerTonal", "success"]
+const box = "h-4 w-4 shrink-0 rounded border-border accent-primary"
+
+const STATES = {
+  Button: () => (
+    <StateTable
+      rows={VARIANTS}
+      cols={[...POINTER, ["Busy"]]}
+      render={(v, st) =>
+        st === "Busy" ? (
+          <Button variant={v} disabled><Spinner className="h-4 w-4" />Saving</Button>
+        ) : (
+          <Button variant={v} disabled={st === "Disabled"}>Save</Button>
+        )
+      }
+    />
+  ),
+  "RoundButton and RowAction": () => (
+    <>
+      <StateTable
+        rows={["primary", "whatsapp", "info", "success", "destructive", "neutral"]}
+        cols={POINTER}
+        render={(t, st) => <RoundButton tone={t} aria-label={t} disabled={st === "Disabled"}><PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>}
+      />
+      <St label="RowAction default"><RowAction icon={PhoneOutgoing} label="Call" tone="blue" onClick={noop} /></St>
+      <St label="RowAction hover" force="hover"><RowAction icon={MessageCircle} label="WhatsApp" tone="green" onClick={noop} /></St>
+      <St label="RowAction on"><RowAction icon={Star} label="Starred" active onClick={noop} /></St>
+      <St label="RowAction disabled"><RowAction icon={PhoneOutgoing} label="No phone" disabled onClick={noop} /></St>
+    </>
+  ),
+  "Other buttons": () => (
+    <StateTable
+      rows={["IconButton", "ToolbarButton", "ExportButton", "BackButton", "CloseButton"]}
+      cols={POINTER}
+      render={(r, st) => {
+        const d = st === "Disabled"
+        if (r === "IconButton") return <IconButton icon={Pencil} label="Edit" disabled={d} />
+        if (r === "ToolbarButton") return <ToolbarButton disabled={d}>Filters</ToolbarButton>
+        if (r === "ExportButton") return <ExportButton disabled={d} onClick={noop} />
+        if (r === "BackButton") return <BackButton onClick={noop} />
+        return <CloseButton onClick={noop} />
+      }}
+    />
+  ),
+  "Field and Input": () => (
+    <div className="grid w-full gap-4 sm:grid-cols-4">
+      <St label="Empty"><Input placeholder="Customer name" /></St>
+      <St label="Filled"><Input defaultValue="Aarav Traders" /></St>
+      <St label="Hover" force="hover"><Input defaultValue="Aarav Traders" /></St>
+      <St label="Focus" force="focus"><Input defaultValue="Aarav Traders" /></St>
+      <St label="Disabled"><Input defaultValue="Aarav Traders" disabled /></St>
+      <St label="Read-only"><Input defaultValue="QTN-2627-0042" readOnly /></St>
+      <St label="Error"><Field label="Phone" error="Enter 10 digits"><Input defaultValue="98765" /></Field></St>
+      <St label="Warning"><Field label="GSTIN" warning="No GSTIN: this will be a Bill of Supply"><Input /></Field></St>
+      <St label="Required"><Field label="Name" required><Input /></Field></St>
+      <St label="With hint"><Field label="HSN" hint="4, 6 or 8 digits"><Input defaultValue="4421" /></Field></St>
+    </div>
+  ),
+  Textarea: () => (
+    <div className="grid w-full gap-4 sm:grid-cols-4">
+      <St label="Empty"><Textarea rows={2} placeholder="Notes" /></St>
+      <St label="Focus" force="focus"><Textarea rows={2} defaultValue="Call after 4 pm" /></St>
+      <St label="Disabled"><Textarea rows={2} defaultValue="Call after 4 pm" disabled /></St>
+      <St label="Error"><Field label="Reason" error="Write a reason"><Textarea rows={2} /></Field></St>
+    </div>
+  ),
+  Select: () => (
+    <div className="grid w-full gap-4 sm:grid-cols-4">
+      <St label="Nothing chosen"><Select value="" onChange={noop} placeholder="Choose a rate"><option value="18">18%</option></Select></St>
+      <St label="Chosen"><Select value="18" onChange={noop}><option value="18">18%</option></Select></St>
+      <St label="Hover" force="hover"><Select value="18" onChange={noop}><option value="18">18%</option></Select></St>
+      <St label="Focus" force="focus"><Select value="18" onChange={noop}><option value="18">18%</option></Select></St>
+      <St label="Disabled"><Select value="18" onChange={noop} disabled><option value="18">18%</option></Select></St>
+      <St label="Error"><Field label="GST rate" error="Choose a rate"><Select value="" onChange={noop} placeholder="Choose a rate"><option value="18">18%</option></Select></Field></St>
+    </div>
+  ),
+  SearchInput: () => (
+    <div className="grid w-full gap-4 sm:grid-cols-4">
+      <St label="Empty"><SearchInput placeholder="Search leads" /></St>
+      <St label="Typed"><SearchInput defaultValue="Aarav" onClear={noop} /></St>
+      <St label="Focus" force="focus"><SearchInput placeholder="Search leads" /></St>
+      <St label="Disabled"><SearchInput placeholder="Search leads" disabled /></St>
+    </div>
+  ),
+  Switch: () => (
+    <>
+      <St label="Off"><Switch checked={false} onChange={noop} label="Off" /></St>
+      <St label="On"><Switch checked onChange={noop} label="On" /></St>
+      <St label="Focus" force="focus"><Switch checked onChange={noop} label="Focus" /></St>
+      <St label="Disabled, off"><Switch checked={false} onChange={noop} label="Disabled" disabled /></St>
+      <St label="Disabled, on"><Switch checked onChange={noop} label="Disabled" disabled /></St>
+    </>
+  ),
+  DateTimePicker: () => (
+    <>
+      <St label="Empty"><DateTimePicker value={null} onChange={noop} className="w-64" /></St>
+      <St label="Chosen"><DateTimePicker value={new Date(2026, 11, 22, 11, 30).getTime()} onChange={noop} className="w-64" /></St>
+      <St label="Focus" force="focus"><DateTimePicker value={null} onChange={noop} className="w-64" /></St>
+    </>
+  ),
+  Check: () => (
+    <>
+      <St label="Not ticked"><Check checked={false} onChange={noop} /></St>
+      <St label="Ticked"><Check checked onChange={noop} /></St>
+      <St label="Hover" force="hover"><Check checked={false} onChange={noop} /></St>
+      <St label="Focus" force="focus"><Check checked={false} onChange={noop} /></St>
+    </>
+  ),
+  Tabs: () => (
+    <>
+      <St label="One selected"><Tabs items={[{ value: "a", label: "Open" }, { value: "b", label: "Won" }]} value="a" onChange={noop} /></St>
+      <St label="Hover" force="hover"><Tabs items={[{ value: "a", label: "Open" }, { value: "b", label: "Won" }]} value="a" onChange={noop} /></St>
+      <St label="Focus" force="focus"><Tabs items={[{ value: "a", label: "Open" }, { value: "b", label: "Won" }]} value="a" onChange={noop} /></St>
+    </>
+  ),
+  PillTabs: () => (
+    <>
+      <St label="Selected and not"><PillTabs items={[{ value: "a", label: "Today", count: 4 }, { value: "b", label: "Week" }]} value="a" onChange={noop} /></St>
+      <St label="Hover" force="hover"><PillTabs items={[{ value: "a", label: "Today", count: 4 }, { value: "b", label: "Week" }]} value="a" onChange={noop} /></St>
+    </>
+  ),
+  Segmented: () => (
+    <>
+      <St label="Selected and not"><Segmented items={[{ value: "a", label: "List" }, { value: "b", label: "Board" }]} value="a" onChange={noop} /></St>
+      <St label="Hover" force="hover"><Segmented items={[{ value: "a", label: "List" }, { value: "b", label: "Board" }]} value="a" onChange={noop} /></St>
+    </>
+  ),
+  "Chip and ChipGroup": () => (
+    <>
+      <St label="Default"><Chip>Mine</Chip></St>
+      <St label="Hover" force="hover"><Chip>Mine</Chip></St>
+      <St label="Selected"><Chip active>Mine</Chip></St>
+      <St label="Focus" force="focus"><Chip>Mine</Chip></St>
+      <St label="Disabled"><Chip disabled>Mine</Chip></St>
+    </>
+  ),
+  Pills: () => (
+    <>
+      <St label="Selected and not"><Pills items={[{ key: "a", label: "Due", count: 6 }, { key: "b", label: "Later", count: 14 }]} value="a" onChange={noop} /></St>
+      <St label="Hover" force="hover"><Pills items={[{ key: "a", label: "Due", count: 6 }, { key: "b", label: "Later", count: 14 }]} value="a" onChange={noop} /></St>
+    </>
+  ),
+  SmartViews: () => (
+    <St label="Selected, plain, alert and hover">
+      <div className="force-hover w-full">
+        <SmartViews views={[{ key: "a", label: "Selected", value: 8 }, { key: "b", label: "Alert", value: 3, sub: "overdue", alert: true, tone: "rose" }]} value="a" onChange={noop} className="md:grid-cols-2" />
+      </div>
+    </St>
+  ),
+  "Badge and StatusBadge": () => (
+    <>
+      {[["Lead", ENQUIRY_STATUS], ["Quotation", QUOTATION_STATUS], ["Invoice", INVOICE_STATUS]].map(([label, list]) => (
+        <St key={label} label={`${label} statuses`}>
+          <div className="flex flex-wrap gap-1.5">{list.map((x) => <StatusBadge key={x.id} list={list} status={x.id} />)}</div>
+        </St>
+      ))}
+    </>
+  ),
+  StatusDropdown: () => {
+    const tones = Object.fromEntries(ENQUIRY_STATUS.map((x) => [x.id, x.tone]))
+    return (
+      <>
+        {ENQUIRY_STATUS.map((x) => <St key={x.id} label={x.label}><StatusDropdown value={x.id} statuses={ENQUIRY_STATUS} tones={tones} onChange={noop} size="sm" /></St>)}
+        <St label="Hover" force="hover"><StatusDropdown value="new" statuses={ENQUIRY_STATUS} tones={tones} onChange={noop} /></St>
+      </>
+    )
+  },
+  "Avatar and Initials": () => (
+    <>
+      <St label="Photo"><Avatar name="Ortex" src="/logo.svg" className="h-10 w-10" /></St>
+      <St label="Initials"><Avatar name="Louis Sharma" className="h-10 w-10" /></St>
+      <St label="No name"><Avatar name="" className="h-10 w-10" /></St>
+      <St label="Initials 32"><Initials name="Priya Verma" size={32} /></St>
+      <St label="Initials 44"><Initials name="Priya Verma" size={44} /></St>
+      <St label="With badge"><Initials name="Rohit Kumar" size={40} badge={<Star className="h-3 w-3 text-warning-text" />} /></St>
+    </>
+  ),
+  EmptyState: () => (
+    <div className="grid w-full gap-4 sm:grid-cols-3">
+      <St label="With an action"><EmptyState icon={Inbox} title="No leads yet" action={<Button size="sm">Add a lead</Button>} /></St>
+      <St label="Text only"><EmptyState icon={Inbox} title="Nothing due" description="You are all caught up." /></St>
+      <St label="No icon"><EmptyState title="No matches" /></St>
+    </div>
+  ),
+  Modal: () => <St label="With unsaved changes (asks before closing)"><DirtyModalDemo /></St>,
+  Drawer: () => <St label="With unsaved changes (asks before closing)"><DirtyDrawerDemo /></St>,
+  ActionMenu: () => <St label="Plain, ticked, disabled, danger and with a key"><RichMenuDemo /></St>,
+  Pager: () => (
+    <div className="grid w-full gap-3">
+      {[["First page", 1, 559], ["Last page", 23, 559], ["One page", 1, 12], ["Empty", 1, 0]].map(([label, page, total]) => (
+        <St key={label} label={label}><div className="rounded-card bg-card"><Pager page={page} pageSize={25} total={total} noun="leads" onPage={noop} onPageSize={noop} /></div></St>
+      ))}
+    </div>
+  ),
+  "Table, SortTh and TableFooter": () => (
+    <div className="grid w-full gap-3">
+      {[["First page", 1, 3], ["Last page", 3, 3], ["One page", 1, 1]].map(([label, page, pages]) => (
+        <St key={label} label={label}><TableWrap><TableFooter page={page} pageCount={pages} total={pages * 10 - 3} pageSize={10} onPage={noop} onPageSize={noop} /></TableWrap></St>
+      ))}
+    </div>
+  ),
+  ListFooter: () => (
+    <div className="grid w-full gap-3">
+      <St label="More to load"><div className="rounded-card bg-card"><ListFooter shown={25} total={80} onMore={noop} /></div></St>
+      <St label="All shown"><div className="rounded-card bg-card"><ListFooter shown={80} total={80} /></div></St>
+    </div>
+  ),
+  "ListSearch, RoundTool and SortMenu": () => (
+    <>
+      <St label="Search empty"><ListSearch placeholder="Search leads" /></St>
+      <St label="Search focus" force="focus"><ListSearch placeholder="Search leads" /></St>
+      <St label="RoundTool hover" force="hover"><RoundTool icon={Download} label="Export" onClick={noop} /></St>
+    </>
+  ),
+  StatusTimeline: () => (
+    <div className="grid w-full gap-4">
+      <St label="Lost at Quoted"><StatusTimeline steps={["New", "Contacted", "Qualified", "Quoted"].map((l, i) => ({ id: l, label: l, when: new Date(2026, 11, 10 + i).toISOString() }))} reached={3} end={{ label: "Lost", tone: "rose", when: new Date(2026, 11, 15).toISOString() }} /></St>
+      <St label="Won"><StatusTimeline steps={["New", "Contacted", "Qualified", "Quoted", "Won"].map((l, i) => ({ id: l, label: l, when: new Date(2026, 11, 10 + i).toISOString() }))} reached={4} /></St>
+    </div>
+  ),
+  MonthNav: () => (
+    <>
+      <St label="This month (next locked)"><MonthNav label="December 2026" onPrev={noop} onNext={noop} canNext={false} onToday={noop} isCurrent /></St>
+      <St label="An earlier month"><MonthNav label="October 2026" onPrev={noop} onNext={noop} canNext onToday={noop} isCurrent={false} /></St>
+    </>
+  ),
+  "Money and Delta": () => (
+    <>
+      <St label="Up"><Delta value={12} /></St>
+      <St label="Down"><Delta value={-4} /></St>
+      <St label="No change"><Delta value={0} /></St>
+      <St label="Negative money"><Money value={-2500} /></St>
+      <St label="Zero"><Money value={0} /></St>
+    </>
+  ),
+  LoadErrorBanner: () => <St label="With and without Try again"><div className="grid gap-2"><LoadErrorBanner error={new Error("timeout")} onRetry={noop} /><LoadErrorBanner error={new Error("timeout")} /></div></St>,
+}
+
+const CUSTOM_STATES = {
+  Checkbox: () => (
+    <>
+      <St label="Not ticked"><input type="checkbox" className={box} readOnly checked={false} /></St>
+      <St label="Ticked"><input type="checkbox" className={box} readOnly checked /></St>
+      <St label="Disabled"><input type="checkbox" className={box} disabled /></St>
+      <St label="Disabled, ticked"><input type="checkbox" className={box} disabled checked readOnly /></St>
+      <St label="Browser default"><input type="checkbox" readOnly checked /></St>
+    </>
+  ),
+  "Radio button": () => (
+    <>
+      <St label="Not chosen"><input type="radio" className="h-4 w-4 accent-primary" readOnly checked={false} /></St>
+      <St label="Chosen"><input type="radio" className="h-4 w-4 accent-primary" readOnly checked /></St>
+      <St label="Disabled"><input type="radio" className="h-4 w-4 accent-primary" disabled /></St>
+      <St label="Disabled, chosen"><input type="radio" className="h-4 w-4 accent-primary" disabled checked readOnly /></St>
+    </>
+  ),
+  "Line tabs on record pages": () => (
+    <>
+      <St label="Default"><LineTabsDemo /></St>
+      <St label="Hover" force="hover"><LineTabsDemo /></St>
+    </>
+  ),
+}
+
+// Rich state demos with their own state
+function DirtyModalDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open, then close it</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Edit customer" dirty footer={<Button onClick={() => setOpen(false)}>Save</Button>}>
+        <p className="text-[14px] text-foreground">This form has unsaved changes, so closing asks first.</p>
+      </Modal>
+    </>
+  )
+}
+
+function DirtyDrawerDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open, then close it</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} title="New lead" dirty footer={<Button onClick={() => setOpen(false)}>Save</Button>}>
+        <p className="text-[14px] text-foreground">This form has unsaved changes, so closing asks first.</p>
+      </Drawer>
+    </>
+  )
+}
+
+function RichMenuDemo() {
+  const [anchor, setAnchor] = useState(null)
+  const sections = [
+    { title: "Sort by", items: [{ icon: Icons.Tick, label: "Newest", checked: true, onSelect: noop }, { icon: Icons.Tick, label: "Oldest", onSelect: noop }] },
+    { items: [{ icon: Pencil, label: "Edit", key: "E", onSelect: noop }, { icon: Download, label: "Download PDF (not saved yet)", disabled: true, onSelect: noop }] },
+    { items: [{ icon: Trash2, label: "Delete", danger: true, onSelect: noop }] },
+  ]
+  return (
+    <>
+      <Button variant="outline" onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}>Open the menu</Button>
+      <ActionMenu open={!!anchor} anchor={anchor} onClose={() => setAnchor(null)} sections={sections} />
+    </>
+  )
+}
+
+for (const e of ENTRIES) if (STATES[e.name]) e.states = STATES[e.name]
+for (const e of CUSTOM) if (CUSTOM_STATES[e.name]) e.states = CUSTOM_STATES[e.name]
+
 function IconGrid({ query }) {
   const shown = ICON_LIST.filter(([n]) => !query || n.toLowerCase().includes(query))
   return (
@@ -969,12 +1325,12 @@ export default function Components() {
       </div>
       <div className="grid gap-4">
         {shown.map((e) => (
-          <Entry key={e.name} name={e.name} names={e.names} file={e.file} note={e.note}>
+          <Entry key={e.name} name={e.name} names={e.names} file={e.file} note={e.note} states={e.states?.()}>
             {e.demo()}
           </Entry>
         ))}
         {shownCustom.map((e) => (
-          <CustomEntry key={e.name} name={e.name} pattern={e.pattern} note={e.note} shared={e.shared}>
+          <CustomEntry key={e.name} name={e.name} pattern={e.pattern} note={e.note} shared={e.shared} states={e.states?.()}>
             {e.demo()}
           </CustomEntry>
         ))}

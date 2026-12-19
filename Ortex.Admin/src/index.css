@@ -3,6 +3,25 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
 @import "tailwindcss";
 
+/* State preview (the Owner's Components page): a wrapper with force-hover,
+   force-focus or force-active shows the pieces inside in that state, so every
+   state can be seen side by side. Real pointers and keyboards work as before
+   (hover stays limited to devices that can hover). Nothing else uses these classes. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &:where(.force-hover, .force-hover *) {
+    @slot;
+  }
+}
+@custom-variant focus (&:is(:focus, .force-focus, .force-focus *));
+@custom-variant focus-visible (&:is(:focus-visible, .force-focus, .force-focus *));
+@custom-variant active (&:is(:active, .force-active, .force-active *));
+@custom-variant focus-within (&:is(:focus-within, .force-focus, .force-focus *));
+
 /* ============================================================
    Tailwind v4 theme - the Ortex "Console" design system.
 
