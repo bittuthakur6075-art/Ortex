@@ -25,7 +25,7 @@ import { NotificationsDrawer } from "./NotificationsDrawer"
 import { ProductTour, startProductTour } from "./ProductTour"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
-import { Button, CountBadge, PageLoader, PopoverPanel, Scrim, Skeleton, useDialog } from "../ui/Ui"
+import { Button, CountBadge, Overlay, PageLoader, PopoverPanel, Scrim, Skeleton } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
 // The assistant panel is not needed to draw the page: it loads after it.
 const AnuPanel = lazy(() => import("../anu/AnuPanel"))
@@ -480,7 +480,6 @@ export default function AdminLayout() {
   const ready = useAuthReady()
   // Anu lives in the shell, so a conversation survives every route change.
   const anu = useAnuController()
-  const mobileRef = useDialog(mobileOpen, () => setMobileOpen(false))
 
   // Search reaches every page this person can open, including those under More.
   const pages = useMemo(
@@ -562,9 +561,9 @@ export default function AdminLayout() {
 
         {/* Mobile drawer */}
         {mobileOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
+          <Overlay onClose={() => setMobileOpen(false)} label="Menu" className="z-40 lg:hidden">
             <Scrim onClick={() => setMobileOpen(false)} />
-            <aside ref={mobileRef} role="dialog" aria-modal="true" aria-label="Menu" tabIndex={-1} className={cn("absolute inset-y-0 left-0 flex flex-col bg-card shadow-overlay-lg outline-none", SIDEBAR_W)}>
+            <aside className={cn("absolute inset-y-0 left-0 flex flex-col bg-card shadow-overlay-lg", SIDEBAR_W)}>
               <div className="flex h-17.5 items-center gap-2 px-5">
                 <Brand />
                 <button
@@ -578,7 +577,7 @@ export default function AdminLayout() {
               {sidebarBody(() => setMobileOpen(false))}
               {sidebarFoot(() => setMobileOpen(false))}
             </aside>
-          </div>
+          </Overlay>
         )}
 
         {/* Main column */}

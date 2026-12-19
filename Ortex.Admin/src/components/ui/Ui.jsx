@@ -1103,7 +1103,9 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
 }
 
 // `layer`: the stacking class; the confirm host sits above every overlay.
-export function Modal({ open, onClose, title, children, footer, width = "max-w-lg", dirty = false, layer = "z-50" }) {
+// `placement` "top" sits under the header (the search palette); `bare` drops the
+// padded body so the content draws edge to edge; `label` names a dialog with no title.
+export function Modal({ open, onClose, title, label, children, footer, width = "max-w-lg", dirty = false, layer = "z-50", placement = "center", bare = false }) {
   const titleId = useId()
   const ask = async () => {
     if (await confirmDiscard(dirty)) onClose?.()
@@ -1111,13 +1113,14 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
   const panelRef = useDialog(open, ask)
   if (!open) return null
   return createPortal(
-    <div className={cn("fixed inset-0 flex items-center justify-center p-5", layer)}>
+    <div className={cn("fixed inset-0 flex justify-center", placement === "top" ? "items-start px-4 pt-[12vh]" : "items-center p-5", layer)}>
       <Scrim onClick={ask} />
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? titleId : undefined}
+        aria-label={title ? undefined : label}
         tabIndex={-1}
         className={cn(
           "relative flex max-h-[calc(100dvh-40px)] w-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-overlay-lg outline-none animate-pop-in",
@@ -1130,7 +1133,7 @@ export function Modal({ open, onClose, title, children, footer, width = "max-w-l
             <CloseButton onClick={ask} />
           </div>
         )}
-        <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-5 pt-4">{children}</div>
+        {bare ? children : <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-5 pt-4">{children}</div>}
         {footer && <div className="flex justify-end gap-2.5 border-t border-border px-5 py-3.5 max-sm:flex-col-reverse max-sm:[&>*]:w-full">{footer}</div>}
       </div>
     </div>,
@@ -1594,6 +1597,23 @@ export function DropZone({ id, onFiles, accept, multiple, disabled, icon: Icon, 
 }
 
 // ---- Surfaces ------------------------------------------------------------------
+
+/** One chat message's frame: blue for mine, a card for theirs; `tail` squares the corner of the last in a run. */
+export function ChatBubble({ mine = false, tail = false, failed = false, className, children }) {
+  return (
+    <div
+      className={cn(
+        "relative max-w-[min(78%,560px)] rounded-2xl px-3 pb-1.5 pt-2 text-sm leading-relaxed",
+        mine ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground",
+        tail && (mine ? "rounded-br-md" : "rounded-bl-md"),
+        failed && "opacity-80 ring-2 ring-destructive/40",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}
 
 /** The floating panel of a small menu that opens from a button (account menu, row menu). */
 export function PopoverPanel({ className, children, ...props }) {

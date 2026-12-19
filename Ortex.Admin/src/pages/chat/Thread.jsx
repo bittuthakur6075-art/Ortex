@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { askConfirm, Button, Card, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
+import { askConfirm, Button, Card, ChatBubble, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -306,12 +306,12 @@ function AnuWelcome({ name, onAsk, disabled }) {
 function AnuThinking({ steps }) {
   return (
     <div className="mt-3 flex items-end gap-2">
-      <Card className="rounded-2xl rounded-bl-md border border-border px-3.5 py-2.5">
+      <ChatBubble tail className="px-3.5 py-2.5">
         <TypingDots label="Orty is thinking" />
         {steps.map((s, i) => (
           <p key={i} className="mt-1.5 text-xs text-muted-foreground animate-row-in">{s}</p>
         ))}
-      </Card>
+      </ChatBubble>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom"
-import { Badge } from "../../components/ui/Ui"
+import { Badge, ChatBubble } from "../../components/ui/Ui"
 import { ArrowRight, Pencil, Trash2, RefreshCw, X, Search, Users, FileText, Package, Inbox, Headset, Sparkles } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { clock, firstName, isMultiPerson, linkSegments, tickState } from "../../lib/chat"
@@ -41,14 +41,7 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
 
       {mine && !deleted && !m.local && <Actions onReply={() => onReply(m)} onEdit={canEdit ? () => onEdit(m) : null} onDelete={canDelete ? () => onDelete(m) : null} />}
 
-      <div
-        className={cn(
-          "relative max-w-[min(78%,560px)] rounded-2xl px-3 pb-1.5 pt-2 text-sm leading-relaxed",
-          mine ? "bg-primary text-primary-foreground" : "border border-border bg-card text-foreground",
-          runEnd && (mine ? "rounded-br-md" : "rounded-bl-md"),
-          m.local === "failed" && "opacity-80 ring-2 ring-destructive/40",
-        )}
-      >
+      <ChatBubble mine={mine} tail={runEnd} failed={m.local === "failed"}>
         {!mine && isGroup && runStart && (
           <p className="mb-0.5 text-xs font-semibold text-primary">{sender ? (isBot ? "Orty" : firstName(sender.name)) : "Former colleague"}{isBot && <span className="ml-1.5 font-normal text-muted-foreground">automatic update</span>}</p>
         )}
@@ -90,7 +83,7 @@ export default function MessageBubble({ item, conv, meId, members, replied, onRe
             <button type="button" onClick={() => onDiscard(m)} className="inline-flex items-center gap-1 hover:underline"><X className="h-3.5 w-3.5" /> Discard</button>
           </div>
         )}
-      </div>
+      </ChatBubble>
 
       {!mine && !deleted && !m.local && <Actions onReply={() => onReply(m)} />}
     </div>

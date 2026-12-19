@@ -1,8 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react"
-import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import { Search, ArrowRight, Users, FileText, ReceiptIndianRupee, Inbox, Headset, Package } from "../ui/Icons"
-import { Kbd, Scrim, useDialog } from "../ui/Ui"
+import { Kbd, Modal } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
@@ -42,7 +41,6 @@ export function CommandPalette({ open, onClose, pages }) {
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef(null)
   const listRef = useRef(null)
-  const panelRef = useDialog(open, onClose)
 
   useEffect(() => {
     if (!open) return
@@ -100,10 +98,8 @@ export function CommandPalette({ open, onClose, pages }) {
 
   let index = -1
 
-  return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-start justify-center px-4 pt-[12vh]">
-      <Scrim onClick={onClose} />
-      <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Search" tabIndex={-1} className="relative w-full outline-none max-w-xl overflow-hidden rounded-xl border border-border bg-card shadow-overlay-lg animate-pop-in">
+  return (
+    <Modal open onClose={onClose} label="Search" placement="top" bare layer="z-[60]" width="max-w-xl">
         <div className="flex items-center gap-2.5 border-b border-border px-4">
           <Search className="h-4 w-4 flex-none text-subtle-foreground" />
           <input
@@ -161,8 +157,6 @@ export function CommandPalette({ open, onClose, pages }) {
           <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
           <span className="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </Modal>
   )
 }

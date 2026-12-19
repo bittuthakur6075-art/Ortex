@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client"
 import { toast } from "sonner"
 import { PhoneOutgoing, MessageCircle, Mail, Copy, Cross } from "../ui/Icons"
 import { waNumber, prettyPhone } from "../../pages/voice-leads/helpers"
-import { Avatar } from "../ui/Ui"
+import { Avatar, PopoverPanel } from "../ui/Ui"
 
 // "Call" on a laptop: a tel: link there only asks the browser to pick an app,
 // which nobody at a desk wants. So on a mouse-driven screen Call opens this
@@ -72,11 +72,11 @@ function Card({ contact, rect, onClose }) {
     )
 
   return (
-    <div
+    <PopoverPanel
       ref={ref}
       role="dialog"
       aria-label={`Call ${c.name || "contact"}`}
-      className="squircle fixed z-[60] rounded-2xl border border-line bg-card p-4 shadow-overlay-lg animate-pop-in"
+      className="squircle fixed z-[60] rounded-2xl border-line p-4"
       style={{ width: WIDTH, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
       <div className="flex items-start gap-3">
@@ -137,6 +137,6 @@ function Card({ contact, rect, onClose }) {
           <MessageCircle className="h-4 w-4" /> WhatsApp
         </a>
       </div>
-    </div>
+    </PopoverPanel>
   )
 }
