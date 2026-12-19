@@ -6,51 +6,8 @@
 import { useMemo, useState } from "react"
 import usage, { custom } from "virtual:kit-usage"
 import { toast } from "sonner"
-import { cn } from "../lib/cn"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
-import {
-  Avatar,
-  BackButton,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  CardFooter,
-  CardHeader,
-  Chip,
-  ChipGroup,
-  CloseButton,
-  Delta,
-  Drawer,
-  EmptyState,
-  ExportButton,
-  Field,
-  IconButton,
-  Input,
-  Kbd,
-  Modal,
-  Money,
-  PillTabs,
-  PropertyRow,
-  RoundButton,
-  SearchInput,
-  Segmented,
-  Select,
-  Skeleton,
-  SortTh,
-  Spinner,
-  StatCard,
-  PageHeadSkeleton,
-  StatStripSkeleton,
-  StatusBadge,
-  Switch,
-  TableFooter,
-  TableSkeleton,
-  TableWrap,
-  Tabs,
-  Textarea,
-  ToolbarButton,
-} from "../components/ui/Ui"
+import { ActionTile, askConfirm, askText, Avatar, BackButton, Badge, Banner, BareInput, BareSelect, BareTextarea, Button, Card, CardFooter, CardHeader, ChatBubble, ChatInput, Checkbox, Chip, ChipGroup, ChoiceCard, CloseButton, CountBadge, DayCell, Delta, Disclosure, Drawer, DropZone, EmptyNote, EmptyState, ExportButton, Field, FileInput, HeaderPill, IconButton, ImageButton, Input, InsetButton, Kbd, LinkButton, LiveDot, MenuItem, MiniButton, MiniInput, Modal, Money, OptionTile, Overlay, OverlaySelect, PageHeadSkeleton, PillTabs, PopoverPanel, PropertyRow, Radio, RoundButton, RowButton, SearchInput, Segmented, Select, showNotice, Skeleton, SortTh, Spinner, StatCard, StatStripSkeleton, StatusBadge, Switch, TableFooter, TableSkeleton, TableWrap, Tabs, Textarea, ToolbarButton, TypingCaret, TypingDots } from "../components/ui/Ui"
 import * as Icons from "../components/ui/Icons"
 import SectionCard from "../components/ui/SectionCard"
 import Tooltip from "../components/ui/Tooltip"
@@ -411,6 +368,85 @@ function ImageViewerDemo() {
 
 // Pieces that need a real record or the live database to show: listed with
 // where to see them working, never drawn here (no reads or writes from this page).
+function ChoicesDemo() {
+  const [tick, setTick] = useState(true)
+  const [role, setRole] = useState("sales")
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <label className="flex items-center gap-2 text-[14px] text-foreground"><Checkbox checked={tick} onChange={(e) => setTick(e.target.checked)} /> Email them the login details</label>
+      <label className="flex items-center gap-2 text-[14px] text-foreground"><Radio name="components-radio" checked={role === "sales"} onChange={() => setRole("sales")} /> Sales</label>
+      <div className="grid max-w-xl gap-2 sm:grid-cols-2">
+        <ChoiceCard name="components-role" label="Sales Executive" description="Leads, customers and quotations" checked={role === "sales"} onChange={() => setRole("sales")} />
+        <ChoiceCard name="components-role" label="Accounts" description="Billing and payroll" checked={role === "accounts"} onChange={() => setRole("accounts")} />
+      </div>
+    </div>
+  )
+}
+
+function OverlayDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open a full-screen layer</Button>
+      <Overlay open={open} onClose={() => setOpen(false)} label="Example layer" className="z-[70] grid place-items-center bg-primary">
+        <div className="flex flex-col items-center gap-4 text-primary-foreground">
+          <p className="text-[20px] font-semibold">A full-screen layer. Escape closes it.</p>
+          <Button variant="onDark" onClick={() => setOpen(false)}>Close</Button>
+        </div>
+      </Overlay>
+    </>
+  )
+}
+
+function AskDemo() {
+  return (
+    <>
+      <Button variant="outline" onClick={async () => toast((await askConfirm({ title: "Delete this product?", message: "This cannot be undone.", confirmLabel: "Delete", tone: "danger" })) ? "You chose Delete" : "You cancelled")}>askConfirm</Button>
+      <Button variant="outline" onClick={async () => { const why = await askText({ title: "Undo this adjustment?", label: "Why" }); toast(why === null ? "You cancelled" : `You wrote: ${why || "(nothing)"}`) }}>askText</Button>
+      <Button variant="outline" onClick={() => showNotice({ title: "This invoice cannot be deleted", message: "It has payments. Mark it cancelled instead." })}>showNotice</Button>
+    </>
+  )
+}
+
+function DropDemo() {
+  const [name, setName] = useState("")
+  return (
+    <div className="flex w-full flex-col gap-3">
+      <DropZone accept=".xlsx,.xls,.csv" icon={Icons.FileSpreadsheet} title={(drag) => (drag ? "Drop it here" : "Drop your Excel file here, or click to choose")} hint=".xlsx, .xls or .csv" onFiles={(f) => setName(f[0]?.name || "")} className="max-w-md" />
+      <DropZone size="row" accept="image/*" icon={Icons.ImageIcon} title="Add a photo" onFiles={(f) => setName(f[0]?.name || "")} className="max-w-md" />
+      <label className="w-fit"><Button variant="outline" size="sm" onClick={(e) => e.currentTarget.nextElementSibling?.click()}>Choose a photo</Button><FileInput accept="image/*" onFiles={(f) => setName(f[0]?.name || "")} /></label>
+      {name && <p className="text-[12px] text-muted-foreground">Chosen: {name}</p>}
+    </div>
+  )
+}
+
+function SegTrackDemo() {
+  const [v, setV] = useState("all")
+  const [ch, setCh] = useState("whatsapp")
+  return (
+    <div className="flex w-full flex-col items-start gap-3">
+      <Segmented variant="track" items={[{ value: "all", label: "All" }, { value: "calls", label: "Calls" }, { value: "notes", label: "Notes" }]} value={v} onChange={setV} />
+      <Segmented variant="track" size="md" fill className="max-w-md" items={[{ value: "whatsapp", label: "WhatsApp", icon: MessageCircle, iconClassName: "text-success-text" }, { value: "email", label: "Email", icon: Mail }]} value={ch} onChange={setCh} />
+    </div>
+  )
+}
+
+function DayCellDemo() {
+  const [day, setDay] = useState(3)
+  return (
+    <div className="flex flex-wrap items-start gap-6">
+      <div className="grid grid-cols-4 gap-1.5">
+        {[["P", "bg-success/12 text-success-text"], ["A", "bg-destructive/10 text-destructive-text"], ["L", "bg-info/10 text-info-text"], ["WO", "bg-subtle text-muted-foreground"]].map(([k, tone]) => (
+          <DayCell key={k} size="dot" tone={tone} aria-label={k}>{k}</DayCell>
+        ))}
+      </div>
+      <div className="grid w-64 grid-cols-4 gap-1.5">
+        {[1, 2, 3, 4].map((d) => <DayCell key={d} tone={d === 2 ? "bg-success/12 text-success-text" : "bg-subtle text-muted-foreground"} today={d === day} onClick={() => setDay(d)}>{d}</DayCell>)}
+      </div>
+    </div>
+  )
+}
+
 const ON_ITS_PAGE = [
   ["StickyActionBar", TIMELINE, "The save bar at the foot of a lead page."],
   ["EditorHeader and EditorFooter", EDIT, "The invoice editor's header and save bar.", ["EditorHeader", "EditorFooter"]],
@@ -435,7 +471,7 @@ const ON_ITS_PAGE = [
 // ---- custom pieces: drawn by hand on screens, not shared yet ------------------------
 
 /** A hand-drawn look: a sample of how it is drawn today, and every file drawing it. */
-function CustomEntry({ name, pattern, note, shared, states, children }) {
+function CustomEntry({ name, pattern, note, shared }) {
   const c = custom[pattern] || { count: 0, files: [] }
   const [open, setOpen] = useState(false)
   return (
@@ -447,19 +483,12 @@ function CustomEntry({ name, pattern, note, shared, states, children }) {
         </div>
         <Badge tone={c.count ? "amber" : "emerald"}>{c.count ? `Drawn by hand ${c.count} ${c.count === 1 ? "time" : "times"} in ${c.files.length} ${c.files.length === 1 ? "file" : "files"}` : "None left"}</Badge>
       </div>
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
-      {states && (
-        <div className="flex flex-col gap-3 border-t border-line pt-4">
-          <Kicker>States</Kicker>
-          <div className="flex flex-wrap items-start gap-x-6 gap-y-4">{states}</div>
-        </div>
-      )}
       <p className="text-[12px] text-muted-foreground">
-        {shared ? <>The shared piece to use instead: <span className="font-semibold text-foreground">{shared}</span>. </> : "No shared piece yet: a change has to be made in every file below. "}
+        Use instead: <span className="font-semibold text-foreground">{shared}</span>.{" "}
         {c.files.length > 0 && (
-          <button type="button" onClick={() => setOpen(!open)} className="font-semibold text-primary hover:underline">
+          <LinkButton strong onClick={() => setOpen(!open)}>
             {open ? "Hide the files" : "Show the files"}
-          </button>
+          </LinkButton>
         )}
       </p>
       {open && (
@@ -473,91 +502,27 @@ function CustomEntry({ name, pattern, note, shared, states, children }) {
   )
 }
 
-function LineTabsDemo() {
-  const [t, setT] = useState("details")
-  const items = [{ key: "details", label: "Overview" }, { key: "followups", label: "Follow-ups", count: 3 }, { key: "activity", label: "Activity" }]
-  return (
-    <div className="flex w-full gap-6 border-b border-border">
-      {items.map((x) => (
-        <button key={x.key} type="button" onClick={() => setT(x.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", t === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-          {x.label}
-          {x.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{x.count}</span>}
-        </button>
-      ))}
-    </div>
-  )
-}
-
-function RadioDemo() {
-  const [r, setR] = useState("sales")
-  return (
-    <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
-      {[["sales", "Sales", "Leads, quotations and customers"], ["accounts", "Accounts", "Billing and payments"]].map(([k, label, hint]) => (
-        <label key={k} className={cn("flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors", r === k ? "border-primary/40 bg-primary/5" : "border-input bg-card hover:bg-subtle")}>
-          <input type="radio" name="components-demo-role" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={r === k} onChange={() => setR(k)} />
-          <span className="min-w-0">
-            <span className="block text-[14px] font-semibold text-foreground">{label}</span>
-            <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">{hint}</span>
-          </span>
-        </label>
-      ))}
-    </div>
-  )
-}
-
-function CheckboxDemo() {
-  const [a, setA] = useState(true)
-  const [b, setB] = useState(false)
-  return (
-    <>
-      <label className="flex items-center gap-2 text-[14px] text-foreground">
-        <input type="checkbox" className="h-4 w-4 shrink-0 rounded border-border accent-primary" checked={a} onChange={(e) => setA(e.target.checked)} />
-        Styled (Users, Call agent, Tally import)
-      </label>
-      <label className="flex items-center gap-2 text-[14px] text-foreground">
-        <input type="checkbox" checked={b} onChange={(e) => setB(e.target.checked)} />
-        Browser default (Categories, Work)
-      </label>
-    </>
-  )
-}
-
+// What screens used to draw by hand, each with the shared piece that replaced it.
+// customUsage() counts the pattern in every screen at each build: anything above
+// zero is a screen that a kit change does not reach.
 const CUSTOM = [
-  { name: "Checkbox", pattern: "checkbox", note: "Every checkbox outside the lists' row tick is a plain browser input, styled in each file (or not at all).", demo: () => <CheckboxDemo /> },
-  { name: "Radio button", pattern: "radio", note: "The role picker in Users is the only radio group.", demo: () => <RadioDemo /> },
-  { name: "Line tabs on record pages", pattern: "lineTabs", shared: "Tabs", note: "The lead page, the quotation page and the invoice editor draw their own underline tabs.", demo: () => <LineTabsDemo /> },
-  { name: "Badges and pills", pattern: "badge", shared: "Badge, Tag or Pill", demo: () => (<><span className="rounded-full bg-primary/10 px-2 text-[12px] font-medium text-primary">3 new</span><span className="rounded-md bg-muted px-1.5 text-[12px] text-muted-foreground">Draft</span></>) },
-  { name: "Empty text", pattern: "emptyText", shared: "EmptyState", demo: () => <p className="text-[14px] text-muted-foreground">No requests yet.</p> },
-  { name: "Cards", pattern: "card", shared: "Card", demo: () => <div className="w-64 rounded-xl border border-border bg-card p-4 text-[14px] text-foreground">A card drawn with its own border and corner.</div> },
-  {
-    name: "File drop zones",
-    pattern: "dropZone",
-    note: "Imports and photo fields each draw their own dashed drop area.",
-    demo: () => (
-      <div className="squircle flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line px-6 py-8 text-center">
-        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Icons.FileSpreadsheet className="h-7 w-7" /></span>
-        <span className="text-[16px] font-semibold text-foreground">Drop your Excel file here, or click to choose</span>
-        <span className="text-xs text-muted-foreground">.xlsx, .xls or .csv</span>
-      </div>
-    ),
-  },
-  { name: "File pickers", pattern: "fileInput", note: "A hidden browser file input behind a button or a drop zone.", demo: () => <p className="text-[14px] text-muted-foreground">Opens the computer's own file chooser.</p> },
-  {
-    name: "Expandable sections",
-    pattern: "accordion",
-    note: "Browser details and summary, styled in each file.",
-    demo: () => (
-      <details className="squircle w-full max-w-md overflow-hidden rounded-xl border border-line">
-        <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px]"><span className="font-semibold text-foreground">Left out</span><span className="rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground tabular">4</span></summary>
-        <p className="border-t border-line px-3.5 py-2.5 text-[14px] text-muted-foreground">The rows that were left out, with why.</p>
-      </details>
-    ),
-  },
-  { name: "Browser pop-ups", pattern: "confirmPopup", note: "\"Are you sure?\" asked with the browser's own box, which cannot be styled (Product backlog 3.1).", demo: () => <Button variant="outline" onClick={() => window.confirm("This is how the browser asks. Nothing will happen either way.")}>Show one</Button> },
-  { name: "Full-screen overlays", pattern: "overlay", shared: "Modal or Drawer", note: "Overlays that do not go through Modal or Drawer (Product backlog 3.2).", demo: () => <p className="text-[14px] text-muted-foreground">Covers the page with its own backdrop and focus handling.</p> },
-  { name: "Pulsing placeholders", pattern: "pulse", shared: "Skeleton", demo: () => <div className="h-4 w-48 animate-pulse rounded bg-muted" /> },
-  { name: "Round icon buttons", pattern: "roundButton", shared: "RoundButton", demo: () => <button type="button" aria-label="Example" className="grid h-9 w-9 place-items-center rounded-full bg-muted text-muted-foreground"><Plus className="h-4 w-4" /></button> },
-  { name: "Initials", pattern: "initials", shared: "Avatar or Initials", demo: () => <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">AT</span> },
+  { name: "Checkboxes", pattern: "checkbox", shared: "Checkbox (or Check in a list row)" },
+  { name: "Radio buttons", pattern: "radio", shared: "Radio or ChoiceCard" },
+  { name: "Line tabs on record pages", pattern: "lineTabs", shared: "Tabs variant=\"record\"" },
+  { name: "Badges and counts", pattern: "badge", shared: "Badge, CountBadge, MovePill or Tag" },
+  { name: "Empty text", pattern: "emptyText", shared: "EmptyNote or EmptyState" },
+  { name: "Cards", pattern: "card", shared: "Card, PopoverPanel or ChatBubble" },
+  { name: "File drop zones", pattern: "dropZone", shared: "DropZone" },
+  { name: "File pickers", pattern: "fileInput", shared: "FileInput" },
+  { name: "Expandable sections", pattern: "accordion", shared: "Disclosure" },
+  { name: "Browser pop-ups", pattern: "confirmPopup", shared: "askConfirm, askText or showNotice" },
+  { name: "Full-screen overlays", pattern: "overlay", shared: "Modal, Drawer or Overlay" },
+  { name: "Pulsing placeholders", pattern: "pulse", shared: "Skeleton or LiveDot" },
+  { name: "Round icon buttons", pattern: "roundButton", shared: "RoundButton" },
+  { name: "Initials", pattern: "initials", shared: "Avatar or Initials" },
+  { name: "Buttons drawn by hand", pattern: "rawButton", shared: "Button, RoundButton, LinkButton, MiniButton, MenuItem, RowButton, ImageButton, Chip, OptionTile or DayCell" },
+  { name: "Fields drawn by hand", pattern: "rawField", shared: "Input, Textarea, Select, BareInput, BareTextarea, ChatInput, MiniInput, OverlaySelect or BareSelect" },
+  { name: "Key labels", pattern: "rawKbd", shared: "Kbd" },
 ].map((e) => ({ ...e, group: "Custom (not shared)" }))
 
 // ---- the library -------------------------------------------------------------------
@@ -960,6 +925,26 @@ const ENTRIES = [
   { group: "Feedback", name: "PageHeadSkeleton", file: UI, demo: () => <div className="w-full"><PageHeadSkeleton /></div> },
   { group: "Overlays", name: "ImageViewer", file: "src/components/ui/ImageViewer.jsx", demo: () => <ImageViewerDemo /> },
 
+  // Pieces added so that no screen draws its own (console 1.67)
+  { group: "Buttons", name: "LinkButton", file: UI, note: "Words that act: Show all, Undo, Resend code. Tones primary, muted, danger, inherit; underline on hover, always or none.", demo: () => (<><LinkButton size="md">Show all</LinkButton><LinkButton size="sm" tone="muted">Reset to defaults</LinkButton><LinkButton tone="danger">Delete quotation</LinkButton><span className="text-[14px] text-foreground">Payments recorded. <LinkButton tone="inherit" underline="always">Undo</LinkButton></span></>) },
+  { group: "Buttons", name: "MiniButton and InsetButton", names: ["MiniButton", "InsetButton"], file: UI, note: "A 12px word-button inside a row, a field or a photo; the icon at the right end of a field.", demo: () => (<><MiniButton>Save to catalogue</MiniButton><MiniButton tone="outline">+ Add</MiniButton><div className="relative rounded-lg bg-muted p-3"><MiniButton tone="overlay">Cover</MiniButton></div><div className="relative w-64"><Input placeholder="Password" type="password" /><InsetButton aria-label="Show password"><Icons.Eye className="h-4 w-4" /></InsetButton></div></>) },
+  { group: "Buttons", name: "RowButton", file: UI, note: "A whole row or card that opens something. Looks: plain, list, card, tile, field, pill, notice, well, strip.", demo: () => (<div className="grid w-full gap-2 sm:grid-cols-2">{["list", "card", "tile", "field", "notice", "well"].map((l) => <RowButton key={l} look={l} className="flex items-center gap-3 px-3 py-2.5 text-[14px]"><Users className="h-4 w-4" /> look=&quot;{l}&quot;</RowButton>)}</div>) },
+  { group: "Buttons", name: "ImageButton", file: UI, note: "A photo that opens bigger, or a thumbnail that picks itself.", demo: () => (<><ImageButton className="aspect-square w-32"><img src="/logo.svg" alt="" className="h-full w-full object-contain p-4" /></ImageButton><ImageButton zoom={false} selected className="h-11 w-11"><img src="/logo.svg" alt="" className="h-full w-full object-contain p-1" /></ImageButton><ImageButton zoom={false} selected={false} className="h-11 w-11"><img src="/logo.svg" alt="" className="h-full w-full object-contain p-1" /></ImageButton></>) },
+  { group: "Buttons", name: "HeaderPill and ActionTile", names: ["HeaderPill", "ActionTile"], file: UI, note: "The 44px controls of the header bar; the tall Call / WhatsApp / Email actions of the lead preview.", demo: () => (<><HeaderPill tone="primary" className="gap-1.5 py-1 pl-1 pr-5"><span className="grid h-9 w-9 place-items-center rounded-full bg-card"><Plus variant="Bold" className="h-5 w-5 text-primary" /></span>New</HeaderPill><HeaderPill className="gap-2 px-4">Company</HeaderPill><HeaderPill active className="gap-2 px-4">Open</HeaderPill><div className="grid w-72 grid-cols-3 gap-2"><ActionTile icon={PhoneOutgoing} label="Call" k="C" onClick={noop} /><ActionTile icon={MessageCircle} label="WhatsApp" k="W" tone="green" onClick={noop} /><ActionTile icon={Mail} label="Email" k="E" primary onClick={noop} /></div></>) },
+  { group: "Navigation", name: "MenuItem", file: UI, note: "One row of a menu or a list of choices: compact (popover menus), sheet (the New menu), option (pickers, search), nav (Control centre sections).", demo: () => (<div className="grid w-full gap-4 sm:grid-cols-2"><PopoverPanel className="w-56 animate-none"><MenuItem><Users className="h-4 w-4" /> My profile</MenuItem><MenuItem active><Star className="h-4 w-4" /> What&apos;s new</MenuItem><MenuItem danger><Trash2 className="h-4 w-4" /> Delete</MenuItem></PopoverPanel><div className="rounded-card bg-subtle p-2"><MenuItem variant="nav" active><Wallet className="h-4 w-4" /> Company</MenuItem><MenuItem variant="nav"><FileText className="h-4 w-4" /> Documents</MenuItem></div><div className="rounded-card bg-card p-1"><MenuItem variant="option" active>Vikram Singh</MenuItem><MenuItem variant="option">Priya Verma</MenuItem></div><div className="rounded-card bg-card"><MenuItem variant="sheet">New quotation</MenuItem><MenuItem variant="sheet" active>New lead</MenuItem></div></div>) },
+  { group: "Forms", name: "Checkbox, Radio and ChoiceCard", names: ["Checkbox", "Radio", "ChoiceCard"], file: UI, note: "The browser's own control in the brand colour, and a bordered option picked by one.", demo: () => <ChoicesDemo /> },
+  { group: "Forms", name: "OptionTile", file: UI, note: "A choice drawn as a filled tile (next follow-up dates, follow-up types).", demo: () => (<><OptionTile on>Tomorrow</OptionTile><OptionTile>In 3 days</OptionTile><OptionTile disabled>Next week</OptionTile></>) },
+  { group: "Forms", name: "FileInput and DropZone", names: ["FileInput", "DropZone"], file: UI, note: "The hidden file chooser, and the dashed area to drop a file on (sizes lg, md, row).", demo: () => <DropDemo /> },
+  { group: "Forms", name: "Bare fields", names: ["BareInput", "BareTextarea", "OverlaySelect", "BareSelect", "MiniInput", "ChatInput"], file: UI, note: "Fields with no box of their own, for a control that draws the box around them; the small discount box; the chat message box.", demo: () => (<div className="flex w-full flex-col gap-3"><div className="flex h-11 w-80 items-center gap-2 rounded-full bg-card px-4"><Icons.Search className="h-4 w-4 text-muted-foreground" /><BareInput placeholder="BareInput inside a pill" /></div><div className="flex items-center gap-2 text-[14px] text-muted-foreground">Extra discount <MiniInput type="number" defaultValue={5} aria-label="Discount" /> %</div><label className="relative inline-flex w-fit items-center gap-1 text-[12px] text-muted-foreground">Station: <BareSelect defaultValue="a" aria-label="Station"><option value="a">Main gate</option><option value="b">Back gate</option></BareSelect></label><div className="flex w-full max-w-md"><ChatInput placeholder="Message" /></div><BareTextarea className="w-full max-w-md" rows={2} placeholder="BareTextarea" /><label className="relative inline-flex w-fit items-center gap-1.5 rounded-full bg-card px-3 py-1.5 text-[12px]"><span className="text-muted-foreground">Sort</span><span className="font-semibold text-foreground">Newest</span><OverlaySelect defaultValue="new" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option></OverlaySelect></label></div>) },
+  { group: "Display", name: "CountBadge", file: UI, note: "A number in a small pill: tab counts, unread counts. Tones quiet, muted, card, primary, soft, destructive, danger.", demo: () => ["quiet", "muted", "card", "primary", "soft", "destructive", "danger"].map((t) => <CountBadge key={t} tone={t}>{t === "primary" ? 12 : 3}</CountBadge>) },
+  { group: "Display", name: "Disclosure", file: UI, note: "A section that opens and closes (box or plain).", demo: () => (<div className="flex w-full max-w-md flex-col gap-2"><Disclosure summary="Left out (2)">The rows that were left out, with why.</Disclosure><Disclosure variant="plain" summary="More details">Plain, with no box.</Disclosure></div>) },
+  { group: "Display", name: "ChatBubble", file: UI, note: "One Team chat message: blue for mine, a card for theirs; tail squares the last of a run.", demo: () => (<div className="flex w-full max-w-md flex-col gap-1.5"><div className="flex"><ChatBubble tail>Has the lanyard order gone out?</ChatBubble></div><div className="flex justify-end"><ChatBubble mine tail>Yes, this morning.</ChatBubble></div><div className="flex justify-end"><ChatBubble mine failed>Not sent</ChatBubble></div></div>) },
+  { group: "Display", name: "DayCell", file: UI, note: "One day in a calendar or register (dot, tile, cell); its status colour comes from the status map.", demo: () => <DayCellDemo /> },
+  { group: "Feedback", name: "EmptyNote", file: UI, note: "A one-line 'Nothing here yet' inside a card; boxed draws it in a dashed box.", demo: () => (<div className="flex w-full max-w-md flex-col gap-2"><EmptyNote>No follow-ups yet.</EmptyNote><EmptyNote boxed>No requests yet.</EmptyNote></div>) },
+  { group: "Feedback", name: "LiveDot, TypingDots and TypingCaret", names: ["LiveDot", "TypingDots", "TypingCaret"], file: UI, demo: () => (<><span className="flex items-center gap-2 text-[14px]"><LiveDot /> Live</span><span className="flex items-center gap-2 text-[14px]"><LiveDot tone="warning" pulse={false} /> Reconnecting</span><TypingDots /><span className="text-[14px]">Writing<TypingCaret /></span></>) },
+  { group: "Overlays", name: "askConfirm, askText and showNotice", names: ["askConfirm", "askText", "showNotice", "ConfirmHost"], file: UI, note: "The console's only pop-ups, never the browser's own. Each returns a promise; ConfirmHost is mounted once in App.", demo: () => <AskDemo /> },
+  { group: "Overlays", name: "PopoverPanel", file: UI, note: "The floating panel of a small menu (account menu, row actions, contact card).", demo: () => <PopoverPanel className="w-64 animate-none"><p className="px-2 py-1.5 text-[14px] text-foreground">Anything floating goes in here.</p></PopoverPanel> },
+  { group: "Overlays", name: "Overlay", file: UI, note: "A full-screen layer that is not a Modal or Drawer (the gate kiosk, the product tour, the import); modal={false} keeps the page's keys working.", demo: () => <OverlayDemo /> },
   { group: "Charts", name: "BarChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><BarChart categories={["Website", "Calls", "IndiaMART", "Referral"]} series={[{ name: "Leads", data: [42, 31, 18, 9] }]} height={200} /></div> },
   { group: "Charts", name: "ColumnChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><ColumnChart categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Sales", data: [12, 18, 15, 22, 26, 30] }]} height={200} /></div> },
   { group: "Charts", name: "AreaChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><AreaChart categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]} series={[{ name: "Visits", data: [120, 180, 150, 210, 260, 190] }]} height={200} /></div> },
@@ -973,7 +958,6 @@ const ICON_LIST = Object.entries(Icons).filter(([n, v]) => /^[A-Z]/.test(n) && t
 
 const noop = () => {}
 const VARIANTS = ["primary", "secondary", "primaryTonal", "outline", "ghost", "subtle", "danger", "dangerGhost", "dangerTonal", "success"]
-const box = "h-4 w-4 shrink-0 rounded border-border accent-primary"
 
 const STATES = {
   Button: () => (
@@ -1210,31 +1194,145 @@ const STATES = {
   LoadErrorBanner: () => <St label="With and without Try again"><div className="grid gap-2"><LoadErrorBanner error={new Error("timeout")} onRetry={noop} /><LoadErrorBanner error={new Error("timeout")} /></div></St>,
 }
 
-const CUSTOM_STATES = {
-  Checkbox: () => (
+// States of the pieces added so that no screen draws its own.
+Object.assign(STATES, {
+  LinkButton: () => (
+    <StateTable
+      rows={["primary", "muted", "danger"]}
+      cols={POINTER}
+      render={(t, st) => <LinkButton tone={t} size="md" disabled={st === "Disabled"}>Show all</LinkButton>}
+    />
+  ),
+  "MiniButton and InsetButton": () => (
+    <StateTable
+      rows={["primary", "outline", "overlay"]}
+      cols={POINTER}
+      render={(t, st) => <MiniButton tone={t} disabled={st === "Disabled"}>+ Add</MiniButton>}
+    />
+  ),
+  RowButton: () => (
+    <StateTable
+      rows={["list", "card", "tile", "field"]}
+      cols={[...POINTER, ["Selected"]]}
+      render={(l, st) => <RowButton look={l} selected={st === "Selected"} disabled={st === "Disabled"} className="w-40 px-3 py-2 text-[14px]">Vikram Singh</RowButton>}
+    />
+  ),
+  "HeaderPill and ActionTile": () => (
     <>
-      <St label="Not ticked"><input type="checkbox" className={box} readOnly checked={false} /></St>
-      <St label="Ticked"><input type="checkbox" className={box} readOnly checked /></St>
-      <St label="Disabled"><input type="checkbox" className={box} disabled /></St>
-      <St label="Disabled, ticked"><input type="checkbox" className={box} disabled checked readOnly /></St>
-      <St label="Browser default"><input type="checkbox" readOnly checked /></St>
+      <StateTable rows={["plain", "primary"]} cols={[...POINTER.slice(0, 4), ["Open"]]} render={(t, st) => <HeaderPill tone={t} active={st === "Open"} className="px-4">Company</HeaderPill>} />
+      <St label="ActionTile disabled"><div className="w-24"><ActionTile icon={PhoneOutgoing} label="Call" k="C" disabled onClick={noop} /></div></St>
+      <St label="ActionTile hover" force="hover"><div className="w-24"><ActionTile icon={PhoneOutgoing} label="Call" k="C" onClick={noop} /></div></St>
     </>
   ),
-  "Radio button": () => (
+  MenuItem: () => (
+    <StateTable
+      rows={["compact", "sheet", "option", "nav"]}
+      cols={[...POINTER, ["Active"], ["Danger"]]}
+      render={(v, st) => <MenuItem variant={v} active={st === "Active"} danger={st === "Danger"} disabled={st === "Disabled"} className="w-40">Edit</MenuItem>}
+    />
+  ),
+  "Checkbox, Radio and ChoiceCard": () => (
     <>
-      <St label="Not chosen"><input type="radio" className="h-4 w-4 accent-primary" readOnly checked={false} /></St>
-      <St label="Chosen"><input type="radio" className="h-4 w-4 accent-primary" readOnly checked /></St>
-      <St label="Disabled"><input type="radio" className="h-4 w-4 accent-primary" disabled /></St>
-      <St label="Disabled, chosen"><input type="radio" className="h-4 w-4 accent-primary" disabled checked readOnly /></St>
+      <St label="Not ticked"><Checkbox readOnly checked={false} /></St>
+      <St label="Ticked"><Checkbox readOnly checked /></St>
+      <St label="Focus" force="focus"><Checkbox readOnly checked /></St>
+      <St label="Disabled"><Checkbox disabled /></St>
+      <St label="Disabled, ticked"><Checkbox disabled checked readOnly /></St>
+      <St label="Radio chosen"><Radio readOnly checked /></St>
+      <St label="Radio disabled"><Radio disabled /></St>
+      <St label="ChoiceCard chosen"><ChoiceCard label="Sales" description="Leads and quotations" checked readOnly /></St>
+      <St label="ChoiceCard not"><ChoiceCard label="Accounts" description="Billing" checked={false} readOnly /></St>
+      <St label="ChoiceCard disabled"><ChoiceCard label="Super Admin" description="Only the Owner can give it" disabled readOnly /></St>
     </>
   ),
-  "Line tabs on record pages": () => (
+  OptionTile: () => <StateTable rows={["Off", "On"]} cols={POINTER} render={(r, st) => <OptionTile on={r === "On"} disabled={st === "Disabled"}>Tomorrow</OptionTile>} />,
+  "Bare fields": () => (
     <>
-      <St label="Default"><LineTabsDemo /></St>
-      <St label="Hover" force="hover"><LineTabsDemo /></St>
+      <St label="MiniInput"><MiniInput type="number" defaultValue={5} aria-label="Discount" /></St>
+      <St label="MiniInput error"><MiniInput type="number" defaultValue={150} aria-invalid aria-label="Discount" /></St>
+      <St label="ChatInput disabled"><div className="flex w-60"><ChatInput disabled placeholder="Message" /></div></St>
+      <St label="ChatInput focus"><div className="flex w-60"><ChatInput className="border-ring ring-2 ring-ring/30" placeholder="Message" /></div></St>
     </>
   ),
-}
+  CountBadge: () => (
+    <>
+      <St label="Small"><CountBadge size="sm" tone="primary">4</CountBadge></St>
+      <St label="Medium"><CountBadge tone="primary">4</CountBadge></St>
+      <St label="Large"><CountBadge size="lg" tone="primary">42</CountBadge></St>
+    </>
+  ),
+  Disclosure: () => (
+    <>
+      <St label="Closed"><div className="w-64"><Disclosure summary="Left out (2)">Rows</Disclosure></div></St>
+      <St label="Open"><div className="w-64"><Disclosure summary="Left out (2)" open>Rows that were left out.</Disclosure></div></St>
+    </>
+  ),
+  DayCell: () => (
+    <>
+      <St label="Status"><DayCell size="dot" tone="bg-success/12 text-success-text">P</DayCell></St>
+      <St label="No record"><DayCell size="dot" tone="text-subtle-foreground">-</DayCell></St>
+      <St label="Hover" force="hover"><DayCell size="dot" tone="bg-success/12 text-success-text">P</DayCell></St>
+      <St label="Focus" force="focus-visible"><DayCell size="dot" tone="bg-success/12 text-success-text">P</DayCell></St>
+      <St label="Today"><div className="w-14"><DayCell today tone="bg-subtle text-muted-foreground">18</DayCell></div></St>
+      <St label="Selected cell"><div className="w-28"><DayCell size="cell" selected>19</DayCell></div></St>
+      <St label="Another month"><div className="w-28"><DayCell size="cell" outside>30</DayCell></div></St>
+    </>
+  ),
+  "FileInput and DropZone": () => (
+    <>
+      <St label="Default"><div className="w-72"><DropZone size="md" title="Drop a file" hint=".xlsx" onFiles={noop} /></div></St>
+      <St label="Hover" force="hover"><div className="w-72"><DropZone size="md" title="Drop a file" hint=".xlsx" onFiles={noop} /></div></St>
+      <St label="Disabled"><div className="w-72"><DropZone size="md" title="Choose a company first" disabled onFiles={noop} /></div></St>
+    </>
+  ),
+})
+STATES.Segmented = ((before) => () => (
+  <>
+    {before()}
+    <St label="Grey track"><SegTrackDemo /></St>
+  </>
+))(STATES.Segmented)
+STATES["RoundButton and RowAction"] = ((before) => () => (
+  <>
+    {before()}
+    <StateTable
+      rows={["ghost", "plain", "card", "solid", "dangerSolid", "dangerGhost", "quiet"]}
+      cols={POINTER}
+      render={(t, st) => <RoundButton tone={t} aria-label={t} disabled={st === "Disabled"}><Pencil variant="Bold" className="h-4 w-4" /></RoundButton>}
+    />
+    {["mini", "sm", "md", "lg", "xl", "field"].map((sz) => <St key={sz} label={`size ${sz}`}><RoundButton size={sz} aria-label={sz}><Plus variant="Bold" className="h-4 w-4" /></RoundButton></St>)}
+  </>
+))(STATES["RoundButton and RowAction"])
+STATES["Chip and ChipGroup"] = ((before) => () => (
+  <>
+    {before()}
+    <StateTable
+      rows={["soft", "solid", "quiet"]}
+      cols={[["Off"], ["Hover", "hover"], ["On"], ["Disabled"]]}
+      render={(v, st) => <Chip size="md" variant={v} active={st === "On"} disabled={st === "Disabled"}>Called</Chip>}
+    />
+    <St label="size sm"><Chip size="sm" variant="quiet">Asked for samples</Chip></St>
+  </>
+))(STATES["Chip and ChipGroup"])
+STATES.Tabs = ((before) => () => (
+  <>
+    {before()}
+    <St label="variant record"><Tabs variant="record" items={[{ value: "a", label: "Overview" }, { value: "b", label: "Follow-ups", count: 3 }]} value="a" onChange={noop} /></St>
+    <St label="variant compact"><Tabs variant="compact" items={[{ value: "a", label: "Note" }, { value: "b", label: "WhatsApp" }]} value="a" onChange={noop} /></St>
+  </>
+))(STATES.Tabs)
+STATES["Avatar and Initials"] = ((before) => () => (
+  <>
+    {before()}
+    {["primary", "success", "kiosk", "kioskIn", "kioskOut"].map((t) => <St key={t} label={`tone ${t}`}><div className={t.startsWith("kiosk") ? "rounded-lg bg-primary p-1.5" : undefined}><Avatar name="Priya Verma" tone={t} className="h-10 w-10" /></div></St>)}
+  </>
+))(STATES["Avatar and Initials"])
+STATES["Kbd and PropertyRow"] = () => (
+  <>
+    {["box", "pill", "tag", "plain"].map((t) => <St key={t} label={`tone ${t}`}><div className="rounded-lg bg-background p-2"><Kbd tone={t}>Ctrl K</Kbd></div></St>)}
+    <St label="tone dark"><div className="rounded-lg bg-primary p-2"><Kbd tone="dark">Esc</Kbd></div></St>
+  </>
+)
 
 // Rich state demos with their own state
 function DirtyModalDemo() {
@@ -1277,7 +1375,6 @@ function RichMenuDemo() {
 }
 
 for (const e of ENTRIES) if (STATES[e.name]) e.states = STATES[e.name]
-for (const e of CUSTOM) if (CUSTOM_STATES[e.name]) e.states = CUSTOM_STATES[e.name]
 
 function IconGrid({ query }) {
   const shown = ICON_LIST.filter(([n]) => !query || n.toLowerCase().includes(query))
@@ -1316,7 +1413,7 @@ export default function Components() {
       <Banner tone="info" className="mb-5">
         <FileText variant="Bulk" className="h-5 w-5 flex-none" />
         <span>
-          The usage counts are read from the code at every release ({kitUses.toLocaleString("en-IN")} uses of the eight most common pieces alone). Custom (not shared) lists what screens still draw by hand, such as checkboxes and radio buttons, with every file that draws it: a change to the kit does not reach those until they move onto a shared piece (Product backlog, 3.3).
+          The usage counts are read from the code at every release ({kitUses.toLocaleString("en-IN")} uses of the eight most common pieces alone). Every screen is drawn from these pieces only. Custom (not shared) watches for anything drawn by hand again, with the piece to use instead, and npm run lint refuses it.
         </span>
       </Banner>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -1330,9 +1427,7 @@ export default function Components() {
           </Entry>
         ))}
         {shownCustom.map((e) => (
-          <CustomEntry key={e.name} name={e.name} pattern={e.pattern} note={e.note} shared={e.shared} states={e.states?.()}>
-            {e.demo()}
-          </CustomEntry>
+          <CustomEntry key={e.name} name={e.name} pattern={e.pattern} note={e.note} shared={e.shared} />
         ))}
         {(group === "All" || group === "Icons") && <IconGrid query={q} />}
         {!shown.length && !shownCustom.length && group !== "Icons" && <EmptyState icon={Icons.Search} title="Nothing matches" description="Try another word, or pick All." />}

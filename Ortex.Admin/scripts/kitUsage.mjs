@@ -61,6 +61,10 @@ export const CUSTOM_PATTERNS = {
   pulse: /\banimate-pulse\b/g,
   roundButton: /<button\b[^>]*className=["{][^>]*\bgrid h-(?:8|9|10) w-(?:8|9|10) place-items-center rounded-full/g,
   initials: /\binitials\(/g,
+  // a <button> that is not a shared piece (a form's hidden submit is not UI)
+  rawButton: /<button\b(?!\s+type="submit"\s+hidden)/g,
+  rawField: /<(?:input|textarea|select)\b(?![^>]*\btype="(?:checkbox|radio|file)")/g,
+  rawKbd: /<kbd\b/g,
 }
 const KIT_FILES = /^(components\/ui\/|components\/sales\/(ListParts|CrmParts|StatusTimeline)\.jsx|pages\/dashboard\/parts\.jsx|pages\/Components\.jsx|components\/documents\/)/
 

@@ -7,6 +7,11 @@ import { fileURLToPath } from "node:url"
 
 const SRC = fileURLToPath(new URL("../src", import.meta.url))
 
+// The kit itself, the Components page that shows it, and printed documents may
+// use raw elements; every other screen goes through them.
+const KIT = new RegExp(`^(components\\${sep}ui\\${sep}|components\\${sep}sales\\${sep}(ListParts|CrmParts|StatusTimeline)\\.jsx|pages\\${sep}dashboard\\${sep}parts\\.jsx|pages\\${sep}Components\\.jsx|components\\${sep}documents\\${sep})`)
+const notScreen = (f) => KIT.test(f)
+
 const RULES = [
   // Owner's rule: no em dash in on-screen text (a full stop, comma or colon instead).
   { name: "em dash in code (on-screen text)", re: /—/ },
@@ -28,6 +33,16 @@ const RULES = [
   // data colour); a fixed value is a class or an index.css rule.
   { name: "fixed inline padding or margin (use a class)", re: /style=\{\{[^}]*\b(?:padding|margin)\w*\s*:\s*["'`]?\d/, skip: (f) => f.startsWith(`components${sep}documents${sep}`) },
   { name: "fixed inline column width (use w-[..] on <col>)", re: /<col style=\{\{ width: ["'`]?\d/ },
+  // Added 2026-12-19 at zero: every control on a screen is a shared piece from the kit
+  // (Ui.jsx and the list, CRM and dashboard parts), so a change there reaches all of them.
+  // The Components page lists them; each rule names what to use.
+  { name: "browser pop-up (use askConfirm, askText or showNotice)", re: /\bwindow\.(?:confirm|alert|prompt)\(|(?<![\w.^])(?:confirm|alert|prompt)\(/, skip: notScreen },
+  { name: "<button> drawn by hand (use Button, RoundButton, LinkButton, MiniButton, MenuItem, RowButton...)", re: /<button\b(?!\s+type="submit"\s+hidden)/, skip: notScreen },
+  { name: "<input>/<textarea>/<select> drawn by hand (use Input, Textarea, Select, Checkbox, Radio, FileInput or a Bare field)", re: /<(?:input|textarea|select)\b/, skip: notScreen },
+  { name: "<kbd> drawn by hand (use Kbd)", re: /<kbd\b/, skip: notScreen },
+  { name: "<details> drawn by hand (use Disclosure)", re: /<details\b/, skip: notScreen },
+  { name: "full-screen layer drawn by hand (use Modal, Drawer or Overlay)", re: /\bfixed inset-0\b/, skip: notScreen },
+  { name: "pulse drawn by hand (use Skeleton or LiveDot)", re: /\banimate-pulse\b/, skip: notScreen },
 ]
 
 // Comments may say anything: blank them out, keeping line numbers.

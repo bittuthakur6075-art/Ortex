@@ -10,6 +10,17 @@
 
 export const RELEASES = [
   {
+    id: "1.67.0",
+    version: "1.67.0",
+    date: "2026-12-19",
+    title: "One look everywhere",
+    items: [
+      { kind: "improved", title: "Questions asked in the console's own box", detail: "\"Delete this?\", \"Discard your changes?\" and \"Leave without saving?\" now open in the console's own window, with a red button named for what it does (Delete, Discard, Leave) and Cancel beside it, instead of the browser's grey pop-up. Escape or Cancel always leaves things as they were." },
+      { kind: "improved", title: "Every button, field and menu matches", detail: "Links, small buttons, menus, chips, day cells, search boxes and key labels on every screen are now the same shared pieces, so they look and behave alike: the same hover, the same focus ring for keyboard users, the same disabled look." },
+      { kind: "improved", title: "Components page shows every piece", detail: "For the Owner: the Components page now shows every new piece with all its states, and its Custom list shows that no screen draws its own controls any more." },
+    ],
+  },
+  {
     id: "1.66.0",
     version: "1.66.0",
     date: "2026-12-19",
