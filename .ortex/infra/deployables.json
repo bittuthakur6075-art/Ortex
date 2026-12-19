@@ -136,9 +136,14 @@
         "secrets": [
           "PUSH_NOTIFY_SECRET",
           "FIREBASE_SERVICE_ACCOUNT",
-          "Vault: push_notify_url, push_notify_secret"
+          "Vault: push_notify_url, push_notify_secret",
+          "CONSOLE_URL",
+          "SMTP_HOST",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "SMTP_PASS"
         ],
-        "status": "Inert until the Firebase files and secrets in docs/guides/PUSH_SETUP.md exist",
+        "status": "Push is inert until the Firebase files and secrets in docs/guides/PUSH_SETUP.md exist; the new-lead email (owner, 2026-12-19) is sent without them",
         "noVerifyJwt": true
       },
       "read-payment-screenshot": {
@@ -147,6 +152,18 @@
         "secrets": [
           "GEMINI_API_KEY",
           "GEMINI_MODEL"
+        ],
+        "noVerifyJwt": false
+      },
+      "send-email": {
+        "caller": "console (invoice copy, quotation to the customer, Control centre test email)",
+        "auth": "requireStaff; the record is read with the caller's session, so RLS checks module and company",
+        "secrets": [
+          "CONSOLE_URL",
+          "SMTP_HOST",
+          "SMTP_PORT",
+          "SMTP_USER",
+          "SMTP_PASS"
         ],
         "noVerifyJwt": false
       },

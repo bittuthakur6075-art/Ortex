@@ -10,6 +10,18 @@
 
 export const RELEASES = [
   {
+    id: "1.66.0",
+    version: "1.66.0",
+    date: "2026-12-19",
+    title: "Emails that look like Ortex",
+    items: [
+      { kind: "new", title: "An email for every new lead", detail: "Every new enquiry or Alisha call now sends an email to the address in Control centre, Notifications, as it arrives. It shows what they want, their message and their details, with Open lead, Call and WhatsApp buttons. Switch it off there if you do not want it." },
+      { kind: "improved", title: "Quotations and invoice copies are sent for you", detail: "Sending a quotation by email, and the copy of each new invoice, now go out from Ortex's own mail server in the new Ortex design, with the items, the GST and your terms. Your mail app opens only if the server cannot send." },
+      { kind: "improved", title: "New design for every email", detail: "Welcome, password and reset code emails have a new Ortex blue design that reads well on a phone, with your company details and the privacy and terms links at the foot." },
+      { kind: "new", title: "Send a test email", detail: "Control centre, Notifications has a Send a test email button that sends a sample to you, so you can check that email is working." },
+    ],
+  },
+  {
     id: "1.65.0",
     version: "1.65.0",
     date: "2026-12-19",

@@ -26,7 +26,21 @@ export const isMailerConfigured = () =>
 
 export const consoleUrl = () => Deno.env.get("CONSOLE_URL") || "https://admin.ortexindustries.in"
 
-export async function sendMail({ to, subject, html }: { to: string; subject: string; html: string }) {
+/** A header value on one line: lead names and company names come from outside. */
+const oneLine = (s: string) => String(s || "").replace(/[\r\n]+/g, " ").trim()
+
+/**
+ * Send one email. `fromName` is the display name (the mailbox stays SMTP_USER,
+ * since a provider only sends from its verified domain); `replyTo` sends
+ * answers to the company's own inbox, as a customer quotation must.
+ */
+export async function sendMail({ to, subject, html, fromName = "Ortex Industries", replyTo }: {
+  to: string
+  subject: string
+  html: string
+  fromName?: string
+  replyTo?: string
+}) {
   const hostname = Deno.env.get("SMTP_HOST")!
   const port = Number(Deno.env.get("SMTP_PORT") || 465)
   const username = Deno.env.get("SMTP_USER")!
@@ -44,9 +58,10 @@ export async function sendMail({ to, subject, html }: { to: string; subject: str
 
   try {
     await client.send({
-      from: `Ortex Industries <${username}>`,
+      from: `${oneLine(fromName).replace(/[<>"]/g, "") || "Ortex Industries"} <${username}>`,
+      replyTo: replyTo && /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(replyTo.trim()) ? replyTo.trim() : undefined,
       to,
-      subject,
+      subject: oneLine(subject),
       html,
       // A text/plain alternative is not optional in practice: some corporate
       // filters score HTML-only mail as spam, and this message must arrive.

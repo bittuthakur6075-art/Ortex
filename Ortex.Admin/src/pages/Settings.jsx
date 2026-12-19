@@ -38,6 +38,7 @@ import CompanyMark from "../components/documents/CompanyMark"
 import { isMedinetix, isAman } from "../lib/companyMark"
 import { companySlug } from "../lib/roles"
 import { uploadCompanyLogo, removeCompanyLogo, LOGO_TYPES } from "../services/companyLogos"
+import { sendTestEmail } from "../services/notify"
 import { prefixProblems } from "../lib/numbering"
 import { companySettingsProblems } from "../lib/fieldRules"
 import { settingsFor } from "../data/domain/settingsDefaults"
@@ -141,6 +142,7 @@ const PATH_LABEL = {
   "documents.invoiceFooter": "Invoice closing line",
   "documents.receiptFooter": "Receipt closing line",
   "notifications.invoiceEmailEnabled": "Invoice email",
+  "notifications.leadEmailEnabled": "Lead email",
   "notifications.recipient": "Recipient",
   "notifications.sender": "Sender",
   "company.logoText": "Short name",
@@ -999,21 +1001,42 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
 
 function NotificationsSection({ draft, set, setEmailjs }) {
   const nf = draft.notifications
+  const [testing, setTesting] = useState(false)
   const silent = !!(nf.emailjs.serviceId && nf.emailjs.templateId && nf.emailjs.publicKey)
+  const how = hasSupabase ? "Sent from Ortex's mail server" : silent ? "Sends silently through EmailJS" : "Opens your mail app, ready to send"
+  const test = async () => {
+    setTesting(true)
+    const res = await sendTestEmail()
+    setTesting(false)
+    if (res.error) toast.error(`Test email failed: ${res.error}`)
+    else toast.success(`Test email sent to ${res.recipient}`)
+  }
   return (
-    <SectionHead title="Notifications" description="Emails the console sends for you.">
-      <Group title="Invoice email" description="A copy of every new invoice, sent to your accounts inbox.">
-        <Row label="Send a copy" hint={nf.invoiceEmailEnabled ? (silent ? "Sends silently through EmailJS" : "Opens your mail app, ready to send") : "Off"}>
-          <Switch checked={!!nf.invoiceEmailEnabled} onChange={(v) => set("notifications", "invoiceEmailEnabled", v)} label="Email a copy when an invoice is generated" />
-        </Row>
-        <Row label="Send to" hint="Where the copy goes">
+    <SectionHead title="Notifications" description="Emails the console sends for you, in the Ortex email design.">
+      <Group title="Where they go" description="New leads and invoice copies are sent to this address.">
+        <Row label="Send to" hint="Your own or your accounts inbox">
           <Input type="email" value={nf.recipient} onChange={(e) => set("notifications", "recipient", e.target.value)} placeholder="accounts@yourcompany.in" />
+        </Row>
+        {hasSupabase && (
+          <Row label="Check it works" hint="Sends a sample to your own email">
+            <Button variant="outline" onClick={test} disabled={testing}>{testing ? "Sending..." : "Send a test email"}</Button>
+          </Row>
+        )}
+      </Group>
+      <Group title="Lead email" description="One email for every new enquiry or Alisha call, as it arrives, with Call and WhatsApp buttons.">
+        <Row label="Email new leads" hint={nf.leadEmailEnabled === false ? "Off" : "Sent from Ortex's mail server"}>
+          <Switch checked={nf.leadEmailEnabled !== false} onChange={(v) => set("notifications", "leadEmailEnabled", v)} label="Email every new lead" />
+        </Row>
+      </Group>
+      <Group title="Invoice email" description="A copy of every new invoice.">
+        <Row label="Send a copy" hint={nf.invoiceEmailEnabled ? how : "Off"}>
+          <Switch checked={!!nf.invoiceEmailEnabled} onChange={(v) => set("notifications", "invoiceEmailEnabled", v)} label="Email a copy when an invoice is generated" />
         </Row>
         <Row label="Sent from" hint="Reply address, used with EmailJS">
           <Input type="email" value={nf.sender} onChange={(e) => set("notifications", "sender", e.target.value)} placeholder="sales@yourcompany.in" />
         </Row>
       </Group>
-      <Group title="Send silently (optional)" description="With EmailJS keys the copy goes out without opening your mail app.">
+      <Group title="Backup sending (optional)" description="Used only when the mail server cannot send. With EmailJS keys the email goes out without opening your mail app.">
         <Row label="Service ID">
           <Input value={nf.emailjs.serviceId} onChange={(e) => setEmailjs("serviceId", e.target.value)} />
         </Row>

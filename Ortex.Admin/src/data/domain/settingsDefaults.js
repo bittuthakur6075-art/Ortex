@@ -52,12 +52,14 @@ export const DEFAULT_SETTINGS = {
   notifications: {
     // Email a copy of every newly-generated invoice.
     invoiceEmailEnabled: true,
+    // Email every new lead (push-notify, owner's decision 2026-12-19).
+    leadEmailEnabled: true,
     recipient: "louis.sharma37@gmail.com",
     // "From" address, the company reply email shown as the sender.
     sender: "noreply@ortexindustries.in",
     // Optional EmailJS credentials, if all three are set, invoices are sent
     // silently from the browser; otherwise the user's mail client is opened.
-    // (Superseded server-side once the Edge Function email path is live.)
+    // Only a fallback now: the send-email Edge Function sends first.
     emailjs: { serviceId: "", templateId: "", publicKey: "" },
   },
   // AI telecaller (Telecaller module). Mirrored by DEFAULT_TELECALLER in

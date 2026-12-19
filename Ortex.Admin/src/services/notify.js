@@ -1,19 +1,22 @@
 // Invoice + quotation email notifications.
 //
-// No backend exists, so "send an email" resolves to one of two client-side
-// strategies, chosen from settings:
-//   1. EmailJS , if serviceId/templateId/publicKey are set, POST to EmailJS'
+// "Send an email" tries, in order:
+//   1. server  , the send-email Edge Function, which sends the designed email
+//      (supabase/functions/_shared/emails.ts) from Ortex's mail server. Used
+//      whenever the console runs on Supabase.
+//   2. EmailJS , if serviceId/templateId/publicKey are set, POST to EmailJS'
 //      REST endpoint and the mail is sent silently from the browser.
-//   2. mailto  , otherwise open the user's mail client pre-composed with the
+//   3. mailto  , otherwise open the user's mail client pre-composed with the
 //      document details, ready to send.
+// A server failure falls through to 2 or 3, so an email is never lost.
 //
 // `notifyInvoiceCreated` is called once from the domain layer whenever an
 // invoice is generated; `notifyQuotationSent` backs the explicit "Send" action
 // on a quotation. Every attempt is logged to a lightweight
 // `notifications` collection for an audit trail (Settings shows recent sends).
-// To send server-side later, add an `api` branch here. Nothing else changes.
 
 import { repo } from "../data/store/repository"
+import { supabase, hasSupabase } from "../data/store/supabaseClient"
 import { formatCurrency, formatDate } from "../lib/format"
 import { registeredLines } from "../lib/address"
 
@@ -114,7 +117,7 @@ function composeQuotationEmail(quotation, settings) {
 export function notifyMessage(result) {
   if (!result || result.skipped) return null
   if (result.error) return { text: `Email failed: ${result.error}`, tone: "error" }
-  if (result.method === "emailjs") return { text: `Copy emailed to ${result.recipient}`, tone: "success" }
+  if (result.method === "server" || result.method === "emailjs") return { text: `Emailed to ${result.recipient}`, tone: "success" }
   return { text: `Opened your email app to send a copy to ${result.recipient}`, tone: "info" }
 }
 
@@ -157,7 +160,27 @@ async function sendViaEmailJS({ serviceId, templateId, publicKey }, recipient, f
 
 // Shared EmailJS-or-mailto delivery with audit logging. Returns the same
 // result shape for every document type: { method, recipient } | { error }.
-async function deliver({ settings, recipient, subject, body, doc, extra, logBase }) {
+// The send-email function: { recipient } when it sent, else { error }.
+async function sendFromServer(body) {
+  try {
+    const { data, error } = await supabase.functions.invoke("send-email", { body })
+    if (error || !data?.ok) return { error: data?.error || error?.message || "Server email failed" }
+    return { recipient: data.recipient }
+  } catch (err) {
+    return { error: String(err?.message || err) }
+  }
+}
+
+async function deliver({ settings, recipient, subject, body, doc, extra, logBase, server }) {
+  if (hasSupabase && server?.id) {
+    const res = await sendFromServer(server)
+    const at = new Date().toISOString()
+    if (!res.error) {
+      await log({ ...logBase, to: res.recipient, method: "server", status: "sent", at })
+      return { method: "server", recipient: res.recipient }
+    }
+    await log({ ...logBase, to: recipient, method: "server", status: "failed", error: res.error, at })
+  }
   const n = settings?.notifications || {}
   const ej = n.emailjs || {}
   const useEmailJS = ej.serviceId && ej.templateId && ej.publicKey
@@ -203,6 +226,7 @@ export async function notifyInvoiceCreated(invoice, settings) {
     doc: invoice,
     extra: { invoice_number: invoice.number },
     logBase: { type: "invoice_email", invoiceId: invoice.id, invoiceNumber: invoice.number },
+    server: { kind: "invoice", id: invoice.id },
   })
 }
 
@@ -222,5 +246,13 @@ export async function notifyQuotationSent(quotation, settings) {
     doc: quotation,
     extra: { quotation_number: quotation.number },
     logBase: { type: "quotation_email", quotationId: quotation.id, quotationNumber: quotation.number },
+    server: { kind: "quotation", id: quotation.id },
   })
+}
+
+// Control centre -> Notifications "Send a test email": the designed email,
+// from the server, to the signed-in admin. { recipient } | { error }.
+export async function sendTestEmail() {
+  if (!hasSupabase) return { error: "Email needs the live database" }
+  return sendFromServer({ kind: "test" })
 }

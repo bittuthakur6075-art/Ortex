@@ -488,7 +488,7 @@
       "functions": []
     },
     "notifications": {
-      "what": "In-app and push notifications",
+      "what": "In-app and push notifications, and the emails the console and functions send",
       "console": [],
       "phone": [
         "Notifications",
@@ -499,7 +499,8 @@
         "push_devices"
       ],
       "functions": [
-        "push-notify"
+        "push-notify",
+        "send-email"
       ]
     },
     "search": {

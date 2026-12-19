@@ -38,6 +38,8 @@ import { json } from "../_shared/http.ts"
 import { type PushMessage, sendToTokens, serviceAccount } from "../_shared/fcm.ts"
 import { secretsMatch } from "../_shared/guard.ts"
 import { claimPush, mutes, payslipPush } from "../_shared/pushText.ts"
+import { isMailerConfigured, sendMail, consoleUrl } from "../_shared/mailer.ts"
+import { newLeadEmail } from "../_shared/emails.ts"
 
 // Must equal VOICE_SOURCE in Ortex.Mobile/src/domain/voice.ts.
 const VOICE_SOURCE = "Voice assistant (Anu)"
@@ -97,24 +99,24 @@ Deno.serve(async (req) => {
   if (!expected || !secretsMatch(req.headers.get("x-push-secret") || "", expected)) {
     return json({ error: "unauthorised" }, 401)
   }
-  const sa = serviceAccount()
-  if (!sa) return json({ skipped: "FIREBASE_SERVICE_ACCOUNT is not set" })
-
   const { table, id } = (await req.json().catch(() => ({}))) as { table?: string; id?: string }
   if (!id || !TABLES.includes(table || "")) {
     return json({ error: `expected { table: ${TABLES.join(" | ")}, id }` }, 400)
   }
+  // Without Firebase there is no push, but a new lead is still emailed (below).
+  const sa = serviceAccount()
+  if (!sa && table !== "enquiries") return json({ skipped: "FIREBASE_SERVICE_ACCOUNT is not set" })
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   })
 
-  if (table === "chat_messages") return json(await chatMessage(db, sa, id))
-  if (table === "payslips" || table === "reimbursement_claims") return json(await payAlert(db, sa, table, id))
-  if (table === "attendance_punches") return json(await flaggedPunch(db, sa, id))
+  if (table === "chat_messages") return json(await chatMessage(db, sa!, id))
+  if (table === "payslips" || table === "reimbursement_claims") return json(await payAlert(db, sa!, table, id))
+  if (table === "attendance_punches") return json(await flaggedPunch(db, sa!, id))
 
   if (table === "leave_requests" || table === "regularisations") {
-    return json(await attendanceApproval(db, sa, table, id))
+    return json(await attendanceApproval(db, sa!, table, id))
   }
 
   const { data: row } = await db.from("enquiries").select("id, doc, created_at, company_id").eq("id", id).maybeSingle()
@@ -140,6 +142,9 @@ Deno.serve(async (req) => {
     )
     if (sameCall) return json({ skipped: "later capture of a call already announced" })
   }
+
+  const mailed = await leadEmail(db, row, doc, voice)
+  if (!sa) return json({ skipped: "FIREBASE_SERVICE_ACCOUNT is not set", mailed })
 
   // Who may see it.
   const module = voice ? "voice-leads" : "enquiries"
@@ -192,8 +197,9 @@ Deno.serve(async (req) => {
       : `New enquiry · ${name}`
   const tag = voice ? `voice-new-${row.id}` : `enq-new-${row.id}`
 
-  return json(
-    await deliver(db, sa, allowed, voice ? "voice" : "enquiries", {
+  return json({
+    mailed,
+    ...(await deliver(db, sa, allowed, voice ? "voice" : "enquiries", {
       title,
       body: detail,
       tag,
@@ -210,9 +216,60 @@ Deno.serve(async (req) => {
         remote: "1",
         kind: "lead",
       },
-    }),
-  )
+    })),
+  })
 })
+
+// ---- new-lead email (owner's decision 2026-12-19) -------------------------------------------------
+//
+// One email per new lead (an enquiry, or the first capture of an Alisha call)
+// to the Control centre recipient (settings.notifications.recipient), unless
+// notifications.leadEmailEnabled is false. Never fails the push: any error is
+// logged and reported as `mailed: "failed"`.
+
+async function leadEmail(db: any, row: Doc, doc: Doc, voice: boolean): Promise<string> {
+  try {
+    if (!isMailerConfigured()) return "mailer not set up"
+    const { data: settings } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
+    const n = (settings?.doc?.notifications || {}) as Doc
+    if (n.leadEmailEnabled === false) return "off"
+    const to = clean(n.recipient)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return "no recipient"
+    const { data: company } = row.company_id
+      ? await db.from("companies").select("doc").eq("id", row.company_id).maybeSingle()
+      : { data: null }
+    const companyName = clean(company?.doc?.company?.name)
+    const c = (doc.customer || {}) as Doc
+    const name = clean(c.name) || clean(c.company)
+    const product = clean(doc.productInterest)
+    const created = new Date(row.created_at)
+    const when = `${clockIST(row.created_at)}, ${created.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}`
+    const source = voice ? "Call with Alisha" : clean(doc.source) || "Website"
+    const forCompany = companyName && !/ortex/i.test(companyName) ? ` · ${companyName}` : ""
+    await sendMail({
+      to,
+      subject: `New lead: ${name || "a new customer"}${product ? ` wants ${product}` : ""}`,
+      html: newLeadEmail({
+        to,
+        name: clean(c.name) || undefined,
+        company: clean(c.company) || undefined,
+        phone: clean(c.phone) || undefined,
+        email: clean(c.email) || undefined,
+        city: clean(c.address).split(",")[0].trim() || undefined,
+        product: product || undefined,
+        quantity: clean(doc.quantity) || undefined,
+        source: source + forCompany,
+        message: clean(doc.message) || undefined,
+        receivedAt: when,
+        leadUrl: voice ? `${consoleUrl()}/crm?tab=voice` : `${consoleUrl()}/enquiries/${row.id}`,
+      }),
+    })
+    return "sent"
+  } catch (err) {
+    console.error("lead email failed", row?.id, err)
+    return "failed"
+  }
+}
 
 // ---- attendance approvals (migration 0038) ------------------------------------------------------
 //
