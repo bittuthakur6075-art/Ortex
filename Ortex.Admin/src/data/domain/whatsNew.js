@@ -10,6 +10,15 @@
 
 export const RELEASES = [
   {
+    id: "1.67.1",
+    version: "1.67.1",
+    date: "2026-12-19",
+    title: "Emails in a card",
+    items: [
+      { kind: "improved", title: "A neat outline on every email", detail: "Every email from Ortex (leads, quotations, invoice copies, welcome, password and reset code) now sits in a card with a light border and rounded corners, on a computer and on a phone." },
+    ],
+  },
+  {
     id: "1.67.0",
     version: "1.67.0",
     date: "2026-12-19",

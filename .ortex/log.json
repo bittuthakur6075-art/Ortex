@@ -5,6 +5,11 @@
     {
       "date": "2026-12-19",
       "area": "edge-functions",
+      "what": "Email card outline (747acfc): push-notify (v22, --no-verify-jwt), send-email (v2), admin-create-user (v27) and admin-manage-user (v23) redeployed with the bordered, rounded email shell; console 1.67.1 pushed. The Supabase Auth Magic Link template is pasted by the owner from supabase/templates/magic-link.html."
+    },
+    {
+      "date": "2026-12-19",
+      "area": "edge-functions",
       "what": "Emails wired (f6c26c2): push-notify redeployed (v21, --no-verify-jwt) now emails every new lead to settings.notifications.recipient, before and without its Firebase check (switch notifications.leadEmailEnabled); new send-email deployed (v1, JWT on) for invoice copies, quotations to customers and the Control centre test email. Console 1.66.0 pushed with them."
     },
     {
