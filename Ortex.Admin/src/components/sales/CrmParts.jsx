@@ -130,5 +130,5 @@ const PILL_TONE = {
 Object.assign(PILL_TONE, { danger: PILL_TONE.destructive, rose: PILL_TONE.destructive, amber: PILL_TONE.warning, violet: PILL_TONE.info, blue: PILL_TONE.primary, success: PILL_TONE.ok, emerald: PILL_TONE.ok, slate: PILL_TONE.muted })
 
 export function MovePill({ tone = "muted", children, className, ...props }) {
-  return <span {...props} className={cn("inline-flex max-w-full items-center gap-1.5 truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold", PILL_TONE[tone] || PILL_TONE.muted, className)}>{children}</span>
+  return <span {...props} className={cn("inline-flex max-w-full items-center gap-1.5 truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold", tone in PILL_TONE ? PILL_TONE[tone] : PILL_TONE.muted, className)}>{children}</span>
 }
