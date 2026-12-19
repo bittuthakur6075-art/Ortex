@@ -10,7 +10,7 @@ import { hasPhone, quotationFileName, quotationShareMessage } from "../../lib/qu
 import { quoteChecks, rupees } from "../../lib/salesWork"
 import { prettyPhone } from "../voice-leads/helpers"
 import { Initials } from "../../components/sales/ListParts"
-import { BackButton, Button } from "../../components/ui/Ui"
+import { BackButton, Button, Overlay } from "../../components/ui/Ui"
 import { downloadPdf, sendQuotation, startWhatsAppShare } from "./actions"
 import { useProfile } from "../../hooks/useProfile"
 
@@ -62,13 +62,8 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
   useEffect(() => {
     if (!q) return
     document.body.classList.add("doc-open")
-    const onKey = (e) => e.key === "Escape" && onClose()
-    window.addEventListener("keydown", onKey)
-    return () => {
-      document.body.classList.remove("doc-open")
-      window.removeEventListener("keydown", onKey)
-    }
-  }, [q, onClose])
+    return () => document.body.classList.remove("doc-open")
+  }, [q])
 
   const checks = useMemo(() => (q ? quoteChecks(q, settings) : []), [q, settings])
   if (!q) return null
@@ -97,7 +92,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
   const copy = () => navigator.clipboard?.writeText(message).then(() => toast.success("Message copied"), () => toast.error("Could not copy"))
 
   return createPortal(
-    <div className="send-screen fixed inset-0 z-50 flex bg-background" role="dialog" aria-modal="true" aria-label={`Send ${q.number}`}>
+    <Overlay onClose={onClose} label={`Send ${q.number}`} className="send-screen z-50 flex bg-background">
       {/* Document */}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="no-print flex h-14 flex-none items-center gap-3 border-b border-border bg-card px-4">
@@ -277,7 +272,7 @@ export default function SendScreen({ q, settings, onClose, onEdit }) {
           )}
         </div>
       </aside>
-    </div>,
+    </Overlay>,
     document.body,
   )
 }

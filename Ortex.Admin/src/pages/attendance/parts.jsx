@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { CheckCircle2, MapPin, X } from "../../components/ui/Icons"
-import { Avatar, Badge, Button, Drawer, Field, Modal, Textarea } from "../../components/ui/Ui"
+import { Avatar, Badge, Button, Drawer, EmptyNote, Field, Modal, Textarea } from "../../components/ui/Ui"
 import { clockIST, durationWords, flagWords, REVIEW_LABEL } from "../../lib/attendance"
 import { reviewPunch } from "../../services/attendance"
 import { cn } from "../../lib/cn"
@@ -71,9 +71,7 @@ export function DayDrawer({ open, onClose, person, summary, selfId, canReview, o
           {extra}
 
           {punches.length === 0 && (
-            <p className="rounded-xl border border-dashed border-border p-4 text-center text-[14px] text-muted-foreground">
-              No clock-ins on this day.
-            </p>
+            <EmptyNote boxed className="py-4">No clock-ins on this day.</EmptyNote>
           )}
 
           <ol className="space-y-3">

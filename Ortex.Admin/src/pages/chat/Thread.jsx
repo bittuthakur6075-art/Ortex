@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Button, RoundButton, Skeleton } from "../../components/ui/Ui"
+import { Button, Card, RoundButton, Skeleton, TypingDots } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -235,7 +235,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
 
         {isAnu && assistant.thinking && <AnuThinking steps={assistant.steps} />}
         {isAnu && assistant.pending && (
-          <div className="mt-3 max-w-md rounded-2xl border border-warning/40 bg-card p-3.5 animate-row-in" role="alert">
+          <Card className="mt-3 max-w-md border border-warning/40 p-3.5 animate-row-in" role="alert">
             <p className="text-[14px] font-semibold text-foreground">Send to {TEAM_TITLES[assistant.pending.team]}?</p>
             <p className="mt-1 whitespace-pre-wrap rounded-lg bg-well px-3 py-2 text-[14px] text-foreground">{assistant.pending.body}</p>
             <p className="mt-1.5 text-xs text-muted-foreground">It goes out under your name.</p>
@@ -243,7 +243,7 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
               <Button size="sm" onClick={assistant.confirmSend} className="flex-1">Send</Button>
               <Button size="sm" variant="outline" onClick={assistant.cancelSend} className="flex-1">Cancel</Button>
             </div>
-          </div>
+          </Card>
         )}
         {isAnu && assistant.error && (
           <div className="mt-3 flex items-start gap-2.5 rounded-xl bg-destructive/10 px-3.5 py-2.5 text-[14px] text-destructive-text">
@@ -306,16 +306,12 @@ function AnuWelcome({ name, onAsk, disabled }) {
 function AnuThinking({ steps }) {
   return (
     <div className="mt-3 flex items-end gap-2">
-      <div className="rounded-2xl rounded-bl-md border border-border bg-card px-3.5 py-2.5">
-        <div className="flex items-center gap-1" aria-label="Orty is thinking">
-          {[0, 1, 2].map((i) => (
-            <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-primary/60" style={{ animationDelay: `${i * 150}ms` }} />
-          ))}
-        </div>
+      <Card className="rounded-2xl rounded-bl-md border border-border px-3.5 py-2.5">
+        <TypingDots label="Orty is thinking" />
         {steps.map((s, i) => (
           <p key={i} className="mt-1.5 text-xs text-muted-foreground animate-row-in">{s}</p>
         ))}
-      </div>
+      </Card>
     </div>
   )
 }

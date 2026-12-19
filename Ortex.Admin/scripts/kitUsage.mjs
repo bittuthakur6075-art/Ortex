@@ -50,7 +50,7 @@ export const CUSTOM_PATTERNS = {
   checkbox: /<input\b[^>]*type="checkbox"/g,
   radio: /<input\b[^>]*type="radio"/g,
   lineTabs: /-mb-px[^"]*\bborder-b-2\b/g,
-  dropZone: /\bborder-dashed\b[^"]*|[^"]*\bborder-dashed\b/g,
+  dropZone: /className="(?![^"]*\bborder-[tb]\b)[^"]*\bborder-dashed\b[^"]*"/g,
   fileInput: /<input\b[^>]*type="file"/g,
   accordion: /<details\b/g,
   confirmPopup: /(?:window\.)?\bconfirm\(/g,

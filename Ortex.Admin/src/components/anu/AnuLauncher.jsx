@@ -1,5 +1,5 @@
 import { Mic, MicOff } from "../ui/Icons"
-import { Kbd, LiveDot } from "../ui/Ui"
+import { Button, Kbd, LiveDot, RoundButton } from "../ui/Ui"
 import { cn } from "../../lib/cn"
 import AnuFace from "./AnuFace"
 import OrtyDisc from "./OrtyDisc"
@@ -64,26 +64,17 @@ export function AnuMiniCall() {
           <span className="tabular block text-xs text-muted-foreground">Orty · {clock(session.seconds)}</span>
         </span>
       </button>
-      <button
-        type="button"
+      <RoundButton
+        tone={session.muted ? "destructive" : "info"}
         onClick={session.toggleMute}
         aria-pressed={session.muted}
         aria-label={session.muted ? "Unmute" : "Mute"}
-        title={session.muted ? "Unmute" : "Mute"}
-        className={cn(
-          "grid h-9 w-9 place-items-center rounded-full transition-colors",
-          session.muted ? "bg-destructive/10 text-destructive-text hover:bg-destructive/15" : "bg-info/10 text-info-text hover:bg-info/15",
-        )}
       >
         {session.muted ? <MicOff className="h-[18px] w-[18px]" /> : <Mic className="h-[18px] w-[18px]" />}
-      </button>
-      <button
-        type="button"
-        onClick={session.hangUp}
-        className="h-9 rounded-full bg-destructive-strong px-3.5 text-[14px] font-semibold text-destructive-foreground transition-colors hover:bg-destructive-text"
-      >
+      </RoundButton>
+      <Button variant="danger" size="sm" onClick={session.hangUp}>
         Done
-      </button>
+      </Button>
     </div>
   )
 }

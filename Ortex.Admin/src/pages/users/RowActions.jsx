@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { toast } from "sonner"
 import { MoreHorizontal, Pencil, KeyRound, UserCheck, UserX, Trash2, AlertTriangle } from "../../components/ui/Icons"
-import { Banner, Button, Checkbox, Field, Input, Modal } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, Field, Input, Modal, PopoverPanel } from "../../components/ui/Ui"
 import { setUserActive, resetUserPassword, deleteUser } from "../../services/users"
 import { randomPassword, superAdminOnlyTarget } from "./helpers"
 import { useProfile } from "../../hooks/useProfile"
@@ -82,7 +82,7 @@ export default function RowActions({ user, selfId, onEdit, onChanged }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-56 rounded-card border border-border bg-card p-2 shadow-overlay-lg animate-pop-in">
+        <PopoverPanel className="absolute right-0 top-9 z-20 w-56">
           <button type="button" className={item} onClick={() => { setOpen(false); onEdit() }}>
             <Pencil variant="Linear" className="h-4 w-4 text-muted-foreground" /> Edit role &amp; access
           </button>
@@ -111,7 +111,7 @@ export default function RowActions({ user, selfId, onEdit, onChanged }) {
             <Trash2 variant="Linear" className="h-4 w-4" /> Delete user
           </button>
           {isSelf && <p className="px-2 pt-1 text-[12px] text-subtle-foreground">You can't disable or delete your own account.</p>}
-        </div>
+        </PopoverPanel>
       )}
 
       {dialog === "reset" && (

@@ -178,7 +178,8 @@ export function StatusBadge({ list, status, className }) {
 
 // Metronic stat tile: icon top-left, big number, muted label underneath.
 // `hint` is an optional line under the value ("3 payments").
-export function StatCard({ icon: Icon, label, value, hint, accent = "bg-primary/10 text-primary", className }) {
+// `aside` sits at the right end (a status badge).
+export function StatCard({ icon: Icon, label, value, hint, aside, accent = "bg-primary/10 text-primary", className }) {
   return (
     <div className={cn("squircle flex items-center gap-3.5 rounded-card bg-card px-5 py-3.5", className)}>
       {Icon && (
@@ -191,6 +192,7 @@ export function StatCard({ icon: Icon, label, value, hint, accent = "bg-primary/
         <span className="block truncate text-[24px] font-semibold leading-8 tabular text-foreground">{value}</span>
         {hint && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{hint}</span>}
       </div>
+      {aside && <div className="ml-auto flex-none">{aside}</div>}
     </div>
   )
 }
@@ -670,9 +672,10 @@ export function ExportButton({ label = "Export CSV", className, ...props }) {
 
 // ---- EmptyState ------------------------------------------------------------
 
-export function EmptyState({ icon: Icon, title, description, action, className }) {
+// `dashed`: drawn as a dashed area inside a card (an empty item list), not a card of its own.
+export function EmptyState({ icon: Icon, title, description, action, dashed = false, className }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-card bg-card px-6 py-14 text-center", className)}>
+    <div className={cn("flex flex-col items-center justify-center rounded-card px-6 py-14 text-center", dashed ? "squircle border border-dashed border-border-strong bg-subtle/25 py-10" : "bg-card", className)}>
       {Icon && (
         <span className="mb-3.5 inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
           <Icon className="h-5 w-5" />
@@ -680,7 +683,7 @@ export function EmptyState({ icon: Icon, title, description, action, className }
       )}
       <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
       {description && <p className="mt-1.5 max-w-sm text-[14px] text-muted-foreground">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      {action && <div className="mt-4 w-full">{action}</div>}
     </div>
   )
 }
@@ -1411,9 +1414,10 @@ const COUNT_TONE = {
 }
 
 /** A number in a small pill: tab counts, unread counts, column totals. */
-export function CountBadge({ tone = "muted", size = "md", className, children }) {
+export function CountBadge({ tone = "muted", size = "md", className, children, ...props }) {
   return (
     <span
+      {...props}
       className={cn(
         "inline-grid flex-none place-items-center rounded-full px-1.5 text-[12px] font-semibold leading-none tabular",
         size === "sm" ? "h-4 min-w-4" : size === "lg" ? "h-6 min-w-6 px-2" : "h-5 min-w-5",
@@ -1433,6 +1437,22 @@ export function EmptyNote({ boxed = false, className, children }) {
       {children}
     </p>
   )
+}
+
+/** Three bouncing dots while someone (or Orty) is writing. */
+export function TypingDots({ label = "Typing", className }) {
+  return (
+    <span role="status" aria-label={label} className={cn("flex items-center gap-1", className)}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className="h-2 w-2 animate-bounce rounded-full bg-primary/60 motion-reduce:animate-none" style={{ animationDelay: `${i * 150}ms` }} />
+      ))}
+    </span>
+  )
+}
+
+/** The blinking text cursor while words are still arriving (Orty's live transcript). */
+export function TypingCaret({ className }) {
+  return <span aria-hidden="true" className={cn("ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-primary motion-reduce:animate-none", className)} />
 }
 
 /** A small dot that pulses while something is live (gate code, Orty, on duty). */
@@ -1577,11 +1597,39 @@ export function PopoverPanel({ className, children, ...props }) {
  * (topmost overlay only), as Modal and Drawer do.
  */
 export function Overlay({ open = true, onClose, label, modal = true, className, children }) {
-  const ref = useDialog(open, onClose)
+  const dialogRef = useDialog(open && modal, onClose)
+  useEscapeLayer(open && !modal, onClose)
   if (!open) return null
   return (
-    <div ref={ref} role="dialog" aria-modal={modal || undefined} aria-label={label} tabIndex={-1} className={cn("fixed inset-0 outline-none", className)}>
+    <div ref={modal ? dialogRef : undefined} role="dialog" aria-modal={modal || undefined} aria-label={label} tabIndex={modal ? -1 : undefined} className={cn("fixed inset-0 outline-none", className)}>
       {children}
     </div>
   )
+}
+
+/**
+ * Escape closes a non-modal layer (the lead preview) only when it is the
+ * topmost overlay, without moving focus, so the page's own keys keep working.
+ */
+function useEscapeLayer(open, onEscape) {
+  const escape = useRef(onEscape)
+  useLayoutEffect(() => {
+    escape.current = onEscape
+  })
+  useEffect(() => {
+    if (!open) return undefined
+    const token = {}
+    overlayStack.push(token)
+    const onKey = (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented || overlayStack[overlayStack.length - 1] !== token) return
+      e.stopPropagation()
+      escape.current?.()
+    }
+    document.addEventListener("keydown", onKey)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      const at = overlayStack.indexOf(token)
+      if (at >= 0) overlayStack.splice(at, 1)
+    }
+  }, [open])
 }

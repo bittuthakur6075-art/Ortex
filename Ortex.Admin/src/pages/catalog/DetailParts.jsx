@@ -1,4 +1,5 @@
 import { cn } from "../../lib/cn"
+import { EmptyNote } from "../../components/ui/Ui"
 
 // Read-page building blocks shared by the category and work-photo detail
 // drawers, in the same rhythm as ProductDetail: an uppercase caption over each
@@ -28,9 +29,9 @@ export function Pair({ label, value, mono, className }) {
 
 export function Empty({ children }) {
   return (
-    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
+    <EmptyNote boxed className="py-3.5 text-left leading-relaxed">
       {children}
-    </p>
+    </EmptyNote>
   )
 }
 

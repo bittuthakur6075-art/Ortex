@@ -3,7 +3,7 @@ import { AlertTriangle, Package, Plus, Save, Search, Trash2 } from "../ui/Icons"
 import { newLine, GST_RATES, LEGACY_GST_RATES } from "../../data/domain/schema"
 import { computeDocument } from "../../lib/pricing"
 import { formatCurrency, round2 } from "../../lib/format"
-import { Badge, Button, Input, Select } from "../ui/Ui"
+import { Badge, Button, Card, EmptyState, Input, Select } from "../ui/Ui"
 import { cn } from "../../lib/cn"
 import { errorsUnder } from "../../lib/validateDocument"
 
@@ -101,61 +101,54 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
   return (
     <div className="space-y-4">
       {lines.length === 0 ? (
-        <div className="relative overflow-hidden rounded-2xl border border-dashed border-border/80 bg-subtle/25 p-8 text-center sm:p-10 transition-all">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-xs ring-1 ring-primary/20">
-            <Package className="h-7 w-7" />
-          </div>
-          <div className="mt-4">
-            <h4 className="text-[16px] font-semibold tracking-tight text-foreground">
-              No items added yet
-            </h4>
-            <p className="mx-auto mt-1 max-w-sm text-xs text-muted-foreground">
-              Search products from your catalogue to auto-fill rates and GST, or add a custom item.
-            </p>
-          </div>
-
-          {/* Search & Add Island */}
-          <div data-path="lines" data-add-item className="mx-auto mt-6 w-full max-w-lg">
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-xl border border-border bg-card p-1.5 shadow-xs focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 transition-all">
-              <div className="flex flex-1 items-center gap-2 px-2 min-w-0">
-                <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                <div className="flex-1 min-w-0">
-                  <Select
-                    searchable
-                    value=""
-                    searchPlaceholder="Search products by name, SKU, category..."
-                    placeholder="Search catalogue or type custom item name"
-                    onChange={(e) => addProduct(e.target.value)}
-                    onCreate={addCustom}
-                    createLabel={(text) => `Custom item "${text}"`}
-                    aria-label="Add item"
-                    className="h-9 w-full rounded-lg border-0 bg-transparent px-2 text-[14px] text-foreground focus:ring-0"
-                  >
-                    {live.map((p) => (
-                      <option key={p.id} value={p.id} data-search={[p.sku, p.category, p.hsn].filter(Boolean).join(" ")}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </Select>
+        <EmptyState
+          dashed
+          icon={Package}
+          title="No items added yet"
+          description="Search products from your catalogue to auto-fill rates and GST, or add a custom item."
+          action={
+            <div data-path="lines" data-add-item className="mx-auto w-full max-w-lg">
+              <Card className="gap-2 border border-border p-1.5 transition-all focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10 sm:flex-row sm:items-center">
+                <div className="flex flex-1 items-center gap-2 px-2 min-w-0">
+                  <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <div className="flex-1 min-w-0">
+                    <Select
+                      searchable
+                      value=""
+                      searchPlaceholder="Search products by name, SKU, category..."
+                      placeholder="Search catalogue or type custom item name"
+                      onChange={(e) => addProduct(e.target.value)}
+                      onCreate={addCustom}
+                      createLabel={(text) => `Custom item "${text}"`}
+                      aria-label="Add item"
+                      className="h-9 w-full rounded-lg border-0 bg-transparent px-2 text-[14px] text-foreground focus:ring-0"
+                    >
+                      {live.map((p) => (
+                        <option key={p.id} value={p.id} data-search={[p.sku, p.category, p.hsn].filter(Boolean).join(" ")}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] font-medium text-subtle-foreground shadow-2xs">
+                    /
+                  </kbd>
                 </div>
-                <kbd className="hidden sm:inline-flex items-center rounded border border-border bg-muted/60 px-1.5 py-0.5 font-mono text-[12px] font-medium text-subtle-foreground shadow-2xs">
-                  /
-                </kbd>
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => onChange([...lines, newLine()])}
-                className="shrink-0 h-9 px-3 text-xs font-medium justify-center"
-              >
-                <Plus className="mr-1 h-3.5 w-3.5" /> Blank line
-              </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => onChange([...lines, newLine()])}
+                  className="shrink-0"
+                >
+                  <Plus className="mr-1 h-3.5 w-3.5" /> Blank line
+                </Button>
+              </Card>
             </div>
-          </div>
-        </div>
+          }
+        />
       ) : (
-        <div className="relative overflow-x-auto rounded-xl border border-border bg-card shadow-xs">
+        <Card className="relative overflow-x-auto border border-border">
           <table className="w-full min-w-[720px] table-fixed text-left text-sm">
             <thead className="mt-head border-b border-border bg-subtle/50 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
@@ -389,7 +382,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
               <Plus className="mr-1 h-3.5 w-3.5" /> Blank line
             </Button>
           </div>
-        </div>
+        </Card>
       )}
       {(errors.lines || errors.total) && (
         <div

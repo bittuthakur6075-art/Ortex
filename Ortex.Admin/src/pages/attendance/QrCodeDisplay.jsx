@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Avatar, Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Overlay, Select, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -43,14 +43,9 @@ export default function QrCodeDisplay() {
   // Esc leaves; so does the browser leaving its own full screen.
   useEffect(() => {
     if (!full) return undefined
-    const onKey = (e) => e.key === "Escape" && leave()
     const onFs = () => !document.fullscreenElement && leave()
-    window.addEventListener("keydown", onKey)
     document.addEventListener("fullscreenchange", onFs)
-    return () => {
-      window.removeEventListener("keydown", onKey)
-      document.removeEventListener("fullscreenchange", onFs)
-    }
+    return () => document.removeEventListener("fullscreenchange", onFs)
   }, [full, leave])
 
   if (gate.missing) {
@@ -302,7 +297,7 @@ function GateDisplay({ gate, onExit }) {
   // instruction on the card itself. The time never moves; only the panel under
   // it changes (the steps, a welcome for whoever just scanned, or a warning).
   return (
-    <div className="fixed inset-0 z-50 flex flex-col gap-[3vh] overflow-y-auto bg-linear-to-br from-kiosk to-kiosk-2 px-6 py-5 text-primary-foreground sm:px-10 xl:px-14 xl:py-8">
+    <Overlay onClose={onExit} label="Gate QR code" className="z-50 flex flex-col gap-[3vh] overflow-y-auto bg-linear-to-br from-kiosk to-kiosk-2 px-6 py-5 text-primary-foreground sm:px-10 xl:px-14 xl:py-8">
       <header className="flex flex-wrap items-center gap-3.5">
         <span className="squircle grid h-12 w-12 flex-none place-items-center rounded-xl bg-primary-foreground p-1.5">
           <img src="/icons/app-icon-192.png" alt="" className="h-full w-full object-contain" />
@@ -432,6 +427,6 @@ function GateDisplay({ gate, onExit }) {
         <ShieldCheck className="h-[18px] w-[18px] flex-none" />
         Each code works once, for {gate.rotateSec} seconds, so a photo of this screen will not mark anyone present.
       </footer>
-    </div>
+    </Overlay>
   )
 }

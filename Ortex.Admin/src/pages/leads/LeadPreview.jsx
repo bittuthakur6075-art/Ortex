@@ -1,10 +1,10 @@
-import { useEffect, useMemo } from "react"
+import { useMemo } from "react"
 import { createPortal } from "react-dom"
 import { formatReceived } from "../../lib/format"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { ArrowDownLeft as Chevron, PhoneOutgoing, MessageCircle, Mail, FileText, Send, Clock, CheckCircle2, ImageIcon, ShieldCheck, Maximize, FileSpreadsheet } from "../../components/ui/Icons"
-import { Badge, Button, CloseButton } from "../../components/ui/Ui"
+import { Badge, Button, CloseButton, Overlay } from "../../components/ui/Ui"
 import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { sameCustomer } from "../../data/domain/domain"
 import { enquiryAdvisories } from "../../lib/advisories"
@@ -30,12 +30,6 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
   const { items: invoices } = useCollection("invoices")
   const { items: customers } = useCollection("customers")
 
-  useEffect(() => {
-    if (!l) return
-    const onKey = (e) => e.key === "Escape" && onClose()
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [l, onClose])
 
   const related = useMemo(() => (l ? quotations.filter((q) => q.enquiryId === l.id || sameCustomer(l.e.customer, q.customer)) : []), [l, quotations])
   const advice = useMemo(() => (l ? enquiryAdvisories(l.e, { rfq: l.rfq, products, related }) : []), [l, products, related])
@@ -67,7 +61,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
         : null
 
   return createPortal(
-    <div className="fixed inset-0 z-40 flex justify-end" role="dialog" aria-label={`Lead ${l.name || "preview"}`}>
+    <Overlay modal={false} onClose={onClose} label={`Lead ${l.name || "preview"}`} className="z-40 flex justify-end">
       <div className="absolute inset-0 bg-foreground/[0.18] animate-fade-in" onClick={onClose} />
       <aside className="relative flex h-full w-full max-w-[460px] flex-col bg-card shadow-overlay-lg animate-drawer-in">
         {/* Header */}
@@ -236,7 +230,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
           )}
         </div>
       </aside>
-    </div>,
+    </Overlay>,
     document.body,
   )
 }

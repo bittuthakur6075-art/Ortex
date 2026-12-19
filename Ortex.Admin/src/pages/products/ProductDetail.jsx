@@ -6,7 +6,7 @@ import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { formatCurrency, formatNumber, formatDate, relativeTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Button, StatusBadge, Drawer, Money } from "../../components/ui/Ui"
+import { Button, Drawer, EmptyNote, Money, StatusBadge } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
 import { productAnalytics } from "./helpers"
@@ -278,9 +278,9 @@ function Pair({ label, value, mono, className }) {
 
 function Empty({ children }) {
   return (
-    <p className="squircle rounded-[14px] border border-dashed border-border px-4 py-3.5 text-[14px] leading-relaxed text-muted-foreground">
+    <EmptyNote boxed className="py-3.5 text-left leading-relaxed">
       {children}
-    </p>
+    </EmptyNote>
   )
 }
 

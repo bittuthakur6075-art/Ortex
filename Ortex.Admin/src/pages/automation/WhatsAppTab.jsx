@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { Button, Card, CardHeader, Badge } from "../../components/ui/Ui"
+import { Badge, Button, Card, CardHeader, StatCard } from "../../components/ui/Ui"
 import { formatDateTime } from "../../lib/format"
 import { WA_PENDING, maskPhone } from "./helpers"
 
@@ -27,23 +27,14 @@ export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveDa
     <div className="space-y-6">
       {/* Monitor Summary */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card className="p-4 flex-row items-center justify-between border-dashed">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-muted-foreground">Active dispatch queue</span>
-            <div className="text-lg font-bold">{queuedMessages.length} queued messages</div>
-          </div>
-          <Badge tone="amber">Auto dispatching</Badge>
-        </Card>
+        <StatCard label="Active dispatch queue" value={queuedMessages.length} hint="queued messages" aside={<Badge tone="amber">Auto dispatching</Badge>} />
 
-        <Card className="p-4 flex-row items-center justify-between border-dashed">
-          <div className="space-y-1">
-            <span className="text-xs font-semibold text-muted-foreground">Failed deliveries</span>
-            <div className="text-lg font-bold text-destructive">{failedMessages.length} failures logged</div>
-          </div>
-          {failedMessages.length > 0
-            ? <Badge tone="rose">Error check needed</Badge>
-            : <Badge tone="emerald">All clear</Badge>}
-        </Card>
+        <StatCard
+          label="Failed deliveries"
+          value={failedMessages.length}
+          hint="failures logged"
+          aside={failedMessages.length > 0 ? <Badge tone="rose">Error check needed</Badge> : <Badge tone="emerald">All clear</Badge>}
+        />
       </div>
 
       <Card className="overflow-hidden">

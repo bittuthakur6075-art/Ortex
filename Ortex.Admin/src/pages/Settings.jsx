@@ -29,7 +29,7 @@ import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
-import { Banner, Button, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
+import { Banner, Button, Card, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
 import { DISPATCH_LABEL, addressFromLegacy, hasAddress, isValidPincode, registeredLines } from "../lib/address"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import { cn } from "../lib/cn"
@@ -1185,7 +1185,7 @@ function DataSection() {
       {/* Local demo only: on the live database this would wipe every business
           table. apiStore.clearAll() refuses as well. */}
       {!hasSupabase && (
-        <div className="squircle rounded-card border border-destructive/30 bg-card p-5">
+        <Card className="border border-destructive/30 p-5">
           <h3 className="text-[16px] font-semibold text-destructive-text">Delete everything in this browser</h3>
           <p className="mt-1 text-[14px] text-muted-foreground">Products, enquiries, quotations, invoices, payments and settings. Local demo only.</p>
           <Button
@@ -1201,7 +1201,7 @@ function DataSection() {
           >
             Clear all data
           </Button>
-        </div>
+        </Card>
       )}
     </SectionHead>
   )

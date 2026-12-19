@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { Avatar } from "../../components/ui/Ui"
+import { Avatar, Skeleton } from "../../components/ui/Ui"
 import { Users, FileText, Download, Globe, IndianRupee, Package, ShieldCheck, TrendingUp } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import OrtyDisc from "../../components/anu/OrtyDisc"
@@ -97,7 +97,7 @@ export function Attachment({ att, mine }) {
     const ratio = att.width && att.height ? att.width / att.height : 4 / 3
     return (
       <button type="button" onClick={open} className="block w-[280px] max-w-full overflow-hidden rounded-xl bg-muted" style={{ aspectRatio: String(Math.min(2, Math.max(0.6, ratio))) }}>
-        {url ? <img src={url} alt={att.name || "Photo"} className={cn("h-full w-full object-cover", att.uploading && "opacity-60")} /> : <span className="block h-full w-full animate-pulse bg-muted" />}
+        {url ? <img src={url} alt={att.name || "Photo"} className={cn("h-full w-full object-cover", att.uploading && "opacity-60")} /> : <Skeleton className="h-full w-full rounded-none" />}
       </button>
     )
   }

@@ -7,7 +7,7 @@ import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { dueLabel, DAY } from "../../lib/salesWork"
-import { Button, CountBadge, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
+import { Button, CountBadge, EmptyNote, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
 import { Initials, ListSearch } from "../../components/sales/ListParts"
 import { StatStrip } from "../../components/sales/CrmParts"
 import { callContact } from "../../components/sales/ContactCard"
@@ -183,7 +183,7 @@ export default function PipelineBoard({ onList }) {
                       onLog={() => actions.logFollowUp(l.e)}
                     />
                   ))}
-                  {!rows.length && <p className="squircle grid h-20 place-items-center rounded-xl border border-dashed border-border-strong text-[12px] text-muted-foreground">{overCol === col ? "Drop here" : "Empty"}</p>}
+                  {!rows.length && <EmptyNote boxed className="grid h-20 place-items-center py-0 text-[12px]">{overCol === col ? "Drop here" : "Empty"}</EmptyNote>}
                   {rows.length > (shown[col] || PAGE) && (
                     <Button variant="outline" size="sm" className="mx-auto my-1 flex-none" onClick={() => setShown((m) => ({ ...m, [col]: (m[col] || PAGE) + PAGE }))}>
                       Show {Math.min(PAGE, rows.length - (shown[col] || PAGE))} more of {(rows.length - (shown[col] || PAGE)).toLocaleString("en-IN")}

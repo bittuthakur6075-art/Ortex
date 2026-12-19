@@ -8,7 +8,7 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot } from "../../pages/dashboard/parts"
-import { Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone } from "../ui/Ui"
+import { Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Overlay } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import { MovePill } from "../sales/CrmParts"
 
@@ -80,12 +80,6 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
     }
   }, [open])
 
-  useEffect(() => {
-    if (!open) return
-    const onKey = (e) => e.key === "Escape" && step !== "importing" && onClose()
-    window.addEventListener("keydown", onKey)
-    return () => window.removeEventListener("keydown", onKey)
-  }, [open, step, onClose])
 
   const readFile = async (file) => {
     if (!file) return
@@ -160,7 +154,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
   const stepIndex = { pick: 0, review: 1, importing: 2, done: 2 }[step]
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Import leads">
+    <Overlay onClose={() => step !== "importing" && onClose()} label="Import leads" className="z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-foreground/40 animate-fade-in" onClick={() => step !== "importing" && onClose()} />
       <div className="squircle relative flex max-h-[calc(100dvh-32px)] w-full max-w-[880px] flex-col overflow-hidden rounded-card bg-card shadow-overlay-lg animate-pop-in">
         {/* Header with steps */}
@@ -460,7 +454,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
           </div>
         </div>
       </div>
-    </div>,
+    </Overlay>,
     document.body,
   )
 }

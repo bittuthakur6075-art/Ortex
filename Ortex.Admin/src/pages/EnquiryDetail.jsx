@@ -587,9 +587,7 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
       </ol>
 
       {!scheduled && !shown.length && (
-        <div className="rounded-[20px] border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">
-          No follow-ups yet. Log the first call or message and set what happens next.
-        </div>
+        <EmptyNote boxed>No follow-ups yet. Log the first call or message and set what happens next.</EmptyNote>
       )}
       {limit && touches.length > limit && (
         <button type="button" onClick={onAll} className="mt-3 text-[14px] font-medium text-primary hover:underline">

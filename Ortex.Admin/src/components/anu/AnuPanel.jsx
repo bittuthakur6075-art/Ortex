@@ -3,7 +3,7 @@ import {
   AlertTriangle, ArrowRight, ArrowUp, CheckCircle2, Clock, FileText, Headset, Inbox, IndianRupee, Mic, MicOff,
   Minus, Package, RefreshCw, Search, Sparkles, TrendingUp, Users,
 } from "../ui/Icons"
-import { Badge, Button, CloseButton, Kbd, Skeleton } from "../ui/Ui"
+import { Badge, Button, CloseButton, Kbd, Skeleton, TypingCaret } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { attentionCounts } from "../../lib/anu"
 import { cn } from "../../lib/cn"
@@ -342,7 +342,7 @@ function AnuLine({ text, partial }) {
       <AnuFace size={24} ring={false} className="mt-0.5" />
       <p className={cn("min-w-0 flex-1 text-sm leading-relaxed text-foreground", partial && "text-muted-foreground")}>
         {text}
-        {partial && <span className="ml-0.5 inline-block h-3.5 w-[2px] translate-y-0.5 animate-pulse bg-primary" />}
+        {partial && <TypingCaret />}
       </p>
     </div>
   )

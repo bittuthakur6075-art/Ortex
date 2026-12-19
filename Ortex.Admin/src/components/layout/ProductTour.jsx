@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { Button } from "../ui/Ui"
+import { Button, Overlay } from "../ui/Ui"
 import { useProfile } from "../../hooks/useProfile"
 import { cn } from "../../lib/cn"
 
@@ -105,8 +105,7 @@ export function ProductTour() {
   useEffect(() => {
     if (!steps) return
     const onKey = (e) => {
-      if (e.key === "Escape") finish()
-      else if (e.key === "ArrowRight" || e.key === "Enter") setI((n) => Math.min(n + 1, steps.length - 1))
+      if (e.key === "ArrowRight" || e.key === "Enter") setI((n) => Math.min(n + 1, steps.length - 1))
       else if (e.key === "ArrowLeft") setI((n) => Math.max(n - 1, 0))
     }
     window.addEventListener("keydown", onKey)
@@ -129,7 +128,7 @@ export function ProductTour() {
   }
 
   return (
-    <div className="no-print fixed inset-0 z-[300]" role="dialog" aria-modal="true" aria-label="Product tour">
+    <Overlay onClose={finish} label="Product tour" className="no-print z-[300]">
       {/* The dim layer is the spotlight's own shadow, so the control stays clickable-looking and bright. */}
       {rect ? (
         <div
@@ -167,6 +166,6 @@ export function ProductTour() {
           </div>
         </div>
       </div>
-    </div>
+    </Overlay>
   )
 }

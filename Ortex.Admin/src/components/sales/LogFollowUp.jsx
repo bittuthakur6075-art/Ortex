@@ -2,7 +2,7 @@ import { useMemo, useState } from "react"
 import { RoundButton } from "../../components/ui/Ui"
 import { PhoneOutgoing, MessageCircle, Mail, Users, MapPin, Package, Calendar, CheckCircle2, AlertTriangle } from "../ui/Icons"
 import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../../data/domain/schema"
-import { Button, Input, Modal, Textarea } from "../ui/Ui"
+import { Button, EmptyNote, Input, Modal, Textarea } from "../ui/Ui"
 import DateTimePicker from "../ui/DateTimePicker"
 import { Initials } from "./ListParts"
 import { cn } from "../../lib/cn"
@@ -334,9 +334,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
             {outcome && <p className="-mt-2 text-[14px] leading-5 text-muted-foreground">{(isQuote && QUOTE_HINTS[outcome]) || HINTS[outcome]}</p>}
 
             {!outcome ? (
-              <p className="rounded-xl border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">
-                Choose what happened and the next follow-up is suggested here.
-              </p>
+              <EmptyNote boxed>Choose what happened and the next follow-up is suggested here.</EmptyNote>
             ) : (
               <>
                 {!closing && (

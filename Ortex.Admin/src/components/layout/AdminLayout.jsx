@@ -25,7 +25,7 @@ import { NotificationsDrawer } from "./NotificationsDrawer"
 import { ProductTour, startProductTour } from "./ProductTour"
 import { CommandPalette, SEARCH_SHORTCUT } from "./CommandPalette"
 import { GlobalTooltips } from "../ui/Tooltip"
-import { Button, PageLoader, Scrim, Skeleton, useDialog } from "../ui/Ui"
+import { Button, CountBadge, PageLoader, PopoverPanel, Scrim, Skeleton, useDialog } from "../ui/Ui"
 import { AnuProvider, useAnuController } from "../anu/AnuContext"
 // The assistant panel is not needed to draw the page: it loads after it.
 const AnuPanel = lazy(() => import("../anu/AnuPanel"))
@@ -179,12 +179,9 @@ function NavRow({ to, end, label, icon: Icon, count = 0, also, tab, onNavigate }
           <Icon className={cn("h-[19px] w-[19px] flex-none", (tab ? alsoActive : hit || alsoActive) ? "text-primary" : "text-muted-foreground")} />
           <span className="flex-1 truncate">{label}</span>
           {count > 0 && (
-            <span
-              className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-primary px-1.5 text-[12px] font-semibold text-primary-foreground"
-              aria-label={`${count} unread`}
-            >
+            <CountBadge tone="primary" aria-label={`${count} unread`}>
               {count > 99 ? "99+" : count}
-            </span>
+            </CountBadge>
           )}
         </>
       )}
@@ -392,7 +389,7 @@ function AccountMenu({ onSignOut, onNavigate }) {
         <ArrowDownLeft className={cn("h-3.5 w-3.5 flex-none text-subtle-foreground transition-transform", !open && "rotate-180")} />
       </button>
       {open && (
-        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-card border border-border bg-card p-2 shadow-overlay-lg animate-pop-in">
+        <PopoverPanel className="absolute bottom-full left-0 right-0 mb-2">
           {email && <p className="truncate px-2 pb-1.5 pt-1 text-xs text-muted-foreground">{email}</p>}
           <NavLink to="/profile" onClick={close} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent">
             <Users variant="Linear" className="h-4 w-4 text-muted-foreground" /> My profile
@@ -421,7 +418,7 @@ function AccountMenu({ onSignOut, onNavigate }) {
           >
             <LogOut variant="Linear" className="h-4 w-4 text-muted-foreground" /> Sign out
           </button>
-        </div>
+        </PopoverPanel>
       )}
     </div>
   )
