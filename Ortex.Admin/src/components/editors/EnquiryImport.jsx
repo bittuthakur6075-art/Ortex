@@ -8,8 +8,9 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot } from "../../pages/dashboard/parts"
-import { Button, CloseButton } from "../ui/Ui"
+import { Button, CloseButton, CountBadge } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
+import { MovePill } from "../sales/CrmParts"
 
 // Leads -> Import: the sales team's call-log workbook (Date, Name, Mobile No.,
 // Status, Mobile No.2, Type of Product, Quantity, Rate, City, company Name,
@@ -225,10 +226,10 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {FIELDS.map(([key, label, req]) => (
-                    <span key={key} className={cn("inline-flex h-6 items-center rounded-full px-2.5 text-xs font-medium", req ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
+                    <MovePill key={key} tone={req ? "primary" : "muted"} className="font-medium">
                       {label}
                       {req && " *"}
-                    </span>
+                    </MovePill>
                   ))}
                 </div>
                 <p className="mt-2 text-xs leading-5 text-muted-foreground">
@@ -313,10 +314,10 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                     const col = result.columns?.[key]
                     const found = col !== undefined
                     return (
-                      <span key={key} title={found ? `Read from "${String(header[col] || `column ${col + 1}`)}"` : "Not in this sheet"} className={cn("inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium", found ? "bg-success/12 text-success-text" : "bg-muted text-subtle-foreground line-through")}>
+                      <MovePill key={key} title={found ? `Read from "${String(header[col] || `column ${col + 1}`)}"` : "Not in this sheet"} tone={found ? "ok" : "muted"} className={cn("font-medium", !found && "line-through")}>
                         {found && <CheckCircle2 className="h-3 w-3" />}
                         {label}
-                      </span>
+                      </MovePill>
                     )
                   })}
                 </div>
@@ -396,9 +397,9 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                             <td className="whitespace-nowrap tabular">
                               {e.customer.phone || "-"}
                               {repeatOf.has(e.imported.row) && (
-                                <span title={`Already a lead: ${repeatOf.get(e.imported.row)}`} className="ml-1.5 inline-flex h-[17px] items-center rounded-full bg-warning/12 px-2 text-[12px] font-medium text-warning-text">
+                                <MovePill title={`Already a lead: ${repeatOf.get(e.imported.row)}`} tone="warning" className="ml-1.5 font-medium">
                                   Already a lead
-                                </span>
+                                </MovePill>
                               )}
                             </td>
                             <td className="max-w-[200px] truncate">
@@ -503,7 +504,7 @@ function LeftOut({ skipped }) {
           <details key={reason} className="squircle overflow-hidden rounded-xl border border-line">
             <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px]">
               <span className="font-semibold text-foreground">{title}</span>
-              <span className="rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground tabular">{formatNumber(list.length)}</span>
+              <CountBadge>{formatNumber(list.length)}</CountBadge>
               <span className="truncate text-xs text-muted-foreground">{why}</span>
             </summary>
             <div className="max-h-[220px] overflow-auto border-t border-border">

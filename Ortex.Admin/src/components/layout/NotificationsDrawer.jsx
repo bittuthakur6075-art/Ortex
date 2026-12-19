@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo, useCallback } from "react"
 import { useNavigate } from "react-router-dom"
 import { Bell, CheckCircle2, Eye, Settings, Inbox } from "../ui/Icons"
 import { Pills } from "../sales/CrmParts"
-import { Avatar, Button, Drawer, Badge, RoundButton } from "../ui/Ui"
+import { Avatar, Badge, Button, CountBadge, Drawer, RoundButton } from "../ui/Ui"
 import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { relativeTime, formatCurrency } from "../../lib/format"
@@ -204,9 +204,9 @@ export function NotificationsDrawer() {
       >
         <Bell variant="Bulk" className="h-5 w-5" />
         {count > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[12px] font-bold leading-none text-destructive-foreground">
+          <CountBadge tone="destructive" size="sm" className="absolute -right-0.5 -top-0.5 px-1">
             {count}
-          </span>
+          </CountBadge>
         )}
       </button>
 

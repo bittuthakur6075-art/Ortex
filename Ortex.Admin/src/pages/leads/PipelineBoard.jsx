@@ -7,7 +7,7 @@ import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { dueLabel, DAY } from "../../lib/salesWork"
-import { Button, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
+import { Button, CountBadge, EmptyState, PageLoader, RoundButton } from "../../components/ui/Ui"
 import { Initials, ListSearch } from "../../components/sales/ListParts"
 import { StatStrip } from "../../components/sales/CrmParts"
 import { callContact } from "../../components/sales/ContactCard"
@@ -166,7 +166,7 @@ export default function PipelineBoard({ onList }) {
                 <header className={cn("squircle mb-2 flex items-center gap-2 rounded-xl px-3 py-2.5", COLUMN_HEAD[col])}>
                   <span className={cn("h-2 w-2 flex-none rounded-full", COLUMN_TINT[col])} />
                   <h2 className="text-[14px] font-semibold uppercase leading-none tracking-[0.06em]">{meta.label}</h2>
-                  <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-card px-2 text-[12px] font-semibold leading-none tabular">{rows.length}</span>
+                  <CountBadge tone="card" size="lg">{rows.length}</CountBadge>
                   {total > 0 && <span className="ml-auto text-[12px] font-semibold tabular">{formatCurrency(total, { compact: true })}</span>}
                 </header>
                 <div className="-mr-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">

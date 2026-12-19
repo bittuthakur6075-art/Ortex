@@ -114,7 +114,21 @@ export function DealDots({ done = [], labels = ["Lead", "Quotation", "Invoice", 
 }
 
 /** A short coloured sentence for what to do next: tone is destructive, warning, info, primary, ok or muted. */
-export function MovePill({ tone = "muted", children, className }) {
-  const T = { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", info: "bg-info/10 text-info-text", primary: "bg-primary/10 text-primary", ok: "bg-success/12 text-success-text", muted: "bg-muted text-muted-foreground" }
-  return <span className={cn("inline-flex max-w-full items-center truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold", T[tone] || T.muted, className)}>{children}</span>
+// The one status pill. Takes the names every screen uses: destructive / danger
+// / rose, warning / amber, info / violet, primary / blue, ok / success /
+// emerald, muted / slate, and card for a pill on a tinted surface.
+const PILL_TONE = {
+  destructive: "bg-destructive/10 text-destructive-text",
+  warning: "bg-warning/15 text-warning-text",
+  info: "bg-info/10 text-info-text",
+  primary: "bg-primary/10 text-primary",
+  ok: "bg-success/12 text-success-text",
+  muted: "bg-muted text-muted-foreground",
+  card: "bg-card font-medium text-muted-foreground",
+  plain: "",
+}
+Object.assign(PILL_TONE, { danger: PILL_TONE.destructive, rose: PILL_TONE.destructive, amber: PILL_TONE.warning, violet: PILL_TONE.info, blue: PILL_TONE.primary, success: PILL_TONE.ok, emerald: PILL_TONE.ok, slate: PILL_TONE.muted })
+
+export function MovePill({ tone = "muted", children, className, ...props }) {
+  return <span {...props} className={cn("inline-flex max-w-full items-center gap-1.5 truncate rounded-full px-2.5 py-0.5 text-[12px] font-semibold", PILL_TONE[tone] || PILL_TONE.muted, className)}>{children}</span>
 }

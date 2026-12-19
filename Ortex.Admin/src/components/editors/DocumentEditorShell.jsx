@@ -1,4 +1,4 @@
-import { BackButton, Card } from "../ui/Ui"
+import { BackButton, Card, Tabs } from "../ui/Ui"
 import { FactTile } from "../sales/CrmParts"
 import { cn } from "../../lib/cn"
 
@@ -56,14 +56,7 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
         {below && <div className="mt-4 border-t border-border pt-3.5">{below}</div>}
       </header>
       {tabs && (
-        <div className="-mx-6 mb-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
-          {tabs.items.map((t) => (
-            <button key={t.key} type="button" onClick={() => tabs.onChange(t.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tabs.value === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-              {t.label}
-              {t.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{t.count}</span>}
-            </button>
-          ))}
-        </div>
+        <Tabs variant="record" className="-mx-6 mb-4 border-t border-b border-border bg-card px-6" items={tabs.items.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tabs.value} onChange={tabs.onChange} />
       )}
       {chain}
     </>

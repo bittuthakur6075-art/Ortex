@@ -6,8 +6,7 @@ import { repo } from "../data/store/repository"
 import { useCollection, useSorting } from "../hooks/useCollection"
 import { byNameAsc, dateValue, sortRows } from "../lib/listSort"
 import { SortMenu, ListHeader, PhoneCard } from "../components/sales/ListParts"
-import { cn } from "../lib/cn"
-import { StatStrip, Pills } from "../components/sales/CrmParts"
+import { MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
 import { callContact } from "../components/sales/ContactCard"
 import { whatsappLink, hasPhone } from "../lib/quotationShare"
 import { sameCustomer, paymentsOrStored } from "../data/domain/domain"
@@ -294,7 +293,7 @@ export default function Customers() {
                         <StatusBadge list={CUSTOMER_STATUS} status={c._status} />
                       </td>
                       <td className="px-4 py-3">
-                        <span className={cn("inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold", { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", info: "bg-info/10 text-info-text", muted: "bg-muted text-muted-foreground", ok: "bg-success/12 text-success-text" }[c._move.tone])}>{c._move.text}</span>
+                        <MovePill tone={c._move.tone}>{c._move.text}</MovePill>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
                         {c._lastOrderAt ? (

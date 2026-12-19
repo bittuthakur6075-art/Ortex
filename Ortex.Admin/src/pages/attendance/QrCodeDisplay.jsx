@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Badge, Banner, Button, Card, CardHeader, EmptyState, Select, Field, Skeleton } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Card, CardHeader, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -10,6 +10,7 @@ import { loadExpectations } from "../../services/dashboard"
 import { cn } from "../../lib/cn"
 import { initials } from "../../lib/format"
 import { Countdown, QrImage, scanTime } from "./gate"
+import { MovePill } from "../../components/sales/CrmParts"
 
 /**
  * The screen staff scan to mark attendance (migration 0043). A DISPLAY, meant
@@ -182,10 +183,10 @@ function GateTab({ gate, onFull }) {
 
 function LiveChip({ stale }) {
   return (
-    <span className={cn("inline-flex h-[30px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium", stale ? "bg-warning/12 text-warning-text" : "bg-success/12 text-success-text")}>
-      <span className={cn("h-2 w-2 rounded-full", stale ? "bg-warning" : "animate-pulse bg-success")} />
+    <MovePill tone={stale ? "warning" : "ok"}>
+      <LiveDot tone={stale ? "warning" : "success"} pulse={!stale} />
       {stale ? "Reconnecting" : "Live"}
-    </span>
+    </MovePill>
   )
 }
 

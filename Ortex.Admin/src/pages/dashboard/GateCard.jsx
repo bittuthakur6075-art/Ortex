@@ -3,8 +3,9 @@ import { useNavigate } from "react-router-dom"
 import { ArrowDownLeft, Maximize, QrCode, RefreshCw } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { Countdown, QrImage, scanTime } from "../attendance/gate"
-import { cn } from "../../lib/cn"
 import { initials } from "../../lib/format"
+import { LiveDot } from "../../components/ui/Ui"
+import { MovePill } from "../../components/sales/CrmParts"
 
 // The gate code on the Dashboard, for the people who issue it (see
 // canShowGateCode). Opening the Dashboard does NOT fetch the code: every
@@ -53,10 +54,10 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
           {station}
         </div>
         {showing ? (
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-semibold", live ? "bg-success/12 text-success-text" : "bg-warning/15 text-warning-text")}>
-            <span className={cn("h-1.5 w-1.5 rounded-full", live ? "bg-success" : "bg-warning")} />
+          <MovePill tone={live ? "ok" : "warning"}>
+            <LiveDot tone={live ? "success" : "warning"} pulse={false} size="sm" />
             {live ? "Live" : gate.state === "loading" ? "Starting" : "Reconnecting"}
-          </span>
+          </MovePill>
         ) : (
           <button type="button" onClick={() => setShowing(true)} disabled={!gate.siteId} className="squircle inline-flex h-8 items-center gap-1.5 rounded-full bg-primary/15 px-3.5 text-[14px] font-semibold text-primary transition-colors hover:bg-primary/20 disabled:opacity-50">
             Show code

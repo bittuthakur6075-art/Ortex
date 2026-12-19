@@ -21,10 +21,10 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea, RoundButton } from "../components/ui/Ui"
+import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, RoundButton, Select, Tabs, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
-import { FactTile } from "../components/sales/CrmParts"
+import { FactTile, MovePill } from "../components/sales/CrmParts"
 import { Pill } from "./dashboard/parts"
 import { buildLead, channelMeta, STATUS_TONE, gstRead, historyWith } from "./leads/model"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
@@ -227,25 +227,14 @@ export default function EnquiryDetail() {
       </section>
 
       {/* Tabs: a full-width band joined to the header above it */}
-      <div className="-mx-6 -mt-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tab === t.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}
-          >
-            {t.label}
-            {t.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{t.count}</span>}
-          </button>
-        ))}
-      </div>
+      <Tabs variant="record" className="-mx-6 -mt-4 border-t border-b border-border bg-card px-6" items={tabs.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tab} onChange={setTab} />
 
       <DealChain anchor={{ lead: enquiry }} current="lead" onCreateQuote={status === "won" || status === "lost" ? undefined : quote} />
 
       {/* Next action, said once, with the buttons to act on it */}
       {l.step && (() => {
-        const urgent = l.step.overdue ? "bg-destructive/10 text-destructive-text" : l.step.today ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary"
+        const urgentTone = l.step.overdue ? "destructive" : l.step.today ? "warning" : "primary"
+        const urgent = { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary" }[urgentTone]
         const last = thread.touches.at(-1)
         const how = last?.nextAt && last?.nextType && new Date(last.nextAt).getTime() === l.step.due ? TYPE_LABEL[last.nextType] : ""
         const exact = new Date(l.step.due).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
@@ -259,8 +248,8 @@ export default function EnquiryDetail() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", urgent)}>{dueLabel(l.step.due, now)}</span>
-                {tries >= 2 && <span className="rounded-full bg-warning/15 px-2.5 py-0.5 text-[12px] font-semibold text-warning-text">{tries} tries, no contact</span>}
+                <MovePill tone={urgentTone}>{dueLabel(l.step.due, now)}</MovePill>
+                {tries >= 2 && <MovePill tone="warning">{tries} tries, no contact</MovePill>}
               </div>
               <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
                 {l.step.label}
@@ -575,8 +564,8 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
               <div className="squircle min-w-0 flex-1 rounded-[20px] bg-background px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <p className="text-[14px] font-semibold text-foreground">{TYPE_LABEL[t.type] || "Follow-up"}</p>
-                  {shared && t.source && <span className="rounded-full bg-card px-2.5 py-0.5 text-[12px] font-medium text-muted-foreground">{t.source === "quote" ? t.sourceLabel : "Lead"}</span>}
-                  {o && <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", TOUCH_TONE[o.tone])}>{o.label}</span>}
+                  {shared && t.source && <MovePill tone="card">{t.source === "quote" ? t.sourceLabel : "Lead"}</MovePill>}
+                  {o && <MovePill tone={o.tone}>{o.label}</MovePill>}
                   <span className="ml-auto text-[12px] font-medium text-muted-foreground">{whenFull(t.at, now)}</span>
                 </div>
                 {(who || t.duration) && (
@@ -780,13 +769,7 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
       }
     >
       <div id="composer" className="squircle rounded-xl border border-line">
-        <div className="flex gap-4 border-b border-border px-3.5">
-          {COMPOSER.map((m) => (
-            <button key={m.key} type="button" onClick={() => setMode(m.key)} className={cn("-mb-px h-9 border-b-2 text-xs font-medium", mode === m.key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground")}>
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <Tabs variant="compact" className="border-b border-border px-3.5" items={COMPOSER.map((m) => ({ value: m.key, label: m.label }))} value={mode} onChange={setMode} />
         <div className="flex flex-wrap items-end gap-2 p-3">
           <textarea
             value={text}

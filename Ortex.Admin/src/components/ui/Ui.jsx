@@ -1183,7 +1183,37 @@ export function Segmented({ items, value, onChange, size = "sm", className }) {
 // ---- Tabs ------------------------------------------------------------------
 
 // Metronic tabs: 14px medium, blue text + 2px blue underline when active.
-export function Tabs({ items, value, onChange, className }) {
+// `variant`: "hub" (default) blue when active; "record" the tabs inside a
+// record page (taller, ink when active, a quiet count); "compact" a small row
+// inside a card (the lead page's composer).
+export function Tabs({ items, value, onChange, variant = "hub", className }) {
+  if (variant !== "hub") {
+    const record = variant === "record"
+    return (
+      <div role="tablist" className={cn("flex items-center overflow-x-auto", record ? "gap-6" : "gap-4", className)}>
+        {items.map((it) => {
+          const active = it.value === value
+          return (
+            <button
+              key={it.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => onChange(it.value)}
+              className={cn(
+                "-mb-px flex items-center gap-2 whitespace-nowrap border-b-2 font-medium transition-colors duration-[120ms]",
+                record ? "h-12 text-[14px]" : "h-9 text-xs",
+                active ? cn("border-primary", record ? "text-foreground" : "text-primary") : "border-transparent text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {it.label}
+              {it.count > 0 && <CountBadge tone="quiet">{it.count}</CountBadge>}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
   return (
     <div role="tablist" className={cn("flex items-center gap-6 overflow-x-auto border-b border-border", className)}>
       {items.map((it) => {
@@ -1306,6 +1336,8 @@ export const ROUND_TONE = {
   success: "bg-success/12 text-success-text hover:bg-success/20",
   destructive: "bg-destructive/10 text-destructive-text hover:bg-destructive/20",
   neutral: "bg-border text-foreground hover:bg-primary/10 hover:text-primary",
+  // no fill until hovered: header actions (Team chat's back, mute, info)
+  ghost: "text-muted-foreground hover:bg-accent hover:text-foreground",
 }
 
 /** The round icon action every list row and card uses (call, WhatsApp, preview, edit, delete...).
@@ -1319,5 +1351,192 @@ export function RoundButton({ tone = "primary", size = "md", className, children
     >
       {children}
     </button>
+  )
+}
+
+// ---- Choices: checkbox, radio, choice card -----------------------------------
+// The browser's own control in the brand colour. Same props as <input>
+// (checked, onChange(e) with e.target.checked, disabled, aria-label...).
+const CHOICE = "h-4 w-4 shrink-0 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+
+export function Checkbox({ className, ...props }) {
+  return <input type="checkbox" {...props} className={cn(CHOICE, "rounded border-border", className)} />
+}
+
+export function Radio({ className, ...props }) {
+  return <input type="radio" {...props} className={cn(CHOICE, className)} />
+}
+
+/** A bordered option with a title and a line under it, picked by a Radio (or Checkbox). */
+export function ChoiceCard({ type = "radio", label, description, checked, disabled, className, ...props }) {
+  const Control = type === "checkbox" ? Checkbox : Radio
+  return (
+    <label
+      className={cn(
+        "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
+        checked ? "border-primary/40 bg-primary/5" : "border-input bg-card hover:bg-subtle",
+        disabled && "cursor-not-allowed opacity-70",
+        className,
+      )}
+    >
+      <Control className="mt-1" checked={checked} disabled={disabled} {...props} />
+      <span className="min-w-0">
+        <span className="block text-[14px] font-semibold text-foreground">{label}</span>
+        {description && <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">{description}</span>}
+      </span>
+    </label>
+  )
+}
+
+// ---- Counts, notes, live dot ------------------------------------------------
+
+const COUNT_TONE = {
+  quiet: "bg-background text-muted-foreground",
+  muted: "bg-muted text-muted-foreground",
+  card: "bg-card text-foreground",
+  primary: "bg-primary text-primary-foreground",
+  soft: "bg-primary/10 text-primary",
+  destructive: "bg-destructive text-destructive-foreground",
+  danger: "bg-destructive/10 text-destructive-text",
+}
+
+/** A number in a small pill: tab counts, unread counts, column totals. */
+export function CountBadge({ tone = "muted", size = "md", className, children }) {
+  return (
+    <span
+      className={cn(
+        "inline-grid flex-none place-items-center rounded-full px-1.5 text-[12px] font-semibold leading-none tabular",
+        size === "sm" ? "h-4 min-w-4" : size === "lg" ? "h-6 min-w-6 px-2" : "h-5 min-w-5",
+        COUNT_TONE[tone] || COUNT_TONE.muted,
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
+
+/** A short "nothing here" line inside a card. `boxed` draws it in a dashed box. */
+export function EmptyNote({ boxed = false, className, children }) {
+  return (
+    <p className={cn("text-[14px] text-muted-foreground", boxed && "squircle rounded-xl border border-dashed border-border-strong px-4 py-8 text-center", className)}>
+      {children}
+    </p>
+  )
+}
+
+/** A small dot that pulses while something is live (gate code, Orty, on duty). */
+export function LiveDot({ tone = "success", pulse = true, size = "md", className }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-block flex-none rounded-full motion-reduce:animate-none",
+        size === "sm" ? "h-1.5 w-1.5" : size === "lg" ? "h-2.5 w-2.5" : "h-2 w-2",
+        tone === "warning" ? "bg-warning" : "bg-success",
+        pulse && "animate-pulse",
+        className,
+      )}
+    />
+  )
+}
+
+// ---- Disclosure ----------------------------------------------------------------
+
+/** A section that opens and closes: `summary` is always shown, `children` when open. */
+export function Disclosure({ summary, open, className, bodyClassName, children }) {
+  return (
+    <details open={open} className={cn("group squircle overflow-hidden rounded-xl border border-line", className)}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[14px] [&::-webkit-details-marker]:hidden">
+        <ArrowDownLeft className="h-3.5 w-3.5 flex-none rotate-180 text-muted-foreground transition-transform group-open:rotate-0" />
+        {summary}
+      </summary>
+      <div className={cn("border-t border-line px-3.5 py-2.5", bodyClassName)}>{children}</div>
+    </details>
+  )
+}
+
+// ---- Files -------------------------------------------------------------------
+
+/** A hidden file input, opened by a button through its ref (or by a DropZone). */
+export function FileInput({ ref, onFiles, className, ...props }) {
+  return (
+    <input
+      ref={ref}
+      type="file"
+      {...props}
+      className={cn("hidden", className)}
+      onChange={(e) => {
+        onFiles?.([...(e.target.files || [])])
+        e.target.value = ""
+      }}
+    />
+  )
+}
+
+/**
+ * Drop files here or click to choose. `size`: "lg" the import dialogs' big
+ * area, "md" a photo field, "sm" one line (an attachment).
+ */
+export function DropZone({ onFiles, accept, multiple, disabled, icon: Icon, title, hint, size = "lg", className, children }) {
+  const [drag, setDrag] = useState(false)
+  return (
+    <label
+      onDragOver={(e) => {
+        e.preventDefault()
+        if (!disabled) setDrag(true)
+      }}
+      onDragLeave={() => setDrag(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDrag(false)
+        if (!disabled) onFiles?.([...(e.dataTransfer.files || [])])
+      }}
+      className={cn(
+        "squircle flex cursor-pointer border-dashed text-center transition-colors focus-within:border-primary",
+        size === "sm" ? "items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm text-muted-foreground" : "flex-col items-center justify-center rounded-2xl border-2",
+        size === "lg" && "gap-3 px-6 py-12",
+        size === "md" && "min-h-[90px] gap-2 p-4",
+        drag ? "border-primary bg-primary/[0.05]" : "border-line hover:border-primary/50 hover:bg-muted",
+        disabled && "pointer-events-none opacity-60",
+        className,
+      )}
+    >
+      {Icon && (size === "sm" ? <Icon className="h-4 w-4 flex-none" /> : (
+        <span className={cn("grid place-items-center rounded-2xl bg-primary/10 text-primary", size === "lg" ? "h-14 w-14" : "h-10 w-10")}>
+          <Icon className={size === "lg" ? "h-7 w-7" : "h-5 w-5"} />
+        </span>
+      ))}
+      {title && <span className={cn(size === "lg" ? "text-[16px] font-semibold text-foreground" : size === "md" ? "text-[14px] font-medium text-foreground" : "")}>{typeof title === "function" ? title(drag) : title}</span>}
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      {children}
+      <FileInput accept={accept} multiple={multiple} disabled={disabled} onFiles={onFiles} />
+    </label>
+  )
+}
+
+// ---- Surfaces ------------------------------------------------------------------
+
+/** The floating panel of a small menu that opens from a button (account menu, row menu). */
+export function PopoverPanel({ className, children, ...props }) {
+  return (
+    <div {...props} className={cn("rounded-card border border-border bg-card p-2 shadow-overlay-lg animate-pop-in", className)}>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * A full-screen layer that is a dialog: the kiosk, the send screen, the product
+ * tour, the mobile menu. Focus moves in and is trapped; Escape calls onClose
+ * (topmost overlay only), as Modal and Drawer do.
+ */
+export function Overlay({ open = true, onClose, label, modal = true, className, children }) {
+  const ref = useDialog(open, onClose)
+  if (!open) return null
+  return (
+    <div ref={ref} role="dialog" aria-modal={modal || undefined} aria-label={label} tabIndex={-1} className={cn("fixed inset-0 outline-none", className)}>
+      {children}
+    </div>
   )
 }

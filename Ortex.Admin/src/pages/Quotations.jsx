@@ -29,9 +29,9 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { BackButton, Avatar, Button, Chip, Modal, Banner, PageLoader, RoundButton } from "../components/ui/Ui"
+import { Avatar, BackButton, Badge, Banner, Button, Chip, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
-import { FactTile } from "../components/sales/CrmParts"
+import { FactTile, MovePill } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import DealChain from "../components/sales/DealChain"
 import QuotationList from "./quotations/QuotationList"
@@ -765,18 +765,17 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       )}
 
       {isEdit && (
-        <div className="-mx-6 -mt-4 flex items-center gap-6 overflow-x-auto border-t border-b border-border bg-card px-6">
-          {[
-            { key: "details", label: "Overview" },
-            { key: "followups", label: "Follow-ups", count: (thread?.touches.length || 0) + (thread?.next?.record.followUpAt ? 1 : 0) },
-            { key: "activity", label: "Activity" },
-          ].map((x) => (
-            <button key={x.key} type="button" onClick={() => setTab(x.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", tab === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
-              {x.label}
-              {x.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{x.count}</span>}
-            </button>
-          ))}
-        </div>
+        <Tabs
+          variant="record"
+          className="-mx-6 -mt-4 border-t border-b border-border bg-card px-6"
+          items={[
+            { value: "details", label: "Overview" },
+            { value: "followups", label: "Follow-ups", count: (thread?.touches.length || 0) + (thread?.next?.record.followUpAt ? 1 : 0) },
+            { value: "activity", label: "Activity" },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
       )}
 
       {isEdit && <DealChain anchor={{ quote: draft, lead }} current="quote" />}
@@ -790,7 +789,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
-              <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary")}>{fu.label}</span>
+              <MovePill tone={fu.overdue ? "destructive" : fu.group === "needs" ? "warning" : "primary"}>{fu.label}</MovePill>
             </div>
             <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
               {fu.action === "send"
@@ -956,7 +955,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
         {/* Rail */}
         <div className="space-y-4 xl:sticky xl:top-[72px] xl:self-start">
-          <RailCard title="Totals" action={supplyState && <span className="rounded-md bg-background px-2 py-0.5 text-[12px] font-medium text-muted-foreground">{interState ? "IGST · inter-state" : "CGST + SGST"}</span>}>
+          <RailCard title="Totals" action={supplyState && <Badge tone="slate">{interState ? "IGST · inter-state" : "CGST + SGST"}</Badge>}>
             <dl className="space-y-2 text-[14px]">
               <Line label={`Subtotal (${lineCount} line${lineCount === 1 ? "" : "s"})`} value={rupees2(t.subTotal)} />
               {t.lineDiscount > 0 && <Line label="Line discounts" value={`−${rupees2(t.lineDiscount)}`} good />}
@@ -1355,7 +1354,7 @@ function QuoteFollowUps({ q, thread, lead, onLog }) {
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 font-medium text-foreground">
                     {TYPE_LABEL[h.type] || "Follow-up"}{OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}
-                    {shared && h.source && <span className="rounded-full bg-background px-2 py-0.5 text-[12px] font-medium text-muted-foreground">{where(h)}</span>}
+                    {shared && h.source && <Badge tone="slate">{where(h)}</Badge>}
                   </p>
                   {h.text && h.text !== OUTCOMES[h.outcome]?.label && <p className="mt-0.5 whitespace-pre-wrap text-muted-foreground">{h.text}</p>}
                   {h.nextAt && <p className="mt-0.5 text-[12px] text-muted-foreground">Next: {TYPE_LABEL[h.nextType] || "follow-up"} on {stamp(h.nextAt)}</p>}

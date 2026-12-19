@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { cn } from "../../lib/cn"
 import { MonthNav } from "../dashboard/parts"
 import { dayKey, monthCells, groupByDay } from "../../lib/followUpCalendar"
+import { CountBadge } from "../../components/ui/Ui"
 
 // The Follow-ups queue laid out on a month: every follow-up sits on the day it
 // is due, so a week's calls can be planned at a glance. Pure drawing; the page
@@ -68,7 +69,7 @@ export default function FollowUpCalendar({ items, month, onMonth, selected, onSe
                 {list.length > 2 && <span className="text-[12px] font-medium text-primary">+{list.length - 2} more</span>}
               </span>
               {list.length > 0 && (
-                <span className={cn("self-start rounded-full px-1.5 text-[12px] font-semibold tabular sm:hidden", overdue ? "bg-destructive/10 text-destructive-text" : "bg-primary/10 text-primary")}>{list.length}</span>
+                <CountBadge tone={overdue ? "danger" : "soft"} className="self-start sm:hidden">{list.length}</CountBadge>
               )}
             </button>
           )

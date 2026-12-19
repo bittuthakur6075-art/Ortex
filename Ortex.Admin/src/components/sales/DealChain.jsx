@@ -6,15 +6,8 @@ import { dealChain } from "../../lib/dealChain"
 import { formatCurrency } from "../../lib/format"
 import { QUOTATION_STATUS, INVOICE_STATUS, ENQUIRY_STATUS, statusMeta } from "../../data/domain/schema"
 import { cn } from "../../lib/cn"
+import { MovePill } from "./CrmParts"
 
-const TONE = {
-  slate: "bg-muted text-muted-foreground",
-  blue: "bg-primary/10 text-primary",
-  emerald: "bg-success/12 text-success-text",
-  amber: "bg-warning/15 text-warning-text",
-  rose: "bg-destructive/10 text-destructive-text",
-  violet: "bg-info/10 text-info-text",
-}
 
 // Lead -> Quotation -> Invoice -> Payment, on every page of the deal. Each card
 // opens that record; the one you are on is outlined; a step not reached yet says
@@ -84,7 +77,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
             <Icon variant="Bold" className={cn("h-5 w-5 flex-none text-primary", !s.done && "opacity-50")} />
             <span className="flex-none text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</span>
             <span title={text} className={cn("min-w-0 truncate text-[14px]", s.done ? "font-semibold text-foreground" : "text-subtle-foreground")}>{text}</span>
-            {s.title && s.sub && <span className={cn("flex-none rounded-full px-2 py-0.5 text-[12px] font-medium", s.done ? TONE[s.tone] || TONE.slate : "")}>{s.sub}</span>}
+            {s.title && s.sub && <MovePill tone={s.done ? s.tone || "slate" : "plain"} className="flex-none px-2 font-medium">{s.sub}</MovePill>}
           </>
         )
         const box = cn("flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-left", here ? "flex-none" : "flex-none sm:flex-1 sm:basis-0", here ? "bg-primary/10" : "")

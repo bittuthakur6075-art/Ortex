@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Button, RoundButton, SearchInput, Skeleton } from "../../components/ui/Ui"
+import { Button, CountBadge, RoundButton, SearchInput, Skeleton } from "../../components/ui/Ui"
 import { Pills } from "../../components/sales/CrmParts"
 import { Pencil, MessageCircle, Bell, Settings } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
@@ -99,9 +99,9 @@ export default function ChatList({ list, meId, activeId, onOpen, onNew, onAutoma
                   )}
                   {c.muted && <span className="ml-auto flex-none text-[12px] text-subtle-foreground">Muted</span>}
                   {c.unread > 0 && (
-                    <span className={cn("ml-auto grid h-5 min-w-5 flex-none place-items-center rounded-full px-1.5 text-[12px] font-semibold", c.muted ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground")}>
+                    <CountBadge tone={c.muted ? "muted" : "primary"} className="ml-auto">
                       {c.unread > 99 ? "99+" : c.unread}
-                    </span>
+                    </CountBadge>
                   )}
                 </span>
               </span>

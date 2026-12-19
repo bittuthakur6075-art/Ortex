@@ -14,7 +14,7 @@ import { friendlyError } from "../../lib/friendlyError"
 import { cn } from "../../lib/cn"
 import { Button, Drawer, EmptyState, PageLoader, SearchInput } from "../../components/ui/Ui"
 import { ListHeader, ActionMenu, Initials } from "../../components/sales/ListParts"
-import { StatStrip, Pills } from "../../components/sales/CrmParts"
+import { MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
 import { formatCurrency } from "../../lib/format"
 import { callContact } from "../../components/sales/ContactCard"
 import { useLeadActions } from "./actions"
@@ -199,9 +199,9 @@ export default function FollowUps({ onList }) {
                         </span>
                       </button>
                       <span className="flex w-36 flex-none flex-col items-start gap-1">
-                        <span className={cn("rounded-full px-2.5 py-0.5 text-[12px] font-semibold", x.group === "overdue" ? "bg-destructive/10 text-destructive-text" : x.group === "today" ? "bg-warning/15 text-warning-text" : x.group === "upcoming" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")}>
+                        <MovePill tone={x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"}>
                           {dueShort(x, now)}
-                        </span>
+                        </MovePill>
                         <span className="text-[12px] text-subtle-foreground">{KIND_LABEL[x.kind]}</span>
                       </span>
                       <span className="hidden w-24 flex-none text-right text-[14px] font-semibold tabular text-foreground lg:block">{x.amount ? formatCurrency(x.amount, { compact: true }) : ""}</span>
@@ -230,7 +230,7 @@ export default function FollowUps({ onList }) {
   const renderCard = (x) => {
     const Icon = KIND_ICON[x.kind]
     const phone = hasPhone(x.phone)
-    const chip = x.group === "overdue" ? "bg-destructive/10 text-destructive-text" : x.group === "today" ? "bg-warning/15 text-warning-text" : x.group === "upcoming" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+    const chipTone = x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"
     return (
       <li key={key(x)} className="space-y-3 px-4 py-4">
         <button type="button" onClick={() => open(x)} className="flex w-full items-start gap-3 text-left" aria-label={`Open ${x.name}`}>
@@ -243,7 +243,7 @@ export default function FollowUps({ onList }) {
                 {x.name}
                 {x.starred && <Star className="ml-1 inline h-4 w-4 text-warning [&_path]:fill-current" aria-label="Starred" />}
               </span>
-              <span className={cn("flex-none rounded-full px-2.5 py-0.5 text-[12px] font-semibold", chip)}>{dueShort(x, now)}</span>
+              <MovePill tone={chipTone} className="flex-none">{dueShort(x, now)}</MovePill>
             </span>
             {x.company && <span className="block truncate text-[14px] text-muted-foreground">{x.company}</span>}
             <span className="mt-1 block text-[14px] text-foreground">

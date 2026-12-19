@@ -4,7 +4,7 @@ import { formatReceived } from "../../lib/format"
 import { Link, useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { ArrowDownLeft as Chevron, PhoneOutgoing, MessageCircle, Mail, FileText, Send, Clock, CheckCircle2, ImageIcon, ShieldCheck, Maximize, FileSpreadsheet } from "../../components/ui/Icons"
-import { Button, CloseButton } from "../../components/ui/Ui"
+import { Badge, Button, CloseButton } from "../../components/ui/Ui"
 import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { sameCustomer } from "../../data/domain/domain"
 import { enquiryAdvisories } from "../../lib/advisories"
@@ -72,9 +72,9 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
       <aside className="relative flex h-full w-full max-w-[460px] flex-col bg-card shadow-overlay-lg animate-drawer-in">
         {/* Header */}
         <div className="flex h-[58px] flex-none items-center gap-2 border-b border-border pl-5 pr-4">
-          <span className="inline-flex h-5 flex-none items-center gap-1 rounded-md bg-primary/[0.08] px-2 text-[12px] font-medium text-primary">
+          <Badge tone="blue" className="flex-none">
             <ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}
-          </span>
+          </Badge>
           <span className="min-w-0 truncate text-xs text-muted-foreground">
             {[e.reference, formatReceived(stamp).full].filter(Boolean).join(" · ")}
           </span>
