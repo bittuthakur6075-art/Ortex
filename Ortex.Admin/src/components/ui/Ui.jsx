@@ -1124,6 +1124,7 @@ export function Modal({ open, onClose, title, label, children, footer, width = "
         tabIndex={-1}
         className={cn(
           "relative flex max-h-[calc(100dvh-40px)] w-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-overlay-lg outline-none animate-pop-in",
+          placement === "top" && "max-h-[calc(88dvh-20px)]",
           width,
         )}
       >

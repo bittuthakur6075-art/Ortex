@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react"
-import { useNavigate } from "react-router-dom"
 import { askConfirm } from "../components/ui/Ui"
 
 // While `when` is true, leaving the page asks first: closing or reloading the
@@ -10,7 +9,6 @@ import { askConfirm } from "../components/ui/Ui"
 export default function useLeaveGuard(when, message = "Leave without saving? Your changes will be lost.") {
   const active = useRef(when)
   active.current = when
-  const navigate = useNavigate()
 
   useEffect(() => {
     const onUnload = (e) => {
@@ -26,13 +24,15 @@ export default function useLeaveGuard(when, message = "Leave without saving? You
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin) return
       if (url.pathname === window.location.pathname && url.search === window.location.search) return
-      // Hold the click, ask in the console's own dialog, then go there ourselves.
+      // Hold the click and ask in the console's own dialog; on Leave, click the
+      // same link again with the guard off, so the router's Link keeps its
+      // state and replace.
       e.preventDefault()
       e.stopPropagation()
       void askConfirm({ title: "Leave without saving?", message, confirmLabel: "Leave", tone: "danger" }).then((ok) => {
         if (!ok) return
         active.current = false
-        navigate(url.pathname + url.search + url.hash)
+        link.click()
       })
     }
     window.addEventListener("beforeunload", onUnload)
@@ -41,5 +41,5 @@ export default function useLeaveGuard(when, message = "Leave without saving? You
       window.removeEventListener("beforeunload", onUnload)
       document.removeEventListener("click", onClick, true)
     }
-  }, [message, navigate])
+  }, [message])
 }
