@@ -43,14 +43,53 @@ export function kitUsage(srcDir) {
   return usage
 }
 
-/** Vite plugin: `import usage from "virtual:kit-usage"`. */
+// Looks drawn by hand on a screen instead of through a shared component. Each
+// regex runs on one JSX file joined onto one line; the files that define the
+// shared pieces (and the Components page itself) are left out.
+export const CUSTOM_PATTERNS = {
+  checkbox: /<input\b[^>]*type="checkbox"/g,
+  radio: /<input\b[^>]*type="radio"/g,
+  lineTabs: /-mb-px[^"]*\bborder-b-2\b/g,
+  dropZone: /\bborder-dashed\b[^"]*|[^"]*\bborder-dashed\b/g,
+  fileInput: /<input\b[^>]*type="file"/g,
+  accordion: /<details\b/g,
+  confirmPopup: /(?:window\.)?\bconfirm\(/g,
+  badge: /<span\b[^>]*className=["{][^>]*\brounded-(?:full|md|\[999px\])\b[^>]*\bpx-[12](?:\.5)?\b[^>]*\b(?:bg-[a-z-]+\/1\d|text-\[12px\]|text-xs)/g,
+  emptyText: /<p\b[^>]*>\s*(?:No |Nothing )[^<{]{3,60}(?:yet|found|here)[^<]*<\/p>/g,
+  card: /<(?:div|section)\b[^>]*className=["{][^>]*\b(?:rounded-(?:card|xl|2xl|\[1\dpx\])\b[^>]*\bborder\b[^>]*\bbg-card|bg-card\b[^>]*\bborder\b[^>]*\brounded-(?:card|xl|2xl))/g,
+  overlay: /\bfixed inset-0\b/g,
+  pulse: /\banimate-pulse\b/g,
+  roundButton: /<button\b[^>]*className=["{][^>]*\bgrid h-(?:8|9|10) w-(?:8|9|10) place-items-center rounded-full/g,
+  initials: /\binitials\(/g,
+}
+const KIT_FILES = /^(components\/ui\/|components\/sales\/(ListParts|CrmParts|StatusTimeline)\.jsx|pages\/dashboard\/parts\.jsx|pages\/Components\.jsx|components\/documents\/)/
+
+/** { pattern: { count, files: [path, ...] } } over src/, kit files left out. */
+export function customUsage(srcDir) {
+  const out = Object.fromEntries(Object.keys(CUSTOM_PATTERNS).map((k) => [k, { count: 0, files: [] }]))
+  for (const file of jsxFiles(srcDir)) {
+    const rel = file.slice(srcDir.length + 1).split("\\").join("/")
+    if (KIT_FILES.test(rel)) continue
+    const text = readFileSync(file, "utf8").replace(/\n\s*/g, " ")
+    for (const [k, re] of Object.entries(CUSTOM_PATTERNS)) {
+      const n = (text.match(re) || []).length
+      if (n) {
+        out[k].count += n
+        out[k].files.push(rel)
+      }
+    }
+  }
+  return out
+}
+
+/** Vite plugin: `import usage, { custom } from "virtual:kit-usage"`. */
 export function kitUsagePlugin(srcDir) {
   const id = "virtual:kit-usage"
   const resolved = "\0" + id
   return {
     name: "ortex-kit-usage",
     resolveId: (source) => (source === id ? resolved : null),
-    load: (source) => (source === resolved ? `export default ${JSON.stringify(kitUsage(srcDir))}` : null),
+    load: (source) => (source === resolved ? `export default ${JSON.stringify(kitUsage(srcDir))}\nexport const custom = ${JSON.stringify(customUsage(srcDir))}` : null),
   }
 }
 

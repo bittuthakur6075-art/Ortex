@@ -4,7 +4,9 @@
 // file and every screen that calls it changes with it; a screen that draws the
 // same look by hand does not, which is why the backlog merges those into the kit.
 import { useMemo, useState } from "react"
-import usage from "virtual:kit-usage"
+import usage, { custom } from "virtual:kit-usage"
+import { toast } from "sonner"
+import { cn } from "../lib/cn"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
 import {
   Avatar,
@@ -96,7 +98,7 @@ const LIST = "src/components/sales/ListParts.jsx"
 const CRM = "src/components/sales/CrmParts.jsx"
 const DASH = "src/pages/dashboard/parts.jsx"
 
-const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Dashboard", "Editors", "Charts", "Record pieces", "Icons"]
+const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Dashboard", "Editors", "Charts", "Record pieces", "Custom (not shared)", "Icons"]
 const EDIT = "src/components/editors/DocumentEditorShell.jsx"
 const TIMELINE = "src/components/sales/StatusTimeline.jsx"
 
@@ -388,6 +390,128 @@ const ON_ITS_PAGE = [
   ["OfficeMap", "src/components/ui/OfficeMap.jsx", "A work site's pin in the attendance settings."],
 ].map(([name, file, note, names]) => ({ group: "Record pieces", name, names: names || [name], file, note, demo: () => <p className="text-[14px] text-muted-foreground">Needs a real record, so it is shown on its own page, not here.</p> }))
 
+// ---- custom pieces: drawn by hand on screens, not shared yet ------------------------
+
+/** A hand-drawn look: a sample of how it is drawn today, and every file drawing it. */
+function CustomEntry({ name, pattern, note, shared, children }) {
+  const c = custom[pattern] || { count: 0, files: [] }
+  const [open, setOpen] = useState(false)
+  return (
+    <Card className="gap-4 p-5" data-entry={name}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-[16px] font-semibold text-foreground">{name}</h3>
+          {note && <p className="mt-0.5 text-[14px] text-muted-foreground">{note}</p>}
+        </div>
+        <Badge tone={c.count ? "amber" : "emerald"}>{c.count ? `Drawn by hand ${c.count} ${c.count === 1 ? "time" : "times"} in ${c.files.length} ${c.files.length === 1 ? "file" : "files"}` : "None left"}</Badge>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <p className="text-[12px] text-muted-foreground">
+        {shared ? <>The shared piece to use instead: <span className="font-semibold text-foreground">{shared}</span>. </> : "No shared piece yet: a change has to be made in every file below. "}
+        {c.files.length > 0 && (
+          <button type="button" onClick={() => setOpen(!open)} className="font-semibold text-primary hover:underline">
+            {open ? "Hide the files" : "Show the files"}
+          </button>
+        )}
+      </p>
+      {open && (
+        <ul className="grid gap-1 sm:grid-cols-2">
+          {c.files.map((file) => (
+            <li key={file}><code className="rounded bg-muted px-1.5 py-0.5 text-[12px] text-foreground">src/{file}</code></li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
+
+function LineTabsDemo() {
+  const [t, setT] = useState("details")
+  const items = [{ key: "details", label: "Overview" }, { key: "followups", label: "Follow-ups", count: 3 }, { key: "activity", label: "Activity" }]
+  return (
+    <div className="flex w-full gap-6 border-b border-border">
+      {items.map((x) => (
+        <button key={x.key} type="button" onClick={() => setT(x.key)} className={cn("-mb-px flex h-12 items-center gap-2 border-b-2 text-[14px] font-medium", t === x.key ? "border-primary text-foreground" : "border-transparent text-muted-foreground hover:text-foreground")}>
+          {x.label}
+          {x.count > 0 && <span className="rounded-md bg-background px-1.5 text-[12px] text-muted-foreground tabular">{x.count}</span>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+function RadioDemo() {
+  const [r, setR] = useState("sales")
+  return (
+    <div className="grid w-full max-w-xl gap-2 sm:grid-cols-2">
+      {[["sales", "Sales", "Leads, quotations and customers"], ["accounts", "Accounts", "Billing and payments"]].map(([k, label, hint]) => (
+        <label key={k} className={cn("flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors", r === k ? "border-primary/40 bg-primary/5" : "border-input bg-card hover:bg-subtle")}>
+          <input type="radio" name="components-demo-role" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={r === k} onChange={() => setR(k)} />
+          <span className="min-w-0">
+            <span className="block text-[14px] font-semibold text-foreground">{label}</span>
+            <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">{hint}</span>
+          </span>
+        </label>
+      ))}
+    </div>
+  )
+}
+
+function CheckboxDemo() {
+  const [a, setA] = useState(true)
+  const [b, setB] = useState(false)
+  return (
+    <>
+      <label className="flex items-center gap-2 text-[14px] text-foreground">
+        <input type="checkbox" className="h-4 w-4 shrink-0 rounded border-border accent-primary" checked={a} onChange={(e) => setA(e.target.checked)} />
+        Styled (Users, Call agent, Tally import)
+      </label>
+      <label className="flex items-center gap-2 text-[14px] text-foreground">
+        <input type="checkbox" checked={b} onChange={(e) => setB(e.target.checked)} />
+        Browser default (Categories, Work)
+      </label>
+    </>
+  )
+}
+
+const CUSTOM = [
+  { name: "Checkbox", pattern: "checkbox", note: "Every checkbox outside the lists' row tick is a plain browser input, styled in each file (or not at all).", demo: () => <CheckboxDemo /> },
+  { name: "Radio button", pattern: "radio", note: "The role picker in Users is the only radio group.", demo: () => <RadioDemo /> },
+  { name: "Line tabs on record pages", pattern: "lineTabs", shared: "Tabs", note: "The lead page, the quotation page and the invoice editor draw their own underline tabs.", demo: () => <LineTabsDemo /> },
+  { name: "Badges and pills", pattern: "badge", shared: "Badge, Tag or Pill", demo: () => (<><span className="rounded-full bg-primary/10 px-2 text-[12px] font-medium text-primary">3 new</span><span className="rounded-md bg-muted px-1.5 text-[12px] text-muted-foreground">Draft</span></>) },
+  { name: "Empty text", pattern: "emptyText", shared: "EmptyState", demo: () => <p className="text-[14px] text-muted-foreground">No requests yet.</p> },
+  { name: "Cards", pattern: "card", shared: "Card", demo: () => <div className="w-64 rounded-xl border border-border bg-card p-4 text-[14px] text-foreground">A card drawn with its own border and corner.</div> },
+  {
+    name: "File drop zones",
+    pattern: "dropZone",
+    note: "Imports and photo fields each draw their own dashed drop area.",
+    demo: () => (
+      <div className="squircle flex w-full max-w-md flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-line px-6 py-8 text-center">
+        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary"><Icons.FileSpreadsheet className="h-7 w-7" /></span>
+        <span className="text-[16px] font-semibold text-foreground">Drop your Excel file here, or click to choose</span>
+        <span className="text-xs text-muted-foreground">.xlsx, .xls or .csv</span>
+      </div>
+    ),
+  },
+  { name: "File pickers", pattern: "fileInput", note: "A hidden browser file input behind a button or a drop zone.", demo: () => <p className="text-[14px] text-muted-foreground">Opens the computer's own file chooser.</p> },
+  {
+    name: "Expandable sections",
+    pattern: "accordion",
+    note: "Browser details and summary, styled in each file.",
+    demo: () => (
+      <details className="squircle w-full max-w-md overflow-hidden rounded-xl border border-line">
+        <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px]"><span className="font-semibold text-foreground">Left out</span><span className="rounded-full bg-muted px-2 text-xs font-medium text-muted-foreground tabular">4</span></summary>
+        <p className="border-t border-line px-3.5 py-2.5 text-[14px] text-muted-foreground">The rows that were left out, with why.</p>
+      </details>
+    ),
+  },
+  { name: "Browser pop-ups", pattern: "confirmPopup", note: "\"Are you sure?\" asked with the browser's own box, which cannot be styled (Product backlog 3.1).", demo: () => <Button variant="outline" onClick={() => window.confirm("This is how the browser asks. Nothing will happen either way.")}>Show one</Button> },
+  { name: "Full-screen overlays", pattern: "overlay", shared: "Modal or Drawer", note: "Overlays that do not go through Modal or Drawer (Product backlog 3.2).", demo: () => <p className="text-[14px] text-muted-foreground">Covers the page with its own backdrop and focus handling.</p> },
+  { name: "Pulsing placeholders", pattern: "pulse", shared: "Skeleton", demo: () => <div className="h-4 w-48 animate-pulse rounded bg-muted" /> },
+  { name: "Round icon buttons", pattern: "roundButton", shared: "RoundButton", demo: () => <button type="button" aria-label="Example" className="grid h-9 w-9 place-items-center rounded-full bg-muted text-muted-foreground"><Plus className="h-4 w-4" /></button> },
+  { name: "Initials", pattern: "initials", shared: "Avatar or Initials", demo: () => <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">AT</span> },
+].map((e) => ({ ...e, group: "Custom (not shared)" }))
+
 // ---- the library -------------------------------------------------------------------
 
 const ENTRIES = [
@@ -497,6 +621,21 @@ const ENTRIES = [
         <Field label="Customer name" required><Input placeholder="Aarav Traders" /></Field>
         <Field label="GSTIN" hint="15 characters"><Input placeholder="07ABCDE1234F1Z5" /></Field>
         <Field label="Phone" error="Enter 10 digits"><Input defaultValue="98765" /></Field>
+      </div>
+    ),
+  },
+  {
+    group: "Forms",
+    name: "Input types",
+    names: ["Input"],
+    file: UI,
+    note: "The same Input for dates, times, numbers and passwords: one look for all of them.",
+    demo: () => (
+      <div className="grid w-full gap-4 sm:grid-cols-4">
+        <Field label="Date"><Input type="date" /></Field>
+        <Field label="Time"><Input type="time" /></Field>
+        <Field label="Quantity"><Input type="number" defaultValue={100} /></Field>
+        <Field label="Password"><Input type="password" defaultValue="secret12" /></Field>
       </div>
     ),
   },
@@ -644,6 +783,20 @@ const ENTRIES = [
         <Advisory tone="info">Ask which city the order ships to.</Advisory>
         <Advisory tone="warning">No GSTIN yet: ask for it before quoting.</Advisory>
       </div>
+    ),
+  },
+  {
+    group: "Feedback",
+    name: "Toast",
+    names: [],
+    file: "sonner (the Toaster is mounted in src/App.jsx)",
+    note: "The short message in the top right after a save or an error. Every screen calls toast(), so its look is set once in App.jsx.",
+    demo: () => (
+      <>
+        <Button variant="outline" onClick={() => toast.success("Quotation saved")}>Success</Button>
+        <Button variant="outline" onClick={() => toast.error("Could not save. Check the connection and try again.")}>Error</Button>
+        <Button variant="outline" onClick={() => toast("Lead moved to Quoted")}>Plain</Button>
+      </>
     ),
   },
   { group: "Feedback", name: "EmptyState", file: UI, note: "Thirteen screens still write their own empty text: the backlog moves them here.", demo: () => <EmptyState icon={Inbox} title="No leads yet" description="New enquiries from the website and calls appear here." action={<Button size="sm">Add a lead</Button>} className="w-full" /> },
@@ -796,6 +949,7 @@ export default function Components() {
     () => ENTRIES.filter((e) => (group === "All" || e.group === group) && (!q || `${e.name} ${(e.names || []).join(" ")} ${e.note || ""}`.toLowerCase().includes(q))),
     [group, q],
   )
+  const shownCustom = CUSTOM.filter((e) => (group === "Custom (not shared)" || group === "All") && (!q || `${e.name} ${e.note || ""}`.toLowerCase().includes(q)))
   const kitUses = ["Button", "Input", "Card", "Badge", "Modal", "Drawer", "Select", "EmptyState"].reduce((s, n) => s + (usage[n]?.uses || 0), 0)
   return (
     <div className="mx-auto max-w-6xl pb-10">
@@ -806,7 +960,7 @@ export default function Components() {
       <Banner tone="info" className="mb-5">
         <FileText variant="Bulk" className="h-5 w-5 flex-none" />
         <span>
-          The usage counts are read from the code at every release ({kitUses.toLocaleString("en-IN")} uses of the eight most common pieces alone). An amber note marks a piece that another file also draws by hand: those copies do not follow a change until they are merged (Product backlog, 3.3).
+          The usage counts are read from the code at every release ({kitUses.toLocaleString("en-IN")} uses of the eight most common pieces alone). Custom (not shared) lists what screens still draw by hand, such as checkboxes and radio buttons, with every file that draws it: a change to the kit does not reach those until they move onto a shared piece (Product backlog, 3.3).
         </span>
       </Banner>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -819,8 +973,13 @@ export default function Components() {
             {e.demo()}
           </Entry>
         ))}
+        {shownCustom.map((e) => (
+          <CustomEntry key={e.name} name={e.name} pattern={e.pattern} note={e.note} shared={e.shared}>
+            {e.demo()}
+          </CustomEntry>
+        ))}
         {(group === "All" || group === "Icons") && <IconGrid query={q} />}
-        {!shown.length && group !== "Icons" && <EmptyState icon={Icons.Search} title="Nothing matches" description="Try another word, or pick All." />}
+        {!shown.length && !shownCustom.length && group !== "Icons" && <EmptyState icon={Icons.Search} title="Nothing matches" description="Try another word, or pick All." />}
       </div>
     </div>
   )
