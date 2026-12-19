@@ -53,6 +53,7 @@
     .ox-x, .ox-bar { padding-left: 40px !important; padding-right: 40px !important; }
   }
   @media only screen and (max-width: 400px) {
+    .ox-frame { padding: 12px 8px !important; }
     .ox-x, .ox-bar { padding-left: 20px !important; padding-right: 20px !important; }
     .ox-h1 { font-size: 26px !important; line-height: 34px !important; }
     .ox-big { font-size: 30px !important; line-height: 38px !important; }
@@ -64,9 +65,10 @@
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">Your password reset code is {{ .Token }}. Use it once, on the screen where you asked for it.&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <div lang="en" role="article" aria-label="Password reset">
 <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#FFFFFF" style="background:#FFFFFF;margin:0;padding:0;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
-  <tr><td align="center" style="padding:0">
-    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" style="max-width:600px;margin:0 auto">
-      <tr><td class="ox-bar" bgcolor="#2567E8" style="background:#2567E8;padding:18px 24px">
+  <tr><td class="ox-frame" align="center" style="padding:24px 16px">
+    <!-- The card: a light outline with rounded corners (square in Outlook, which ignores radius). -->
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation" bgcolor="#FFFFFF" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid #E3E8F2;border-radius:16px;border-collapse:separate;overflow:hidden">
+      <tr><td class="ox-bar" bgcolor="#2567E8" style="background:#2567E8;padding:18px 24px;border-radius:15px 15px 0 0">
         <table width="100%" cellpadding="0" cellspacing="0" border="0" role="presentation"><tr>
           <td align="left" valign="middle"><img src="https://ortex-admin.vercel.app/img/logo-email-white.png" alt="Ortex Industries" width="108" height="32"
            style="display:block;width:108px;height:32px;border:0;outline:none;text-decoration:none;

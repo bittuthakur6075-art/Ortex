@@ -103,6 +103,7 @@ const CSS = `
     .ox-x, .ox-bar { padding-left: 40px !important; padding-right: 40px !important; }
   }
   @media only screen and (max-width: 400px) {
+    .ox-frame { padding: 12px 8px !important; }
     .ox-x, .ox-bar { padding-left: 20px !important; padding-right: 20px !important; }
     .ox-h1 { font-size: 26px !important; line-height: 34px !important; }
     .ox-big { font-size: 30px !important; line-height: 38px !important; }
@@ -151,9 +152,10 @@ const shell = (o: Shell, inner: string) => {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;mso-hide:all">${o.preheader}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <div lang="en" role="article" aria-label="${esc(o.label)}">
 <table ${TABLE} bgcolor="#FFFFFF" style="background:#FFFFFF;margin:0;padding:0;font-family:${FONT}">
-  <tr><td align="center" style="padding:0">
-    <table ${TABLE} style="max-width:600px;margin:0 auto">
-      <tr><td class="ox-bar" bgcolor="${ACCENT}" style="background:${ACCENT};padding:18px ${SP.m}px">
+  <tr><td class="ox-frame" align="center" style="padding:${SP.m}px ${SP.s}px">
+    <!-- The card: a light outline with rounded corners (square in Outlook, which ignores radius). -->
+    <table ${TABLE} bgcolor="#FFFFFF" style="max-width:600px;margin:0 auto;background:#FFFFFF;border:1px solid ${LINE};border-radius:16px;border-collapse:separate;overflow:hidden">
+      <tr><td class="ox-bar" bgcolor="${ACCENT}" style="background:${ACCENT};padding:18px ${SP.m}px;border-radius:15px 15px 0 0">
         <table ${TABLE}><tr>
           <td align="left" valign="middle">${mark}</td>
           <td align="right" valign="middle" style="font-family:${FONT};font-size:12px;line-height:16px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#FFFFFF">${o.label}</td>
