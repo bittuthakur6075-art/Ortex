@@ -14,6 +14,7 @@ import {
   Companies,
   Cross,
   CheckCircle2,
+  LayoutGrid,
   NavDashboard, NavChat, NavLeads, NavQuotations, NavBilling, NavCustomers, NavProducts, NavPipeline, NavFollowUps, NavCallAgent, NavMarketing, NavInsights, NavAttendance, NavPayroll, NavRecords, NavUsers, NavSettings,
 } from "../ui/Icons"
 import { useCompany, useCompanySync } from "../../hooks/useCompany"
@@ -33,7 +34,7 @@ import ChatNotifier from "../chat/ChatNotifier"
 import RouteErrorBoundary from "./RouteErrorBoundary"
 import { useChatInbox } from "../../hooks/useChat"
 import { canAccess } from "../../data/domain/modules"
-import { roleLabel } from "../../lib/roles"
+import { isOwner, roleLabel } from "../../lib/roles"
 import { cn } from "../../lib/cn"
 import ChoosePassword from "./ChoosePassword"
 // The one version number: bump package.json and the sidebar follows. A named
@@ -399,6 +400,11 @@ function AccountMenu({ onSignOut, onNavigate }) {
           <NavLink to="/whats-new" onClick={close} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent">
             <Sparkles variant="Linear" className="h-4 w-4 text-muted-foreground" /> What's new
           </NavLink>
+          {isOwner(profile) && (
+            <NavLink to="/components" onClick={close} className="flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-sm text-secondary-foreground hover:bg-accent">
+              <LayoutGrid variant="Linear" className="h-4 w-4 text-muted-foreground" /> Components
+            </NavLink>
+          )}
           <button
             onClick={() => (close(), startProductTour())}
             className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm text-secondary-foreground hover:bg-accent"

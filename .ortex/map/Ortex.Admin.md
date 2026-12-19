@@ -7,7 +7,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
 **Runs at:** Vercel project ortex-admin; deploys on push to Development
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.21.0
 **Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, backup:schedule, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
-**Routes (38):** /login / profile whats-new chat crm leads voice-leads enquiries enquiries/:id customers customers/:id catalog products categories work marketing social telecaller quotations billing invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
+**Routes (39):** /login / profile whats-new components chat crm leads voice-leads enquiries enquiries/:id customers customers/:id catalog products categories work marketing social telecaller quotations billing invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
 
 ## Folders
 
@@ -26,7 +26,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
 - `src/hooks` (14): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
 - `src/lib` (121): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
   - `src/lib/analytics` (14): Dashboard, sales, growth, attendance and messaging statistics
-- `src/pages` (176): One page per module (top-level files) plus feature folders below
+- `src/pages` (177): One page per module (top-level files) plus feature folders below
   - `src/pages/attendance` (23): Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings
   - `src/pages/automation` (19): Website visitors, automation rules and message logs (Insights module)
   - `src/pages/billing` (1): Import from Tally (XML upload): the only way Tally data comes in

@@ -555,6 +555,15 @@
       "phone": [],
       "tables": [],
       "functions": []
+    },
+    "component-library": {
+      "what": "The Owner's live gallery of the console's shared components, with where to change each and how often it is used",
+      "console": [
+        "components"
+      ],
+      "phone": [],
+      "tables": [],
+      "functions": []
     }
   },
   "websites": {

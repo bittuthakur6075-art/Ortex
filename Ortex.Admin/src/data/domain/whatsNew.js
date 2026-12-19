@@ -10,6 +10,15 @@
 
 export const RELEASES = [
   {
+    id: "1.65.0",
+    version: "1.65.0",
+    date: "2026-12-19",
+    title: "Components page for the Owner",
+    items: [
+      { kind: "new", title: "Every building block on one page", detail: "The Owner's account menu has a new Components page. It shows every shared button, field, card, badge, menu, chart and icon the console is made of, working, with the file where each one is changed and how many places use it. Change a piece there and every screen that uses it changes too. Pieces that some screens still draw on their own are marked." },
+    ],
+  },
+  {
     id: "1.64.2",
     version: "1.64.2",
     date: "2026-12-15",

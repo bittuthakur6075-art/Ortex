@@ -4,6 +4,7 @@ import { Toaster } from "sonner"
 import AdminLayout from "./components/layout/AdminLayout"
 import Login from "./pages/Login"
 import { useProfile } from "./hooks/useProfile"
+import { isOwner } from "./lib/roles"
 import { canAccess, MODULES } from "./data/domain/modules"
 import { EmptyState } from "./components/ui/Ui"
 
@@ -22,6 +23,7 @@ const Users = lazyWithRetry(() => import("./pages/Users"))
 const UserDetail = lazyWithRetry(() => import("./pages/users/UserDetail"))
 const Profile = lazyWithRetry(() => import("./pages/Profile"))
 const WhatsNew = lazyWithRetry(() => import("./pages/WhatsNew"))
+const Components = lazyWithRetry(() => import("./pages/Components"))
 const Attendance = lazyWithRetry(() => import("./pages/Attendance"))
 const PayRun = lazyWithRetry(() => import("./pages/payroll/PayRun"))
 const EmployeeProfile = lazyWithRetry(() => import("./pages/payroll/EmployeeProfile"))
@@ -51,6 +53,14 @@ function NoAccess({ keys }) {
 }
 
 const guard = (key, el) => <Guard moduleKey={key}>{el}</Guard>
+
+// Pages that belong to no module and open only for the Owner (profiles.is_owner).
+function OwnerGuard({ children }) {
+  const profile = useProfile()
+  if (profile === null) return null
+  if (!isOwner(profile)) return <EmptyState className="m-6" title="You do not have access to this page" description="Only the Owner can open it." />
+  return children
+}
 
 // A hub page is reachable when any of its tabs is; the page hides the rest.
 function HubGuard({ keys, children }) {
@@ -123,6 +133,7 @@ export default function App() {
           <Route index element={<Dashboard />} />
           <Route path="profile" element={<Profile />} />
           <Route path="whats-new" element={<WhatsNew />} />
+          <Route path="components" element={<OwnerGuard><Components /></OwnerGuard>} />
           <Route path="chat" element={<Chat />} />
           <Route path="crm" element={<Crm />} />
           <Route path="leads" element={<Redirect to="/crm?tab=enquiries" />} />

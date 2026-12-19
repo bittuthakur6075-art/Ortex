@@ -1,0 +1,657 @@
+// The Owner's component library (/components): every shared piece the console
+// is drawn from, live, with the file that defines it and how many places call
+// it (counted at every build by scripts/kitUsage.mjs). Change a piece in its
+// file and every screen that calls it changes with it; a screen that draws the
+// same look by hand does not, which is why the backlog merges those into the kit.
+import { useMemo, useState } from "react"
+import usage from "virtual:kit-usage"
+import PageHeader from "../components/layout/PageHeader"
+import {
+  Avatar,
+  BackButton,
+  Badge,
+  Banner,
+  Button,
+  Card,
+  CardFooter,
+  CardHeader,
+  Chip,
+  ChipGroup,
+  CloseButton,
+  Delta,
+  Drawer,
+  EmptyState,
+  ExportButton,
+  Field,
+  IconButton,
+  Input,
+  Kbd,
+  Modal,
+  Money,
+  PillTabs,
+  PropertyRow,
+  RoundButton,
+  SearchInput,
+  Segmented,
+  Select,
+  Skeleton,
+  SortTh,
+  Spinner,
+  StatCard,
+  StatStripSkeleton,
+  StatusBadge,
+  Switch,
+  TableFooter,
+  TableSkeleton,
+  TableWrap,
+  Tabs,
+  Textarea,
+  ToolbarButton,
+} from "../components/ui/Ui"
+import * as Icons from "../components/ui/Icons"
+import SectionCard from "../components/ui/SectionCard"
+import Tooltip from "../components/ui/Tooltip"
+import DateTimePicker from "../components/ui/DateTimePicker"
+import { Advisory } from "../components/ui/Advisories"
+import { AreaChart, BarChart, ColumnChart, DonutChart, PaceChart } from "../components/ui/Chart"
+import {
+  ActionMenu,
+  Check,
+  FilterChip,
+  InlineSelect,
+  Initials,
+  ListHeader,
+  Pager,
+  RowAction,
+  SmartViews,
+  StatusDot,
+  StatusDropdown,
+  Tag,
+  ToolButton,
+} from "../components/sales/ListParts"
+import { DealDots, FactTile, MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
+import { Dot, Pill, Tile, Track } from "./dashboard/parts"
+import { ENQUIRY_STATUS, QUOTATION_STATUS } from "../data/domain/schema"
+
+const { Mail, MessageCircle, PhoneOutgoing, Pencil, Trash2, Plus, Download, Inbox, Users, Wallet, FileText, Star } = Icons
+
+const UI = "src/components/ui/Ui.jsx"
+const LIST = "src/components/sales/ListParts.jsx"
+const CRM = "src/components/sales/CrmParts.jsx"
+const DASH = "src/pages/dashboard/parts.jsx"
+
+const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Charts", "Icons"]
+
+// Colour tokens (src/index.css). Brand colours are decided in .ortex/decisions.json.
+const TOKENS = [
+  ["primary", "Brand blue"], ["primary-hover", "Hover"], ["primary-pressed", "Pressed"], ["foreground", "Text"],
+  ["muted-foreground", "Text 2"], ["subtle-foreground", "Text 3"], ["background", "Page"], ["card", "Card"],
+  ["border", "Border"], ["line", "List line"], ["success", "Success"], ["warning", "Warning"],
+  ["destructive", "Danger"], ["info", "Info"], ["whatsapp", "WhatsApp"],
+]
+
+/** One piece: its name, where to change it, how often it is used, and the live demo. */
+function Entry({ name, names, file, note, children }) {
+  const counted = (names || [name]).map((n) => ({ n, u: usage[n] })).filter((x) => x.u)
+  const uses = counted.reduce((s, x) => s + x.u.uses, 0)
+  const files = counted.reduce((s, x) => s + x.u.files, 0)
+  const twice = counted.filter((x) => (x.u.defined || 1) > 1)
+  return (
+    <Card className="gap-4 p-5" data-entry={name}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-[16px] font-semibold text-foreground">{name}</h3>
+          {note && <p className="mt-0.5 text-[14px] text-muted-foreground">{note}</p>}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {names?.length === 0 ? null : uses > 0 ? (
+            <Badge tone="blue">
+              Used {uses} {uses === 1 ? "time" : "times"} in {files} {files === 1 ? "file" : "files"}
+            </Badge>
+          ) : (
+            <Badge tone="slate">Not used yet</Badge>
+          )}
+          {twice.length > 0 && <Badge tone="amber">Also drawn elsewhere: {twice.map((x) => x.n).join(", ")}</Badge>}
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <p className="text-[12px] text-muted-foreground">
+        Change it in <code className="rounded bg-muted px-1.5 py-0.5 text-foreground">{file}</code>
+      </p>
+    </Card>
+  )
+}
+
+// ---- demos that need state ----------------------------------------------------
+
+function TabsDemo() {
+  const [v, setV] = useState("open")
+  const items = [{ value: "open", label: "Open" }, { value: "won", label: "Won" }, { value: "lost", label: "Lost" }]
+  return <Tabs items={items} value={v} onChange={setV} className="w-full" />
+}
+
+function PillTabsDemo() {
+  const [v, setV] = useState("today")
+  return <PillTabs items={[{ value: "today", label: "Today", count: 4 }, { value: "week", label: "This week", count: 12 }, { value: "all", label: "All" }]} value={v} onChange={setV} />
+}
+
+function SegmentedDemo() {
+  const [v, setV] = useState("list")
+  return <Segmented items={[{ value: "list", label: "List" }, { value: "board", label: "Board" }]} value={v} onChange={setV} />
+}
+
+function ChipDemo() {
+  const [v, setV] = useState("all")
+  return (
+    <ChipGroup>
+      {["all", "mine", "overdue"].map((k) => (
+        <Chip key={k} active={v === k} onClick={() => setV(k)}>
+          {k === "all" ? "All" : k === "mine" ? "Mine" : "Overdue"}
+        </Chip>
+      ))}
+    </ChipGroup>
+  )
+}
+
+function PillsDemo() {
+  const [v, setV] = useState("due")
+  return <Pills items={[{ key: "due", label: "Due", count: 6 }, { key: "later", label: "Later", count: 14 }, { key: "done", label: "Done", count: 31 }]} value={v} onChange={setV} />
+}
+
+function SmartViewsDemo() {
+  const [v, setV] = useState("new")
+  const views = [
+    { key: "new", label: "New today", value: 8, tone: "blue" },
+    { key: "follow", label: "Follow up", value: 12, sub: "3 overdue", alert: true, tone: "rose" },
+    { key: "quoted", label: "Quoted", value: 21, tone: "violet" },
+  ]
+  return <SmartViews views={views} value={v} onChange={setV} className="w-full md:grid-cols-3" />
+}
+
+function SwitchDemo() {
+  const [on, setOn] = useState(true)
+  return <Switch checked={on} onChange={setOn} label="Send reminders" />
+}
+
+function SelectDemo() {
+  const [v, setV] = useState("18")
+  return (
+    <Field label="GST rate" className="w-64">
+      <Select value={v} onChange={(e) => setV(e.target.value)}>
+        <option value="0">0%</option>
+        <option value="5">5%</option>
+        <option value="18">18%</option>
+        <option value="40">40%</option>
+      </Select>
+    </Field>
+  )
+}
+
+function DateDemo() {
+  const [v, setV] = useState(null)
+  return <DateTimePicker value={v} onChange={setV} className="w-72" />
+}
+
+function CheckDemo() {
+  const [on, setOn] = useState(true)
+  return <Check checked={on} onChange={setOn} label="Select this row" />
+}
+
+function InlineSelectDemo() {
+  const [v, setV] = useState("new")
+  return <InlineSelect label="Sort" value={v} onChange={setV} options={[{ value: "new", label: "Newest" }, { value: "old", label: "Oldest" }, { value: "az", label: "A to Z" }]} />
+}
+
+function StatusDropdownDemo() {
+  const [v, setV] = useState("contacted")
+  const tones = Object.fromEntries(ENQUIRY_STATUS.map((s) => [s.id, s.tone]))
+  return <StatusDropdown value={v} statuses={ENQUIRY_STATUS} tones={tones} onChange={setV} />
+}
+
+function ActionMenuDemo() {
+  const [anchor, setAnchor] = useState(null)
+  const sections = [
+    { items: [{ icon: Pencil, label: "Edit", onSelect: () => {} }, { icon: Download, label: "Download PDF", onSelect: () => {} }] },
+    { items: [{ icon: Trash2, label: "Delete", danger: true, onSelect: () => {} }] },
+  ]
+  return (
+    <>
+      <Button variant="outline" onClick={(e) => setAnchor(anchor ? null : e.currentTarget)}>
+        Open the menu
+      </Button>
+      <ActionMenu open={!!anchor} anchor={anchor} onClose={() => setAnchor(null)} sections={sections} />
+    </>
+  )
+}
+
+function ModalDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open a modal</Button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Mark invoice as paid"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button onClick={() => setOpen(false)}>Mark paid</Button>
+          </>
+        }
+      >
+        <p className="text-[14px] text-foreground">A modal asks one question or holds one short form.</p>
+      </Modal>
+    </>
+  )
+}
+
+function DrawerDemo() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>Open a drawer</Button>
+      <Drawer open={open} onClose={() => setOpen(false)} title="New lead" subtitle="A drawer holds a longer form" footer={<Button onClick={() => setOpen(false)}>Save</Button>}>
+        <div className="space-y-4">
+          <Field label="Name"><Input placeholder="Customer name" /></Field>
+          <Field label="Phone"><Input placeholder="10 digits" /></Field>
+        </div>
+      </Drawer>
+    </>
+  )
+}
+
+function TableDemo() {
+  const [sort, setSort] = useState({ key: "name", desc: false })
+  const [page, setPage] = useState(1)
+  const rows = [
+    { name: "Aarav Traders", city: "Delhi", amount: 48500 },
+    { name: "Bharat Gifts", city: "Noida", amount: 12900 },
+    { name: "Crescent Corp", city: "Gurugram", amount: 230000 },
+  ].sort((a, b) => (a[sort.key] > b[sort.key] ? 1 : -1) * (sort.desc ? -1 : 1))
+  const onSort = (key) => setSort((s) => ({ key, desc: s.key === key ? !s.desc : false }))
+  return (
+    <TableWrap className="w-full">
+      <table className="w-full text-left">
+        <thead className="mt-head">
+          <tr>
+            <SortTh sortKey="name" sort={sort} onSort={onSort}>Customer</SortTh>
+            <SortTh sortKey="city" sort={sort} onSort={onSort}>City</SortTh>
+            <SortTh sortKey="amount" sort={sort} onSort={onSort} align="right">Amount</SortTh>
+          </tr>
+        </thead>
+        <tbody className="mt-body">
+          {rows.map((r) => (
+            <tr key={r.name}>
+              <td>{r.name}</td>
+              <td>{r.city}</td>
+              <td className="text-right"><Money value={r.amount} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <TableFooter page={page} pageCount={3} total={27} pageSize={10} onPage={setPage} onPageSize={() => {}} />
+    </TableWrap>
+  )
+}
+
+function PagerDemo() {
+  const [page, setPage] = useState(2)
+  return (
+    <div className="w-full rounded-card bg-card">
+      <Pager page={page} pageSize={25} total={559} noun="leads" onPage={setPage} onPageSize={() => {}} shortcuts={[["J", "Next row"], ["K", "Previous row"]]} />
+    </div>
+  )
+}
+
+// ---- the library -------------------------------------------------------------------
+
+const ENTRIES = [
+  // Foundations
+  {
+    group: "Foundations",
+    name: "Colour tokens",
+    names: [],
+    file: "src/index.css (brand colours: .ortex/decisions.json, then node .ortex/engine/sync.mjs)",
+    note: "Every colour on screen comes from these. Change a token and everything using it follows.",
+    demo: () =>
+      TOKENS.map(([t, label]) => (
+        <div key={t} className="flex w-36 items-center gap-2.5">
+          <span className="h-9 w-9 flex-none rounded-lg border border-border" style={{ background: `hsl(var(--${t}))` }} />
+          <span className="min-w-0">
+            <span className="block truncate text-[14px] font-medium text-foreground">{label}</span>
+            <span className="block truncate text-[12px] text-muted-foreground">--{t}</span>
+          </span>
+        </div>
+      )),
+  },
+  {
+    group: "Foundations",
+    name: "Type sizes",
+    names: [],
+    file: "src/index.css (--text-meta, --text-ui, --text-title)",
+    note: "Even sizes only, never under 12px (ui-guard checks).",
+    demo: () => (
+      <div className="space-y-1.5">
+        <p className="text-[12px] text-muted-foreground">12px: labels, meta and table heads</p>
+        <p className="text-[14px] text-foreground">14px: body text and controls</p>
+        <p className="text-[16px] font-semibold text-foreground">16px: card titles</p>
+        <p className="text-[20px] font-semibold text-foreground">20px: figures</p>
+        <p className="text-[24px] font-semibold text-foreground">24px: page titles</p>
+      </div>
+    ),
+  },
+
+  // Buttons
+  {
+    group: "Buttons",
+    name: "Button",
+    file: UI,
+    note: "Three sizes only (sm 30px, md 40px, lg 50px). Pick a variant, never restyle one on a page.",
+    demo: () => (
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2.5">
+          {["primary", "secondary", "outline", "ghost", "subtle", "danger", "dangerGhost", "dangerTonal", "success"].map((v) => (
+            <Button key={v} variant={v}>{v}</Button>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button size="sm">Small</Button>
+          <Button>Medium</Button>
+          <Button size="lg">Large</Button>
+          <Button icon aria-label="Add"><Plus className="h-4 w-4" /></Button>
+          <Button disabled>Disabled</Button>
+        </div>
+      </div>
+    ),
+  },
+  {
+    group: "Buttons",
+    name: "RoundButton and RowAction",
+    names: ["RoundButton", "RowAction"],
+    file: `${UI} (RoundButton), ${LIST} (RowAction)`,
+    note: "The 36px round action on every row and record: Call, WhatsApp, then More.",
+    demo: () => (
+      <>
+        <RoundButton tone="primary" aria-label="Call"><PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>
+        <RoundButton tone="whatsapp" aria-label="WhatsApp"><MessageCircle variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>
+        <RoundButton tone="info" aria-label="Email"><Mail variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>
+        <RoundButton tone="success" aria-label="Done"><Icons.CheckCircle2 variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>
+        <RoundButton tone="destructive" aria-label="Delete"><Trash2 variant="Bold" className="h-[18px] w-[18px]" /></RoundButton>
+        <RoundButton tone="neutral" aria-label="Star"><Star className="h-[18px] w-[18px]" /></RoundButton>
+        <RowAction icon={PhoneOutgoing} label="Call" tone="blue" onClick={() => {}} />
+        <RowAction icon={MessageCircle} label="WhatsApp" tone="green" onClick={() => {}} />
+      </>
+    ),
+  },
+  {
+    group: "Buttons",
+    name: "Other buttons",
+    names: ["IconButton", "BackButton", "CloseButton", "ToolbarButton", "ExportButton", "ToolButton"],
+    file: `${UI}; ToolButton in ${LIST}`,
+    demo: () => (
+      <>
+        <IconButton icon={Pencil} label="Edit" />
+        <BackButton onClick={() => {}} />
+        <CloseButton onClick={() => {}} />
+        <ToolbarButton>Filters</ToolbarButton>
+        <ExportButton onClick={() => {}} />
+        <ToolButton count={2}>Columns</ToolButton>
+      </>
+    ),
+  },
+
+  // Forms
+  {
+    group: "Forms",
+    name: "Field and Input",
+    names: ["Field", "Input"],
+    file: UI,
+    note: "Field ties the label, hint and error to its control.",
+    demo: () => (
+      <div className="grid w-full gap-4 sm:grid-cols-3">
+        <Field label="Customer name" required><Input placeholder="Aarav Traders" /></Field>
+        <Field label="GSTIN" hint="15 characters"><Input placeholder="07ABCDE1234F1Z5" /></Field>
+        <Field label="Phone" error="Enter 10 digits"><Input defaultValue="98765" /></Field>
+      </div>
+    ),
+  },
+  { group: "Forms", name: "Textarea", file: UI, demo: () => <Textarea className="w-full max-w-lg" rows={3} placeholder="Notes for this lead" /> },
+  { group: "Forms", name: "Select", file: UI, note: "A listbox drawn by the console, not the browser's own.", demo: () => <SelectDemo /> },
+  { group: "Forms", name: "SearchInput", file: UI, demo: () => <SearchInput className="w-72" placeholder="Search leads" onClear={() => {}} /> },
+  { group: "Forms", name: "Switch", file: UI, demo: () => <SwitchDemo /> },
+  { group: "Forms", name: "DateTimePicker", file: "src/components/ui/DateTimePicker.jsx", demo: () => <DateDemo /> },
+  { group: "Forms", name: "Check", file: LIST, note: "The row checkbox of the lists.", demo: () => <CheckDemo /> },
+
+  // Navigation
+  { group: "Navigation", name: "Tabs", file: UI, note: "The underline switch at the top of a hub page.", demo: () => <TabsDemo /> },
+  { group: "Navigation", name: "PillTabs", file: UI, note: "A row of pages on the canvas.", demo: () => <PillTabsDemo /> },
+  { group: "Navigation", name: "Segmented", file: UI, demo: () => <SegmentedDemo /> },
+  { group: "Navigation", name: "Chip and ChipGroup", names: ["Chip", "ChipGroup"], file: UI, note: "Filters on the left of a toolbar.", demo: () => <ChipDemo /> },
+  { group: "Navigation", name: "Pills", file: CRM, note: "Filter pills with counts (Follow-ups, Pipeline, Customers).", demo: () => <PillsDemo /> },
+  { group: "Navigation", name: "SmartViews", file: LIST, note: "The saved views above a list.", demo: () => <SmartViewsDemo /> },
+  { group: "Navigation", name: "InlineSelect", file: LIST, demo: () => <InlineSelectDemo /> },
+
+  // Display
+  {
+    group: "Display",
+    name: "Card",
+    names: ["Card", "CardHeader", "CardFooter"],
+    file: UI,
+    demo: () => (
+      <Card className="w-full max-w-md">
+        <CardHeader title="Receivables" description="What customers owe" action={<Button size="sm" variant="outline">View</Button>} />
+        <div className="px-5 pb-4 text-[14px] text-foreground"><Money value={482500} /> across 12 invoices</div>
+        <CardFooter><span className="text-[12px] text-muted-foreground">Updated just now</span></CardFooter>
+      </Card>
+    ),
+  },
+  {
+    group: "Display",
+    name: "SectionCard",
+    file: "src/components/ui/SectionCard.jsx",
+    demo: () => (
+      <SectionCard title="Company details" description="Printed on every document" className="w-full max-w-md">
+        <PropertyRow label="GSTIN">07ABCDE1234F1Z5</PropertyRow>
+        <PropertyRow label="State">Delhi (07)</PropertyRow>
+      </SectionCard>
+    ),
+  },
+  {
+    group: "Display",
+    name: "StatCard, StatStrip, FactTile and Tile",
+    names: ["StatCard", "StatStrip", "FactTile", "Tile"],
+    file: `${UI} (StatCard), ${CRM} (StatStrip, FactTile), ${DASH} (Tile)`,
+    note: "Four ways of showing a figure: the backlog merges them into one look.",
+    demo: () => (
+      <div className="grid w-full gap-4">
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatCard icon={Wallet} label="Collected" value={<Money value={1250000} compact />} hint={<Delta value={12} />} />
+          <FactTile icon={Users} tone="info" label="Owner" value="S L Thakur" sub="Sales" />
+          <Tile label="Open quotations" value="21" sub="₹8.4L" />
+        </div>
+        <StatStrip
+          stats={[
+            { label: "Due today", value: 6, icon: Inbox, tone: "warning" },
+            { label: "Overdue", value: 3, icon: Icons.Clock, tone: "destructive" },
+            { label: "Won this month", value: 9, icon: Icons.Trophy, tone: "success" },
+          ]}
+        />
+      </div>
+    ),
+  },
+  {
+    group: "Display",
+    name: "Badge and StatusBadge",
+    names: ["Badge", "StatusBadge"],
+    file: UI,
+    note: "The status words come from data/domain/schema.js, so a status looks the same everywhere.",
+    demo: () => (
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap gap-2">
+          {["blue", "amber", "violet", "emerald", "rose", "slate", "outline"].map((t) => (
+            <Badge key={t} tone={t}>{t}</Badge>
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {QUOTATION_STATUS.map((s) => (
+            <StatusBadge key={s.id} list={QUOTATION_STATUS} status={s.id} />
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    group: "Display",
+    name: "Tag, MovePill, Pill, StatusDot and Dot",
+    names: ["Tag", "MovePill", "Pill", "StatusDot", "Dot"],
+    file: `${LIST} (Tag, StatusDot), ${CRM} (MovePill), ${DASH} (Pill, Dot)`,
+    note: "Small labels drawn in three files: candidates to merge with Badge.",
+    demo: () => (
+      <>
+        <Tag tone="rose">Overdue</Tag>
+        <MovePill tone="warning">Due today</MovePill>
+        <Pill tone="emerald">Paid</Pill>
+        <StatusDot tone="blue">New</StatusDot>
+        <Dot tone="amber" />
+      </>
+    ),
+  },
+  {
+    group: "Display",
+    name: "Avatar and Initials",
+    names: ["Avatar", "Initials"],
+    file: `${UI} (Avatar), ${LIST} (Initials)`,
+    demo: () => (
+      <>
+        <Avatar name="Louis Sharma" className="h-10 w-10" />
+        <Initials name="Priya Verma" size={40} />
+        <Initials name="Rohit Kumar" size={32} />
+      </>
+    ),
+  },
+  { group: "Display", name: "Money and Delta", names: ["Money", "Delta"], file: UI, demo: () => (<><Money value={1234567} className="text-[20px] font-semibold" /><Money value={1234567} compact /><Delta value={12} /><Delta value={-4} /></>) },
+  { group: "Display", name: "DealDots", file: CRM, note: "Lead, quotation, invoice, paid.", demo: () => <DealDots done={[true, true, false, false]} /> },
+  { group: "Display", name: "Track", file: DASH, demo: () => <Track pct={64} className="w-64" /> },
+  { group: "Display", name: "Kbd and PropertyRow", names: ["Kbd", "PropertyRow"], file: UI, demo: () => (<><span className="text-[14px] text-muted-foreground">Search <Kbd>Ctrl</Kbd> <Kbd>K</Kbd></span><div className="w-72"><PropertyRow label="Place of supply">Delhi (07)</PropertyRow></div></>) },
+  { group: "Display", name: "Tooltip", file: "src/components/ui/Tooltip.jsx", note: "Any title or icon-only aria-label also shows one (GlobalTooltips).", demo: () => <Tooltip content="Shown on hover and focus"><Button variant="outline">Hover me</Button></Tooltip> },
+
+  // Feedback
+  {
+    group: "Feedback",
+    name: "Banner",
+    file: UI,
+    demo: () => (
+      <div className="grid w-full gap-2">
+        {["info", "success", "warning", "danger"].map((t) => (
+          <Banner key={t} tone={t}>A {t} banner across the top of a card or page.</Banner>
+        ))}
+      </div>
+    ),
+  },
+  {
+    group: "Feedback",
+    name: "Advisory",
+    names: ["Advisory", "Advisories"],
+    file: "src/components/ui/Advisories.jsx",
+    note: "Advice before a call, phrased as the question to ask.",
+    demo: () => (
+      <div className="grid w-full gap-2">
+        <Advisory tone="info">Ask which city the order ships to.</Advisory>
+        <Advisory tone="warning">No GSTIN yet: ask for it before quoting.</Advisory>
+      </div>
+    ),
+  },
+  { group: "Feedback", name: "EmptyState", file: UI, note: "Thirteen screens still write their own empty text: the backlog moves them here.", demo: () => <EmptyState icon={Inbox} title="No leads yet" description="New enquiries from the website and calls appear here." action={<Button size="sm">Add a lead</Button>} className="w-full" /> },
+  {
+    group: "Feedback",
+    name: "Loading: Skeleton, TableSkeleton, StatStripSkeleton, Spinner",
+    names: ["Skeleton", "TableSkeleton", "StatStripSkeleton", "PageLoader", "Spinner"],
+    file: UI,
+    note: "Pages load as skeletons, never a centred spinner.",
+    demo: () => (
+      <div className="grid w-full gap-4">
+        <div className="flex items-center gap-3"><Skeleton className="h-10 w-10 !rounded-full" /><Skeleton className="h-4 w-48" /><Spinner className="h-5 w-5" /></div>
+        <StatStripSkeleton count={3} />
+        <TableSkeleton rows={3} />
+      </div>
+    ),
+  },
+
+  // Overlays
+  { group: "Overlays", name: "Modal", file: UI, note: "Focus moves in and stays; Escape closes the top one only.", demo: () => <ModalDemo /> },
+  { group: "Overlays", name: "Drawer", file: UI, demo: () => <DrawerDemo /> },
+  { group: "Overlays", name: "ActionMenu", file: LIST, note: "The More menu on rows and records.", demo: () => <ActionMenuDemo /> },
+  { group: "Overlays", name: "StatusDropdown", file: LIST, demo: () => <StatusDropdownDemo /> },
+
+  // Lists
+  { group: "Lists", name: "Table, SortTh and TableFooter", names: ["TableWrap", "SortTh", "TableFooter"], file: `${UI} (header and rows: .mt-head and .mt-body in src/index.css)`, demo: () => <TableDemo /> },
+  { group: "Lists", name: "Pager", file: LIST, note: "The footer of the V2 lists (Leads, Quotations, Customers...).", demo: () => <PagerDemo /> },
+  { group: "Lists", name: "ListHeader and FilterChip", names: ["ListHeader", "FilterChip"], file: LIST, demo: () => (<div className="w-full space-y-3"><ListHeader title="Leads" summary="559 leads, 12 due today" /><FilterChip onClear={() => {}}>City: Delhi</FilterChip></div>) },
+
+  // Charts
+  { group: "Charts", name: "BarChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><BarChart categories={["Website", "Calls", "IndiaMART", "Referral"]} series={[{ name: "Leads", data: [42, 31, 18, 9] }]} height={200} /></div> },
+  { group: "Charts", name: "ColumnChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><ColumnChart categories={["Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]} series={[{ name: "Sales", data: [12, 18, 15, 22, 26, 30] }]} height={200} /></div> },
+  { group: "Charts", name: "AreaChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><AreaChart categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]} series={[{ name: "Visits", data: [120, 180, 150, 210, 260, 190] }]} height={200} /></div> },
+  { group: "Charts", name: "DonutChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-sm"><DonutChart labels={["Paid", "Due", "Overdue"]} series={[62, 28, 10]} height={220} /></div> },
+  { group: "Charts", name: "PaceChart", file: "src/components/ui/Chart.jsx", demo: () => <div className="w-full max-w-xl"><PaceChart labels={["1", "5", "10", "15", "20", "25", "30"]} current={[2, 6, 9, 14, 18]} previous={[1, 4, 8, 11, 15, 19, 24]} /></div> },
+]
+
+// Every icon Icons.jsx exports (components only).
+const ICON_LIST = Object.entries(Icons).filter(([n, v]) => /^[A-Z]/.test(n) && typeof v !== "string")
+
+function IconGrid({ query }) {
+  const shown = ICON_LIST.filter(([n]) => !query || n.toLowerCase().includes(query))
+  return (
+    <Entry name={`Icons (${shown.length})`} names={[]} file="src/components/ui/Icons.jsx" note="Iconsax, Bulk everywhere except the header (Linear). Import from Icons.jsx only.">
+      <div className="grid w-full grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">
+        {shown.map(([n, Icon]) => {
+          return (
+            <div key={n} className="flex flex-col items-center gap-1.5 rounded-lg bg-background px-2 py-3" title={n}>
+              <Icon variant="Bulk" className="h-6 w-6 text-primary" />
+              <span className="max-w-full truncate text-[12px] text-muted-foreground">{n}</span>
+            </div>
+          )
+        })}
+      </div>
+    </Entry>
+  )
+}
+
+export default function Components() {
+  const [group, setGroup] = useState("All")
+  const [query, setQuery] = useState("")
+  const q = query.trim().toLowerCase()
+  const shown = useMemo(
+    () => ENTRIES.filter((e) => (group === "All" || e.group === group) && (!q || `${e.name} ${(e.names || []).join(" ")} ${e.note || ""}`.toLowerCase().includes(q))),
+    [group, q],
+  )
+  const kitUses = ["Button", "Input", "Card", "Badge", "Modal", "Drawer", "Select", "EmptyState"].reduce((s, n) => s + (usage[n]?.uses || 0), 0)
+  return (
+    <div className="mx-auto max-w-6xl pb-10">
+      <PageHeader
+        title="Components"
+        subtitle="Every shared piece the console is drawn from. Change one in its file and every screen that calls it changes too. Only the Owner sees this page."
+      />
+      <Banner tone="info" className="mb-5">
+        <FileText variant="Bulk" className="h-5 w-5 flex-none" />
+        <span>
+          The usage counts are read from the code at every release ({kitUses.toLocaleString("en-IN")} uses of the eight most common pieces alone). An amber note marks a piece that another file also draws by hand: those copies do not follow a change until they are merged (Product backlog, 3.3).
+        </span>
+      </Banner>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <PillTabs items={["All", ...GROUPS].map((g) => ({ value: g, label: g }))} value={group} onChange={setGroup} />
+        <SearchInput className="w-64" placeholder="Find a component" value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery("")} />
+      </div>
+      <div className="grid gap-4">
+        {shown.map((e) => (
+          <Entry key={e.name} name={e.name} names={e.names} file={e.file} note={e.note}>
+            {e.demo()}
+          </Entry>
+        ))}
+        {(group === "All" || group === "Icons") && <IconGrid query={q} />}
+        {!shown.length && group !== "Icons" && <EmptyState icon={Icons.Search} title="Nothing matches" description="Try another word, or pick All." />}
+      </div>
+    </div>
+  )
+}

@@ -36,7 +36,7 @@ export const TOUR_STEPS = [
   { id: "insights", target: NAV("/insights"), title: "Insights", body: "Sales funnel, growth sources and website events. The Dashboard also lets you step through months.", place: "right" },
   { id: "attendance", target: NAV("/attendance"), title: "Attendance and payroll", body: "Staff punch in the phone app with the rotating gate QR; leave, corrections, holidays and pay runs are managed here.", place: "right" },
   { id: "company", target: 'header button[aria-label^="Company"]', title: "Switch company", body: "Ortex, Aman, Medinetix and Nidhi run from one console. Pick the one you are working in, or All companies if you are an admin.", place: "bottom" },
-  { id: "account", target: 'button[aria-label="Account menu"]', title: "Your account", body: "Your profile, password, login sessions, What's new, and this tour whenever you want it again.", place: "top" },
+  { id: "account", target: 'button[aria-label="Account menu"]', title: "Your account", body: "Your profile, password, login sessions, What's new, and this tour whenever you want it again. The Owner also finds the Components page here: every shared building block of the console in one place.", place: "top" },
   { id: "done", title: "You are set", body: "Everything also moves smoothly now: pages fade in, scrolling eases, and loading screens look like the page they replace. Press Ctrl K any time you are lost." },
 ]
 
