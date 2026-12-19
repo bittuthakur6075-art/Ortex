@@ -4,6 +4,16 @@
   "entries": [
     {
       "date": "2026-12-19",
+      "area": "edge-functions",
+      "what": "Emails wired (f6c26c2): push-notify redeployed (v21, --no-verify-jwt) now emails every new lead to settings.notifications.recipient, before and without its Firebase check (switch notifications.leadEmailEnabled); new send-email deployed (v1, JWT on) for invoice copies, quotations to customers and the Control centre test email. Console 1.66.0 pushed with them."
+    },
+    {
+      "date": "2026-12-19",
+      "area": "edge-functions",
+      "what": "Email redesign (dab8962): admin-create-user (v26) and admin-manage-user (v22) redeployed with the new _shared/emails.ts design; email illustrations and the white logo served from ortex-admin.vercel.app/img; console deployed by the push."
+    },
+    {
+      "date": "2026-12-19",
       "area": "hosting",
       "what": "Auth email moved to Resend: Supabase Auth had sent no code since 2026-10-01 (every Forgot password failed with \"Error sending magic link email\"). Domain mail.ortexindustries.in added in Resend (Tokyo) and verified; DNS records added at Hostinger (TXT resend._domainkey.mail, CNAME rsend.mail, CNAME send.mail); Supabase Auth custom SMTP set to smtp.resend.com:465 as no-reply@mail.ortexindustries.in, email rate limit 30 an hour. Verified: one test code request answered 200 and auth.users.recovery_sent_at moved"
     },
