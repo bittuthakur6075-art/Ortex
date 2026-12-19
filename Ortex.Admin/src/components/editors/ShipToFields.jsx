@@ -1,5 +1,6 @@
 import CustomerFields from "./CustomerFields"
 import { newCustomer } from "../../data/domain/schema"
+import { Checkbox } from "../ui/Ui"
 
 // Optional consignee (ship-to) block. When "same as billing" is checked, the
 // value is null and the document ships to the bill-to party. Unchecking reveals
@@ -9,9 +10,7 @@ export default function ShipToFields({ value, onChange, customers, errors, warni
   return (
     <div className="space-y-3">
       <label className="flex items-center gap-2 text-sm text-foreground">
-        <input
-          type="checkbox"
-          className="h-4 w-4 rounded border-border accent-primary"
+        <Checkbox
           checked={differs}
           onChange={(e) => onChange(e.target.checked ? newCustomer() : null)}
         />

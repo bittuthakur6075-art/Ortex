@@ -3,7 +3,7 @@ import { Link } from "react-router-dom"
 import { toast } from "sonner"
 import { moneyProblem, wholeNumberProblem } from "../../lib/fieldRules"
 import { Plus, Wallet } from "../../components/ui/Icons"
-import { Avatar, Badge, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyState, ExportButton, Field, Input, Modal, PageLoader, SearchInput, Select, Textarea } from "../../components/ui/Ui"
+import { Avatar, Badge, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyNote, EmptyState, ExportButton, Field, Input, Modal, PageLoader, SearchInput, Select, Textarea } from "../../components/ui/Ui"
 import { exportCsv } from "../../lib/csv"
 import { formatDateTime } from "../../lib/format"
 import { listEmployees, listLoans, recordLoanRepayment, saveLoan } from "../../services/payroll"
@@ -263,7 +263,7 @@ function LoanDetail({ loan, person }) {
       <div>
         <h4 className="mb-2 text-sm font-semibold text-foreground">Recoveries</h4>
         {!recoveries.length ? (
-          <p className="text-sm text-muted-foreground">Nothing recovered yet. The first instalment comes out of the {monthLabel(loan.start_month)} pay run.</p>
+          <EmptyNote>Nothing recovered yet. The first instalment comes out of the {monthLabel(loan.start_month)} pay run.</EmptyNote>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border">
             {recoveries.map((r) => (

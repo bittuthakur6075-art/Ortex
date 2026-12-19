@@ -6,6 +6,7 @@ import { computeVelocity } from "../../lib/analytics/velocity"
 import { VOICE_LABEL, computeSales, durationWords } from "../../lib/analytics/sales"
 import { cn } from "../../lib/cn"
 import { Dot, Kicker, Panel, PanelLink, Pill, Row, Rows, Track, money } from "./parts"
+import { EmptyNote } from "../../components/ui/Ui"
 
 // ---- Pipeline -----------------------------------------------------------------
 
@@ -110,7 +111,7 @@ export function LeadSources({ data, range }) {
   return (
     <Panel title="Lead sources" description={`${formatNumber(total)} leads in ${rangeFor(range).month ? rangeFor(range).label : `the last ${rangeFor(range).days} days`}, and how many became orders`} action={<PanelLink to="/insights?tab=sales">Insights</PanelLink>}>
       {rows.length === 0 ? (
-        <p className="text-[14px] text-muted-foreground">No leads in this window yet.</p>
+        <EmptyNote>No leads in this window yet.</EmptyNote>
       ) : (
         <ul className="flex flex-col gap-3.5">
           {rows.map((r) => {

@@ -32,7 +32,7 @@ import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } f
 import { StatStrip } from "../components/sales/CrmParts"
 import { Initials } from "../components/sales/ListParts"
 import { EditorHeader, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { RoundButton, Banner, Button, Input, Field, Modal, StatusBadge, EmptyState, Money, PageLoader, Textarea, Select } from "../components/ui/Ui"
+import { Banner, Button, EmptyNote, EmptyState, Field, Input, Modal, Money, PageLoader, RoundButton, Select, StatusBadge, Textarea } from "../components/ui/Ui"
 import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
@@ -312,7 +312,7 @@ export default function CustomerDetail() {
             bodyClassName={buys.length ? "p-0" : "p-5"}
           >
             {buys.length === 0 ? (
-              <p className="text-[14px] text-muted-foreground">No line items yet. Raise a quotation to start the history.</p>
+              <EmptyNote>No line items yet. Raise a quotation to start the history.</EmptyNote>
             ) : (
               <div className="relative overflow-x-auto">
                 <table className="w-full text-left text-sm">
@@ -389,7 +389,7 @@ export default function CustomerDetail() {
         <div className="min-w-0 space-y-4">
           <Section title="Payments received" description="Money in against this customer's invoices" bodyClassName="p-0">
             {linked.payments.length === 0 ? (
-              <p className="p-5 text-[14px] text-muted-foreground">No payments recorded yet.</p>
+              <EmptyNote className="p-5">No payments recorded yet.</EmptyNote>
             ) : (
               <ul className="divide-y divide-border">
                 {linked.payments.map((p) => (

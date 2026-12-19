@@ -1,4 +1,4 @@
-import { Button, Input, Textarea, Select, Field, Drawer } from "../../components/ui/Ui"
+import { Button, Checkbox, Drawer, Field, Input, Select, Textarea } from "../../components/ui/Ui"
 import { TRIGGER_EVENTS } from "./helpers"
 
 export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm, setRuleForm, onSubmit, templates }) {
@@ -70,12 +70,10 @@ export default function RuleEditorDrawer({ open, onClose, editingRule, ruleForm,
         </Field>
 
         <div className="flex items-center gap-2 pt-2">
-          <input
-            type="checkbox"
+          <Checkbox
             id="ruleActive"
             checked={ruleForm.active}
             onChange={(e) => setRuleForm({ ...ruleForm, active: e.target.checked })}
-            className="rounded border-border text-primary focus:ring-primary h-4 w-4 cursor-pointer"
           />
           <label htmlFor="ruleActive" className="text-sm font-semibold text-foreground cursor-pointer">
             Enable this rule trigger

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Badge, Banner, Button, Card, CardHeader, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -162,7 +162,7 @@ function GateTab({ gate, onFull }) {
             ) : null}
           </div>
           {scans.recent.length === 0 ? (
-            <p className="px-5 py-4 text-[14px] text-muted-foreground">No one has scanned yet today.</p>
+            <EmptyNote className="px-5 py-4">No one has scanned yet today.</EmptyNote>
           ) : (
             <ul className="mt-3 border-t border-border">
               {scans.recent.map((p) => (
@@ -191,7 +191,7 @@ function LiveChip({ stale }) {
 }
 
 function LastScan({ scan, fresh }) {
-  if (!scan) return <p className="text-[14px] text-subtle-foreground">No one has scanned yet.</p>
+  if (!scan) return <EmptyNote className="text-subtle-foreground">No one has scanned yet.</EmptyNote>
   return (
     <p className={cn("squircle inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[14px]", fresh ? "bg-success/12 text-success-text" : "text-muted-foreground")}>
       {fresh && <CheckCircle2 className="h-4 w-4" />}
@@ -411,7 +411,7 @@ function GateDisplay({ gate, onExit }) {
               </div>
             ) : null}
             {scans.recent.length === 0 ? (
-              <p className="mt-4 text-base text-primary-foreground/60">No one has scanned yet today.</p>
+              <EmptyNote className="mt-4 text-base text-primary-foreground/60">No one has scanned yet today.</EmptyNote>
             ) : (
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {scans.recent.slice(0, 4).map((p, i) => (

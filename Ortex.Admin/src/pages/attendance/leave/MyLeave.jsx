@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Calendar, Plus } from "../../../components/ui/Icons"
-import { Banner, Button, Card, CardHeader, Drawer, EmptyState, PageLoader } from "../../../components/ui/Ui"
+import { Banner, Button, Card, CardHeader, Drawer, EmptyNote, EmptyState, PageLoader } from "../../../components/ui/Ui"
 import { currentUserId } from "../../../lib/auth"
 import { cn } from "../../../lib/cn"
 import { LEDGER_REASON_LABEL } from "../../../lib/attendance"
@@ -217,7 +217,7 @@ export function LedgerDrawer({ balance, userId, onClose, personName, canUndo = f
       {rows === null ? (
         <PageLoader />
       ) : withTotals.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Nothing yet. Accruals, grants and leave taken appear here.</p>
+        <EmptyNote>Nothing yet. Accruals, grants and leave taken appear here.</EmptyNote>
       ) : (
         <ul className="divide-y divide-border">
           {withTotals.map((r) => (

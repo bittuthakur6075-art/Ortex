@@ -8,7 +8,7 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot } from "../../pages/dashboard/parts"
-import { Button, CloseButton, CountBadge } from "../ui/Ui"
+import { Button, Checkbox, CloseButton, CountBadge } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import { MovePill } from "../sales/CrmParts"
 
@@ -358,8 +358,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                     <thead className="v2-head sticky top-0 z-10">
                       <tr>
                         <th className="w-9">
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             aria-label="Tick every row"
                             checked={allOn}
                             onChange={() =>
@@ -389,7 +388,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                         return (
                           <tr key={e.imported.row} className={cn("v2-row", !on && "opacity-45")} onClick={() => toggleRow(e.imported.row)}>
                             <td onClick={(ev) => ev.stopPropagation()}>
-                              <input type="checkbox" checked={on} onChange={() => toggleRow(e.imported.row)} aria-label={`Import row ${e.imported.row}`} />
+                              <Checkbox checked={on} onChange={() => toggleRow(e.imported.row)} aria-label={`Import row ${e.imported.row}`} />
                             </td>
                             <td className="text-xs text-muted-foreground tabular">{e.imported.row}</td>
                             <td className="whitespace-nowrap text-xs">{e.createdAt ? formatDate(e.createdAt) : "Today"}</td>

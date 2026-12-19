@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { CheckCircle2, FileText, X } from "../../../components/ui/Icons"
-import { Avatar, Banner, Button, Card, CardHeader, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Skeleton, Textarea } from "../../../components/ui/Ui"
+import { Avatar, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, Drawer, EmptyState, Field, Modal, PageLoader, SearchInput, Skeleton, Textarea } from "../../../components/ui/Ui"
 import { repo } from "../../../data/store/repository"
 import { currentUserId } from "../../../lib/auth"
 import { balanceAfter, daysWords } from "../../../lib/attendance"
@@ -195,11 +195,9 @@ export default function Requests({ ctx, canDecide }) {
                 <tr className="text-left">
                   {canDecide && (
                     <th className="w-10">
-                      <input
+                      <Checkbox
                         id="leave-pick-all"
-                        type="checkbox"
                         aria-label="Select every waiting request"
-                        className="h-4 w-4 rounded border-border accent-primary"
                         checked={allPicked}
                         onChange={(e) => setPicked(e.target.checked ? new Set(rows.filter(selectable).map((r) => r.id)) : new Set())}
                       />
@@ -222,11 +220,10 @@ export default function Requests({ ctx, canDecide }) {
                     <tr key={r.id} {...openRow(() => setOpen(r))}>
                       {canDecide && (
                         <td onClick={(e) => e.stopPropagation()}>
-                          <input
+                          <Checkbox
                             id={`leave-pick-${r.id}`}
-                            type="checkbox"
                             aria-label={`Select ${d.name || "request"}`}
-                            className="h-4 w-4 rounded border-border accent-primary disabled:opacity-30"
+                            className="disabled:opacity-30"
                             disabled={!selectable(r)}
                             checked={picked.has(r.id)}
                             onChange={() => toggle(r.id)}

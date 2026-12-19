@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { toast } from "sonner"
 import { MoreHorizontal, Pencil, KeyRound, UserCheck, UserX, Trash2, AlertTriangle } from "../../components/ui/Icons"
-import { Button, Input, Field, Modal, Banner } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, Field, Input, Modal } from "../../components/ui/Ui"
 import { setUserActive, resetUserPassword, deleteUser } from "../../services/users"
 import { randomPassword, superAdminOnlyTarget } from "./helpers"
 import { useProfile } from "../../hooks/useProfile"
@@ -205,7 +205,7 @@ function ResetPasswordDialog({ user, isSelf, onClose, onDone }) {
           </div>
         </Field>
         <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5">
-          <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-border accent-primary" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+          <Checkbox className="mt-0.5" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
           <span className="text-sm">
             <span className="font-medium text-foreground">Email them the new password</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">Sent to {user.email}. Untick if you'd rather hand it over in person.</span>

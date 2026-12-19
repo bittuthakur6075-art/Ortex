@@ -5,7 +5,7 @@ import { repo } from "../../data/store/repository"
 import { currentUserId } from "../../lib/auth"
 import { syncInvoicePaid } from "../../data/domain/domain"
 import { hasSupabase } from "../../data/store/supabaseClient"
-import { Button, Badge, Banner, Drawer } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Checkbox, Drawer } from "../../components/ui/Ui"
 import { formatCurrency, formatDate } from "../../lib/format"
 import { useCompany } from "../../hooks/useCompany"
 import { isCompanyTable } from "../../data/store/company"
@@ -83,7 +83,7 @@ function KindSection({ kind, rows, included, onToggle }) {
     <div className="rounded-lg border border-border">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
         <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-foreground">
-          <input type="checkbox" checked={included} disabled={!writes} onChange={onToggle} className="h-4 w-4 cursor-pointer rounded border-border accent-primary" />
+          <Checkbox checked={included} disabled={!writes} onChange={onToggle} />
           {kind.label}
         </label>
         <span className="text-xs text-muted-foreground">{rows.length} in the files</span>

@@ -3,8 +3,7 @@ import { emailFormatProblem } from "../../lib/validateDocument"
 import { personNameProblem } from "../../lib/fieldRules"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
-import { Banner, Button, Input, Field, Drawer } from "../../components/ui/Ui"
-import { cn } from "../../lib/cn"
+import { Banner, Button, Checkbox, ChoiceCard, Drawer, Field, Input } from "../../components/ui/Ui"
 import { updateProfile, createUser, setUserActive, setUserCompanies } from "../../services/users"
 import { useCompany } from "../../hooks/useCompany"
 import { ASSIGNABLE_MODULES } from "../../data/domain/modules"
@@ -161,7 +160,6 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
     }
   }
 
-  const CHECK = "h-4 w-4 shrink-0 rounded border-border accent-primary"
   const tick = "flex cursor-pointer items-center gap-2.5 rounded-xl border border-input bg-card px-3.5 py-2.5 text-[14px] text-foreground transition-colors hover:bg-subtle has-[:checked]:border-primary/40 has-[:checked]:bg-primary/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-70"
 
   return (
@@ -200,7 +198,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
               </div>
             </Field>
             <label className={tick + " items-start"}>
-              <input type="checkbox" className={CHECK + " mt-1"} checked={notify} onChange={(e) => setNotify(e.target.checked)} />
+              <Checkbox className="mt-1" checked={notify} onChange={(e) => setNotify(e.target.checked)} />
               <span>
                 <span className="font-medium">Email them the login details</span>
                 <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">
@@ -216,20 +214,15 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
             {roleChoices.map((r) => {
               const on = role === r
               return (
-                <label
+                <ChoiceCard
                   key={r}
-                  className={cn(
-                    "flex cursor-pointer items-start gap-3 rounded-xl border px-3.5 py-3 transition-colors",
-                    on ? "border-primary/40 bg-primary/5" : "border-input bg-card hover:bg-subtle",
-                    roleLocked && "cursor-not-allowed opacity-70",
-                  )}
-                >
-                  <input type="radio" name="role" className="mt-1 h-4 w-4 shrink-0 accent-primary" checked={on} disabled={roleLocked} onChange={() => setRole(r)} />
-                  <span className="min-w-0">
-                    <span className="block text-[14px] font-semibold text-foreground">{roleLabel(r)}</span>
-                    <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">{ROLE_DESCRIPTION[r]}</span>
-                  </span>
-                </label>
+                  name="role"
+                  label={roleLabel(r)}
+                  description={ROLE_DESCRIPTION[r]}
+                  checked={on}
+                  disabled={roleLocked}
+                  onChange={() => setRole(r)}
+                />
               )
             })}
           </div>
@@ -246,7 +239,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {companyRows.map((c) => (
                   <label key={c.id} className={tick}>
-                    <input type="checkbox" className={CHECK} checked={companies.includes(c.id)} onChange={() => toggleCompany(c.id)} />
+                    <Checkbox checked={companies.includes(c.id)} onChange={() => toggleCompany(c.id)} />
                     <span className="min-w-0 flex-1 truncate">{c.name}</span>
                     {companies[0] === c.id ? (
                       <span className="text-[12px] font-medium text-primary">Default</span>
@@ -298,9 +291,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                     <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
                       {items.map((m) => (
                         <label key={m.key} className={tick}>
-                          <input
-                            type="checkbox"
-                            className={CHECK}
+                          <Checkbox
                             checked={effective.includes(m.key)}
                             // Granted by the role: changed in Control centre, Modules & roles, for everyone in it.
                             disabled={roleGrants.includes(m.key) || locked(m.key)}
@@ -328,7 +319,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
         {isEdit && (
           <FormBlock title="Is the account on?">
             <label className={tick + " items-start"}>
-              <input type="checkbox" className={CHECK + " mt-1"} checked={active} onChange={(e) => setActive(e.target.checked)} disabled={activeLocked} />
+              <Checkbox className="mt-1" checked={active} onChange={(e) => setActive(e.target.checked)} disabled={activeLocked} />
               <span>
                 <span className="font-medium">Account is active</span>
                 <span className="mt-0.5 block text-[12px] leading-4 text-muted-foreground">

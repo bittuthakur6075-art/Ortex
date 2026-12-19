@@ -10,7 +10,7 @@ import { computeMessagingImpact } from "../lib/analytics/messaging"
 import { formatNumber, formatCurrency } from "../lib/format"
 import { PERIODS } from "../lib/periods"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
-import { StatCard, Badge, EmptyState, Segmented, PageLoader, Money } from "../components/ui/Ui"
+import { Badge, EmptyNote, EmptyState, Money, PageLoader, Segmented, StatCard } from "../components/ui/Ui"
 import SectionCard from "../components/ui/SectionCard"
 import { BarChart, AreaChart, CHART_COLORS } from "../components/ui/Chart"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
@@ -254,7 +254,7 @@ function BarList({ title, rows, labelKey, unit, tone = "slate" }) {
   if (!rows || rows.length === 0) {
     return (
       <SectionCard title={title}>
-        <p className="py-4 text-sm text-muted-foreground">No data yet.</p>
+        <EmptyNote className="py-4">No data yet.</EmptyNote>
       </SectionCard>
     )
   }
@@ -277,9 +277,9 @@ function RevenueBars({ title, rows }) {
   if (!rows || rows.length === 0) {
     return (
       <SectionCard title={title}>
-        <p className="py-4 text-sm text-muted-foreground">
+        <EmptyNote className="py-4">
           No revenue attributed to a web channel yet: invoiced customers aren't matching a tracked visit.
-        </p>
+        </EmptyNote>
       </SectionCard>
     )
   }
@@ -301,7 +301,7 @@ function ProductPerformance({ rows }) {
   if (!rows || rows.length === 0) {
     return (
       <SectionCard title="Product: views → orders">
-        <p className="py-4 text-sm text-muted-foreground">No product views recorded yet.</p>
+        <EmptyNote className="py-4">No product views recorded yet.</EmptyNote>
       </SectionCard>
     )
   }
@@ -405,9 +405,9 @@ function MessagingImpact({ m }) {
       }
     >
       {m.totalDispatched === 0 ? (
-        <p className="py-4 text-sm text-muted-foreground">
+        <EmptyNote className="py-4">
           No WhatsApp messages dispatched yet: impact appears once the queue is worked.
-        </p>
+        </EmptyNote>
       ) : (
         <>
           <div className="mb-4 grid grid-cols-2 gap-3">

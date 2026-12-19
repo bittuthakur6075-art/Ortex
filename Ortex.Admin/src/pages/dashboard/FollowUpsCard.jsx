@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { RoundButton } from "../../components/ui/Ui"
+import { EmptyNote, RoundButton } from "../../components/ui/Ui"
 import { useNavigate } from "react-router-dom"
 import { Inbox, FileText, Wallet, Users, MessageCircle, PhoneOutgoing, Star } from "../../components/ui/Icons"
 import { summarize } from "../../lib/followUps"
@@ -52,7 +52,7 @@ export default function FollowUpsCard({ items, now, limit = 8 }) {
         ]}
       />
       {shown.length === 0 ? (
-        <p className="rounded-xl bg-background px-4 py-8 text-center text-[14px] text-muted-foreground">Nothing is due here. Nice.</p>
+        <EmptyNote className="rounded-xl bg-background px-4 py-8 text-center">Nothing is due here. Nice.</EmptyNote>
       ) : (
         <ul className="-mx-2 divide-y divide-border">
           {shown.map((x) => {

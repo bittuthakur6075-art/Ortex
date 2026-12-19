@@ -6,7 +6,7 @@ import { repo } from "../../data/store/repository"
 import { hasSupabase } from "../../data/store/supabaseClient"
 import { PRODUCT_STATUS, UNITS, GST_RATES, newProduct, autoDetectCategory } from "../../data/domain/schema"
 import { formatCurrency, round2 } from "../../lib/format"
-import { Button, Input, Select, Textarea, Field, Drawer } from "../../components/ui/Ui"
+import { Button, Checkbox, Drawer, Field, Input, Select, Textarea } from "../../components/ui/Ui"
 import AiCopyPanel from "./AiCopyPanel"
 import ImageField from "../../components/editors/ImageField"
 import { MAX_IMAGES } from "./helpers"
@@ -389,9 +389,8 @@ export default function ProductForm({ open, product, categories = [], presetCate
           <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Visibility</p>
 
           <label className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
-            <input
-              type="checkbox"
-              className="mt-0.5 h-4 w-4"
+            <Checkbox
+              className="mt-0.5"
               checked={form.showOnWebsite !== false}
               onChange={(e) => set("showOnWebsite", e.target.checked)}
             />

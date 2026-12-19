@@ -6,7 +6,7 @@ import { useCollection, useSorting } from "../hooks/useCollection"
 import { newCategory, slugifyCategory, GST_RATES, PRODUCT_CATEGORIES } from "../data/domain/schema"
 import { supabase, hasSupabase } from "../data/store/supabaseClient"
 import ImageField from "../components/editors/ImageField"
-import { Button, Card, CardHeader, Input, Select, Textarea, Field, EmptyState, Drawer, PageLoader, SortTh } from "../components/ui/Ui"
+import { Button, Card, CardHeader, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, SortTh, Textarea } from "../components/ui/Ui"
 import CategoryDetail from "./catalog/CategoryDetail"
 import { friendlyError } from "../lib/friendlyError"
 import { suggestHsn, hsnTitle } from "../lib/hsnDirectory"
@@ -312,7 +312,7 @@ function CategoryForm({ open, category, products, usage, onClose }) {
           action={
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-[14px] text-muted-foreground">
-                <input type="checkbox" checked={form.active !== false} onChange={(e) => set("active", e.target.checked)} />
+                <Checkbox checked={form.active !== false} onChange={(e) => set("active", e.target.checked)} />
                 Show on website
               </label>
               <Button variant="outline" size="sm" onClick={generateCopy} disabled={aiBusy}>

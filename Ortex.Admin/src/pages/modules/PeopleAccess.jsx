@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { toast } from "sonner"
-import { Avatar, Badge, Button, Card, CardHeader, Chip, ChipGroup, EmptyState, SearchInput } from "../../components/ui/Ui"
+import { Avatar, Badge, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, SearchInput } from "../../components/ui/Ui"
 import { ShieldCheck, Users as UsersIcon } from "../../components/ui/Icons"
 import { ASSIGNABLE_MODULES, hiddenModules, moduleControl } from "../../data/domain/modules"
 import { useRolePermissions } from "../../hooks/useRolePermissions"
@@ -176,10 +176,9 @@ export default function PeopleAccess({ people, reload }) {
                         return (
                           <td key={m.key} className={cn("text-center", off && "opacity-60")}>
                             <label className="inline-flex items-center gap-1" title={title}>
-                              <input
-                                type="checkbox"
+                              <Checkbox
                                 aria-label={`${p.name || p.email}: ${m.label}`}
-                                className={cn("h-4 w-4 rounded border-border accent-primary disabled:opacity-50", isHidden && "outline outline-1 outline-destructive")}
+                                className={cn(isHidden && "outline outline-1 outline-destructive")}
                                 checked={checked}
                                 disabled={saving}
                                 onChange={() => toggle(p, m.key, fromRole)}

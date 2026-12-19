@@ -30,7 +30,7 @@ import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
-import { Button, Input, Textarea, Field, StatusBadge, Chip, RoundButton } from "../../components/ui/Ui"
+import { Button, Chip, EmptyNote, Field, Input, RoundButton, StatusBadge, Textarea } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { useCompany } from "../../hooks/useCompany"
 import { cn } from "../../lib/cn"
@@ -306,7 +306,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
 
       {isEdit && tab === "payments" && (
         <Section title="Payments" description="Money received against this invoice" bodyClassName={linkedPayments.length ? "p-0" : undefined}>
-          {linkedPayments.length ? <PaymentHistory payments={linkedPayments} onReceipt={setReceiptFor} /> : <p className="text-[14px] text-muted-foreground">No payments recorded yet.</p>}
+          {linkedPayments.length ? <PaymentHistory payments={linkedPayments} onReceipt={setReceiptFor} /> : <EmptyNote>No payments recorded yet.</EmptyNote>}
         </Section>
       )}
       {isEdit && tab === "activity" && (

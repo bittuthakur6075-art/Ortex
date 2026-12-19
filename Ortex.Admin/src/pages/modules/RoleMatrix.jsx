@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
-import { Badge, Banner, Button, Card, CardHeader, Modal } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Card, CardHeader, Checkbox, Modal } from "../../components/ui/Ui"
 import { ASSIGNABLE_MODULES, MODULES, adminAccessConfigurable, moduleControl } from "../../data/domain/modules"
 import { CONFIGURABLE_ROLES, ROLE_DESCRIPTION, roleLabel } from "../../lib/roles"
 import { saveRolePermissions, useRolePermissions } from "../../hooks/useRolePermissions"
@@ -260,11 +260,10 @@ function SectionRows({ section, children }) {
 
 function Tick({ id, label, checked, disabled, onChange }) {
   return (
-    <input
-      type="checkbox"
+    <Checkbox
       id={id}
       aria-label={label}
-      className="h-4 w-4 rounded border-border accent-primary disabled:opacity-60"
+      className="disabled:opacity-60"
       checked={checked}
       disabled={disabled}
       onChange={onChange}

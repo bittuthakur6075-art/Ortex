@@ -29,7 +29,7 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
-import { Avatar, BackButton, Badge, Banner, Button, Chip, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
+import { Avatar, BackButton, Badge, Banner, Button, Chip, EmptyNote, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { FactTile, MovePill } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
@@ -887,7 +887,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
                     </div>
                   </div>
                 ) : (
-                  !open.customer && <p className="text-[14px] text-muted-foreground">No customer yet. Add one to set the place of supply.</p>
+                  !open.customer && <EmptyNote>No customer yet. Add one to set the place of supply.</EmptyNote>
                 )}
                 <div className="squircle mt-4 grid grid-cols-1 overflow-hidden rounded-xl bg-muted text-[12px] leading-5 md:grid-cols-2">
                   <div className="px-4 py-3 md:border-r md:border-line">
@@ -1343,7 +1343,7 @@ function QuoteFollowUps({ q, thread, lead, onLog }) {
         </div>
       )}
       {touches.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border-strong px-4 py-8 text-center text-[14px] text-muted-foreground">No follow-ups logged yet. Use Follow up after you call or message the customer.</p>
+        <EmptyNote boxed>No follow-ups logged yet. Use Follow up after you call or message the customer.</EmptyNote>
       ) : (
         <ul className="divide-y divide-border">
           {touches.map((h) => {

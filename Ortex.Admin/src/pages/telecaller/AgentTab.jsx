@@ -3,7 +3,7 @@ import { toast } from "sonner"
 import { Mic, RefreshCw, Save, Sparkles } from "../../components/ui/Icons"
 import { TELECALL_KINDS } from "../../data/domain/schema"
 import { TELECALL_LANGUAGES } from "../../data/domain/telecallerLanguages"
-import { Banner, Button, Card, Field, Input, Select, Textarea } from "../../components/ui/Ui"
+import { Banner, Button, Card, Checkbox, Field, Input, Select, Textarea } from "../../components/ui/Ui"
 import { DEFAULT_SETTINGS } from "../../data/domain/settingsDefaults"
 import { repo } from "../../data/store/repository"
 import { useSettings } from "../../hooks/useCollection"
@@ -23,7 +23,7 @@ const Section = ({ title, hint, children }) => (
 
 const Check = ({ checked, onChange, children }) => (
   <label className="flex items-center gap-2 text-sm text-foreground">
-    <input type="checkbox" className="h-4 w-4 rounded border-border accent-primary" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
+    <Checkbox checked={!!checked} onChange={(e) => onChange(e.target.checked)} />
     {children}
   </label>
 )

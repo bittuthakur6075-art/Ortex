@@ -8,7 +8,7 @@ import { supabase, hasSupabase } from "../data/store/supabaseClient"
 import { WORK_SEED } from "../data/seed/workSeed"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
 import ImageField from "../components/editors/ImageField"
-import { Button, Card, Input, Select, Textarea, Field, EmptyState, Drawer, PageLoader } from "../components/ui/Ui"
+import { Button, Card, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, Textarea } from "../components/ui/Ui"
 import WorkDetail from "./catalog/WorkDetail"
 import { friendlyError } from "../lib/friendlyError"
 
@@ -314,7 +314,7 @@ function WorkForm({ open, work, onClose }) {
             </Field>
             <Field label="Visibility">
               <label className="flex h-[45px] items-center gap-2 text-sm">
-                <input type="checkbox" checked={form.active !== false} onChange={(e) => set("active", e.target.checked)} />
+                <Checkbox checked={form.active !== false} onChange={(e) => set("active", e.target.checked)} />
                 Show on website
               </label>
             </Field>

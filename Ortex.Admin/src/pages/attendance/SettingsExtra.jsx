@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Calendar, Pencil, Plus, RefreshCw, Trash2 } from "../../components/ui/Icons"
-import { Badge, Banner, Button, Card, CardHeader, EmptyState, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Card, CardHeader, Checkbox, EmptyState, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
 import {
   deleteHoliday,
   listHolidays,
@@ -88,10 +88,8 @@ export function Holidays() {
                   <td><Badge tone={KIND_TONE[h.kind] || "slate"}>{KIND_LABEL[h.kind] || h.kind}</Badge></td>
                   <td>
                     <label className="flex items-center gap-2 text-[14px] text-muted-foreground">
-                      <input
+                      <Checkbox
                         id={`holiday-active-${h.id}`}
-                        type="checkbox"
-                        className="h-4 w-4 rounded border-border accent-primary"
                         checked={h.active}
                         onChange={(e) => act(() => toggleHoliday(h.id, e.target.checked))}
                       />

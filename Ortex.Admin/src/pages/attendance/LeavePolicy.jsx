@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Plus } from "../../components/ui/Icons"
-import { Banner, Button, Card, CardHeader, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
+import { Banner, Button, Card, CardHeader, Checkbox, Field, Input, Modal, PageLoader, Select } from "../../components/ui/Ui"
 import { getSettings, saveSettings } from "../../services/attendance"
 import { listLeaveTypes, saveLeaveType } from "../../services/leave"
 import { friendlyError } from "../../lib/friendlyError"
@@ -128,10 +128,8 @@ export default function LeavePolicy() {
           </p>
         </div>
         <label className="flex items-center gap-2 text-sm text-foreground">
-          <input
+          <Checkbox
             id="leave-sandwich"
-            type="checkbox"
-            className="h-4 w-4 rounded border-border accent-primary"
             checked={sandwich}
             disabled={savingSandwich}
             onChange={(e) => toggleSandwich(e.target.checked)}
@@ -187,10 +185,8 @@ function TypeEditor({ editing, onClose, onSaved }) {
 
   const check = (key, label) => (
     <label className="flex items-center gap-2 text-sm text-foreground">
-      <input
+      <Checkbox
         id={`lt-${key}`}
-        type="checkbox"
-        className="h-4 w-4 rounded border-border accent-primary"
         checked={Boolean(row[key])}
         onChange={(e) => set(key, e.target.checked)}
       />

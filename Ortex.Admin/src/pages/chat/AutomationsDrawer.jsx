@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react"
 import { toast } from "sonner"
-import { Banner, Button, Drawer, Input } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, Drawer, Input } from "../../components/ui/Ui"
 import { supabase } from "../../data/store/supabaseClient"
 import { cn } from "../../lib/cn"
 import { TEAM_TITLES } from "../../lib/anuIntent"
@@ -85,7 +85,7 @@ export default function AutomationsDrawer({ open, onClose, superAdmin }) {
                     <p className="mt-0.5 text-xs text-muted-foreground">{j.detail}</p>
                   </div>
                   <label className="flex flex-none items-center gap-2 text-xs text-muted-foreground">
-                    <input type="checkbox" checked={Boolean(cfg.enabled)} disabled={!superAdmin} onChange={(e) => patch(j.key, { enabled: e.target.checked })} className="h-4 w-4 accent-[var(--color-primary)]" />
+                    <Checkbox checked={Boolean(cfg.enabled)} disabled={!superAdmin} onChange={(e) => patch(j.key, { enabled: e.target.checked })} />
                     On
                   </label>
                   <Input type="time" value={cfg.time || ""} disabled={!superAdmin} onChange={(e) => patch(j.key, { time: e.target.value })} className="w-[120px] flex-none" aria-label={`${j.title} time`} />

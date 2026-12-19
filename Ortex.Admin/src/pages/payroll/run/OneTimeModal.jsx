@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { Trash2 } from "../../../components/ui/Icons"
-import { Button, Field, Input, Modal, Select } from "../../../components/ui/Ui"
+import { Button, EmptyNote, Field, Input, Modal, Select } from "../../../components/ui/Ui"
 import { money } from "./shared"
 
 // One-time earnings and deductions for one person in a draft run: a bonus or
@@ -71,7 +71,7 @@ export default function OneTimeModal({ person, onSave, onClose }) {
             ))}
           </div>
         ) : (
-          <p className="text-[14px] text-muted-foreground">Nothing added for this month yet.</p>
+          <EmptyNote>Nothing added for this month yet.</EmptyNote>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">

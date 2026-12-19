@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Monitor, Smartphone, LogOut } from "../../components/ui/Icons"
-import { Badge, Button, Card } from "../../components/ui/Ui"
+import { Badge, Button, Card, EmptyNote } from "../../components/ui/Ui"
 import { listSessions, revokeSession, logoutOtherDevices } from "../../lib/auth"
 import { describeDevice } from "../../lib/sessions"
 import { formatDateTime, relativeTime } from "../../lib/format"
@@ -70,7 +70,7 @@ export default function SessionsCard() {
       ) : !sessions ? (
         <p className="px-5 py-5 text-sm text-muted-foreground">Loading sessions…</p>
       ) : sessions.length === 0 ? (
-        <p className="px-5 py-5 text-sm text-muted-foreground">No active sessions found.</p>
+        <EmptyNote className="px-5 py-5">No active sessions found.</EmptyNote>
       ) : (
         <ul className="divide-y divide-border">
           {sessions.map((s) => {

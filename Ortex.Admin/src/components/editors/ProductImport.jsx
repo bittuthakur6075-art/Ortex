@@ -8,7 +8,7 @@ import { downloadCsvRaw, parseCsv } from "../../lib/csv"
 import { extractSheetImages, sheetRowForDataIndex } from "../../lib/xlsxImages"
 import { uploadImage } from "../../lib/imageUpload"
 import { round2 } from "../../lib/format"
-import { Button, Modal, Badge } from "../ui/Ui"
+import { Badge, Button, Checkbox, Modal } from "../ui/Ui"
 
 // Import column order = template order. Header names are matched
 // case-insensitively, so a sheet written by hand (or by an AI asked to follow
@@ -420,12 +420,10 @@ export default function ProductImport({ open, onClose }) {
                     <tr key={i} className={r.valid ? "" : "bg-destructive/5"}>
                       <td className="px-3 py-2 text-muted-foreground">
                         {r.valid ? (
-                          <input
-                            type="checkbox"
+                          <Checkbox
                             checked={r.include}
                             onChange={() => toggle(i)}
                             aria-label={`Import ${r.product.name}`}
-                            className="h-4 w-4 cursor-pointer rounded border-border accent-primary"
                           />
                         ) : (
                           <AlertTriangle className="h-4 w-4 text-destructive-text" title={r.errors.join(", ")} />

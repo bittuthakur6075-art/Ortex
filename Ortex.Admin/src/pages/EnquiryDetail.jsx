@@ -21,7 +21,7 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, Button, EmptyState, Field, Input, Modal, PageLoader, RoundButton, Select, Tabs, Textarea } from "../components/ui/Ui"
+import { BackButton, Button, EmptyNote, EmptyState, Field, Input, Modal, PageLoader, RoundButton, Select, Tabs, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import { FactTile, MovePill } from "../components/sales/CrmParts"
@@ -827,7 +827,7 @@ const toneBg = (t) =>
   ({ blue: "bg-primary/10 text-primary", emerald: "bg-success/12 text-success-text", amber: "bg-warning/12 text-warning-text", violet: "bg-info/10 text-info-text" })[t] || "bg-background text-muted-foreground"
 
 function QuoteList({ quotes, onOpen, compact }) {
-  if (!quotes.length) return compact ? null : <p className="text-[14px] text-muted-foreground">No quotations yet.</p>
+  if (!quotes.length) return compact ? null : <EmptyNote>No quotations yet.</EmptyNote>
   return (
     <ul className={cn("divide-y divide-border", compact && "mt-3")}>
       {quotes.map((q) => {

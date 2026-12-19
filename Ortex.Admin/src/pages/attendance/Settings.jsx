@@ -3,23 +3,7 @@ import { toast } from "sonner"
 import { Globe, MapPin, Pencil, Plus, Search, Target, Trash2 } from "../../components/ui/Icons"
 import OfficeMap from "../../components/ui/OfficeMap"
 import { addressAt, locateMe, searchPlaces } from "../../lib/places"
-import {
-  Avatar,
-  Badge,
-  Banner,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  ChipGroup,
-  EmptyState,
-  Field,
-  Input,
-  Modal,
-  PageLoader,
-  Select,
-  Textarea,
-} from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, Checkbox, Chip, ChipGroup, EmptyState, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { roleLabel, ROLE_TONE } from "../../lib/roles"
 import { durationWords, weeklyOffOf } from "../../lib/attendance"
 import {
@@ -340,10 +324,8 @@ function SiteEditor({ site, onClose, onSaved }) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <input
+            <Checkbox
               id="site-active"
-              type="checkbox"
-              className="h-4 w-4 rounded border-border accent-primary"
               checked={form.active}
               onChange={(e) => set("active", e.target.checked)}
             />
@@ -561,10 +543,9 @@ function Rules() {
           />
         </Field>
         <label className="flex items-start gap-2.5 self-center text-sm text-foreground">
-          <input
+          <Checkbox
             id="rule-require-code"
-            type="checkbox"
-            className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+            className="mt-0.5"
             checked={doc.requireCode !== false}
             onChange={(e) => set("requireCode", e.target.checked)}
           />
@@ -722,10 +703,9 @@ function PersonRow({ person, row, sites, onSaved, autoPresent, onAutoPresent }) 
           rest of the row is dirty would be its own trap. */}
       <td>
         <label className="flex items-start gap-2 text-[14px] text-foreground">
-          <input
+          <Checkbox
             id={`auto-present-${person.id}`}
-            type="checkbox"
-            className="mt-0.5 h-4 w-4 rounded border-border accent-primary"
+            className="mt-0.5"
             checked={!!autoPresent}
             onChange={(e) => onAutoPresent(e.target.checked)}
           />

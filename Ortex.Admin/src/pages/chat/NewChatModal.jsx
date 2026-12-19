@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { toast } from "sonner"
-import { Button, Input, Modal, SearchInput, Segmented, Field } from "../../components/ui/Ui"
+import { Button, EmptyNote, Field, Input, Modal, SearchInput, Segmented } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
 import { roleLabel } from "../../lib/roles"
 import { chat } from "../../services/chat"
@@ -104,7 +104,7 @@ export default function NewChatModal({ open, onClose, onOpened, presence, mode: 
       <SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search colleagues" className="mb-2" />
       <div className="-mx-5 max-h-[50vh] overflow-y-auto">
         {loading && <p className="px-5 py-6 text-center text-sm text-muted-foreground">Loading colleagues…</p>}
-        {!loading && !shown.length && <p className="px-5 py-6 text-center text-sm text-muted-foreground">No colleagues found.</p>}
+        {!loading && !shown.length && <EmptyNote className="px-5 py-6 text-center">No colleagues found.</EmptyNote>}
         {shown.map((p) => {
           const on = picked.includes(p.id)
           return (

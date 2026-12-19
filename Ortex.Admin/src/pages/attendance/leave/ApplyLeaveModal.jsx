@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Upload, X } from "../../../components/ui/Icons"
-import { Banner, Button, Field, Input, Modal, Select, Textarea } from "../../../components/ui/Ui"
+import { Banner, Button, Checkbox, Field, Input, Modal, Select, Textarea } from "../../../components/ui/Ui"
 import { currentUserId } from "../../../lib/auth"
 import { balanceAfter, daysWords, leaveDaysBetween } from "../../../lib/attendance"
 import { todayIST } from "../../../services/attendance"
@@ -140,20 +140,16 @@ export default function ApplyLeaveModal({ open, onClose, ctx, balances, onApplie
         {halfAllowed && (
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground">
             <label className="flex items-center gap-2">
-              <input
+              <Checkbox
                 id="leave-from-half"
-                type="checkbox"
-                className="h-4 w-4 rounded border-border accent-primary"
                 checked={startsAfterLunch}
                 onChange={(e) => setStartsAfterLunch(e.target.checked)}
               />
               {single ? "Afternoon only" : "First day starts after lunch"}
             </label>
             <label className="flex items-center gap-2">
-              <input
+              <Checkbox
                 id="leave-to-half"
-                type="checkbox"
-                className="h-4 w-4 rounded border-border accent-primary"
                 checked={endsAtLunch && !(single && startsAfterLunch)}
                 disabled={single && startsAfterLunch}
                 onChange={(e) => setEndsAtLunch(e.target.checked)}
