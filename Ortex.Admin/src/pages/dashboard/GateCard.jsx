@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { ArrowDownLeft, Maximize, QrCode, RefreshCw } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { Countdown, QrImage, scanTime } from "../attendance/gate"
-import { initials } from "../../lib/format"
-import { LiveDot } from "../../components/ui/Ui"
+import { Avatar, LiveDot } from "../../components/ui/Ui"
 import { MovePill } from "../../components/sales/CrmParts"
 
 // The gate code on the Dashboard, for the people who issue it (see
@@ -103,7 +102,7 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
         </div>
         {scan ? (
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-success/12 text-[12px] font-semibold text-success-text">{initials(scan.name)}</span>
+            <Avatar name={scan.name} tone="success" className="h-8 w-8" />
             <div className="min-w-0">
               <div className="truncate text-[14px] font-semibold text-foreground">{scan.name}</div>
               <div className="text-[12px] text-muted-foreground">{scan.kind === "out" ? "out" : "in"} at {scanTime(scan.at)}</div>

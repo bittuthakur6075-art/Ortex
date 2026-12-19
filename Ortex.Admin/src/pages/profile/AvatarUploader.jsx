@@ -6,6 +6,7 @@ import { updateMyProfile } from "../../services/users"
 import { refreshProfile } from "../../hooks/useProfile"
 import { currentUserId } from "../../lib/auth"
 import { hasSupabase } from "../../data/store/supabaseClient"
+import { FileInput } from "../../components/ui/Ui"
 
 // Profile photo with a camera button on the corner. Picking a file crops it to
 // a square, uploads it to the "avatars" bucket and stores the URL on the
@@ -77,7 +78,7 @@ export default function AvatarUploader({ photo, name, size = "h-24 w-24" }) {
         >
           {busy ? <Loader2 className="h-4 w-4" /> : <Camera variant="Linear" className="h-4 w-4" />}
         </button>
-        <input ref={input} type="file" accept="image/*" onChange={pick} className="hidden" />
+        <FileInput ref={input} accept="image/*" onChange={pick} />
       </div>
       {photo && !busy && (
         <button type="button" onClick={clear} className="inline-flex items-center gap-1 text-[12px] text-muted-foreground transition-colors hover:text-destructive-text">

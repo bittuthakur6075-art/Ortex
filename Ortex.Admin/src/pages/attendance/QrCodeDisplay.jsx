@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
+import { Avatar, Badge, Banner, Button, Card, CardHeader, EmptyNote, EmptyState, Field, LiveDot, Select, Skeleton } from "../../components/ui/Ui"
 import { AlertTriangle, CheckCircle2, Maximize, QrCode, RefreshCw, ShieldCheck } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { listPunches, todayIST } from "../../services/attendance"
@@ -8,7 +8,6 @@ import { listProfiles } from "../../services/users"
 import { repo } from "../../data/store/repository"
 import { loadExpectations } from "../../services/dashboard"
 import { cn } from "../../lib/cn"
-import { initials } from "../../lib/format"
 import { Countdown, QrImage, scanTime } from "./gate"
 import { MovePill } from "../../components/sales/CrmParts"
 
@@ -167,7 +166,7 @@ function GateTab({ gate, onFull }) {
             <ul className="mt-3 border-t border-border">
               {scans.recent.map((p) => (
                 <li key={p.id} className="flex items-center gap-3 border-b border-border px-5 py-2.5 last:border-b-0">
-                  <span className="grid h-8 w-8 flex-none place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">{initials(p.name)}</span>
+                  <Avatar name={p.name} className="h-8 w-8" />
                   <span className="min-w-0 flex-1 truncate text-sm font-medium text-foreground">{p.name}</span>
                   <Badge tone={p.kind === "out" ? "slate" : "emerald"}>{p.kind === "out" ? "Out" : "In"}</Badge>
                   <span className="w-[62px] text-right text-[14px] text-muted-foreground tabular">{scanTime(p.at)}</span>
@@ -313,7 +312,7 @@ function GateDisplay({ gate, onExit }) {
           <div className="text-sm text-primary-foreground/60">Ortex Industries · Attendance</div>
         </div>
         <span className={cn("squircle inline-flex h-11 items-center gap-2.5 rounded-xl px-4 text-[16px] font-semibold", stale ? "bg-warning/25 text-warning" : "bg-success/20 text-success")}>
-          <span className={cn("h-2.5 w-2.5 rounded-full", stale ? "bg-warning" : "animate-pulse bg-success")} /> {stale ? "Reconnecting" : "Live"}
+          <LiveDot tone={stale ? "warning" : "success"} pulse={!stale} size="lg" /> {stale ? "Reconnecting" : "Live"}
         </span>
         <button type="button" onClick={onExit} className="squircle inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary-foreground/25 px-4 text-[16px] font-medium transition-colors hover:bg-primary-foreground/10">
           Exit <kbd className="rounded-md bg-primary-foreground/15 px-2 py-0.5 text-xs font-medium">Esc</kbd>
@@ -360,9 +359,7 @@ function GateDisplay({ gate, onExit }) {
           {/* the one panel that changes */}
           {hit ? (
             <div role="status" className="squircle flex items-center gap-6 rounded-card bg-success-text p-[clamp(18px,3vh,32px)] text-primary-foreground">
-              <span className="grid h-[clamp(64px,10vh,96px)] w-[clamp(64px,10vh,96px)] flex-none place-items-center rounded-full bg-primary-foreground text-[clamp(22px,3.4vh,32px)] font-semibold text-success-text">
-                {initials(hit.name)}
-              </span>
+              <Avatar name={hit.name} tone="kiosk" className="h-[clamp(64px,10vh,96px)] w-[clamp(64px,10vh,96px)] text-[clamp(22px,3.4vh,32px)]" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[clamp(28px,5vh,48px)] font-semibold leading-tight tracking-tight">
                   {hit.kind === "out" ? "Goodbye" : "Welcome"}, {(hit.name || "").split(" ")[0]}
@@ -416,9 +413,7 @@ function GateDisplay({ gate, onExit }) {
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {scans.recent.slice(0, 4).map((p, i) => (
                   <li key={p.id} className={cn("squircle flex items-center gap-3 rounded-xl px-3 py-2.5", i === 0 ? "bg-primary-foreground/12" : "bg-primary-foreground/[0.04]")}>
-                    <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full text-[14px] font-semibold", p.kind === "out" ? "bg-primary-foreground/15" : "bg-success text-primary-foreground")}>
-                      {initials(p.name)}
-                    </span>
+                    <Avatar name={p.name} tone={p.kind === "out" ? "kioskOut" : "kioskIn"} className="h-10 w-10 text-[14px]" />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[18px] font-semibold">{p.name}</div>
                       <div className="text-sm text-primary-foreground/60">

@@ -3,7 +3,7 @@ import { emailFormatProblem } from "../../lib/validateDocument"
 import { personNameProblem } from "../../lib/fieldRules"
 import { toast } from "sonner"
 import { ShieldCheck } from "../../components/ui/Icons"
-import { Banner, Button, Checkbox, ChoiceCard, Drawer, Field, Input } from "../../components/ui/Ui"
+import { Banner, Button, Checkbox, ChoiceCard, Disclosure, Drawer, Field, Input } from "../../components/ui/Ui"
 import { updateProfile, createUser, setUserActive, setUserCompanies } from "../../services/users"
 import { useCompany } from "../../hooks/useCompany"
 import { ASSIGNABLE_MODULES } from "../../data/domain/modules"
@@ -271,13 +271,10 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                 : "Admins open every module the Super Admin has not taken off the Admin role. The Super Admin sets this, and any extra for one Admin, in Control centre, Modules & roles."}
             </p>
           ) : (
-            <details className="group rounded-xl border border-input bg-card" open={isEdit}>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3.5 py-3 text-[14px] font-medium text-foreground">
-                <span>{modules.length ? `${modules.length} extra section${modules.length === 1 ? "" : "s"} ticked` : "Show the list of sections"}</span>
-                <span className="text-[12px] text-primary group-open:hidden">Show</span>
-                <span className="hidden text-[12px] text-primary group-open:inline">Hide</span>
-              </summary>
-            <div className="space-y-4 border-t border-border p-3.5">
+            <Disclosure open={isEdit}
+              summary={<span className="font-medium text-foreground">{modules.length ? `${modules.length} extra section${modules.length === 1 ? "" : "s"} ticked` : "Show the list of sections"}</span>}
+            >
+            <div className="space-y-4 p-3.5">
               {moduleSections.map(([section, items]) => {
                 const allOn = items.every((m) => modules.includes(m.key))
                 return (
@@ -307,7 +304,7 @@ export default function UserEditor({ user, selfId, onClose, onSaved }) {
                 )
               })}
             </div>
-            </details>
+            </Disclosure>
           )}
           {!isAdmin(role) && (
             <p className="text-[12px] leading-4 text-muted-foreground">

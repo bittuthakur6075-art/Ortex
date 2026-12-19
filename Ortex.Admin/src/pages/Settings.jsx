@@ -29,7 +29,7 @@ import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
-import { Banner, Button, Field, Input, Select, Switch, Textarea, PageLoader } from "../components/ui/Ui"
+import { Banner, Button, Field, FileInput, Input, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
 import { DISPATCH_LABEL, addressFromLegacy, hasAddress, isValidPincode, registeredLines } from "../lib/address"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import { cn } from "../lib/cn"
@@ -833,16 +833,10 @@ function CompaniesSection({ companies, onEdit }) {
       title="Companies"
       description="Each company keeps its own enquiries, customers, quotations, invoices, payments and document settings. The catalogue, staff, attendance, payroll and chat are shared."
     >
-      <input
+      <FileInput
         ref={fileRef}
-        type="file"
         accept={Object.keys(LOGO_TYPES).join(",")}
-        className="hidden"
-        onChange={(e) => {
-          const f = e.target.files?.[0]
-          e.target.value = ""
-          void setLogo(f)
-        }}
+        onFiles={(files) => void setLogo(files[0])}
       />
       <Group title="Companies" description="Who works in which company is set on each person's page under Users. A company switched off is hidden from everyone but the Super Admin.">
         {sorted.map((row, i) => {

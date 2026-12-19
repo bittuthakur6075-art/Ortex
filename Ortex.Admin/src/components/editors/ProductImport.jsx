@@ -8,7 +8,7 @@ import { downloadCsvRaw, parseCsv } from "../../lib/csv"
 import { extractSheetImages, sheetRowForDataIndex } from "../../lib/xlsxImages"
 import { uploadImage } from "../../lib/imageUpload"
 import { round2 } from "../../lib/format"
-import { Badge, Button, Checkbox, Modal } from "../ui/Ui"
+import { Badge, Button, Checkbox, FileInput, Modal } from "../ui/Ui"
 
 // Import column order = template order. Header names are matched
 // case-insensitively, so a sheet written by hand (or by an AI asked to follow
@@ -383,8 +383,7 @@ export default function ProductImport({ open, onClose }) {
             </span>
             <span className="font-semibold text-foreground">3. Upload</span>
             <span className="text-xs text-muted-foreground">{fileName || "Choose your filled .xlsx or .csv"}</span>
-            <input
-              type="file"
+            <FileInput
               accept=".xlsx,.xlsm,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
               onChange={onFile}
               className="sr-only"

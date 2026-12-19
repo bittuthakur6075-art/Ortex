@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { ImageIcon, X } from "../../components/ui/Icons"
-import { cn } from "../../lib/cn"
 import { combineReadings, evenPolarity, looksLikeRupee, otsuThreshold, parseReceiptText, pickHeadline } from "../../lib/paymentReader"
+import { DropZone } from "../../components/ui/Ui"
 
 // Drop, paste or pick a UPI / bank-transfer screenshot. It is read IN THE
 // BROWSER: the image is cleaned for recognition, Tesseract's LSTM network turns
@@ -104,7 +104,6 @@ export default function ScreenshotReader({ onRead, onClear }) {
   const [preview, setPreview] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
-  const [over, setOver] = useState(false)
   const [progress, setProgress] = useState(0)
   const busyRef = useRef(false)
   const seq = useRef(0)
@@ -203,18 +202,7 @@ export default function ScreenshotReader({ onRead, onClear }) {
   return (
     <div>
       <div className="relative">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => input.current?.click()}
-          onDragOver={(e) => { e.preventDefault(); setOver(true) }}
-          onDragLeave={() => setOver(false)}
-          onDrop={(e) => { e.preventDefault(); setOver(false); read(e.dataTransfer.files?.[0]) }}
-          className={cn(
-            "squircle relative flex w-full items-center gap-3 overflow-hidden rounded-xl border border-dashed p-3 text-left transition-colors",
-            over ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-subtle",
-          )}
-        >
+        <DropZone size="row" accept="image/*" disabled={busy} inputRef={input} onFiles={(files) => read(files[0])}>
           {preview ? (
             <img src={preview} alt="" className="h-12 w-9 shrink-0 rounded-md border border-border object-cover" />
           ) : (
@@ -232,7 +220,7 @@ export default function ScreenshotReader({ onRead, onClear }) {
               <span className="block h-full bg-primary transition-[width] duration-200" style={{ width: `${Math.round(progress * 100)}%` }} />
             </span>
           )}
-        </button>
+        </DropZone>
         {preview && !busy && (
           <button
             type="button"
@@ -244,7 +232,6 @@ export default function ScreenshotReader({ onRead, onClear }) {
           </button>
         )}
       </div>
-      <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => { read(e.target.files?.[0]); e.target.value = "" }} />
       {error && <p className="mt-1.5 text-xs text-destructive-text" role="alert">{error}</p>}
     </div>
   )

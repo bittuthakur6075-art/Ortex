@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { Smartphone } from "../../components/ui/Icons"
-import { Card } from "../../components/ui/Ui"
+import { Card, LiveDot } from "../../components/ui/Ui"
 import { clockIST, counted, countFromFor, durationWords, onDutySince, weeklyOffOf } from "../../lib/attendance"
 import { cn } from "../../lib/cn"
 
@@ -156,7 +156,7 @@ function Ring({ ratio, tone, label, sub, live }) {
         <span className="text-[12px] text-muted-foreground">{sub}</span>
         {live && (
           <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-medium text-success-text">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-success motion-reduce:animate-none" /> On duty
+            <LiveDot size="sm" /> On duty
           </span>
         )}
       </div>

@@ -2,8 +2,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { Sparkles, Upload, X } from "../ui/Icons"
 import { uploadImage, MAX_IMAGE_BYTES, MAX_IMAGE_MB } from "../../lib/imageUpload"
-import { cn } from "../../lib/cn"
-import { Button, Input, Field } from "../ui/Ui"
+import { Button, DropZone, Field, Input } from "../ui/Ui"
 import PhotoStudioModal from "./PhotoStudioModal"
 import { isStoredPhoto } from "../../services/ai"
 
@@ -144,17 +143,16 @@ export default function ImageField({ value, images, onChange, bucket, label = "I
 
         {room > 0 && (
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <label
-              className={cn(
-                "flex min-h-[90px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border p-4 text-center transition-colors hover:bg-subtle",
-                uploading && "pointer-events-none opacity-60",
-              )}
-            >
-              <Upload className="mb-1 h-5 w-5 text-muted-foreground" />
-              <span className="text-xs font-semibold text-foreground">{uploading ? "Uploading…" : multiple ? "Upload images" : "Upload image"}</span>
-              <span className="mt-0.5 text-[12px] text-muted-foreground">PNG, JPG (compressed)</span>
-              <input type="file" accept="image/*" multiple={multiple} onChange={handleFiles} className="hidden" disabled={uploading} />
-            </label>
+            <DropZone
+              size="md"
+              accept="image/*"
+              multiple={multiple}
+              disabled={uploading}
+              onFiles={(files) => handleFiles({ target: { files, value: "" } })}
+              icon={Upload}
+              title={uploading ? "Uploading…" : multiple ? "Upload images" : "Upload image"}
+              hint="PNG, JPG (compressed)"
+            />
 
             <div className="flex min-h-[90px] flex-col justify-between rounded-lg bg-muted/20 p-2.5">
               <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">Or add by URL</span>

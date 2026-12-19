@@ -4,6 +4,7 @@ import { Send, X, Pencil, FileText } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { firstName, fileSize } from "../../lib/chat"
 import { MAX_FILE_BYTES } from "../../services/chat"
+import { FileInput } from "../../components/ui/Ui"
 
 // The message box: Enter sends, Shift+Enter is a new line, the paperclip (or a
 // paste / drop) attaches a file, and a reply or an edit shows as a bar above.
@@ -125,7 +126,7 @@ export default function Composer({
             >
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21.4 11.1l-9.2 9.2a6 6 0 01-8.5-8.5l9.2-9.2a4 4 0 015.7 5.7l-9.2 9.2a2 2 0 01-2.8-2.8l8.5-8.5" /></svg>
             </button>
-            <input ref={fileRef} type="file" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = "" }} />
+            <FileInput ref={fileRef} onFiles={(files) => pick(files[0])} />
           </>
         )}
         <textarea

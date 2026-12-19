@@ -3,7 +3,7 @@ import { isHttpUrl } from "../../lib/safeUrl"
 import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { CheckCircle2, MessageCircle, Phone, RefreshCw } from "../../components/ui/Icons"
-import { Badge, Button, Drawer } from "../../components/ui/Ui"
+import { Badge, Button, Disclosure, Drawer } from "../../components/ui/Ui"
 import { repo } from "../../data/store/repository"
 import { formatCurrency, formatDateTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
@@ -116,10 +116,11 @@ export default function CallDrawer({ call, onClose }) {
         </div>
 
         {call.brief?.context && (
-          <details className="rounded-lg border border-border/60 p-3 text-sm">
-            <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-muted-foreground">What the agent knew going in</summary>
-            <pre className="mt-2 whitespace-pre-wrap font-sans text-xs text-muted-foreground">{call.brief.context}</pre>
-          </details>
+          <Disclosure
+            summary={<span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">What the agent knew going in</span>}
+          >
+            <pre className="whitespace-pre-wrap p-3.5 font-sans text-xs text-muted-foreground">{call.brief.context}</pre>
+          </Disclosure>
         )}
 
         <div>

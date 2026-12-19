@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { Upload, X } from "../../../components/ui/Icons"
-import { Banner, Button, Checkbox, Field, Input, Modal, Select, Textarea } from "../../../components/ui/Ui"
+import { Banner, Button, Checkbox, DropZone, Field, Input, Modal, Select, Textarea } from "../../../components/ui/Ui"
 import { currentUserId } from "../../../lib/auth"
 import { balanceAfter, daysWords, leaveDaysBetween } from "../../../lib/attendance"
 import { todayIST } from "../../../services/attendance"
@@ -181,21 +181,20 @@ export default function ApplyLeaveModal({ open, onClose, ctx, balances, onApplie
               </Button>
             </div>
           ) : (
-            <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-dashed border-border px-3 py-2.5 text-sm text-muted-foreground hover:bg-subtle">
-              <Upload className="h-4 w-4" /> Choose a file
-              <input
-                id="leave-file"
-                type="file"
-                accept="image/jpeg,image/png,application/pdf"
-                className="sr-only"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (!f) return
-                  if (f.size > 5 * 1024 * 1024) return toast.error("That file is larger than 5 MB")
-                  setFile(f)
-                }}
-              />
-            </label>
+            <DropZone
+              size="row"
+              id="leave-file"
+              accept="image/jpeg,image/png,application/pdf"
+              icon={Upload}
+              title="Choose a file"
+              hint="JPG, PNG or PDF, up to 5 MB"
+              onFiles={(files) => {
+                const f = files[0]
+                if (!f) return
+                if (f.size > 5 * 1024 * 1024) return toast.error("That file is larger than 5 MB")
+                setFile(f)
+              }}
+            />
           )}
         </Field>
       </div>

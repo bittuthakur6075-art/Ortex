@@ -5,13 +5,12 @@ import { repo } from "../../data/store/repository"
 import { currentUserId } from "../../lib/auth"
 import { syncInvoicePaid } from "../../data/domain/domain"
 import { hasSupabase } from "../../data/store/supabaseClient"
-import { Badge, Banner, Button, Checkbox, Drawer } from "../../components/ui/Ui"
+import { Badge, Banner, Button, Checkbox, Disclosure, Drawer, DropZone } from "../../components/ui/Ui"
 import { formatCurrency, formatDate } from "../../lib/format"
 import { useCompany } from "../../hooks/useCompany"
 import { isCompanyTable } from "../../data/store/company"
 import { decodeXmlBytes, xmlCompanyName, parseTallyFiles, planTallyImport, countByStatus, STATUS } from "../../lib/tallyImport"
 import { friendlyError } from "../../lib/friendlyError"
-import { cn } from "../../lib/cn"
 
 // Billing -> Import from Tally (admins only). Manual: a person exports XML from
 // TallyPrime and drops the files here; nothing connects to Tally. Step 1 how to
@@ -94,8 +93,9 @@ function KindSection({ kind, rows, included, onToggle }) {
         </div>
       </div>
       {rows.length > 0 && (
-        <details className="border-t border-border">
-          <summary className="cursor-pointer px-4 py-2 text-xs font-medium text-primary">Show rows</summary>
+        <Disclosure variant="plain" className="border-t border-border px-4 py-2"
+          summary="Show rows"
+        >
           <div className="scroll-thin max-h-80 overflow-auto">
             <table className="w-full text-left text-sm">
               <thead className="mt-head sticky top-0 z-10">
@@ -117,7 +117,7 @@ function KindSection({ kind, rows, included, onToggle }) {
               </tbody>
             </table>
           </div>
-        </details>
+        </Disclosure>
       )}
     </div>
   )
@@ -131,7 +131,6 @@ export default function TallyImport({ open, onClose }) {
   const [busy, setBusy] = useState("")
   const [summary, setSummary] = useState(null)
   const fileInput = useRef(null)
-  const [dragging, setDragging] = useState(false)
   // One Tally company per console company (0075): an import needs one company
   // in view, writes into it and matches only its records.
   const { current, on: companiesOn, all: companies } = useCompany()
@@ -355,29 +354,22 @@ export default function TallyImport({ open, onClose }) {
           <section className="space-y-3">
             <h3 className="text-sm font-semibold text-foreground">1. Export from TallyPrime</h3>
             <HowToExport />
-            <div
-              role="button"
-              tabIndex={busy || blocked ? -1 : 0}
+            <DropZone
+              size="md"
               aria-label="Choose or drop the Tally XML files"
-              className={cn("flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 text-center outline-none transition-colors focus-visible:border-primary", dragging ? "border-primary bg-primary/5" : "border-border bg-muted/20", !busy && !blocked && "cursor-pointer hover:border-primary/60")}
-              onClick={() => !busy && !blocked && fileInput.current?.click()}
-              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && !busy && !blocked && (e.preventDefault(), fileInput.current?.click())}
-              onDragOver={(e) => (e.preventDefault(), setDragging(true))}
-              onDragLeave={() => setDragging(false)}
-              onDrop={(e) => {
-                e.preventDefault()
-                setDragging(false)
-                addFiles(e.dataTransfer.files)
-              }}
+              accept=".xml,text/xml"
+              multiple
+              disabled={!!busy || blocked}
+              inputRef={fileInput}
+              onFiles={addFiles}
+              icon={Upload}
+              title="Drop the XML files here, or choose them"
+              hint="One or more .xml files. Day Book and masters can go together."
             >
-              <Upload className="h-6 w-6 text-primary" />
-              <span className="text-sm font-medium text-foreground">Drop the XML files here, or choose them</span>
-              <span className="text-xs text-muted-foreground">One or more .xml files. Day Book and masters can go together.</span>
-              <Button variant="outline" size="sm" disabled={!!busy || blocked} onClick={(e) => (e.stopPropagation(), fileInput.current?.click())}>
+              <Button variant="outline" size="sm" disabled={!!busy || blocked} onClick={(e) => (e.preventDefault(), fileInput.current?.click())}>
                 Choose files
               </Button>
-              <input ref={fileInput} type="file" accept=".xml,text/xml" multiple className="hidden" disabled={!!busy} onChange={(e) => { addFiles(e.target.files); e.target.value = "" }} />
-            </div>
+            </DropZone>
             {parsed && (
               <ul className="space-y-1.5 text-xs text-muted-foreground">
                 {parsed.files.map((f) => {

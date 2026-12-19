@@ -219,7 +219,16 @@ export function Delta({ value, suffix = "%", className }) {
 
 // `src` is the uploaded profile photo (profiles.avatar_url); without one the
 // circle falls back to the person's initials.
-export function Avatar({ name, src, className }) {
+// Initials on a tinted disc when there is no photo. `tone`: primary (default),
+// success, kiosk (light disc on the navy kiosk), kioskIn / kioskOut (scan list).
+const AVATAR_TONE = {
+  primary: "bg-primary/10 text-primary",
+  success: "bg-success/12 text-success-text",
+  kiosk: "bg-primary-foreground text-success-text",
+  kioskIn: "bg-success text-primary-foreground",
+  kioskOut: "bg-primary-foreground/15",
+}
+export function Avatar({ name, src, tone = "primary", className }) {
   if (src) {
     return (
       <img
@@ -233,7 +242,8 @@ export function Avatar({ name, src, className }) {
   return (
     <span
       className={cn(
-        "inline-flex h-9 w-9 flex-none items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary",
+        "inline-flex h-9 w-9 flex-none items-center justify-center rounded-full text-xs font-semibold",
+        AVATAR_TONE[tone] || AVATAR_TONE.primary,
         className,
       )}
     >
@@ -1443,45 +1453,78 @@ export function LiveDot({ tone = "success", pulse = true, size = "md", className
 
 // ---- Disclosure ----------------------------------------------------------------
 
-/** A section that opens and closes: `summary` is always shown, `children` when open. */
-export function Disclosure({ summary, open, className, bodyClassName, children }) {
+/**
+ * A section that opens and closes: `summary` is always shown, `children` when
+ * open. "box" is a bordered card with a chevron (import lists, the module
+ * list); "plain" is a blue text link that reveals what is under it (Show rows,
+ * Show text read).
+ */
+export function Disclosure({ summary, variant = "box", open, className, bodyClassName, children }) {
+  if (variant === "plain") {
+    return (
+      <details open={open} className={cn("group", className)}>
+        <summary className="inline-flex cursor-pointer select-none list-none items-center gap-1 text-xs font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
+          {summary}
+          <ArrowDownLeft variant="Linear" className="h-3.5 w-3.5 flex-none transition-transform group-open:rotate-180" />
+        </summary>
+        <div className={cn("mt-1.5", bodyClassName)}>{children}</div>
+      </details>
+    )
+  }
   return (
-    <details open={open} className={cn("group squircle overflow-hidden rounded-xl border border-line", className)}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-2.5 text-[14px] [&::-webkit-details-marker]:hidden">
-        <ArrowDownLeft className="h-3.5 w-3.5 flex-none rotate-180 text-muted-foreground transition-transform group-open:rotate-0" />
-        {summary}
+    <details open={open} className={cn("group squircle overflow-hidden rounded-xl border border-line bg-card", className)}>
+      <summary className="flex cursor-pointer select-none list-none items-center gap-2 px-3.5 py-2.5 text-[14px] [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-1 items-center gap-2">{summary}</span>
+        <ArrowDownLeft variant="Linear" className="h-4 w-4 flex-none text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
-      <div className={cn("border-t border-line px-3.5 py-2.5", bodyClassName)}>{children}</div>
+      <div className={cn("border-t border-line", bodyClassName)}>{children}</div>
     </details>
   )
 }
 
 // ---- Files -------------------------------------------------------------------
 
-/** A hidden file input, opened by a button through its ref (or by a DropZone). */
-export function FileInput({ ref, onFiles, className, ...props }) {
+/**
+ * The one file input. Hidden by default and opened by a button through its
+ * ref, or by the DropZone or label around it (pass className="sr-only" so it
+ * stays focusable). `onFiles(files[])` gets the picked files and clears the
+ * input, so the same file can be picked again.
+ */
+export function FileInput({ ref, onFiles, onChange, className, ...props }) {
   return (
     <input
       ref={ref}
       type="file"
       {...props}
-      className={cn("hidden", className)}
+      className={className ?? "hidden"}
       onChange={(e) => {
-        onFiles?.([...(e.target.files || [])])
+        if (!onFiles) return onChange?.(e)
+        const files = [...(e.target.files || [])]
         e.target.value = ""
+        onFiles(files)
       }}
     />
   )
 }
 
+const DROP_SIZE = {
+  // the import dialogs' big area
+  lg: "flex-col items-center justify-center gap-3 rounded-2xl border-2 px-6 py-12 text-center",
+  // a photo field's tile, or a smaller import area
+  md: "min-h-[90px] flex-col items-center justify-center gap-2 rounded-xl border-2 p-4 text-center",
+  // one line: an attachment, a screenshot to read
+  row: "items-center gap-3 rounded-xl border p-3 text-left text-sm",
+}
+
 /**
- * Drop files here or click to choose. `size`: "lg" the import dialogs' big
- * area, "md" a photo field, "sm" one line (an attachment).
+ * Drop files here or click to choose. `title` may be a function of whether a
+ * file is being dragged over. `inputRef` lets a button inside open the picker.
  */
-export function DropZone({ onFiles, accept, multiple, disabled, icon: Icon, title, hint, size = "lg", className, children }) {
+export function DropZone({ onFiles, accept, multiple, disabled, icon: Icon, title, hint, size = "lg", inputRef, className, children, ...props }) {
   const [drag, setDrag] = useState(false)
   return (
     <label
+      {...props}
       onDragOver={(e) => {
         e.preventDefault()
         if (!disabled) setDrag(true)
@@ -1493,24 +1536,26 @@ export function DropZone({ onFiles, accept, multiple, disabled, icon: Icon, titl
         if (!disabled) onFiles?.([...(e.dataTransfer.files || [])])
       }}
       className={cn(
-        "squircle flex cursor-pointer border-dashed text-center transition-colors focus-within:border-primary",
-        size === "sm" ? "items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-sm text-muted-foreground" : "flex-col items-center justify-center rounded-2xl border-2",
-        size === "lg" && "gap-3 px-6 py-12",
-        size === "md" && "min-h-[90px] gap-2 p-4",
-        drag ? "border-primary bg-primary/[0.05]" : "border-line hover:border-primary/50 hover:bg-muted",
+        "squircle relative flex w-full cursor-pointer overflow-hidden border-dashed transition-colors focus-within:border-primary",
+        DROP_SIZE[size] || DROP_SIZE.lg,
+        drag ? "border-primary bg-primary/[0.05]" : "border-line hover:border-primary/50 hover:bg-subtle",
         disabled && "pointer-events-none opacity-60",
         className,
       )}
     >
-      {Icon && (size === "sm" ? <Icon className="h-4 w-4 flex-none" /> : (
-        <span className={cn("grid place-items-center rounded-2xl bg-primary/10 text-primary", size === "lg" ? "h-14 w-14" : "h-10 w-10")}>
+      {Icon && (
+        <span className={cn("grid flex-none place-items-center bg-primary/10 text-primary", size === "lg" ? "h-14 w-14 rounded-2xl" : "h-10 w-10 rounded-lg")}>
           <Icon className={size === "lg" ? "h-7 w-7" : "h-5 w-5"} />
         </span>
-      ))}
-      {title && <span className={cn(size === "lg" ? "text-[16px] font-semibold text-foreground" : size === "md" ? "text-[14px] font-medium text-foreground" : "")}>{typeof title === "function" ? title(drag) : title}</span>}
-      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      )}
+      {(title || hint) && (
+        <span className={cn("flex min-w-0 flex-col", size === "row" ? "flex-1" : "items-center gap-1")}>
+          {title && <span className={cn("font-semibold text-foreground", size === "lg" ? "text-[16px]" : "text-[14px]")}>{typeof title === "function" ? title(drag) : title}</span>}
+          {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+        </span>
+      )}
       {children}
-      <FileInput accept={accept} multiple={multiple} disabled={disabled} onFiles={onFiles} />
+      <FileInput ref={inputRef} accept={accept} multiple={multiple} disabled={disabled} onFiles={onFiles} className="sr-only" />
     </label>
   )
 }

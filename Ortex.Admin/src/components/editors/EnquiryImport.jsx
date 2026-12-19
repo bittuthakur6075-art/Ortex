@@ -8,7 +8,7 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot } from "../../pages/dashboard/parts"
-import { Button, Checkbox, CloseButton, CountBadge } from "../ui/Ui"
+import { Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import { MovePill } from "../sales/CrmParts"
 
@@ -48,7 +48,6 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
   const [off, setOff] = useState(() => new Set()) // sheet row numbers left out
   const [query, setQuery] = useState("")
   const [reading, setReading] = useState(false)
-  const [drag, setDrag] = useState(false)
   const [done, setDone] = useState(0)
   const [imported, setImported] = useState(0)
 
@@ -193,29 +192,14 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {step === "pick" && (
             <div className="space-y-5">
-              <label
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setDrag(true)
-                }}
-                onDragLeave={() => setDrag(false)}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setDrag(false)
-                  readFile(e.dataTransfer.files?.[0])
-                }}
-                className={cn(
-                  "squircle flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed px-6 py-12 text-center transition-colors",
-                  drag ? "border-primary bg-primary/[0.05]" : "border-line hover:border-primary/50 hover:bg-muted",
-                )}
-              >
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
-                  <FileSpreadsheet className="h-7 w-7" />
-                </span>
-                <span className="text-[16px] font-semibold text-foreground">{reading ? "Reading the file…" : drag ? "Drop it here" : "Drop your Excel file here, or click to choose"}</span>
-                <span className="text-xs text-muted-foreground">.xlsx, .xls or .csv · up to 20 MB · the first sheet is read</span>
-                <input type="file" accept=".xlsx,.xls,.csv" className="sr-only" disabled={reading} onChange={(e) => readFile(e.target.files?.[0])} />
-              </label>
+              <DropZone
+                accept=".xlsx,.xls,.csv"
+                disabled={reading}
+                onFiles={(files) => readFile(files[0])}
+                icon={FileSpreadsheet}
+                title={(drag) => (reading ? "Reading the file…" : drag ? "Drop it here" : "Drop your Excel file here, or click to choose")}
+                hint=".xlsx, .xls or .csv · up to 20 MB · the first sheet is read"
+              />
 
               <div>
                 <div className="mb-2 flex items-center justify-between">
@@ -500,13 +484,14 @@ function LeftOut({ skipped }) {
         const list = skipped.filter((s) => s.reason === reason)
         if (!list.length) return null
         return (
-          <details key={reason} className="squircle overflow-hidden rounded-xl border border-line">
-            <summary className="flex cursor-pointer items-center gap-2 px-3.5 py-2.5 text-[14px]">
-              <span className="font-semibold text-foreground">{title}</span>
-              <CountBadge>{formatNumber(list.length)}</CountBadge>
-              <span className="truncate text-xs text-muted-foreground">{why}</span>
-            </summary>
-            <div className="max-h-[220px] overflow-auto border-t border-border">
+          <Disclosure key={reason}
+            summary={<>
+                <span className="font-semibold text-foreground">{title}</span>
+                <CountBadge>{formatNumber(list.length)}</CountBadge>
+                <span className="truncate text-xs text-muted-foreground">{why}</span>
+              </>}
+          >
+            <div className="max-h-[220px] overflow-auto">
               <table className="w-full text-left">
                 <thead className="v2-head sticky top-0">
                   <tr>
@@ -533,7 +518,7 @@ function LeftOut({ skipped }) {
               </table>
               {list.length > 200 && <p className="px-3 py-2 text-xs text-muted-foreground">Showing the first 200 of {formatNumber(list.length)}.</p>}
             </div>
-          </details>
+          </Disclosure>
         )
       })}
     </div>

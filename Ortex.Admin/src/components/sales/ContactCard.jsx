@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { createRoot } from "react-dom/client"
 import { toast } from "sonner"
 import { PhoneOutgoing, MessageCircle, Mail, Copy, Cross } from "../ui/Icons"
-import { initials } from "../../lib/format"
 import { waNumber, prettyPhone } from "../../pages/voice-leads/helpers"
+import { Avatar } from "../ui/Ui"
 
 // "Call" on a laptop: a tel: link there only asks the browser to pick an app,
 // which nobody at a desk wants. So on a mouse-driven screen Call opens this
@@ -80,7 +80,7 @@ function Card({ contact, rect, onClose }) {
       style={{ width: WIDTH, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
       <div className="flex items-start gap-3">
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-[14px] font-semibold text-primary">{initials(c.name || c.company)}</span>
+        <Avatar name={c.name || c.company} className="h-10 w-10 text-[14px]" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[16px] font-semibold text-foreground">{c.name || "Unnamed contact"}</div>
           {c.company && <div className="truncate text-xs text-muted-foreground">{c.company}</div>}

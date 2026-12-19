@@ -1,5 +1,5 @@
 import { Mic, MicOff } from "../ui/Icons"
-import { Kbd } from "../ui/Ui"
+import { Kbd, LiveDot } from "../ui/Ui"
 import { cn } from "../../lib/cn"
 import AnuFace from "./AnuFace"
 import OrtyDisc from "./OrtyDisc"
@@ -30,7 +30,7 @@ export function AnuHeaderButton() {
         >
           <span className="relative grid place-items-center">
             <OrtyDisc size={32} />
-            {live && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 animate-pulse rounded-full bg-success ring-2 ring-card" />}
+            {live && <LiveDot size="lg" className="absolute -right-0.5 -top-0.5 ring-2 ring-card" />}
           </span>
           <span className="hidden sm:inline">Ask Orty</span>
           <Kbd className="hidden rounded-[999px]! px-3 xl:inline-flex">Ctrl J</Kbd>

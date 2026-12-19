@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
-import { Button, Skeleton } from "../../components/ui/Ui"
+import { Button, RoundButton, Skeleton } from "../../components/ui/Ui"
 import { ArrowLeft, Info, Bell, Trash2, Sparkles, AlertTriangle } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { conversationTitle, firstName, isMultiPerson, memberLine, parseTeamUpdate, peerOf, threadSections } from "../../lib/chat"
@@ -147,9 +147,9 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
   return (
     <div className="flex h-full min-h-0 flex-col">
       <header className="flex h-[70px] flex-none items-center gap-3 border-b border-line bg-card px-4">
-        <button type="button" onClick={onBack} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-accent lg:hidden" aria-label="Back to chats">
+        <RoundButton tone="ghost" onClick={onBack} className="lg:hidden" aria-label="Back to chats">
           <ArrowLeft className="h-5 w-5" />
-        </button>
+        </RoundButton>
         <button type="button" onClick={isMultiPerson(conv) ? onInfo : undefined} className={cn("flex min-w-0 flex-1 items-center gap-3 text-left", !isMultiPerson(conv) && "cursor-default")}>
           <ConversationAvatar conv={conv} meId={meId} online={presence?.online} size="h-10 w-10" />
           <span className="min-w-0">
@@ -159,19 +159,19 @@ export default function Thread({ conv, meId, profile, presence, onBack, onInfo }
         </button>
         <div className="flex flex-none items-center gap-1">
           {!isAnu && (
-            <button type="button" onClick={toggleMute} className={cn("grid h-9 w-9 place-items-center rounded-full hover:bg-accent", conv.muted ? "text-warning-text" : "text-muted-foreground")} title={conv.muted ? "Unmute notifications" : "Mute notifications"} aria-label={conv.muted ? "Unmute" : "Mute"}>
+            <RoundButton tone="ghost" onClick={toggleMute} className={cn(conv.muted && "text-warning-text")} title={conv.muted ? "Unmute notifications" : "Mute notifications"} aria-label={conv.muted ? "Unmute" : "Mute"}>
               <Bell className="h-5 w-5" />
-            </button>
+            </RoundButton>
           )}
           {isMultiPerson(conv) && (
-            <button type="button" onClick={onInfo} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-accent" title="Group info" aria-label="Group info">
+            <RoundButton tone="ghost" onClick={onInfo} title="Group info" aria-label="Group info">
               <Info className="h-5 w-5" />
-            </button>
+            </RoundButton>
           )}
           {isAnu && thread.messages.length > 0 && (
-            <button type="button" onClick={clearAnu} className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-accent hover:text-destructive" title="Clear conversation" aria-label="Clear conversation">
+            <RoundButton tone="ghost" onClick={clearAnu} className="hover:text-destructive" title="Clear conversation" aria-label="Clear conversation">
               <Trash2 className="h-5 w-5" />
-            </button>
+            </RoundButton>
           )}
         </div>
       </header>

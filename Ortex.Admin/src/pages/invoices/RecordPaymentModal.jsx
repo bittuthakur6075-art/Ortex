@@ -12,7 +12,7 @@ import { useCompany } from "../../hooks/useCompany"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import ScreenshotReader from "./ScreenshotReader"
-import { Button, Input, Select, Field, Textarea, Drawer, Switch } from "../../components/ui/Ui"
+import { Button, Disclosure, Drawer, Field, Input, Select, Switch, Textarea } from "../../components/ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 
 // Today's date in India, yyyy-mm-dd: the latest a payment can be dated.
@@ -488,10 +488,11 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
       )}
       <div className="text-xs">
         {text && (
-          <details className="text-muted-foreground">
-            <summary className="cursor-pointer select-none hover:text-foreground">Show text read</summary>
-            <pre className="mt-1.5 max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-2.5 font-sans text-[12px] leading-relaxed">{text.trim()}</pre>
-          </details>
+          <Disclosure variant="plain" className="text-muted-foreground"
+            summary="Show text read"
+          >
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-lg bg-muted/40 p-2.5 font-sans text-[12px] leading-relaxed">{text.trim()}</pre>
+          </Disclosure>
         )}
       </div>
     </div>
