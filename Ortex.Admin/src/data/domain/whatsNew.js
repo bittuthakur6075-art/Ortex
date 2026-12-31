@@ -10,6 +10,15 @@
 
 export const RELEASES = [
   {
+    id: "1.70.1",
+    version: "1.70.1",
+    date: "2026-12-31",
+    title: "Terms line up on the PDF",
+    items: [
+      { kind: "fixed", title: "Terms and conditions start at the left edge", detail: "On quotations and invoices every term, wrapped lines too, starts directly under its heading." },
+    ],
+  },
+  {
     id: "1.70.0",
     version: "1.70.0",
     date: "2026-12-31",

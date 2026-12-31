@@ -752,9 +752,6 @@ input[type="search"]::-webkit-search-decoration {
 .doc-sign { margin-top: 18pt; margin-left: auto; width: 180pt; text-align: right; font-weight: 600; }
 .doc-sheet .doc-sign-line { margin-top: 30pt; padding-top: 3pt; border-top: 0.75pt solid var(--rule-ink); font-size: 7.5pt; font-weight: 400; }
 /* Terms left, bank details right in a tinted box so the payee is found at a glance. */
-.doc-term { display: flex; gap: 5pt; }
-.doc-term-no { flex: none; min-width: 11pt; }
-.doc-term-text { flex: 1; min-width: 0; }
 .doc-terms-row { display: flex; align-items: flex-start; gap: 20pt; }
 .doc-terms { flex: 1; min-width: 0; }
 .doc-bank { width: 220pt; flex: none; margin-top: 3.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }

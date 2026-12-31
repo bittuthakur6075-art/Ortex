@@ -50,16 +50,12 @@ function party(p: Customer | null | undefined, placeholder = false): string {
     .join("")
 }
 
-// Numbered terms hang: a wrapped line sits under the text, not under the number.
+// Every line of the terms starts under the heading, wrapped lines too: the number is part
+// of its sentence, not a column of its own. Spaces saved before a line are dropped.
 function termsHtml(terms: string): string {
   return String(terms)
     .split("\n")
-    .map((raw) => {
-      const m = raw.match(/^\s*(\d+[.)])\s+(.*)$/)
-      return m
-        ? `<p class="doc-term"><span class="doc-term-no">${esc(m[1])}</span><span class="doc-term-text">${esc(m[2])}</span></p>`
-        : `<p>${esc(raw)}</p>`
-    })
+    .map((raw) => `<p>${esc(raw.trim().replace(/^(\d+[.)])\s+/, "$1 "))}</p>`)
     .join("")
 }
 
@@ -287,9 +283,6 @@ export function quotationHtml(doc: Quotation, settings: Settings, logo?: string 
   .doc-sheet .doc-sign-line { margin-top: 30pt; padding-top: 3pt; border-top: 0.75pt solid var(--rule-ink); font-size: 7.5pt; font-weight: 400; }
 
   /* Terms left, the To Pay box right, tinted so the payee is found at a glance. */
-  .doc-term { display: flex; gap: 5pt; }
-  .doc-term-no { flex: none; min-width: 11pt; }
-  .doc-term-text { flex: 1; min-width: 0; }
   .doc-terms-row { display: flex; align-items: flex-start; gap: 20pt; }
   .doc-terms { flex: 1; min-width: 0; }
   .doc-bank { width: 220pt; flex: none; margin-top: 3.5pt; padding: 8pt 10pt; background: #F4F6FA; border-left: 2.5pt solid #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }

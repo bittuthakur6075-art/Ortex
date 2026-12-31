@@ -277,21 +277,12 @@ const DocumentSheet = forwardRef(function DocumentSheet({ doc, settings, type, c
 
 export default DocumentSheet
 
-// Numbered terms hang: a wrapped line sits under the text, not under the number.
+// Every line of the terms starts under the heading, wrapped lines too: the number is part
+// of its sentence, not a column of its own. Spaces saved before a line are dropped.
 function Terms({ text }) {
   return String(text)
     .split("\n")
-    .map((raw, i) => {
-      const m = raw.match(/^\s*(\d+[.)])\s+(.*)$/)
-      return m ? (
-        <p key={i} className="doc-term">
-          <span className="doc-term-no">{m[1]}</span>
-          <span className="doc-term-text">{m[2]}</span>
-        </p>
-      ) : (
-        <p key={i}>{raw}</p>
-      )
-    })
+    .map((raw, i) => <p key={i}>{raw.trim().replace(/^(\d+[.)])\s+/, "$1 ")}</p>)
 }
 
 // "1 pc", not "1 pcs".

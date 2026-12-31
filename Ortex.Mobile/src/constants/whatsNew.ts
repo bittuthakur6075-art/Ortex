@@ -40,6 +40,7 @@ export const RELEASES: Release[] = [
       { kind: "improved", title: "WhatsApp from an alert names the right company", detail: "The opening message says the company the customer wrote to. A lead you have already tried is no longer called untouched." },
       { kind: "fixed", title: "Several people saving one record", detail: "Saves made at the same moment wait their turn, so each person's change is kept." },
       { kind: "fixed", title: "Waiting quotations are really waiting", detail: "Waiting and Quote Age on Home count only quotations sent and still valid. Drafts and lapsed ones are left out." },
+      { kind: "fixed", title: "Terms line up on the PDF", detail: "Every term on a quotation, wrapped lines too, starts directly under its heading." },
       { kind: "improved", title: "Fairer attendance and leave", detail: "A holiday announced inside your approved leave gives that day back. New joiners get casual and sick leave from the day they join, for the months left in the year." },
     ],
   },
