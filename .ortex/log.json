@@ -5,7 +5,7 @@
     {
       "date": "2026-12-31",
       "area": "database",
-      "what": "Migrations 0099 (user access history) and 0100 (row rules ask the access functions once per query) applied in one transaction with db query -f after a full backup (63 tables, 29,680 rows, checked with restore:check). Row counts and the number of policies unchanged; the live policies equal the tested ones. 0093 left unapplied. Console 1.69.0 pushed the same evening (42e6afa)."
+      "what": "Migrations 0099 (user access history) and 0100 (row rules ask the access functions once per query) applied in one transaction with db query -f after a full backup (63 tables, 29,680 rows, checked with restore:check). Row counts and the number of policies unchanged; the live policies equal the tested ones. Recorded with migration repair. 0093 left unapplied. Functions redeployed, JWT on: admin-create-user (v28), admin-manage-user (v24), send-email (v4). Console 1.69.0 (42e6afa) and 1.70.0 (83b0f67) pushed the same evening."
     },
     {
       "date": "2026-12-31",

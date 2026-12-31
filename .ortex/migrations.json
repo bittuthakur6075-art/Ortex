@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "project": "pfoeztiakqtemakfgpgs",
   "lastVerified": "2026-12-31",
-  "appliedThrough": "0098",
+  "appliedThrough": "0100",
   "exceptions": {
-    "0099": "Applied 2026-12-31 with db query -f, together with 0100; NOT yet recorded: run migration repair --status applied 0099 0100. admin-create-user and admin-manage-user still need deploying: until then a change made through them is logged with no name.",
-    "0100": "Applied 2026-12-31 with 0099, not yet recorded (see 0099). Speed only: access compared before and after for 160 kinds of person (5,440 checks), identical.",
-    "0093": "No remote record in migration list as of 2026-12-31 (0095, 0097 and 0098 were applied alone with db query -f so 0093 was not pushed). Check whether public.social and public.social_connections still exist before assuming either way."
+    "0093": "No remote record in migration list as of 2026-12-31 (0095 and 0097 to 0100 were applied alone with db query -f so 0093 was not pushed). Check whether public.social and public.social_connections still exist before assuming either way."
   },
   "howToCheck": "Root CLAUDE.md, Database migration status and operations",
   "recent": {
+    "0100": "Row rules of the document tables call the access functions once per query (my_company_ids()); speed only, access unchanged",
+    "0099": "User access history: acting_user(), profiles_audit trigger; a service-role write names its person through the x-ortex-actor header",
     "0098": "Attendance and pay rules: half-day unpaid leave is half pay, always present remembered by date (auto_present_spans), no days outside joining and leaving dates, joiners' CL/SL at once, a holiday inside leave gives the day back",
     "0097": "Payroll settlement: a released withheld salary records its advance recovery; a run calculated before the attendance lock, or recovering more than an advance's balance, is refused",
     "0096": "Orty's daily team update says \"N Alisha calls\" (anu_daily_update: 0076's body with that one line changed); applied with db query -f and recorded with migration repair",
