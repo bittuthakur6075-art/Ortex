@@ -5,6 +5,11 @@
     {
       "date": "2026-12-31",
       "area": "database",
+      "what": "Migration 0093 applied with db query -f and recorded with migration repair, on the owner's word: public.social (3 rows, last written 2026-08-01) and public.social_connections (0 rows) dropped with their two functions. The 3 rows were matched first with backups/ortex-2026-12-31-17-13-42.json. The marketing table (133 rows) and the social-media bucket (42 files) are untouched. Every migration up to 0100 is now applied and recorded."
+    },
+    {
+      "date": "2026-12-31",
+      "area": "database",
       "what": "Migrations 0099 (user access history) and 0100 (row rules ask the access functions once per query) applied in one transaction with db query -f after a full backup (63 tables, 29,680 rows, checked with restore:check). Row counts and the number of policies unchanged; the live policies equal the tested ones. Recorded with migration repair. 0093 left unapplied. Functions redeployed, JWT on: admin-create-user (v28), admin-manage-user (v24), send-email (v4). Console 1.69.0 (42e6afa) and 1.70.0 (83b0f67) pushed the same evening."
     },
     {

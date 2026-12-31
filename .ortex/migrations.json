@@ -3,9 +3,7 @@
   "project": "pfoeztiakqtemakfgpgs",
   "lastVerified": "2026-12-31",
   "appliedThrough": "0100",
-  "exceptions": {
-    "0093": "No remote record in migration list as of 2026-12-31 (0095 and 0097 to 0100 were applied alone with db query -f so 0093 was not pushed). Check whether public.social and public.social_connections still exist before assuming either way."
-  },
+  "exceptions": {},
   "howToCheck": "Root CLAUDE.md, Database migration status and operations",
   "recent": {
     "0100": "Row rules of the document tables call the access functions once per query (my_company_ids()); speed only, access unchanged",

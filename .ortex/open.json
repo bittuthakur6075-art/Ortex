@@ -27,10 +27,6 @@
       "what": "attendance-housekeeping function: delete it if still deployed (its cron job was removed by 0060). Check whether the attendance-selfies bucket is still needed"
     },
     {
-      "since": "2026-12-13",
-      "what": "Migration 0093 has no remote record. Check whether public.social and public.social_connections still exist, then push it or record it"
-    },
-    {
       "since": "2026-09",
       "what": "Remote push is inert until the Firebase files and secrets in docs/guides/PUSH_SETUP.md exist"
     },
