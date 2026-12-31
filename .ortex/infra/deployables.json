@@ -147,7 +147,7 @@
         "noVerifyJwt": true
       },
       "read-payment-screenshot": {
-        "caller": "console and phone",
+        "caller": "phone",
         "auth": "requireStaff",
         "secrets": [
           "GEMINI_API_KEY",

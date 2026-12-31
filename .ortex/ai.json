@@ -160,7 +160,7 @@
       "file": "Ortex.Admin/supabase/functions/work-copywriter/index.ts"
     },
     "read-payment-screenshot": {
-      "what": "Reads a payment screenshot into a payment draft (console and phone)",
+      "what": "Reads a payment screenshot into a payment draft (phone only; the console reads it in the browser with Tesseract.js, no model)",
       "model": "GEMINI_MODEL, default gemini-2.5-flash",
       "file": "Ortex.Admin/supabase/functions/read-payment-screenshot/index.ts"
     },

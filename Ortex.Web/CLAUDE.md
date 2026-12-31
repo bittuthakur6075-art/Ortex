@@ -32,7 +32,7 @@ Building needs `.env.production` (same Supabase URL/anon key as the Admin), or i
 
 ## Deploy
 
-Static Hostinger (`public/.htaccess`, `docs/DEPLOY_HOSTINGER.md`): no SPA catch-all (real 404s), 301 bare domain -> www, strips trailing slashes, 410s a stale URL, and sends CSP, HSTS and Permissions-Policy (`microphone=(self)`). `public/assets/.htaccess` answers a missing chunk with a bare 404 and caches hashed assets for a year. Upload over the old build and keep old `assets/` for a few days, so open tabs still find their chunks. `vercel.json` (unused) carries the same headers and no catch-all rewrite. **Never delete `public/googled41e542536c1f8f5.html`**: it verifies the Google Search Console property.
+Static Hostinger (`public/.htaccess`, `docs/DEPLOY_HOSTINGER.md`): no SPA catch-all (real 404s), 301 `www.bizgift` -> the bare `bizgift` host, strips trailing slashes, 410s a stale URL, and sends CSP, HSTS and Permissions-Policy (`microphone=(self)`). `public/assets/.htaccess` answers a missing chunk with a bare 404 and caches hashed assets for a year. Upload over the old build and keep old `assets/` for a few days, so open tabs still find their chunks. `vercel.json` (unused) carries the same headers and no catch-all rewrite. **Never delete `public/googled41e542536c1f8f5.html`**: it verifies the Google Search Console property.
 
 ## Analytics
 
