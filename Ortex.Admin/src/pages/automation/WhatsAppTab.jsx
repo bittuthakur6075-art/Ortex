@@ -1,7 +1,9 @@
 import { useMemo } from "react"
-import { Badge, Button, Card, CardHeader, StatCard } from "../../components/ui/Ui"
+import { Badge, Button, Card, CardHeader } from "../../components/ui/Ui"
 import { formatDateTime } from "../../lib/format"
 import { WA_PENDING, maskPhone } from "./helpers"
+import { StatStrip } from "../../components/sales/CrmParts"
+import { Send, AlertTriangle } from "../../components/ui/Icons"
 
 export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveData, onOpenWhatsApp }) {
   const filteredWhatsappLogs = useMemo(() => {
@@ -26,16 +28,12 @@ export default function WhatsAppTab({ whatsappLogs, searchQuery, maskSensitiveDa
   return (
     <div className="space-y-6">
       {/* Monitor Summary */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <StatCard label="Active dispatch queue" value={queuedMessages.length} hint="queued messages" aside={<Badge tone="amber">Auto dispatching</Badge>} />
-
-        <StatCard
-          label="Failed deliveries"
-          value={failedMessages.length}
-          hint="failures logged"
-          aside={failedMessages.length > 0 ? <Badge tone="rose">Error check needed</Badge> : <Badge tone="emerald">All clear</Badge>}
-        />
-      </div>
+      <StatStrip
+        stats={[
+          { icon: Send, tone: "primary", label: "Waiting to go", value: queuedMessages.length, sub: "Sent on their own" },
+          { icon: AlertTriangle, tone: "destructive", label: "Failed", value: failedMessages.length, alert: failedMessages.length > 0, sub: failedMessages.length ? "Check the errors below" : "None" },
+        ]}
+      />
 
       <Card className="overflow-hidden">
         <CardHeader title="WhatsApp queue" description={`${whatsappLogs.length} ${whatsappLogs.length === 1 ? "message" : "messages"}`} />

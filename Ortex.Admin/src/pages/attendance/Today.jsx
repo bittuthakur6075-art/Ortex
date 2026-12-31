@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, CalendarClock, Clock, MapPin, UserCheck, Users } from "../../components/ui/Icons"
 import { Avatar, Badge, Banner, Card, CardHeader, EmptyState, PageLoader } from "../../components/ui/Ui"
+import { StatStrip } from "../../components/sales/CrmParts"
 import { useProfile } from "../../hooks/useProfile"
 import { isAdmin, roleLabel, ROLE_TONE } from "../../lib/roles"
 import { currentUserId } from "../../lib/auth"
@@ -10,7 +11,7 @@ import { getSettings, listDays, listFlagged, listHolidays, listPunches, todayIST
 import { attendanceExpectations } from "../../lib/attendanceToday"
 import { listLeaveRequests } from "../../services/leave"
 import { listProfiles } from "../../services/users"
-import { DayDrawer, FlagBadges, ReviewButtons, StatStrip } from "./parts"
+import { DayDrawer, FlagBadges, ReviewButtons } from "./parts"
 import { dayLabel, openRow } from "./format"
 
 // Attendance → Today: who is in, who is not yet, and what needs a look. For
@@ -136,14 +137,14 @@ export default function Today() {
       {state.error && <Banner tone="danger">{state.error}</Banner>}
 
       <StatStrip
-        items={[
-          { icon: UserCheck, label: "On duty now", value: people.filter((p) => p.onDuty).length, tone: "text-success-text" },
+        stats={[
+          { icon: UserCheck, label: "On duty now", value: people.filter((p) => p.onDuty).length, tone: "success" },
           { icon: CalendarClock, label: "Clocked in today", value: people.filter((p) => p.summary.firstIn).length },
-          notInYet && { icon: Users, label: state.dayOff ? "Not in yet (day off)" : "Not in yet", value: notInYet.length, tone: "text-muted-foreground" },
-          { icon: MapPin, label: "Field today", value: people.filter((p) => p.summary.field).length, tone: "text-info-text" },
-          { icon: AlertTriangle, label: "Needs review", value: state.flagged.length, tone: "text-warning-text" },
-          state.lateToday != null && { icon: Clock, label: "Late today", value: state.lateToday, tone: "text-warning-text" },
-          state.missedYesterday != null && { icon: CalendarClock, label: "No check-out, yesterday", value: state.missedYesterday, tone: "text-destructive-text" },
+          notInYet && { icon: Users, label: state.dayOff ? "Not in yet (day off)" : "Not in yet", value: notInYet.length, tone: "primary" },
+          { icon: MapPin, label: "Field today", value: people.filter((p) => p.summary.field).length, tone: "info" },
+          { icon: AlertTriangle, label: "Needs review", value: state.flagged.length, tone: "warning" },
+          state.lateToday != null && { icon: Clock, label: "Late today", value: state.lateToday, tone: "warning" },
+          state.missedYesterday != null && { icon: CalendarClock, label: "No check-out, yesterday", value: state.missedYesterday, tone: "destructive" },
         ]}
       />
 

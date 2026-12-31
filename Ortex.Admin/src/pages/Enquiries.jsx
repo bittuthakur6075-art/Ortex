@@ -30,6 +30,7 @@ import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, co
 import { callContact } from "../components/sales/ContactCard"
 import LeadPreview from "./leads/LeadPreview"
 import { friendlyError } from "../lib/friendlyError"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 const COLS = 10
 
@@ -63,7 +64,7 @@ const monthKey = (t) => {
 const wonAt = (e) => e.statusAt?.won || (e.imported ? e.createdAt : e.updatedAt) || e.createdAt
 
 export default function Enquiries() {
-  const { items, loading } = useCollection("enquiries")
+  const { items, loading, error, reload } = useCollection("enquiries")
   const { items: products } = useCollection("products")
   const { items: quotations } = useCollection("quotations")
   const profile = useProfile()
@@ -317,6 +318,8 @@ export default function Enquiries() {
     },
   ]
 
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Leads" />
+
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Leads" summary={summary}>
@@ -374,17 +377,17 @@ export default function Enquiries() {
             {shown.map((l) => <LeadCard key={l.id} l={l} now={now} checked={selected.has(l.id)} onOpen={() => openLead(l.id)} onMenu={(anchor) => (setActiveId(l.id), setMenu({ id: l.id, anchor }))} />)}
           </div>
           <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[1190px] table-fixed text-left">
+            <table className="w-full min-w-[1150px] table-fixed text-left">
               <colgroup>
                 <col className="w-[40px]" />
-                <col className="w-[170px]" />
-                <col className="w-[140px]" />
-                <col className="w-[150px]" />
-                <col className="w-[90px]" />
+                <col className="w-[165px]" />
+                <col className="w-[135px]" />
+                <col className="w-[143px]" />
+                <col className="w-[86px]" />
                 <col className="w-[96px]" />
-                <col className="w-[140px]" />
-                <col className="w-[80px]" />
-                <col className="w-[118px]" />
+                <col className="w-[132px]" />
+                <col className="w-[76px]" />
+                <col className="w-[113px]" />
                 <col className="w-[164px]" />
               </colgroup>
               <thead className="v2-head">

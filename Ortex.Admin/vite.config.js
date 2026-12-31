@@ -4,11 +4,11 @@ import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
 import { kitUsagePlugin } from "./scripts/kitUsage.mjs"
 
-// Standalone admin app. Runs independently of the marketing site (its own
-// origin/dev server). `base: "./"` keeps built asset paths relative so the
-// dist/ can be dropped under any sub-path (e.g. /admin) when co-hosted.
+// Standalone admin app at the root of its own origin (ortex-admin.vercel.app). `base` must
+// stay "/": with relative paths a page two levels deep (/enquiries/<id>) asks for
+// /enquiries/assets/... after a refresh, gets index.html back, and is blank.
 export default defineConfig({
-  base: "./",
+  base: "/",
   // kitUsagePlugin: how often each shared component is used, for the Owner's Components page.
   plugins: [react(), tailwindcss(), kitUsagePlugin(fileURLToPath(new URL("./src", import.meta.url)))],
   resolve: {

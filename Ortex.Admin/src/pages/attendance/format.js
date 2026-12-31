@@ -18,12 +18,12 @@ export function dayLabel(day, withWeekday = false) {
 
 export const TONE_CLASS = {
   emerald: "bg-success/12 text-success-text",
-  cyan: "bg-primary/10 text-primary",
+  cyan: "bg-primary/10 text-primary-text",
   amber: "bg-warning/12 text-warning-text",
   rose: "bg-destructive/10 text-destructive-text",
   violet: "bg-info/10 text-info-text",
   slate: "bg-secondary text-secondary-foreground",
-  primary: "bg-primary/10 text-primary",
+  primary: "bg-primary/10 text-primary-text",
 }
 
 export const toneFor = (status) => TONE_CLASS[STATUS_TONE[status]] || TONE_CLASS.slate

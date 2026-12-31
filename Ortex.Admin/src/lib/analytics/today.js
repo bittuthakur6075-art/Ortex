@@ -19,6 +19,7 @@ import { round2 } from "../format"
 import { quoteStatus } from "../salesWork"
 import { invoiceBalance, isSettled, resolveInvoiceStatus } from "../invoiceMoney"
 import { VOICE_SOURCE, displayName, flagsFor, groupIntoCalls, itemsFor, parseMessage } from "../../pages/voice-leads/helpers"
+import { recordPath } from "../recordLinks"
 
 export const DAY = 86400000
 const HOUR = 3600000
@@ -134,7 +135,7 @@ export function attentionItems(
       if (isSettled(balance)) continue
       const days = Math.floor((now - ms(inv.dueDate)) / DAY)
       if (Number.isNaN(days)) continue
-      const base = { group: "money", title: partyName(inv.customer), amount: balance, phone: inv.customer?.phone || "", to: "/billing?tab=invoices", state: { openId: inv.id } }
+      const base = { group: "money", title: partyName(inv.customer), amount: balance, phone: inv.customer?.phone || "", to: recordPath("invoice", inv.id) }
       if (days > 0) {
         out.push({
           ...base,
@@ -163,7 +164,7 @@ export function attentionItems(
       if (CLOSED_LEAD.has(call.status)) continue
       const age = now - ms(call.endedAt)
       if (!(age >= 0 && age <= 14 * DAY)) continue
-      const base = { group: "leads", title: call.name, phone: call.customer.phone || "", to: "/crm?tab=voice", state: { openId: call.id } }
+      const base = { group: "leads", title: call.name, phone: call.customer.phone || "", to: recordPath("voice", call.id) }
       if (call.flags.support) {
         out.push({ ...base, id: `support-${call.id}`, priority: 0, tone: "rose", kind: "Complaint", detail: `Support call to Alisha ${ageWords(age)}` })
       } else if (call.status === "new") {
@@ -203,7 +204,7 @@ export function attentionItems(
       if (q.status !== "sent") continue
       const left = q.validUntil ? Math.ceil((ms(q.validUntil) - now) / DAY) : NaN
       const sentAgo = now - ms(quoteDate(q))
-      const base = { group: "quotes", title: partyName(q.customer), amount: grand(q), phone: q.customer?.phone || "", to: "/quotations", state: { openId: q.id } }
+      const base = { group: "quotes", title: partyName(q.customer), amount: grand(q), phone: q.customer?.phone || "", to: recordPath("quotation", q.id) }
       if (!Number.isNaN(left) && left >= 0 && left <= 3) {
         out.push({ ...base, id: `exp-${q.id}`, priority: 1, tone: "amber", kind: "Expiring", detail: `${q.number} · expires ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}` })
       } else if (!Number.isNaN(left) && left < 0 && left >= -14) {

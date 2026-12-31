@@ -7,6 +7,8 @@ import { useCollection, useSettingsFor } from "../hooks/useCollection"
 import { useCompany } from "../hooks/useCompany"
 import { CompanyField } from "../components/ui/CompanyChip"
 import { useProfile } from "../hooks/useProfile"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
 import useQuotationDefaults from "../hooks/useQuotationDefaults"
 import { withDefaults } from "../lib/quotationDefaults"
 import { clearDraft, draftHasContent, draftKey, isDirty, readDraft, writeDraft } from "../lib/quotationDraft"
@@ -45,6 +47,7 @@ import { useConvertConfirm } from "./quotations/ConvertDialog"
 import TermsCard from "./quotations/TermsCard"
 import { averageDiscount, readyItems, taxBases } from "./quotations/model"
 import { friendlyError } from "../lib/friendlyError"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 const emptyDraft = (settings, companyId = "") => ({
   id: null,
@@ -73,7 +76,7 @@ const emptyDraft = (settings, companyId = "") => ({
 const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
 
 export default function Quotations() {
-  const { items, loading } = useCollection("quotations")
+  const { items, loading, error, reload } = useCollection("quotations")
   const { items: catalogue } = useCollection("products")
   const { items: categories } = useCollection("categories")
   // A product with no HSN takes its category's (lib/catalogHsn.js).
@@ -102,7 +105,8 @@ export default function Quotations() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const [editing, setEditing] = useState(null) // draft object or null
+  const route = useRecordRoute("quotation")
+  const openNew = (draft, options) => route.open("new", { ...options, state: { draft } })
   const [preview, setPreview] = useState(null)
   const [sendId, setSendId] = useState(null) // quotation id on the send screen
   const sending = sendId ? items.find((q) => q.id === sendId) || null : null
@@ -111,8 +115,7 @@ export default function Quotations() {
   //  - fromEnquiry / fromLead: prefill a new quotation from a "Convert to
   //    quotation" action.
   //  - fromCustomer: start a blank quotation for a customer-master record.
-  //  - openId: open an existing quotation (links from Customers / Products);
-  //    with `send`, straight onto its send screen.
+  //  - openId with send: straight onto that quotation's send screen.
   //  - create: a blank quotation (the header's "+ New" menu).
   useEffect(() => {
     // Wait for the profile too: it carries the quotation defaults to seed with.
@@ -121,12 +124,11 @@ export default function Quotations() {
     // A quotation from a lead or a customer belongs to THEIR company.
     const fromCompany = location.state?.companyId || (fromEnquiry || fromLead)?.companyId
     if (create) {
-      setEditing(newDraft())
-      navigate(location.pathname, { replace: true })
+      openNew(newDraft(), { replace: true })
     } else if (fromEnquiry || fromLead) {
       const src = fromEnquiry || fromLead
       const base = newDraft(fromCompany ? { companyId: fromCompany } : {})
-      setEditing({
+      openNew({
         ...base,
         customer: { ...newCustomer(), ...src.customer },
         // A voice lead arrives with the product and quantity Anu captured, so it
@@ -136,26 +138,49 @@ export default function Quotations() {
         enquiryId: fromEnquiry?.id || null,
         leadId: fromLead?.id || null,
         notes: [src.message ? `Ref: ${src.message}` : "", base.notes].filter(Boolean).join("\n"),
-      })
-      navigate(location.pathname, { replace: true })
+      }, { replace: true })
     } else if (fromCustomer) {
-      setEditing(newDraft({ customer: { ...newCustomer(), ...fromCustomer }, ...(fromCompany ? { companyId: fromCompany } : {}) }))
-      navigate(location.pathname, { replace: true })
-    } else if (openId) {
+      openNew(newDraft({ customer: { ...newCustomer(), ...fromCustomer }, ...(fromCompany ? { companyId: fromCompany } : {}) }), { replace: true })
+    } else if (openId && send) {
       if (loading) return // wait for the collection, the effect re-runs when it lands
       const q = items.find((x) => x.id === openId)
       if (!q) toast.error("That quotation no longer exists")
-      else if (send) setSendId(q.id)
-      else setEditing({ ...q })
+      else setSendId(q.id)
       navigate(location.pathname, { replace: true })
     }
     // newDraft is rebuilt every render; quoteDefaults is the input that matters.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location, settings, profile, quoteDefaults, navigate, items, loading])
 
+  // The quotation the address names. It is the row as it was opened, not the live
+  // one: the editor compares against it. A quotation created a moment ago is in
+  // router state until the list has loaded it.
+  const { id: routeId } = route
+  const row = routeId && routeId !== "new" ? items.find((q) => q.id === routeId) : null
+  const [opened, setOpened] = useState(null)
+  if (row && opened?.id !== routeId) setOpened({ ...row })
+  if (!routeId && opened) setOpened(null)
+  const stateDraft = location.state?.draft
+  const justSaved = stateDraft?.id === routeId && loading === false && !row && location.key !== "default" ? stateDraft : null
+  // Once the list holds it the copy in router state is dropped: it is the quotation as
+  // created, and must never come back after a deletion, a company switch or Forward.
+  const spent = Boolean(row && stateDraft)
+  useEffect(() => {
+    if (spent) navigate(location.pathname, { replace: true, state: null })
+  }, [spent, navigate, location.pathname])
+  const [blank, setBlank] = useState(null)
+  if (routeId !== "new" && blank) setBlank(null)
+  if (routeId === "new" && !stateDraft && !blank && settings && profile) setBlank(newDraft())
+  const editing = !routeId ? null : routeId === "new" ? (stateDraft?.id ? null : stateDraft) || blank : row ? (opened?.id === routeId ? opened : row) : justSaved
+
   if (!settings || !profile) return <PageLoader variant="detail" />
 
-  const sendScreen = sending && <SendScreen q={sending} settings={settingsOf(sending.companyId)} onClose={() => setSendId(null)} onEdit={() => (setEditing({ ...sending }), setSendId(null))} />
+  const sendScreen = sending && <SendScreen q={sending} settings={settingsOf(sending.companyId)} onClose={() => setSendId(null)} onEdit={() => (route.open(sending.id), setSendId(null))} />
+
+  if (routeId && !editing) {
+    if (loading) return <PageLoader variant="detail" />
+    return <RecordMissing kind="quotation" noun="quotation" table="quotations" id={routeId} error={error} onRetry={reload} />
+  }
 
   if (editing) {
     return (
@@ -171,8 +196,8 @@ export default function Quotations() {
           settingsOf={settingsOf}
           defaultsOf={defaultsOf}
           profile={profile}
-          onClose={() => setEditing(null)}
-          onOpen={(q) => setEditing(q)}
+          onClose={route.close}
+          onOpen={(q) => (q.id ? route.open(q.id, { replace: true, state: { draft: q } }) : openNew(q))}
           onPreview={(q) => setPreview(q)}
           onSend={(q) => setSendId(q.id)}
         />
@@ -182,6 +207,8 @@ export default function Quotations() {
     )
   }
 
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Quotations" />
+
   return (
     <>
       <QuotationList
@@ -190,8 +217,8 @@ export default function Quotations() {
         settingsOf={settingsOf}
         enquiries={enquiries}
         invoices={invoices}
-        onOpen={(q) => setEditing(q.id ? { ...q } : newDraft(q))}
-        onNew={() => setEditing(newDraft())}
+        onOpen={(q) => (q.id ? route.open(q.id) : openNew(newDraft(q)))}
+        onNew={() => openNew(newDraft())}
         onSend={(q) => setSendId(q.id)}
         onPreview={(q) => setPreview(q)}
       />
@@ -408,6 +435,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     let saved = null
     try {
       saved = isEdit ? await updateQuotation(form.id, clean) : await createQuotation(clean)
+      if (!saved) throw new Error("This quotation was deleted by someone else, so it could not be saved.")
     } catch (e) {
       // Nothing was saved. The form and its local draft stay exactly as they
       // are, so nothing typed is lost and Save can simply be pressed again.
@@ -673,7 +701,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       {!isEdit ? (
         <header className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">New quotation</h1>
+            <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">New quotation</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
               <span>The number is assigned when you create it</span>
               {lead && (
@@ -706,7 +734,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           <Initials name={partyLabel || draft.number} size={64} icon={NavQuotations} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground tabular">{draft.number}</h1>
+              <h1 className="truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground tabular">{draft.number}</h1>
               {["expired", "invoiced"].includes(status) ? (
                 <StatusDropdown value={status} statuses={QUOTATION_STATUS} tones={QUOTE_TONE} onChange={changeStatus} />
               ) : (
@@ -791,7 +819,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       {/* Next action */}
       {fu && fu.label && fu.group !== "closed" && (
         <section className="squircle flex flex-wrap items-start gap-x-5 gap-y-4 rounded-card bg-card p-5">
-          <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-full", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary")}>
+          <span className={cn("grid h-12 w-12 flex-none place-items-center rounded-full", fu.overdue ? "bg-destructive/10 text-destructive-text" : fu.group === "needs" ? "bg-warning/15 text-warning-text" : "bg-primary/10 text-primary-text")}>
             <Calendar variant="Bold" className="h-6 w-6" />
           </span>
           <div className="min-w-0 flex-1">
@@ -1357,7 +1385,7 @@ function QuoteFollowUps({ q, thread, lead, onLog }) {
             const Icon = TOUCH_ICON[h.type] || PhoneOutgoing
             return (
               <li key={`${h.sourceId || ""}-${h.id}`} className="flex items-start gap-3 py-3 text-[14px]">
-                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary"><Icon className="h-4 w-4" /></span>
+                <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary-text"><Icon className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-x-2 font-medium text-foreground">
                     {TYPE_LABEL[h.type] || "Follow-up"}{OUTCOMES[h.outcome] ? ` · ${OUTCOMES[h.outcome].label}` : ""}

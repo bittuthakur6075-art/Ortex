@@ -3,7 +3,8 @@ import { LayoutGrid, Pencil } from "../../components/ui/Icons"
 import { Badge, Button, Drawer, ImageButton } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
-import { Section, Pair, Copy } from "./DetailParts"
+import { Copy } from "./DetailParts"
+import { Block, Pair } from "../../components/ui/Display"
 
 // A work photo as the website shows it, the console's port of the phone's
 // WorkDetailScreen: the photograph, the caption the site prints, where it sits
@@ -60,7 +61,7 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
           )}
         </div>
 
-        <Section title="On the website">
+        <Block title="On the website">
           <div className="space-y-3">
             <Copy label="Caption" value={work.title} />
             <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px]">
@@ -76,11 +77,11 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
               missing="Not written. Screen readers and Google Images fall back to the caption"
             />
           </div>
-        </Section>
+        </Block>
 
-        <Section title="Activity">
+        <Block title="Activity">
           <RecordActivity collection="work" record={work} bare title="" />
-        </Section>
+        </Block>
       </div>
       <ImageViewer
         open={viewerOpen && !!work.image}

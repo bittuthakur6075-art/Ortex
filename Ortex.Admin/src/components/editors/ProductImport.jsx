@@ -362,7 +362,7 @@ export default function ProductImport({ open, onClose }) {
         {/* Steps */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="squircle flex flex-col items-start gap-2 rounded-[16px] border border-border p-4">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary-text">
               <Download className="h-[18px] w-[18px]" />
             </span>
             <span className="font-semibold text-foreground">1. Get the template</span>
@@ -387,7 +387,7 @@ export default function ProductImport({ open, onClose }) {
           </div>
 
           <label className="squircle flex cursor-pointer flex-col items-start gap-2 rounded-[16px] border border-border p-4 transition-colors hover:bg-subtle focus-within:ring-2 focus-within:ring-ring">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary-text">
               <Upload className="h-[18px] w-[18px]" />
             </span>
             <span className="font-semibold text-foreground">3. Upload</span>

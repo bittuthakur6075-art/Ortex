@@ -45,6 +45,7 @@ import { settingsFor } from "../data/domain/settingsDefaults"
 import { friendlyError } from "../lib/friendlyError"
 import { displayNameOf } from "../lib/companyName"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
+import { Pill } from "../components/ui/Display"
 
 // Settings (Figma "V3 · Settings"): a section menu on the left, one section at
 // a time, every setting as a row (label and why on the left, control on the
@@ -311,7 +312,7 @@ export default function Settings() {
   return (
     <div className="pb-24">
       <header className="mb-6">
-        <h1 className="text-[28px] font-semibold leading-9 tracking-[-0.02em] text-foreground">Control centre</h1>
+        <h1 className="text-2xl font-semibold leading-9 tracking-[-0.02em] text-foreground">Control centre</h1>
         <p className="mt-1.5 text-[14px] text-subtle-foreground">Everything you configure, in one place. Only you can change these, and a change applies from the moment you save.</p>
       </header>
 
@@ -405,17 +406,6 @@ export default function Settings() {
 }
 
 // ---- building blocks ------------------------------------------------------------------
-
-function Pill({ tone = "slate", children }) {
-  const t = {
-    slate: "bg-secondary text-muted-foreground",
-    amber: "bg-warning/12 text-warning-text",
-    green: "bg-success/12 text-success-text",
-    blue: "bg-primary/10 text-primary",
-    red: "bg-destructive/10 text-destructive-text",
-  }[tone]
-  return <span className={cn("squircle inline-flex items-center whitespace-nowrap rounded-[10px] px-[9px] py-[3px] text-[12px] font-medium leading-[14px]", t)}>{children}</span>
-}
 
 function SectionHead({ title, description, children }) {
   return (
@@ -687,7 +677,7 @@ function DocumentPreview({ company: c, companyId, prefix }) {
       <div className="flex items-center gap-2">
         <Printer className="h-[18px] w-[18px] text-primary" />
         <span className="flex-1 text-sm font-semibold text-foreground">On a quotation</span>
-        <Pill tone="green">Live</Pill>
+        <Pill tone="emerald">Live</Pill>
       </div>
       <div className="squircle flex flex-col gap-2.5 rounded-xl border border-border p-4">
         <div className="flex gap-2.5">
@@ -1076,7 +1066,7 @@ function NotificationsSection({ draft, set, setEmailjs }) {
 // ---- Integrations -------------------------------------------------------------------
 
 function IntegrationCard({ icon: Icon, tone, title, description, status, facts, children }) {
-  const well = { blue: "bg-primary/10 text-primary", violet: "bg-info/10 text-info-text", rose: "bg-destructive/10 text-destructive-text", slate: "bg-secondary text-muted-foreground" }[tone]
+  const well = { blue: "bg-primary/10 text-primary-text", violet: "bg-info/10 text-info-text", rose: "bg-destructive/10 text-destructive-text", slate: "bg-secondary text-muted-foreground" }[tone]
   return (
     <div className="squircle flex flex-col gap-4 rounded-card bg-card p-5">
       <div className="flex items-center gap-3">
@@ -1122,7 +1112,7 @@ function IntegrationsSection({ settings }) {
     }
   }, [usage])
   const recent = ai.last && Date.now() - new Date(ai.last).getTime() < 7 * 86400000
-  const aiStatus = usageError || usageLoading || !ai.last ? ["Not checked", "slate"] : recent ? ["Working", "green"] : ["Idle", "amber"]
+  const aiStatus = usageError || usageLoading || !ai.last ? ["Not checked", "slate"] : recent ? ["Working", "emerald"] : ["Idle", "amber"]
   const nf = (n) => (Number(n) || 0).toLocaleString("en-IN")
 
   return (
@@ -1151,7 +1141,7 @@ function IntegrationsSection({ settings }) {
           tone="violet"
           title="Call agent"
           description="Places follow-up calls for starred enquiries."
-          status={provider === "simulate" ? ["Simulate", "amber"] : ["Live", "green"]}
+          status={provider === "simulate" ? ["Simulate", "amber"] : ["Live", "emerald"]}
           facts={[
             ["Provider", provider === "simulate" ? "Simulate, no real calls" : "Vapi"],
             ["Daily cap", `${settings.telecaller?.dailyCap ?? 40} ${(settings.telecaller?.dailyCap ?? 40) === 1 ? "call" : "calls"}`],

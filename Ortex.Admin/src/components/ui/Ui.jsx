@@ -19,8 +19,8 @@ import AiWriter from "./AiWriter"
 const BTN_VARIANTS = {
   primary: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
   accent: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed",
-  secondary: "bg-primary/10 text-primary hover:bg-primary/15 active:bg-primary/20",
-  primaryTonal: "bg-primary/15 text-primary hover:bg-primary/20 active:bg-primary/25",
+  secondary: "bg-primary/10 text-primary-text hover:bg-primary/15 active:bg-primary/20",
+  primaryTonal: "bg-primary/15 text-primary-text hover:bg-primary/20 active:bg-primary/25",
   outline: "border border-input bg-card text-foreground shadow-sm hover:bg-accent",
   ghost: "text-foreground hover:bg-accent",
   subtle: "bg-accent text-foreground hover:bg-border-strong/60",
@@ -122,7 +122,7 @@ export function CardHeader({ title, description, action, className }) {
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-2.5 border-b border-border p-5", className)}>
       <div className="min-w-0">
-        <h3 className="text-lg font-semibold leading-none tracking-tight text-foreground">{title}</h3>
+        <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground">{title}</h2>
         {description && <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{description}</p>}
       </div>
       {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">{action}</div>}
@@ -140,12 +140,12 @@ export function CardFooter({ className, children }) {
 // Metronic light badges: 10% tint + solid text of the same hue, 4px corners,
 // 11px medium. Tone names are kept for statusMeta compatibility.
 const TONE = {
-  blue: "bg-primary/10 text-primary",
+  blue: "bg-primary/10 text-primary-text",
   amber: "bg-warning/12 text-warning-text",
   violet: "bg-info/10 text-info-text",
   emerald: "bg-success/12 text-success-text",
   rose: "bg-destructive/10 text-destructive-text",
-  cyan: "bg-primary/10 text-primary",
+  cyan: "bg-primary/10 text-primary-text",
   slate: "bg-secondary text-secondary-foreground",
   outline: "border border-border bg-card text-muted-foreground",
 }
@@ -176,30 +176,7 @@ export function StatusBadge({ list, status, className }) {
   )
 }
 
-// ---- StatCard --------------------------------------------------------------
-
-// Metronic stat tile: icon top-left, big number, muted label underneath.
-// `hint` is an optional line under the value ("3 payments").
-// `aside` sits at the right end (a status badge).
-export function StatCard({ icon: Icon, label, value, hint, aside, accent = "bg-primary/10 text-primary", className }) {
-  return (
-    <div className={cn("squircle flex items-center gap-3.5 rounded-card bg-card px-5 py-3.5", className)}>
-      {Icon && (
-        <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", accent)}>
-          <Icon className="h-5 w-5" />
-        </span>
-      )}
-      <div className="min-w-0">
-        <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-        <span className="block truncate text-[24px] font-semibold leading-8 tabular text-foreground">{value}</span>
-        {hint && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{hint}</span>}
-      </div>
-      {aside && <div className="ml-auto flex-none">{aside}</div>}
-    </div>
-  )
-}
-
-// Delta chip for StatCard.trend: positive / negative / neutral.
+// Delta chip: positive / negative / neutral.
 export function Delta({ value, suffix = "%", className }) {
   if (value == null || Number.isNaN(value)) return null
   const up = value > 0
@@ -226,7 +203,7 @@ export function Delta({ value, suffix = "%", className }) {
 // Initials on a tinted disc when there is no photo. `tone`: primary (default),
 // success, kiosk (light disc on the navy kiosk), kioskIn / kioskOut (scan list).
 const AVATAR_TONE = {
-  primary: "bg-primary/10 text-primary",
+  primary: "bg-primary/10 text-primary-text",
   success: "bg-success/12 text-success-text",
   kiosk: "bg-primary-foreground text-success-text",
   kioskIn: "bg-success text-primary-foreground",
@@ -683,7 +660,7 @@ export function EmptyState({ icon: Icon, title, description, action, dashed = fa
           <Icon className="h-5 w-5" />
         </span>
       )}
-      <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+      <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
       {description && <p className="mt-1.5 max-w-sm text-[14px] text-muted-foreground">{description}</p>}
       {action && <div className="mt-4 w-full">{action}</div>}
     </div>
@@ -1152,9 +1129,9 @@ export function Modal({ open, onClose, title, label, children, footer, width = "
 // card), "quiet" (page-colour off, a tint when on: quick suggestions).
 const CHIP_SIZE = { lg: "h-[38px] px-4 text-sm", md: "h-9 px-3.5 text-[14px]", sm: "h-7 px-3 text-[12px]" }
 const CHIP_LOOK = {
-  soft: ["bg-primary/10 text-primary", "text-secondary-foreground hover:bg-muted"],
+  soft: ["bg-primary/10 text-primary-text", "text-secondary-foreground hover:bg-muted"],
   solid: ["bg-primary text-primary-foreground", "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary"],
-  quiet: ["bg-primary/15 text-primary", "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary"],
+  quiet: ["bg-primary/15 text-primary-text", "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary"],
 }
 export function Chip({ active, onClick, size = "lg", variant = "soft", children, className, ...props }) {
   const look = CHIP_LOOK[variant] ?? CHIP_LOOK.soft
@@ -1329,17 +1306,20 @@ export function PillTabs({ items, value, onChange, className }) {
 // ---- Banner ----------------------------------------------------------------
 
 const BANNER = {
-  info: "border-primary/25 bg-primary/8 text-primary",
-  brand: "border-primary/25 bg-primary/8 text-primary",
+  info: "border-primary/25 bg-primary/8 text-primary-text",
+  brand: "border-primary/25 bg-primary/8 text-primary-text",
   warning: "border-warning/40 bg-warning/10 text-warning-text",
   danger: "border-destructive/30 bg-destructive/8 text-destructive-text",
   success: "border-success/30 bg-success/8 text-success-text",
 }
 
-export function Banner({ tone = "info", className, children }) {
+/** A tinted message across a page or a form. `icon` leads it, `action` ends it; danger and warning are announced. */
+export function Banner({ tone = "info", icon: Icon, action, className, children }) {
   return (
-    <div className={cn("flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[14px] font-medium", BANNER[tone] || BANNER.info, className)}>
-      {children}
+    <div role={tone === "danger" ? "alert" : tone === "warning" ? "status" : undefined} className={cn("flex items-center gap-2.5 rounded-lg border px-3.5 py-2.5 text-[14px] font-medium", BANNER[tone] || BANNER.info, className)}>
+      {Icon && <Icon className="h-4 w-4 flex-none self-start mt-0.5" />}
+      {Icon || action ? <div className="min-w-0 flex-1">{children}</div> : children}
+      {action}
     </div>
   )
 }
@@ -1383,7 +1363,7 @@ export function BackButton({ label = "Back", onClick, to, className }) {
 }
 
 export const ROUND_TONE = {
-  primary: "bg-primary/10 text-primary hover:bg-primary/20",
+  primary: "bg-primary/10 text-primary-text hover:bg-primary/20",
   whatsapp: "bg-whatsapp/10 text-whatsapp hover:bg-whatsapp/20",
   info: "bg-info/10 text-info-text hover:bg-info/20",
   success: "bg-success/12 text-success-text hover:bg-success/20",
@@ -1597,7 +1577,7 @@ const ROW_LOOK = {
   // a round step of a chain (lead, quotation, invoice)
   pill: "rounded-full hover:bg-border",
   // a blue note across a panel ("3 unread, show")
-  notice: "rounded-xl bg-primary/8 text-primary hover:bg-primary/12",
+  notice: "rounded-xl bg-primary/8 text-primary-text hover:bg-primary/12",
   // a strip tinted by its state, passed as a class (a pipeline card's next step)
   strip: "squircle rounded-lg hover:brightness-95",
   // a grey well (the account box at the foot of the sidebar, a file in a chat)
@@ -1749,6 +1729,19 @@ export function Checkbox({ className, ...props }) {
   return <input type="checkbox" {...props} className={cn(CHOICE, "rounded border-border", className)} />
 }
 
+/** A checkbox with its label and a line saying what it does. */
+export function CheckField({ id, checked, onChange, label, hint, disabled }) {
+  return (
+    <label htmlFor={id} className={cn("flex cursor-pointer items-start gap-2.5 text-[14px] text-foreground", disabled && "cursor-not-allowed opacity-70")}>
+      <Checkbox id={id} className="mt-0.5" checked={Boolean(checked)} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
+      <span>
+        <span className="font-medium">{label}</span>
+        {hint && <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>}
+      </span>
+    </label>
+  )
+}
+
 export function Radio({ className, ...props }) {
   return <input type="radio" {...props} className={cn(CHOICE, className)} />
 }
@@ -1781,7 +1774,7 @@ const COUNT_TONE = {
   muted: "bg-muted text-muted-foreground",
   card: "bg-card text-foreground",
   primary: "bg-primary text-primary-foreground",
-  soft: "bg-primary/10 text-primary",
+  soft: "bg-primary/10 text-primary-text",
   destructive: "bg-destructive text-destructive-foreground",
   danger: "bg-destructive/10 text-destructive-text",
 }
@@ -1949,7 +1942,7 @@ export function DropZone({ id, onFiles, accept, multiple, disabled, icon: Icon, 
       )}
     >
       {Icon && (
-        <span className={cn("grid flex-none place-items-center bg-primary/10 text-primary", size === "lg" ? "h-14 w-14 rounded-2xl" : "h-10 w-10 rounded-lg")}>
+        <span className={cn("grid flex-none place-items-center bg-primary/10 text-primary-text", size === "lg" ? "h-14 w-14 rounded-2xl" : "h-10 w-10 rounded-lg")}>
           <Icon className={size === "lg" ? "h-7 w-7" : "h-5 w-5"} />
         </span>
       )}

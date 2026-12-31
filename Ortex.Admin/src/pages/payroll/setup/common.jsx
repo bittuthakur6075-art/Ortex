@@ -1,35 +1,17 @@
 // Shared components for the payroll setup pages (Settings, Employees, the pay
-// profile, Loans): the "not set up" banner and a labelled checkbox. The plain
+// profile, Loans): the "not set up" or "could not load" banner. The plain
 // helpers are in helpers.js, so this file exports components only.
 
-import { Banner, Checkbox } from "../../../components/ui/Ui"
+import { Banner, Button } from "../../../components/ui/Ui"
+import { friendlyError } from "../../../lib/friendlyError"
 import { NOT_SET_UP } from "../../../services/payroll"
 
 /** The same banner whenever migration 0040 is missing, or the error in words. */
-export function LoadError({ error }) {
+export function LoadError({ error, onRetry }) {
   if (!error) return null
   return (
-    <Banner tone={error.missing ? "warning" : "danger"} className="mb-4">
-      {error.missing ? NOT_SET_UP : error.message || String(error)}
+    <Banner tone={error.missing ? "warning" : "danger"} className="mb-4" action={onRetry && !error.missing && <Button size="sm" variant="outline" onClick={() => onRetry()}>Try again</Button>}>
+      {error.missing ? NOT_SET_UP : friendlyError(error)}
     </Banner>
-  )
-}
-
-/** A checkbox with its label, the way the rest of the console draws them. */
-export function Check({ id, checked, onChange, label, hint, disabled }) {
-  return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-2.5 text-sm text-foreground">
-      <Checkbox
-        id={id}
-        className="mt-0.5"
-        checked={Boolean(checked)}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span>
-        <span className="font-medium">{label}</span>
-        {hint && <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>}
-      </span>
-    </label>
   )
 }

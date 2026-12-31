@@ -232,7 +232,9 @@ export const apiStore = {
   // and merged again, so two people saving different fields both keep their change.
   async update(name, id, patch) {
     let seen = null
-    for (let tries = 0; tries < 5; tries++) {
+    for (let tries = 0; tries < 12; tries++) {
+      // Several people saving one record at once: wait a moment, a different one each, and try again.
+      if (tries) await new Promise((resolve) => setTimeout(resolve, Math.random() * 30 * tries))
       const existing = await this.get(name, id)
       if (!existing) break
       // Written nothing although nobody touched it: the database refused this person.
@@ -248,6 +250,7 @@ export const apiStore = {
       if (error) throw error
       if (data?.length) return fromRow(data[0])
       if (seen === null) break
+      if (tries === 11) throw new Error("Several people are saving this record at the same moment. Nothing of yours was saved: press Save again.")
     }
     // Deleted, or refused: lib/friendlyError.js says so. Never a quiet null, which
     // every caller would show as saved.

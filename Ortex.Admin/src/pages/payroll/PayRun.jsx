@@ -20,6 +20,7 @@ import RunFiles from "./run/RunFiles"
 import SlipDrawer from "./run/SlipDrawer"
 import { KIND_LABEL, ROW_LINK, RUN_STATUS, SLIP_STATUS, dayWords, flatSlip, monthWords, pctChange, previousPaidRegular, rowOpens, rupees, runName, todayISTDay } from "./run/shared"
 import { friendlyError } from "../../lib/friendlyError"
+import { Tile } from "../../components/ui/Display"
 
 // One pay run. A draft is where the work is: Calculate builds every payslip
 // from the pay in force (a monthly salary prorated by paid days, or a daily
@@ -226,7 +227,7 @@ export default function PayRun() {
           <BackButton label="Back to pay runs" to="/payroll?tab=runs" className="mt-1" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-foreground">{runName(run)}</h1>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{runName(run)}</h1>
               <Badge tone={meta.tone}>{meta.label}</Badge>
               {run.kind !== "regular" && <Badge tone="violet">{KIND_LABEL[run.kind]}</Badge>}
             </div>
@@ -353,9 +354,9 @@ export default function PayRun() {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((x) => (
-          <Tile key={x.label} label={x.label} value={rupees(x.value)} change={pctChange(x.value, x.before)} prevLabel={state.prev ? monthWords(state.prev.month) : null} />
+          <RunTile key={x.label} label={x.label} value={rupees(x.value)} change={pctChange(x.value, x.before)} prevLabel={state.prev ? monthWords(state.prev.month) : null} />
         ))}
-        <Tile
+        <RunTile
           label="Employees"
           value={String(counts.included + counts.withheld)}
           sub={`${counts.included} included · ${counts.skipped} skipped · ${counts.withheld} withheld`}
@@ -707,17 +708,15 @@ export default function PayRun() {
   )
 }
 
-function Tile({ label, value, sub, change, prevLabel }) {
+// A figure of the run, against the last one.
+function RunTile({ change, prevLabel, ...tile }) {
   return (
-    <Card className="gap-1.5 p-4">
-      <span className="text-xs font-medium uppercase leading-none tracking-wide text-muted-foreground">{label}</span>
-      <span className="text-lg font-semibold leading-tight tracking-tight text-foreground tabular">{value}</span>
-      {sub && <span className="text-[12px] text-muted-foreground">{sub}</span>}
+    <Tile {...tile} className="bg-card">
       {prevLabel && (
         <span className="flex items-center gap-1.5 text-[12px] text-muted-foreground">
           {change == null ? "No figure" : <Delta value={change} />} vs {prevLabel}
         </span>
       )}
-    </Card>
+    </Tile>
   )
 }

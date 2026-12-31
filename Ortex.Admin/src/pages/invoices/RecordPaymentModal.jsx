@@ -5,14 +5,13 @@ import { recordPayment, outstandingBalance, paymentDateIso, syncInvoicePaid } fr
 import { repo } from "../../data/store/repository"
 import { PAYMENT_METHODS } from "../../data/domain/schema"
 import { formatCurrency, formatDate, toDateInput, round2 } from "../../lib/format"
-import { cn } from "../../lib/cn"
 import { normalizeReading, findDuplicate, matchInvoice, paymentDirection, parseAmount } from "../../lib/paymentReader"
 import { useSettings } from "../../hooks/useCollection"
 import { useCompany } from "../../hooks/useCompany"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import ScreenshotReader from "./ScreenshotReader"
-import { Button, Disclosure, Drawer, Field, Input, LinkButton, Select, Switch, Textarea } from "../../components/ui/Ui"
+import { Button, Disclosure, Drawer, Field, Input, LinkButton, Select, Switch, Textarea, Banner } from "../../components/ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 
 // Today's date in India, yyyy-mm-dd: the latest a payment can be dated.
@@ -303,16 +302,16 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
         <div className="space-y-3" role="alert">
           <p className="text-sm font-medium text-foreground">Check before saving {formatCurrency(amt).replace(/\.00$/, "")}</p>
           {confirming.map((w) => (
-            <Notice key={w} tone="danger">
+            <Banner icon={AlertTriangle} key={w} tone="danger">
               {w}
-            </Notice>
+            </Banner>
           ))}
           <p className="text-[14px] text-muted-foreground">Save anyway, or go back and change it.</p>
         </div>
       ) : null}
       <div className={confirming ? "hidden" : "space-y-5"}>
         {editing && payment.tally?.status === "synced" && (
-          <Notice tone="danger">This payment is already in Tally. Change it in Tally too, or the books will not match.</Notice>
+          <Banner icon={AlertTriangle} tone="danger">This payment is already in Tally. Change it in Tally too, or the books will not match.</Banner>
         )}
         {!editing && !pinned && <CompanyField value={company} onChange={(id) => (setCompanyId(id), setInvoiceId(""))} />}
         <ScreenshotReader onRead={applyReading} onClear={clearReading} />
@@ -320,7 +319,7 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
         {reading && <ReadingNotes reading={reading} amount={amt} onUseAlt={() => setAmount(reading.amountAlt)} />}
 
         {wrongWay && (
-          <Notice tone="danger">
+          <Banner icon={AlertTriangle} tone="danger">
             {wrongWayWords}{" "}
             {pinned ? (
               "A payment against this invoice is always money received."
@@ -329,13 +328,13 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
                 Record it as {reading.direction === "payout" ? "a payout" : "money received"}
               </LinkButton>
             )}
-          </Notice>
+          </Banner>
         )}
 
         {duplicate && (
-          <Notice tone="danger">
+          <Banner icon={AlertTriangle} tone="danger">
             {duplicate.sure ? "Already recorded" : "Maybe already recorded"}: {duplicate.payment.number || "a payment"}, {formatCurrency(duplicate.payment.amount)} on {formatDate(duplicate.payment.date)}.
-          </Notice>
+          </Banner>
         )}
 
         <Field
@@ -446,21 +445,6 @@ export default function RecordPaymentModal({ type: initialType = "inflow", invoi
   )
 }
 
-function Notice({ tone = "warning", action, children }) {
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-2 rounded-lg px-3 py-2 text-[14px]",
-        tone === "danger" ? "bg-destructive/8 text-destructive-text" : "bg-warning/10 text-warning-text",
-      )}
-    >
-      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-      <span className="min-w-0 flex-1">{children}</span>
-      {action}
-    </div>
-  )
-}
-
 // What the screenshot told us: one line when it is clean, the problems when not.
 function ReadingNotes({ reading, amount, onUseAlt }) {
   const { warnings, filled, serious, amountAlt, text } = reading
@@ -473,7 +457,7 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
         </p>
       ) : (
         warnings.map((w, i) => (
-          <Notice
+          <Banner icon={AlertTriangle}
             key={w}
             tone={serious && i === 0 ? "danger" : "warning"}
             action={amountAlt && amount !== amountAlt && w.startsWith("Check the amount") && (
@@ -483,7 +467,7 @@ function ReadingNotes({ reading, amount, onUseAlt }) {
             )}
           >
             {w}
-          </Notice>
+          </Banner>
         ))
       )}
       <div className="text-xs">

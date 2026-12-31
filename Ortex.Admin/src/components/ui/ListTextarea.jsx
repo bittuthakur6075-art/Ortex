@@ -71,7 +71,7 @@ export default function ListTextarea({ value = "", onChange, ai, className, maxL
       onClick={onPress}
       className={cn(
         "inline-flex h-[30px] min-w-[36px] items-center justify-center rounded-btn px-2.5 text-xs font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
-        active ? "bg-primary/10 text-primary" : "text-secondary-foreground hover:bg-muted",
+        active ? "bg-primary/10 text-primary-text" : "text-secondary-foreground hover:bg-muted",
       )}
     >
       {label}

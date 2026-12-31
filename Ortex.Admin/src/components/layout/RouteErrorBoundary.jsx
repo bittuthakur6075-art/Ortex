@@ -5,8 +5,8 @@ import { isChunkError, reloadForNewBuild } from "../../lib/lazyWithRetry"
 /**
  * Catches a page that fails to load (a stale chunk after a deploy, a dropped
  * connection) or throws while rendering, so the person gets a way forward
- * instead of a blank console. AdminLayout keys it on the pathname, so going to
- * another page clears it; the sidebar and header stay usable throughout.
+ * instead of a blank console. AdminLayout keys it on the page (pageKey in
+ * lib/recordLinks.js), so going to another page clears it; the sidebar and header stay usable throughout.
  */
 export default class RouteErrorBoundary extends Component {
   constructor(props) {

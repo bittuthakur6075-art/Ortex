@@ -1,6 +1,6 @@
 import { useMemo } from "react"
 import { cn } from "../../lib/cn"
-import { MonthNav } from "../dashboard/parts"
+import { MonthNav } from "../../components/ui/Display"
 import { dayKey, monthCells, groupByDay } from "../../lib/followUpCalendar"
 import { CountBadge, DayCell } from "../../components/ui/Ui"
 

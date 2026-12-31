@@ -9,7 +9,7 @@ import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
 import { useStoredChoice } from "../../hooks/useCollection"
 import { QUOTE_GROUPS, QUOTE_TONE, rupees } from "../../lib/salesWork"
-import { Button, Chip, EmptyState, LinkButton, Modal, PageLoader } from "../../components/ui/Ui"
+import { Button, Chip, EmptyState, Modal, PageLoader } from "../../components/ui/Ui"
 import { CompanyChip } from "../../components/ui/CompanyChip"
 import {
   ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
@@ -21,6 +21,7 @@ import { buildQuoteRow } from "./model"
 import { followUpThread, linkQuotes } from "../../lib/followUpThread"
 import { downloadPdf, duplicateDraft, extendValidity, sendQuotation, saveQuoteFollowUp, setQuoteStatus, startWhatsAppShare } from "./actions"
 import { useConvertConfirm } from "./ConvertDialog"
+import RecordLink from "../../components/ui/RecordLink"
 
 const COLS = 9
 const DAY = 86400000
@@ -322,16 +323,16 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
             ))}
           </div>
           <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[1180px] table-fixed text-left">
+            <table className="w-full min-w-[1150px] table-fixed text-left">
               <colgroup>
                 <col className="w-[40px]" />
-                <col className="w-[150px]" />
-                <col className="w-[150px]" />
-                <col className="w-[130px]" />
-                <col className="w-[110px]" />
-                <col className="w-[140px]" />
-                <col className="w-[120px]" />
-                <col className="w-[140px]" />
+                <col className="w-[146px]" />
+                <col className="w-[146px]" />
+                <col className="w-[124px]" />
+                <col className="w-[106px]" />
+                <col className="w-[136px]" />
+                <col className="w-[114px]" />
+                <col className="w-[138px]" />
                 <col className="w-[200px]" />
               </colgroup>
               <thead className="v2-head">
@@ -513,9 +514,9 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
         <Check checked={checked} onChange={onCheck} label={`Select ${q.number}`} />
       </td>
       <td>
-        <LinkButton tone="inherit" strong onClick={(e) => (e.stopPropagation(), onOpen())} className="block max-w-full truncate text-foreground tabular">
+        <RecordLink kind="quotation" id={q.id} className="font-semibold text-foreground tabular">
           {q.number || "Draft"}
-        </LinkButton>
+        </RecordLink>
         <div className="mt-px truncate text-xs text-muted-foreground">
           <CompanyChip companyId={q.companyId} className="mr-1" />
           {r.st === "draft" ? "Draft" : dm(q.issueDate)}

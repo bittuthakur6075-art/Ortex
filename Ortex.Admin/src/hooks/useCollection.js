@@ -149,6 +149,11 @@ export function useCollections(names) {
   useEffect(() => {
     mounted.current = true
     const hits = names.map(cachedList)
+    // The names can change while mounted (search asks for its lists only once it is
+    // open): draw what is already held, or a fresh list is neither fetched nor shown.
+    const held = fromCache()
+    if (held) setData(held)
+    setLoading(names.length > 0 && !held)
     if (!hits.length || hits.some((h) => !h || Date.now() - h.at > FRESH_MS)) load()
     return () => {
       mounted.current = false
@@ -175,8 +180,9 @@ export function useCategories() {
 }
 
 // useSettings(companyId): that company's settings (settingsFor over the global
-// row); with no id, the global settings as before.
-export function useSettings(companyId) {
+// row); with no id, the global settings as before. `quiet`: no message when they cannot be
+// read, for a page that only borrows the company's name (Staff may not read settings).
+export function useSettings(companyId, { quiet = false } = {}) {
   const [settings, setSettings] = useState(null)
   const mounted = useRef(true)
 
@@ -189,13 +195,13 @@ export function useSettings(companyId) {
       // on <PageLoader/> forever when the fetch fails.
       // Said out loud: a page drawn from the defaults shows a placeholder GSTIN.
       console.error("Failed to load settings:", e)
-      toast.error(`Company settings could not be loaded: ${friendlyError(e)}`, { id: "settings-load" })
+      if (!quiet) toast.error(`Company settings could not be loaded: ${friendlyError(e)}`, { id: "settings-load" })
       // Flagged (non-enumerable, so never saved or cloned along) for the
       // Control centre to refuse saving; settings that did load are kept.
       const fallback = Object.defineProperty(structuredClone(DEFAULT_SETTINGS), "loadFailed", { value: true })
       if (mounted.current) setSettings((prev) => (prev && !prev.loadFailed ? prev : fallback))
     }
-  }, [companyId])
+  }, [companyId, quiet])
 
   useEffect(() => {
     mounted.current = true

@@ -19,6 +19,11 @@ import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
 import { SortMenu, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
 import { friendlyError } from "../lib/friendlyError"
+import { recordPath } from "../lib/recordLinks"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
+import RecordLink from "../components/ui/RecordLink"
 
 // How the money moved, as an icon beside the method (PAYMENT_METHODS in schema.js).
 const METHOD_ICON = {
@@ -54,7 +59,7 @@ const inThisMonth = (p) => {
 }
 
 export default function Payments() {
-  const { items, loading } = useCollection("payments")
+  const { items, loading, error, reload } = useCollection("payments")
   const { items: invoices } = useCollection("invoices")
   const settingsOf = useSettingsFor()
   const profile = useProfile()
@@ -70,15 +75,27 @@ export default function Payments() {
     setNewPayment("inflow")
     navigate(location.pathname + location.search, { replace: true })
   }, [location.state, navigate, location.pathname, location.search])
-  const [receiptFor, setReceiptFor] = useState(null)
-  const [editing, setEditing] = useState(null)
+  const [receiptPicked, setReceiptFor] = useState(null)
+  const route = useRecordRoute("payment")
+  const opened = route.id ? items.find((p) => p.id === route.id) || null : null
   const [sort, onSort, setSort] = useSorting("date", true, "payments")
 
   // Migration 0066 refuses a change to a payment already in Tally for anyone
   // but the Super Admin: say so instead of opening a form that cannot save.
   const LOCKED = "Already in Tally. Only the Super Admin can change it, and it must be changed in Tally too."
   const locked = (p) => p.tally?.status === "synced" && !superAdmin
-  const edit = (p) => (locked(p) ? toast.info(LOCKED) : setEditing(p))
+  const edit = (p) => (locked(p) ? toast.info(LOCKED) : route.open(p.id))
+  // The address of a locked payment (a link from a colleague) shows its receipt, to read;
+  // a payout has none, so it says why and goes back to the list.
+  const editing = opened && !locked(opened) ? opened : null
+  const lockedOne = opened && !editing ? opened : null
+  const lockedPayout = lockedOne && lockedOne.type !== "inflow" ? lockedOne.id : null
+  const { close } = route
+  useEffect(() => {
+    if (!lockedPayout) return
+    toast.info(LOCKED)
+    close()
+  }, [lockedPayout, close])
 
   const filtered = useMemo(() => {
     let rows = items
@@ -144,7 +161,11 @@ export default function Payments() {
     }
   }
 
+  const receiptFor = receiptPicked || (lockedOne?.type === "inflow" ? lockedOne : null)
   const receiptInvoice = receiptFor?.invoiceId ? invoices.find((i) => i.id === receiptFor.invoiceId) : null
+
+  if (route.id && !opened && !loading) return <RecordMissing kind="payment" noun="payment" table="payments" id={route.id} error={error} onRetry={reload} />
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Payments" />
 
   return (
     <div>
@@ -265,7 +286,7 @@ export default function Payments() {
                       <td>
                         <div className="text-[14px] font-semibold text-foreground">{formatDate(p.date)}</div>
                         <div className="flex items-center gap-1.5 text-[12px] tabular text-muted-foreground">
-                          {p.number} <CompanyChip companyId={p.companyId} />
+                          <RecordLink kind="payment" id={p.id}>{p.number}</RecordLink> <CompanyChip companyId={p.companyId} />
                         </div>
                       </td>
                       <td>
@@ -290,7 +311,7 @@ export default function Payments() {
                       </td>
                       <td>
                         {p.invoiceId ? (
-                          <LinkButton size="md" strong onClick={(e) => { e.stopPropagation(); navigate("/billing?tab=invoices", { state: { openId: p.invoiceId } }) }} className="tabular">
+                          <LinkButton size="md" strong onClick={(e) => { e.stopPropagation(); navigate(recordPath("invoice", p.invoiceId)) }} className="tabular">
                             {p.invoiceNumber}
                           </LinkButton>
                         ) : unlinked(p) ? (
@@ -348,15 +369,15 @@ export default function Payments() {
           payment={editing}
           invoices={invoices}
           payments={items}
-          onClose={() => setEditing(null)}
-          onDone={() => setEditing(null)}
+          onClose={route.close}
+          onDone={route.close}
         />
       )}
 
       {settingsOf && receiptFor && (
         <ReceiptView
           open
-          onClose={() => setReceiptFor(null)}
+          onClose={() => (receiptPicked ? setReceiptFor(null) : route.close())}
           payment={receiptFor}
           settings={settingsOf(receiptFor.companyId)}
           invoice={receiptInvoice}

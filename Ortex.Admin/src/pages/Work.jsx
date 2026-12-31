@@ -11,6 +11,9 @@ import ImageField from "../components/editors/ImageField"
 import { askConfirm, Button, Card, Checkbox, Drawer, EmptyState, Field, Input, PageLoader, Select, Textarea } from "../components/ui/Ui"
 import WorkDetail from "./catalog/WorkDetail"
 import { friendlyError } from "../lib/friendlyError"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 // Sentinel option in the category dropdown that reveals a free-text input.
 const OTHER = "__other"
@@ -33,16 +36,16 @@ function Group({ title, note, action, children }) {
 
 export default function Work({ embedded = false }) {
   const Header = embedded ? ActionBar : PageHeader
-  const { items, loading } = useCollection("work")
+  const { items, loading, error, reload } = useCollection("work")
   const [editing, setEditing] = useState(null) // work | "new" | null
-  const [viewingId, setViewingId] = useState(null) // read view, by id so a save refreshes it
+  const route = useRecordRoute("work")
 
   const sortedItems = useMemo(
     () =>
       [...items].sort((a, b) => (Number(a.sortOrder) || 0) - (Number(b.sortOrder) || 0) || String(a.title).localeCompare(String(b.title))),
     [items],
   )
-  const viewing = viewingId ? items.find((w) => w.id === viewingId) || null : null
+  const viewing = route.id ? items.find((w) => w.id === route.id) || null : null
   // Where the photo lands in the public gallery: hidden photos take no slot.
   const liveItems = sortedItems.filter((w) => w.active !== false)
   const position = viewing ? liveItems.findIndex((w) => w.id === viewing.id) + 1 : 0
@@ -55,6 +58,10 @@ export default function Work({ embedded = false }) {
     )
     toast.success("Sample work items added")
   }
+
+  if (route.id && !viewing && !loading) return <RecordMissing kind="work" noun="work photo" table="work" id={route.id} error={error} onRetry={reload} />
+
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Work photos" />
 
   return (
     <div>
@@ -90,7 +97,7 @@ export default function Work({ embedded = false }) {
             <Card
               key={w.id}
               className="group cursor-pointer overflow-hidden transition-colors hover:border-primary/50"
-              onClick={() => setViewingId(w.id)}
+              onClick={() => route.open(w.id)}
             >
               <div className="relative aspect-square bg-muted">
                 {w.image ? (
@@ -123,10 +130,10 @@ export default function Work({ embedded = false }) {
         work={viewing}
         position={position}
         total={liveItems.length}
-        onClose={() => setViewingId(null)}
+        onClose={route.close}
         onEdit={(w) => {
           setEditing(w)
-          setViewingId(null)
+          route.close()
         }}
       />
 

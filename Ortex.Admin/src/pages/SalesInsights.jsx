@@ -14,9 +14,10 @@ import { formatCurrency, formatNumber, round2 } from "../lib/format"
 import { cn } from "../lib/cn"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
 import SectionCard from "../components/ui/SectionCard"
-import { PageLoader, Segmented } from "../components/ui/Ui"
+import { PageLoader, Segmented, EmptyNote } from "../components/ui/Ui"
 import { AreaChart, BarChart, CHART_COLORS } from "../components/ui/Chart"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
+import { LegendItem } from "../components/ui/Display"
 
 // The slower questions, one tab away from the Dashboard: where leads come from
 // and which convert, what is being quoted and to whom, why deals are lost, how
@@ -199,7 +200,7 @@ function TimeToQuote({ s }) {
   return (
     <SectionCard title={`Time to quote, last ${s.days} days`} description="Median, from a lead arriving to its first quotation">
       <div className="flex items-center gap-3">
-        <span className="inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-primary/10 text-primary">
+        <span className="inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-primary/10 text-primary-text">
           <Clock className="h-5 w-5" />
         </span>
         <span className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular">{durationWords(hours)}</span>
@@ -257,15 +258,7 @@ function RankedBars({ rows, tone = "primary", partLabel }) {
 }
 
 function Legend({ items }) {
-  return (
-    <span className="flex items-center gap-3 text-xs text-muted-foreground">
-      {items.map((i) => (
-        <span key={i.label} className="flex items-center gap-1.5">
-          <span className={cn("h-2 w-2 rounded-full", i.className)} /> {i.label}
-        </span>
-      ))}
-    </span>
-  )
+  return <span className="flex items-center gap-3 text-xs text-muted-foreground">{items.map((i) => <LegendItem key={i.label} className={i.className}>{i.label}</LegendItem>)}</span>
 }
 
 function LeadSources({ s }) {
@@ -288,7 +281,7 @@ function LeadSources({ s }) {
           }))}
         />
       ) : (
-        <Empty text={`No leads in the last ${s.days} days.`} />
+        <EmptyNote className="py-4">{`No leads in the last ${s.days} days.`}</EmptyNote>
       )}
     </SectionCard>
   )
@@ -308,7 +301,7 @@ function TopProducts({ s }) {
           }))}
         />
       ) : (
-        <Empty text={`Nothing quoted in the last ${s.days} days.`} />
+        <EmptyNote className="py-4">{`Nothing quoted in the last ${s.days} days.`}</EmptyNote>
       )}
     </SectionCard>
   )
@@ -335,7 +328,7 @@ function TopCustomers({ s }) {
           }))}
         />
       ) : (
-        <Empty text={`No customers quoted in the last ${s.days} days.`} />
+        <EmptyNote className="py-4">{`No customers quoted in the last ${s.days} days.`}</EmptyNote>
       )}
     </SectionCard>
   )
@@ -356,7 +349,7 @@ function ReasonsLost({ s }) {
           }))}
         />
       ) : (
-        <Empty text="No quotation was rejected in this period." />
+        <EmptyNote className="py-4">No quotation was rejected in this period.</EmptyNote>
       )}
     </SectionCard>
   )
@@ -398,7 +391,7 @@ function StatusMix({ s }) {
           </ul>
         </>
       ) : (
-        <Empty text={`No quotations in the last ${s.days} days.`} />
+        <EmptyNote className="py-4">{`No quotations in the last ${s.days} days.`}</EmptyNote>
       )}
     </SectionCard>
   )
@@ -439,7 +432,7 @@ function WhenLeadsArrive({ heatmap: h }) {
           </div>
         </>
       ) : (
-        <Empty text="No leads in the last 90 days." />
+        <EmptyNote className="py-4">No leads in the last 90 days.</EmptyNote>
       )}
     </SectionCard>
   )
@@ -501,7 +494,7 @@ function CategoryRevenue({ rows }) {
   return (
     <SectionCard title="Revenue by category, all time" description="Taxable value of invoice lines, all time" bodyClassName="px-3 pb-3">
       {rows.length === 0 ? (
-        <Empty />
+        <EmptyNote className="py-4">No data yet.</EmptyNote>
       ) : (
         <BarChart
           height={Math.max(200, rows.length * 44)}
@@ -513,8 +506,4 @@ function CategoryRevenue({ rows }) {
       )}
     </SectionCard>
   )
-}
-
-function Empty({ text = "No data yet." }) {
-  return <p className="py-4 text-[14px] text-muted-foreground">{text}</p>
 }

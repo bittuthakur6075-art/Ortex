@@ -45,7 +45,7 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
   return (
     <section className="squircle rounded-card bg-card p-5">
       <header className="flex items-center gap-3">
-        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-primary">
+        <span className="grid h-10 w-10 flex-none place-items-center rounded-full bg-primary/10 text-primary-text">
           <QrCode variant="Bold" className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">

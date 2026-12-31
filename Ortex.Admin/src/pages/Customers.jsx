@@ -40,6 +40,7 @@ import {
  } from "../components/ui/Ui"
 import { friendlyError } from "../lib/friendlyError"
 import { sameCompany } from "../lib/sameCompany"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 // Match a stored document customer snapshot to a master customer (email → phone).
 const matches = (customer, doc) => sameCompany(customer, doc) && sameCustomer(customer, doc.customer)
@@ -71,7 +72,7 @@ const SORT_PRESETS = [
 ]
 
 export default function Customers() {
-  const { items, loading } = useCollection("customers")
+  const { items, loading, error, reload } = useCollection("customers")
   const { items: invoices } = useCollection("invoices")
   const { items: quotations } = useCollection("quotations")
   const { items: readPayments } = useCollection("payments")
@@ -188,6 +189,8 @@ export default function Customers() {
     { key: "dormant", label: "Dormant", count: counts.dormant, dot: "bg-warning" },
     { key: "new", label: "No orders yet", count: counts.new, dot: "bg-info" },
   ]
+
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Customers" />
 
   return (
     <div className="space-y-5 pb-8">

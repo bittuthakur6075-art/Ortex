@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { AlertTriangle, Eye, EyeOff, IndianRupee, Plus, Trash2, Wallet } from "../../components/ui/Icons"
-import { EditorHeader, Section, Tile, Tiles } from "../../components/editors/DocumentEditorShell"
+import { EditorHeader, Section } from "../../components/editors/DocumentEditorShell"
 import { askConfirm, Avatar, Badge, Banner, Button, Card, Field, Input, Modal, PageLoader, Select, Textarea } from "../../components/ui/Ui"
 import { PAY_TYPES, payTermsOf } from "../../lib/payroll"
 import { addRevision, deleteRevision, getEmployee, listLoans, revealSecrets, revisionFor, saveEmployee } from "../../services/payroll"
@@ -10,6 +10,7 @@ import { LoadError } from "./setup/common"
 import { IFSC_RE, dateLabel, fromMonthInput, missingFor, money, monthLabel, payWords, thisMonthIST, toMonthInput } from "./setup/helpers"
 import { NewAdvance } from "./Loans"
 import { friendlyError } from "../../lib/friendlyError"
+import { StatStrip } from "../../components/sales/CrmParts"
 
 // A person's pay profile: basic details, how they are paid (a monthly salary
 // or a daily wage, with an effective month), bank details for the bank file,
@@ -110,12 +111,12 @@ export default function EmployeeProfile() {
         </Banner>
       )}
 
-      <Tiles>
-        <Tile icon={IndianRupee} label="Pay type" value={terms ? PAY_TYPES[terms.type] : "Not set"} sub={current ? `Since ${monthLabel(current.effective_from)}` : undefined} />
-        <Tile icon={IndianRupee} tone="success" label={terms?.type === "daily" ? "Daily rate" : "Monthly salary"} value={terms ? money(terms.rate) : "Not set"} />
-        <Tile icon={Wallet} tone="warning" label="Advance balance" value={money(loanBalance)} sub={`${loans.filter((l) => l.status !== "closed").length} open`} />
-        <Tile icon={AlertTriangle} tone={missing.length ? "danger" : "slate"} label="Details" value={missing.length ? `${missing.length} missing` : "Complete"} />
-      </Tiles>
+      <StatStrip className="mb-4" stats={[
+        { icon: IndianRupee, label: "Pay type", value: terms ? PAY_TYPES[terms.type] : "Not set", sub: current ? `Since ${monthLabel(current.effective_from)}` : undefined },
+        { icon: IndianRupee, tone: "success", label: terms?.type === "daily" ? "Daily rate" : "Monthly salary", value: terms ? money(terms.rate) : "Not set" },
+        { icon: Wallet, tone: "warning", label: "Advance balance", value: money(loanBalance), sub: `${loans.filter((l) => l.status !== "closed").length} open` },
+        { icon: AlertTriangle, tone: missing.length ? "destructive" : "success", label: "Details", value: missing.length ? `${missing.length} missing` : "Complete" },
+      ]} />
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <div className="space-y-5 xl:col-span-2">

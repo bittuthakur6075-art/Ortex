@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Inbox, Mic } from "../components/ui/Icons"
 import { useProfile } from "../hooks/useProfile"
 import { useCollections } from "../hooks/useCollection"
@@ -28,10 +28,12 @@ export const CRM_MODULE_KEYS = TABS.map((t) => t.moduleKey)
 export default function Crm() {
   const profile = useProfile()
   const [params, setParams] = useSearchParams()
+  const { tab } = useParams()
+  const navigate = useNavigate()
   const { data } = useCollections(["enquiries"])
 
   const allowed = useMemo(() => TABS.filter((t) => canAccess(profile, t.moduleKey)), [profile])
-  const current = allowed.find((t) => t.value === params.get("tab")) || allowed[0]
+  const current = allowed.find((t) => t.value === (tab || params.get("tab"))) || allowed[0]
 
   const counts = useMemo(() => {
     const enquiries = data.enquiries || []
@@ -61,7 +63,7 @@ export default function Crm() {
         <Tabs
           items={items}
           value={current.value}
-          onChange={(v) => setParams({ tab: v }, { replace: true })}
+          onChange={(v) => navigate(`/crm?tab=${v}`, { replace: true })}
         />
       </HeaderBand>
       <div key={current.value} className="page-enter">

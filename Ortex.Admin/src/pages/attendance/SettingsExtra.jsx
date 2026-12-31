@@ -203,7 +203,7 @@ export function Maintenance() {
       <CardHeader title="Maintenance" description="This also runs automatically every night." />
       <div className="grid grid-cols-1 gap-4 px-5 pb-5">
         <div className="space-y-2 rounded-xl border border-border p-4">
-          <h4 className="font-semibold text-foreground">Recalculate this month</h4>
+          <h3 className="font-semibold text-foreground">Recalculate this month</h3>
           <p className="text-[14px] text-muted-foreground">
             Work out every day of this month again with the current rules. Use it after changing the shift, grace period or
             holidays. Locked months are never touched.

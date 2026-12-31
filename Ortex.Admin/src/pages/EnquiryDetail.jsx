@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { formatReceived, formatCurrency } from "../lib/format"
-import {
-  Inbox, AlertTriangle, Timer, User, NavLeads, Contacted, ClipboardCheck, PhoneOutgoing, MessageCircle, Mail, FileText, MoreHorizontal, Clock, UserCheck, Trash2, ImageIcon, ShieldCheck, Mic, Globe, ArrowRight, Calendar, Pencil, CheckCircle2, Users, MapPin, Package, Wallet, Star,
-} from "../components/ui/Icons"
+import { AlertTriangle, Timer, User, NavLeads, Contacted, ClipboardCheck, PhoneOutgoing, MessageCircle, Mail, FileText, MoreHorizontal, Clock, UserCheck, Trash2, ImageIcon, ShieldCheck, Mic, Globe, ArrowRight, Calendar, Pencil, CheckCircle2, Users, MapPin, Package, Wallet, Star } from "../components/ui/Icons"
 import { repo } from "../data/store/repository"
 import { useCollection, useSettingsFor } from "../hooks/useCollection"
 import { useProfile } from "../hooks/useProfile"
@@ -21,11 +19,11 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, BareTextarea, Button, EmptyNote, EmptyState, Field, Input, LinkButton, MiniButton, Modal, PageLoader, RoundButton, RowButton, Segmented, Select, Tabs, Textarea } from "../components/ui/Ui"
+import { BackButton, BareTextarea, Button, EmptyNote, Field, Input, LinkButton, MiniButton, Modal, PageLoader, RoundButton, RowButton, Segmented, Select, Tabs, Textarea } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import { FactTile, MovePill } from "../components/sales/CrmParts"
-import { Pill } from "./dashboard/parts"
+import { Pill } from "../components/ui/Display"
 import { buildLead, channelMeta, STATUS_TONE, gstRead, historyWith } from "./leads/model"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
 import { callContact } from "../components/sales/ContactCard"
@@ -34,6 +32,8 @@ import { friendlyError } from "../lib/friendlyError"
 import { companyName } from "../data/store/company"
 import { sameCompany } from "../lib/sameCompany"
 import { validateCustomer } from "../lib/validateCustomer"
+import RecordMissing from "../components/ui/RecordMissing"
+import { recordPath } from "../lib/recordLinks"
 
 const TRACK = ["new", "contacted", "qualified", "quoted", "won"]
 const dayMonth = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
@@ -47,7 +47,7 @@ export default function EnquiryDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
-  const { items, loading } = useCollection("enquiries")
+  const { items, loading, error, reload } = useCollection("enquiries")
   const { items: products } = useCollection("products")
   const { items: quotations } = useCollection("quotations")
   const { items: invoices } = useCollection("invoices")
@@ -98,14 +98,7 @@ export default function EnquiryDetail() {
 
   if (loading) return <PageLoader variant="detail" />
   if (!enquiry || !l) {
-    return (
-      <EmptyState
-        icon={Inbox}
-        title="Lead not found"
-        description="It may have been deleted, or the link is out of date."
-        action={<Button size="sm" onClick={() => navigate("/crm")}>Back to leads</Button>}
-      />
-    )
+    return <RecordMissing kind="enquiry" noun="lead" table="enquiries" id={id} error={error} onRetry={reload} />
   }
 
   const e = enquiry
@@ -162,7 +155,7 @@ export default function EnquiryDetail() {
           <Initials name={l.name} size={64} icon={NavLeads} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
+              <h1 className="truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
               <StatusDropdown value={status} statuses={ENQUIRY_STATUS} tones={STATUS_TONE} onChange={(s) => actions.setStatus(e, s)} />
             </div>
             <p className="mt-1.5 truncate text-[14px] text-muted-foreground">
@@ -237,7 +230,7 @@ export default function EnquiryDetail() {
       {/* Next action, said once, with the buttons to act on it */}
       {l.step && (() => {
         const urgentTone = l.step.overdue ? "destructive" : l.step.today ? "warning" : "primary"
-        const urgent = { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary" }[urgentTone]
+        const urgent = { destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary-text" }[urgentTone]
         const last = thread.touches.at(-1)
         const how = last?.nextAt && last?.nextType && new Date(last.nextAt).getTime() === l.step.due ? TYPE_LABEL[last.nextType] : ""
         const exact = new Date(l.step.due).toLocaleString("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).replace(/\b(am|pm)\b/i, (m) => m.toLowerCase())
@@ -359,7 +352,7 @@ export default function EnquiryDetail() {
 
           {tab === "quotations" && (
             <Box attached title="Quotations" sub="Everything quoted to this customer, newest first." action={<Button onClick={quote}>New quotation</Button>}>
-              <QuoteList quotes={related} onOpen={(q) => navigate("/quotations", { state: { openId: q.id } })} />
+              <QuoteList quotes={related} onOpen={(q) => navigate(recordPath("quotation", q.id))} />
             </Box>
           )}
 
@@ -435,7 +428,7 @@ export default function EnquiryDetail() {
                 <MiniTile label="Invoices" value={history.invoices.length} />
                 <MiniTile label="Last order" value={history.last ? dayMonth(history.last) : "-"} />
               </div>
-              <QuoteList quotes={history.quotes.filter((q) => q.enquiryId !== e.id).slice(0, 3)} onOpen={(q) => navigate("/quotations", { state: { openId: q.id } })} compact />
+              <QuoteList quotes={history.quotes.filter((q) => q.enquiryId !== e.id).slice(0, 3)} onOpen={(q) => navigate(recordPath("quotation", q.id))} compact />
             </RailCard>
           )}
 
@@ -533,7 +526,7 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
 
       {scheduled && (
         <div className={cn("squircle mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-[20px] p-4", scheduled.overdue ? "bg-destructive/8" : "bg-primary/8")}>
-          <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary")}>
+          <span className={cn("grid h-11 w-11 flex-none place-items-center rounded-full", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary-text")}>
             <Calendar variant="Bold" className="h-6 w-6" />
           </span>
           <div className="min-w-0 flex-1">
@@ -545,7 +538,7 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
               {scheduled.on ? ` · set on ${scheduled.on}` : ""}
             </p>
           </div>
-          <span className={cn("rounded-full px-3 py-1 text-[12px] font-semibold", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary")}>{dueLabel(new Date(scheduled.at).getTime(), now)}</span>
+          <span className={cn("rounded-full px-3 py-1 text-[12px] font-semibold", scheduled.overdue ? "bg-destructive/15 text-destructive-text" : "bg-primary/15 text-primary-text")}>{dueLabel(new Date(scheduled.at).getTime(), now)}</span>
           <Button onClick={() => actions.logFollowUp(e, thread?.touches)}>
             <ClipboardCheck className="h-4 w-4" /> Log it
           </Button>
@@ -824,7 +817,7 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
 }
 
 const toneBg = (t) =>
-  ({ blue: "bg-primary/10 text-primary", emerald: "bg-success/12 text-success-text", amber: "bg-warning/12 text-warning-text", violet: "bg-info/10 text-info-text" })[t] || "bg-background text-muted-foreground"
+  ({ blue: "bg-primary/10 text-primary-text", emerald: "bg-success/12 text-success-text", amber: "bg-warning/12 text-warning-text", violet: "bg-info/10 text-info-text" })[t] || "bg-background text-muted-foreground"
 
 function QuoteList({ quotes, onOpen, compact }) {
   if (!quotes.length) return compact ? null : <EmptyNote>No quotations yet.</EmptyNote>

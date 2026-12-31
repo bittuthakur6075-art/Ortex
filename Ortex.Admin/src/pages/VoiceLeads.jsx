@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useState } from "react"
-import { useLocation, useNavigate } from "react-router-dom"
+import { useMemo, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { toast } from "sonner"
 import { Mic } from "../components/ui/Icons"
 import { repo } from "../data/store/repository"
 import { useCollection } from "../hooks/useCollection"
 import { useProfile } from "../hooks/useProfile"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
 import { isAdmin } from "../lib/roles"
 import { sameCustomer } from "../data/domain/domain"
 import { formatDateTime } from "../lib/format"
@@ -18,18 +20,20 @@ import CallCard from "./voice-leads/CallCard"
 import CallDrawer from "./voice-leads/CallDrawer"
 import DeleteCallDialog from "./voice-leads/DeleteCallDialog"
 import { useLeadActions } from "./leads/actions"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 // Leads captured by Anu, the website AI voice assistant, folded into calls.
 // Parsing, grouping and flagging live in ./voice-leads/helpers; this file only
 // wires state to the pieces.
 export default function VoiceLeads() {
-  const { items, loading } = useCollection("enquiries")
+  const { items, loading, error, reload } = useCollection("enquiries")
   const { items: quotations } = useCollection("quotations")
   const navigate = useNavigate()
   const [query, setQuery] = useState("")
   const [range, setRange] = useState("all")
   const [view, setView] = useState("all") // all | attention | support
-  const [open, setOpen] = useState(null) // phoneKey+endedAt of the expanded call
+  const route = useRecordRoute("voice") // a call id is its newest capture row, as groupIntoCalls sets it
+  const open = route.id
   const [saving, setSaving] = useState(false)
   const [pendingDelete, setPendingDelete] = useState(null) // the call awaiting confirmation
   const profile = useProfile()
@@ -37,19 +41,8 @@ export default function VoiceLeads() {
   const actions = useLeadActions({ me: profile?.name || "" })
 
   const { calls, stats, visible } = useVoiceCalls(items, { query, range, view })
-  const location = useLocation()
 
-  // Arriving from a link that names a call to open (the Dashboard's "Needs you
-  // today" list). A call id is its newest capture row, as groupIntoCalls sets it.
-  useEffect(() => {
-    const id = location.state?.openId
-    if (!id || loading) return
-    if (calls.some((c) => c.id === id)) setOpen(id)
-    else toast.error("That call is no longer in the list.")
-    navigate(location.pathname + location.search, { replace: true })
-  }, [location.state, loading, calls, navigate, location.pathname, location.search])
-
-  const active = open ? visible.find((c) => c.id === open) || calls.find((c) => c.id === open) || null : null
+  const active = open ? visible.find((c) => c.id === open) || calls.find((c) => c.id === open || c.rows.some((r) => r.id === open)) || null : null
 
   // Quotations already raised for whoever is on the open call, so the drawer can
   // say so before somebody writes a second one. Scoped to the open call rather
@@ -86,7 +79,7 @@ export default function VoiceLeads() {
         toast.error(`Deleted ${results.length - failed} of ${results.length} rows. Please try again.`)
       } else {
         toast.success(`Deleted the call from ${call.named ? call.customer.name : "an unnamed caller"}`)
-        setOpen(null)
+        route.close()
       }
       setPendingDelete(null)
     } catch {
@@ -133,6 +126,9 @@ export default function VoiceLeads() {
 
   const filtering = Boolean(query.trim()) || range !== "all" || view !== "all"
 
+  if (open && !active && !loading) return <RecordMissing kind="voice" noun="call" table="enquiries" id={open} error={error} onRetry={reload} />
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Calls" />
+
   return (
     <div>
       {stats.calls > 0 && <VoiceStats stats={stats} />}
@@ -165,7 +161,7 @@ export default function VoiceLeads() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {visible.map((call) => (
-            <CallCard key={call.id} call={call} onOpen={setOpen} />
+            <CallCard key={call.id} call={call} onOpen={route.open} />
           ))}
         </div>
       )}
@@ -174,7 +170,7 @@ export default function VoiceLeads() {
         active={active}
         related={relatedQuotes}
         saving={saving}
-        onClose={() => setOpen(null)}
+        onClose={route.close}
         onStatus={setStatus}
         onOpenLead={(call) => navigate(`/enquiries/${call.id}`)}
         onQuotation={toQuotation}

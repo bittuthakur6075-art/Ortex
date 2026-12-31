@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom"
 import { formatCurrency, initials } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Card } from "../../components/ui/Ui"
+import { Card, EmptyNote } from "./Ui"
 
-// The Dashboard's building blocks, measured off the Figma V2 frames
+// The console's display pieces: cards, tiles, pills, figures and small bars, used by
+// every page (a page never draws its own). Measured off the Figma V2 frames
 // ("Dashboard v2" page). One spacing scale: 24px around and between cards,
 // 16/12px inside them. Radii step down as they nest: card 16 (rounded-card),
 // tile 12 (rounded-xl), pill 10, and every rounded surface carries `squircle`
@@ -74,21 +75,68 @@ export const Dot = ({ tone = "slate", size = 8, className }) => (
   <span className={cn("flex-none rounded-full", (TONE[tone] || TONE.slate).fill, className)} style={{ width: size, height: size }} aria-hidden="true" />
 )
 
-/** A soft tile: 12px × 14px padding, radius 12, label 12 / value 20 (or 18) / sub 11.5. */
-export function Tile({ label, value, sub, extra, valueSize = 20, className }) {
+/**
+ * One figure in a soft box: label, value, a line under it. `tone` tints the box when the
+ * figure needs attention (TONE key), `strong` marks the total, `extra` sits beside the
+ * value and `children` under it (a change against last month).
+ */
+export function Tile({ label, value, sub, extra, tone, strong, valueSize = 20, className, children }) {
+  const t = tone && TONE[tone]
   return (
-    <div className={cn("squircle flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-subtle px-3.5 py-3", className)}>
-      <div className="truncate text-xs font-medium leading-[15px] text-muted-foreground">{label}</div>
-      <div className="flex items-center gap-1.5">
-        <span className="truncate font-semibold leading-none tracking-[-0.01em] text-foreground tabular" style={{ fontSize: valueSize }}>
+    <div className={cn("squircle flex min-w-0 flex-1 flex-col gap-1.5 rounded-xl bg-subtle px-3.5 py-3", t && t.soft, className)}>
+      <div className={cn("truncate text-xs font-medium leading-[15px] text-muted-foreground", t && t.text)} title={typeof label === "string" ? label : undefined}>{label}</div>
+      <div className="flex min-w-0 items-center gap-1.5">
+        <span className={cn("truncate font-semibold leading-tight tracking-[-0.01em] tabular", t ? t.text : strong ? "text-primary-text" : "text-foreground")} style={{ fontSize: valueSize }}>
           {value}
         </span>
         {extra}
       </div>
-      {sub && <div className="truncate text-[12px] leading-[14px] text-subtle-foreground">{sub}</div>}
+      {sub && <div className={cn("truncate text-[12px] leading-[14px] text-subtle-foreground", t && t.text)}>{sub}</div>}
+      {children}
     </div>
   )
 }
+
+/** A chart key: a coloured dot and its name. `className` is the dot's fill. */
+export function LegendItem({ className, children }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <span className={cn("h-2 w-2 flex-none rounded-full", className)} aria-hidden="true" />
+      {children}
+    </span>
+  )
+}
+
+/** A captioned block inside a record drawer: small capitals, an optional note or action on the right. */
+export function Block({ title, note, action, className, children }) {
+  return (
+    <section className={className}>
+      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
+        {note && <span className="text-xs text-subtle-foreground">{note}</span>}
+        {action}
+      </div>
+      {children}
+    </section>
+  )
+}
+
+/** A label over its value, inside a `<dl>`. */
+export function Pair({ label, value, mono, className }) {
+  return (
+    <div className={className}>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className={cn("mt-0.5 break-words font-medium text-foreground", mono && "tabular")}>{value}</dd>
+    </div>
+  )
+}
+
+/** "Not set yet" in a dashed box, where a block of a record would be. */
+export const Unset = ({ children }) => (
+  <EmptyNote boxed className="py-3.5 text-left leading-relaxed">
+    {children}
+  </EmptyNote>
+)
 
 /** Up / down / no change against the previous window: 2px × 7px, radius 10, 11px semibold. */
 export function Change({ d, unit = "%" }) {
@@ -211,7 +259,7 @@ export function PairBars({ series, height = 220, format }) {
 
 /** Month picker: back and forward by calendar month, the name between. Forward stops at the current month. */
 export function MonthNav({ label, onPrev, onNext, canNext, onToday, isCurrent }) {
-  const arrow = "grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
+  const arrow = "grid h-8 w-8 flex-none place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground disabled:opacity-40 disabled:hover:bg-transparent"
   return (
     <div className="squircle inline-flex items-center gap-0.5 rounded-xl bg-table-head p-1" role="group" aria-label="Month">
       <button type="button" onClick={onPrev} aria-label="Previous month" className={arrow}><span aria-hidden="true">‹</span></button>

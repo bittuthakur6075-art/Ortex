@@ -6,10 +6,12 @@ import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { formatCurrency, formatNumber, formatDate, relativeTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Button, Drawer, EmptyNote, ImageButton, Money, StatusBadge } from "../../components/ui/Ui"
+import { Button, Drawer, ImageButton, Money, StatusBadge } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
 import { productAnalytics } from "./helpers"
+import { recordPath } from "../../lib/recordLinks"
+import { Tile, Block, Pair, Unset } from "../../components/ui/Display"
 
 // The product record as a sales brief rather than a form read-only. The master
 // fields (price, HSN, MOQ) are the least interesting thing here. They are one
@@ -139,13 +141,13 @@ export default function ProductDetail({ open, product, quotations = [], invoices
         </div>
 
         {/* How it actually trades. */}
-        <Section title="Performance" note={a.lastOrderedAt ? `Last ordered ${relativeTime(a.lastOrderedAt)}` : null}>
+        <Block title="Performance" note={a.lastOrderedAt ? `Last ordered ${relativeTime(a.lastOrderedAt)}` : null}>
           {hasSold ? (
             <>
               <div className="grid grid-cols-3 gap-2.5">
-                <Metric label="Revenue" value={<Money value={a.revenue} compact />} />
-                <Metric label="Units sold" value={formatNumber(a.units)} />
-                <Metric label="Gross profit" value={<Money value={a.grossProfit} compact />} tone={a.grossProfit > 0 ? "success" : "danger"} />
+                <Tile label="Revenue" value={<Money value={a.revenue} compact />} />
+                <Tile label="Units sold" value={formatNumber(a.units)} />
+                <Tile label="Gross profit" value={<Money value={a.grossProfit} compact />} tone={a.grossProfit > 0 ? "emerald" : "rose"} />
               </div>
               <div className="squircle mt-2.5 flex items-center justify-between gap-3 rounded-[14px] bg-subtle px-4 py-3 text-[14px]">
                 <span className="text-muted-foreground">Average price achieved</span>
@@ -161,29 +163,29 @@ export default function ProductDetail({ open, product, quotations = [], invoices
               </div>
             </>
           ) : (
-            <Empty>
+            <Unset>
               Never invoiced. {a.quotes > 0
                 ? `Quoted ${a.quotes} time${a.quotes === 1 ? "" : "s"} for ${formatNumber(a.quotedUnits)} ${product.unit || "pcs"}. The demand is there, the orders are not.`
                 : "It has not appeared on a quotation either, so nobody has been offered it yet."}
-            </Empty>
+            </Unset>
           )}
-        </Section>
+        </Block>
 
         {/* Quoted vs won: where this product loses. */}
-        <Section title="Demand">
+        <Block title="Demand">
           <div className="grid grid-cols-3 gap-2.5">
-            <Metric label="Quoted on" value={`${a.quotes} quote${a.quotes === 1 ? "" : "s"}`} />
-            <Metric label="Ordered on" value={`${a.orders} invoice${a.orders === 1 ? "" : "s"}`} />
-            <Metric
+            <Tile label="Quoted on" value={`${a.quotes} quote${a.quotes === 1 ? "" : "s"}`} />
+            <Tile label="Ordered on" value={`${a.orders} invoice${a.orders === 1 ? "" : "s"}`} />
+            <Tile
               label="Quote to order"
               value={a.conversion === null ? "-" : `${a.conversion}%`}
-              tone={a.conversion === null ? undefined : a.conversion >= 50 ? "success" : a.conversion >= 25 ? "warning" : "danger"}
+              tone={a.conversion === null ? undefined : a.conversion >= 50 ? "emerald" : a.conversion >= 25 ? "amber" : "rose"}
             />
           </div>
-        </Section>
+        </Block>
 
         {a.topCustomers.length > 0 && (
-          <Section title="Who buys it">
+          <Block title="Who buys it">
             <ul className="divide-y divide-dashed divide-border">
               {a.topCustomers.map((c) => (
                 <li key={c.name} className="flex items-center justify-between gap-3 py-2.5 text-[14px]">
@@ -197,30 +199,30 @@ export default function ProductDetail({ open, product, quotations = [], invoices
                 </li>
               ))}
             </ul>
-          </Section>
+          </Block>
         )}
 
         {(a.recentOrders.length > 0 || a.recentQuotes.length > 0) && (
-          <Section title="Recent documents">
+          <Block title="Recent documents">
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <DocList title="Invoices" docs={a.recentOrders} to="/billing?tab=invoices" total={a.orders} />
-              <DocList title="Quotations" docs={a.recentQuotes} to="/quotations" total={a.quotes} />
+              <DocList title="Invoices" docs={a.recentOrders} kind="invoice" total={a.orders} />
+              <DocList title="Quotations" docs={a.recentQuotes} kind="quotation" total={a.quotes} />
             </div>
-          </Section>
+          </Block>
         )}
 
         {product.description && (
-          <Section title="Description">
+          <Block title="Description">
             <p className="whitespace-pre-line text-[14px] leading-relaxed text-muted-foreground">{product.description}</p>
-          </Section>
+          </Block>
         )}
 
         {/* Who added this product and every change to its price, photos or
             website visibility since — the questions a catalogue raises once
             more than one person can edit it. */}
-        <Section title="Activity">
+        <Block title="Activity">
           <RecordActivity collection="products" record={product} bare title="" />
-        </Section>
+        </Block>
       </div>
       <ImageViewer
         open={viewerOpen}
@@ -234,53 +236,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
   )
 }
 
-function Section({ title, note, children }) {
-  return (
-    <section>
-      <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h3>
-        {note && <span className="text-xs text-subtle-foreground">{note}</span>}
-      </div>
-      {children}
-    </section>
-  )
-}
-
-const TONES = {
-  success: "text-success-text",
-  warning: "text-warning-text",
-  danger: "text-destructive-text",
-}
-
-function Metric({ label, value, tone }) {
-  return (
-    <div className="squircle rounded-[14px] bg-subtle px-3.5 py-3">
-      <div className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className={cn("mt-1 text-[18px] font-semibold leading-none tracking-tight tabular", TONES[tone] || "text-foreground")}>{value}</div>
-    </div>
-  )
-}
-
-function Pair({ label, value, mono, className }) {
-  return (
-    <div className={className}>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-0.5 truncate font-medium text-foreground", mono && "tabular")} title={typeof value === "string" ? value : undefined}>
-        {value}
-      </dd>
-    </div>
-  )
-}
-
-function Empty({ children }) {
-  return (
-    <EmptyNote boxed className="py-3.5 text-left leading-relaxed">
-      {children}
-    </EmptyNote>
-  )
-}
-
-function DocList({ title, docs, to, total }) {
+function DocList({ title, docs, kind, total }) {
   if (!docs.length) return null
   return (
     <div className="squircle rounded-[14px] border border-border p-3">
@@ -289,8 +245,7 @@ function DocList({ title, docs, to, total }) {
         {docs.map((d) => (
           <li key={d.id}>
             <Link
-              to={to}
-              state={{ openId: d.id }}
+              to={recordPath(kind, d.id)}
               className="flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-[14px] text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
             >
               <span className="truncate font-medium">{d.number || "-"}</span>

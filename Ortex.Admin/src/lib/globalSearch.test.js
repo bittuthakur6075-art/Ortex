@@ -41,14 +41,14 @@ describe("globalSearch", () => {
   it("matches phone digits ignoring +91 and spaces", () => {
     const g = searchIndex(all, "+91 98765")
     expect(group(g, "customer").map((h) => h.to)).toEqual(["/customers/c1"])
-    expect(group(g, "quotation")[0].state).toEqual({ openId: "q1" })
+    expect(group(g, "quotation")[0].to).toBe("/quotations/q1")
   })
 
   it("keeps web enquiries and Alisha calls apart, folding a call's captures into one hit", () => {
     const g = searchIndex(all, "kiran")
     expect(kinds(g)).toEqual(["voice"])
     expect(group(g, "voice")).toHaveLength(1)
-    expect(group(g, "voice")[0]).toMatchObject({ to: "/crm?tab=voice", state: { openId: "v2" } })
+    expect(group(g, "voice")[0]).toMatchObject({ to: "/crm/voice/v2" })
 
     const w = searchIndex(all, "trophies")
     expect(group(w, "enquiry")[0].to).toBe("/enquiries/e1")
@@ -60,13 +60,13 @@ describe("globalSearch", () => {
   })
 
   it("searches active and draft products by name, SKU and HSN, never archived", () => {
-    expect(group(searchIndex(all, "keychain"), "product").map((h) => h.state.openId)).toEqual(["p2"])
-    expect(group(searchIndex(all, "mdf-kh"), "product")[0]).toMatchObject({ to: "/catalog?tab=products", meta: "MDF-KH-01 · MDF products" })
+    expect(group(searchIndex(all, "keychain"), "product").map((h) => h.to)).toEqual(["/catalog/products/p2"])
+    expect(group(searchIndex(all, "mdf-kh"), "product")[0]).toMatchObject({ to: expect.stringMatching(/^\/catalog\/products\/./), meta: "MDF-KH-01 · MDF products" })
     expect(group(searchIndex(all, "4421"), "product")).toHaveLength(1)
   })
 
   it("opens invoices and quotations by number", () => {
-    expect(group(searchIndex(all, "inv-2026"), "invoice")[0]).toMatchObject({ to: "/billing?tab=invoices", state: { openId: "i1" } })
+    expect(group(searchIndex(all, "inv-2026"), "invoice")[0]).toMatchObject({ to: "/billing/invoices/i1" })
   })
 
   it("drops groups the profile cannot open", () => {

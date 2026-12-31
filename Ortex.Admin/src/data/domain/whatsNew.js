@@ -10,6 +10,21 @@
 
 export const RELEASES = [
   {
+    id: "1.69.0",
+    version: "1.69.0",
+    date: "2026-12-31",
+    title: "Every record has its own link",
+    items: [
+      { kind: "new", title: "A link for every record", detail: "Quotations, invoices, payments, products, categories, work photos and Alisha's calls each open at their own address. Refresh keeps you there, Back returns to the list, and Ctrl-click opens one in a new tab. A link shows no name, number or amount, and only works for someone who may see the record." },
+      { kind: "fixed", title: "Refreshing a lead or customer page", detail: "Refreshing one, or opening it from an email or a phone notification, showed a blank page." },
+      { kind: "improved", title: "Back asks before losing your changes", detail: "Leaving an invoice or a customer with unsaved changes asks first, also with the browser's Back button, search and the New menu." },
+      { kind: "fixed", title: "A failed load says so", detail: "When a list cannot be read it says it could not be loaded, with Try again. It used to look empty, or show ₹0." },
+      { kind: "improved", title: "Easier to read", detail: "Amber, green, red and blue wording is darker, every page title is the same size, and Quick actions fit on a laptop screen without scrolling." },
+      { kind: "fixed", title: "Search finds a record straight away", detail: "Searching just after opening a page could say No matches for a record that exists." },
+      { kind: "fixed", title: "Several people saving one record", detail: "Saves made at the same moment wait their turn, so each person's change is kept." },
+    ],
+  },
+  {
     id: "1.67.3",
     version: "1.67.3",
     date: "2026-12-31",

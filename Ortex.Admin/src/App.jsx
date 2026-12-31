@@ -1,5 +1,6 @@
 import { lazyWithRetry } from "./lib/lazyWithRetry"
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom"
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from "react-router-dom"
+import { isRecordId } from "./lib/recordLinks"
 import { Toaster } from "sonner"
 import AdminLayout from "./components/layout/AdminLayout"
 import Login from "./pages/Login"
@@ -60,6 +61,12 @@ function OwnerGuard({ children }) {
   if (profile === null) return null
   if (!isOwner(profile)) return <EmptyState className="m-6" title="You do not have access to this page" description="Only the Owner can open it." />
   return children
+}
+
+// Only something shaped like an id is looked up; anything else in the address is a page
+// that does not exist, and never reaches the database.
+function IdGuard({ children }) {
+  return isRecordId(useParams().id) ? children : <NotFound />
 }
 
 // A hub page is reachable when any of its tabs is; the page hides the rest.
@@ -135,14 +142,14 @@ export default function App() {
           <Route path="whats-new" element={<WhatsNew />} />
           <Route path="components" element={<OwnerGuard><Components /></OwnerGuard>} />
           <Route path="chat" element={<Chat />} />
-          <Route path="crm" element={<Crm />} />
+          <Route path="crm/:tab?/:id?" element={<Crm />} />
           <Route path="leads" element={<Redirect to="/crm?tab=enquiries" />} />
           <Route path="voice-leads" element={<Redirect to="/crm?tab=voice" />} />
           <Route path="enquiries" element={<Redirect to="/crm?tab=enquiries" />} />
-          <Route path="enquiries/:id" element={guard("enquiries", <EnquiryDetail />)} />
+          <Route path="enquiries/:id" element={guard("enquiries", <IdGuard><EnquiryDetail /></IdGuard>)} />
           <Route path="customers" element={guard("customers", <Customers />)} />
-          <Route path="customers/:id" element={guard("customers", <CustomerDetail />)} />
-          <Route path="catalog" element={<Catalog />} />
+          <Route path="customers/:id" element={guard("customers", <IdGuard><CustomerDetail /></IdGuard>)} />
+          <Route path="catalog/:tab?/:id?" element={<Catalog />} />
           <Route path="products" element={<Redirect to="/catalog?tab=products" />} />
           <Route path="categories" element={<Redirect to="/catalog?tab=categories" />} />
           <Route path="work" element={<Redirect to="/catalog?tab=work" />} />
@@ -150,8 +157,8 @@ export default function App() {
           {/* Renamed to Marketing in 1.48.0; the stored key is still `social`. */}
           <Route path="social" element={<Redirect to="/marketing" />} />
           <Route path="telecaller" element={guard("telecaller", <Telecaller />)} />
-          <Route path="quotations" element={guard("quotations", <Quotations />)} />
-          <Route path="billing" element={<Billing />} />
+          <Route path="quotations/:id?" element={guard("quotations", <Quotations />)} />
+          <Route path="billing/:tab?/:id?" element={<Billing />} />
           <Route path="invoices" element={<Redirect to="/billing?tab=invoices" />} />
           <Route path="payments" element={<Redirect to="/billing?tab=payments" />} />
           {/* One shell, three pages: everyone's attendance, the pay run, your
@@ -159,11 +166,11 @@ export default function App() {
           <Route path="attendance" element={guard("attendance", <AttendanceTabRoute />)} />
           <Route path="my-records" element={guard("attendance", <Attendance scope="me" />)} />
           <Route path="payroll" element={guard("payroll", <Attendance scope="payroll" />)} />
-          <Route path="payroll/runs/:id" element={guard("payroll", <PayRun />)} />
-          <Route path="payroll/employees/:id" element={guard("payroll", <EmployeeProfile />)} />
+          <Route path="payroll/runs/:id" element={guard("payroll", <IdGuard><PayRun /></IdGuard>)} />
+          <Route path="payroll/employees/:id" element={guard("payroll", <IdGuard><EmployeeProfile /></IdGuard>)} />
           <Route path="payslips" element={<Redirect to="/my-records?tab=payslips" />} />
           <Route path="users" element={guard("users", <Users />)} />
-          <Route path="users/:id" element={guard("users", <UserDetail />)} />
+          <Route path="users/:id" element={guard("users", <IdGuard><UserDetail /></IdGuard>)} />
           {/* The Control centre absorbed Settings and Modules (1.55.0). Both
               old addresses still land, and so do the two settings tabs that
               used to live inside the Attendance hub. */}

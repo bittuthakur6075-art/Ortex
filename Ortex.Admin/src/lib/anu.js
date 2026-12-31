@@ -13,6 +13,7 @@
 import { formatDate } from "./format"
 import { ENQUIRY_STATUS, QUOTATION_STATUS, newLine, sourceLabel, statusMeta } from "../data/domain/schema"
 import { VOICE_SOURCE, parseQuantity, voiceCallsFrom } from "../pages/voice-leads/helpers"
+import { recordPath } from "./recordLinks"
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 /** Lists are read aloud; five is already a lot to hear. */
@@ -395,11 +396,11 @@ export function cardFor(r) {
 // Where a record lives in the console, as a react-router target.
 export function routeFor(kind, id) {
   switch (kind) {
-    case "customer": return { to: `/customers/${id}` }
-    case "enquiry": return { to: `/enquiries/${id}` }
-    case "voice_call": return { to: "/crm?tab=voice", state: { openId: id } }
-    case "quotation": return { to: "/quotations", state: { openId: id } }
-    case "product": return { to: "/catalog?tab=products", state: { openId: id } }
+    case "customer": return { to: recordPath("customer", id) }
+    case "enquiry": return { to: recordPath("enquiry", id) }
+    case "voice_call": return { to: recordPath("voice", id) }
+    case "quotation": return { to: recordPath("quotation", id) }
+    case "product": return { to: recordPath("product", id) }
     default: return null
   }
 }

@@ -4,7 +4,7 @@ import { CheckCircle2, AlertTriangle } from "../../components/ui/Icons"
 import { formatDateTime } from "../../lib/format"
 import { PAGE_SIZE, EVENT_TONES } from "./helpers"
 import WindowNotice from "./WindowNotice"
-import TablePager from "./TablePager"
+import { Pager } from "../../components/sales/ListParts"
 
 // The status column used to render a hardcoded "Processed" on every row, so a
 // row written as failed or pending still claimed success. Report what the row
@@ -81,9 +81,9 @@ export default function EventLogsTab({ events, totals, eventTruncated, page, onP
           </tbody>
         </table>
       </div>
-      <TablePager
+      <Pager
         page={safeEventPage}
-        pageCount={eventPageCount}
+        pageSize={PAGE_SIZE}
         total={events.length}
         onPage={onPage}
       />

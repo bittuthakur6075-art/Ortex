@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { ArrowUp, Trash2 } from "../../components/ui/Icons"
-import { Banner, Button, Card, CardHeader, Field, Input, PageLoader, Select, Textarea } from "../../components/ui/Ui"
+import { Banner, Button, Card, CardHeader, Field, Input, PageLoader, Select, Textarea, CheckField } from "../../components/ui/Ui"
 import { DEFAULT_PAYROLL_SETTINGS } from "../../lib/payroll"
 import { getPayrollSettings, savePayrollSettings } from "../../services/payroll"
 import { useReportUnsaved } from "../../hooks/useUnsaved"
-import { Check, LoadError } from "./setup/common"
+import { LoadError } from "./setup/common"
 import { friendlyError } from "../../lib/friendlyError"
 
 // Payroll → Settings, the Super Admin's: the name and address on payslips,
@@ -151,7 +151,7 @@ function Schedule({ settings, onSave }) {
           Daily wages are paid per day worked either way.
         </p>
         <div className="md:col-span-3">
-          <Check
+          <CheckField
             id="sched-overtime"
             checked={d.payOvertime !== false}
             onChange={(v) => set("payOvertime", v)}

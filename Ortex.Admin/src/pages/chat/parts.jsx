@@ -31,7 +31,7 @@ export function ConversationAvatar({ conv, meId, online, size = "h-11 w-11" }) {
   }
   if (conv?.kind === "group") {
     return (
-      <span className={cn("grid flex-none place-items-center rounded-full bg-primary/10 text-primary", size)}>
+      <span className={cn("grid flex-none place-items-center rounded-full bg-primary/10 text-primary-text", size)}>
         <Users className="h-1/2 w-1/2" />
       </span>
     )

@@ -345,7 +345,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
           {/* One way in for every item: pick a product, or type a name nothing
               matches for a custom item. "/" anywhere on the page opens it. */}
           <div data-path="lines" data-add-item className="flex items-center gap-2 border-t border-border bg-subtle/30 px-3 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary-text shrink-0">
               <Plus className="h-4 w-4" />
             </div>
             <div className="min-w-0 flex-1">

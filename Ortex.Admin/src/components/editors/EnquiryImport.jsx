@@ -7,7 +7,7 @@ import { ENQUIRY_STATUS, LEAD_SOURCES, sourceLabel } from "../../data/domain/sch
 import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Dot } from "../../pages/dashboard/parts"
+import { Dot, Tile } from "../ui/Display"
 import { BareInput, Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Field, Input, LinkButton, Overlay, Select } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import { MovePill } from "../sales/CrmParts"
@@ -160,7 +160,7 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
       <div className="squircle relative flex max-h-[calc(100dvh-32px)] w-full max-w-[880px] flex-col overflow-hidden rounded-card bg-card shadow-overlay-lg animate-pop-in">
         {/* Header with steps */}
         <div className="flex flex-none items-center gap-4 border-b border-border px-6 py-4">
-          <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-primary/10 text-primary-text">
             <ImportFile className="h-5 w-5" />
           </span>
           <div className="min-w-0 flex-1">
@@ -236,15 +236,15 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
               <FileCard name={fileName} rows={rows.length - 1 - result.headerRow} onChange={reset} />
 
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-                <Stat label="Will be imported" value={formatNumber(chosen.length)} tone="blue" />
-                <Stat label="Already in the database" value={formatNumber(inDb + (byReason["Repeated in this file"] || 0))} />
-                <Stat label="Mobile already a lead" value={formatNumber(repeatOf.size)} tone={repeatOf.size ? "amber" : undefined} />
-                <Stat label="Missing name and mobile" value={formatNumber(byReason["No name or mobile"] || 0)} tone={byReason["No name or mobile"] ? "amber" : undefined} />
-                <Stat label="Dates" value={!dates.length ? "Today" : dates[0].slice(0, 10) === dates.at(-1).slice(0, 10) ? formatDate(dates[0]) : `${formatDate(dates[0]).slice(0, 6)} to ${formatDate(dates.at(-1)).slice(0, 6)}`} small />
+                <Tile label="Will be imported" value={formatNumber(chosen.length)} tone="blue" />
+                <Tile label="Already in the database" value={formatNumber(inDb + (byReason["Repeated in this file"] || 0))} />
+                <Tile label="Mobile already a lead" value={formatNumber(repeatOf.size)} tone={repeatOf.size ? "amber" : undefined} />
+                <Tile label="Missing name and mobile" value={formatNumber(byReason["No name or mobile"] || 0)} tone={byReason["No name or mobile"] ? "amber" : undefined} />
+                <Tile label="Dates" value={!dates.length ? "Today" : dates[0].slice(0, 10) === dates.at(-1).slice(0, 10) ? formatDate(dates[0]) : `${formatDate(dates[0]).slice(0, 6)} to ${formatDate(dates.at(-1)).slice(0, 6)}`} small />
               </div>
 
               {inDb > 0 && (
-                <div className="squircle flex items-start gap-3 rounded-xl bg-primary/[0.07] px-4 py-3 text-[14px] text-primary">
+                <div className="squircle flex items-start gap-3 rounded-xl bg-primary/[0.07] px-4 py-3 text-[14px] text-primary-text">
                   <Info className="mt-0.5 h-4 w-4 flex-none" />
                   <div className="min-w-0 flex-1">
                     <b className="block">
@@ -532,15 +532,6 @@ function FileCard({ name, rows, onChange }) {
       <LinkButton size="md" onClick={onChange} className="flex-none">
         Change file
       </LinkButton>
-    </div>
-  )
-}
-
-function Stat({ label, value, tone, small }) {
-  return (
-    <div className="squircle rounded-xl bg-muted px-3.5 py-3">
-      <div className={cn("font-semibold tabular", small ? "text-[14px] leading-6" : "text-xl leading-6", tone === "blue" ? "text-primary" : tone === "amber" ? "text-warning-text" : "text-foreground")}>{value}</div>
-      <div className="mt-0.5 text-xs text-muted-foreground">{label}</div>
     </div>
   )
 }

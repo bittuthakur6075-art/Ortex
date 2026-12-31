@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { Package, Tags, LayoutGrid } from "../components/ui/Icons"
 import { useProfile } from "../hooks/useProfile"
 import { useCollections } from "../hooks/useCollection"
@@ -24,11 +24,13 @@ export const CATALOG_MODULE_KEYS = TABS.map((t) => t.moduleKey)
 
 export default function Catalog() {
   const profile = useProfile()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
+  const { tab } = useParams()
+  const navigate = useNavigate()
   const { data } = useCollections(["products", "categories", "work"])
 
   const allowed = useMemo(() => TABS.filter((t) => canAccess(profile, t.moduleKey)), [profile])
-  const current = allowed.find((t) => t.value === params.get("tab")) || allowed[0]
+  const current = allowed.find((t) => t.value === (tab || params.get("tab"))) || allowed[0]
 
   const counts = useMemo(() => {
     const products = data.products || []
@@ -54,7 +56,7 @@ export default function Catalog() {
         <Tabs
           items={items}
           value={current.value}
-          onChange={(v) => setParams({ tab: v }, { replace: true })}
+          onChange={(v) => navigate(`/catalog?tab=${v}`, { replace: true })}
         />
       </HeaderBand>
       <div key={current.value} className="page-enter">

@@ -8,6 +8,7 @@ import { QUOTATION_STATUS, INVOICE_STATUS, ENQUIRY_STATUS, statusMeta } from "..
 import { cn } from "../../lib/cn"
 import { MovePill } from "./CrmParts"
 import { RowButton } from "../ui/Ui"
+import { recordPath } from "../../lib/recordLinks"
 
 
 // Lead -> Quotation -> Invoice -> Payment, on every page of the deal. Each card
@@ -32,7 +33,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       title: c.lead?.reference || c.lead?.customer?.name || "",
       sub: c.lead ? statusMeta(ENQUIRY_STATUS, c.lead.status).label : "No lead behind it",
       tone: statusMeta(ENQUIRY_STATUS, c.lead?.status).tone,
-      open: c.lead && (() => navigate(`/enquiries/${c.lead.id}`)),
+      open: c.lead && (() => navigate(recordPath("enquiry", c.lead.id))),
     },
     {
       key: "quote",
@@ -42,7 +43,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       title: q?.number,
       sub: q ? `${statusMeta(QUOTATION_STATUS, q.status).label}${q.totals?.grandTotal ? ` · ${formatCurrency(q.totals.grandTotal)}` : ""}` : "Not quoted yet",
       tone: statusMeta(QUOTATION_STATUS, q?.status).tone,
-      open: q && (() => navigate("/quotations", { state: { openId: q.id } })),
+      open: q && (() => navigate(recordPath("quotation", q.id))),
       create: !q && onCreateQuote ? { label: "Create quotation", run: onCreateQuote } : null,
     },
     {
@@ -53,7 +54,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       title: inv?.number,
       sub: inv ? `${statusMeta(INVOICE_STATUS, c.invStatus).label}${inv.totals?.grandTotal ? ` · ${formatCurrency(inv.totals.grandTotal)}` : ""}` : q ? "Not invoiced yet" : "After a quotation",
       tone: statusMeta(INVOICE_STATUS, c.invStatus).tone,
-      open: inv && (() => navigate("/billing?tab=invoices", { state: { openId: inv.id } })),
+      open: inv && (() => navigate(recordPath("invoice", inv.id))),
     },
     {
       key: "payment",

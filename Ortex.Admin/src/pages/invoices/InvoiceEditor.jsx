@@ -253,7 +253,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
         const draftOrCancelled = ["draft", "cancelled"].includes(derivedStatus)
         const overdue = !settled && !draftOrCancelled && dueIn != null && dueIn < 0
         const tone = settled ? "ok" : draftOrCancelled ? "muted" : overdue ? "destructive" : dueIn != null && dueIn <= 3 ? "warning" : "primary"
-        const disc = { ok: "bg-success/12 text-success-text", muted: "bg-muted text-muted-foreground", destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary" }[tone]
+        const disc = { ok: "bg-success/12 text-success-text", muted: "bg-muted text-muted-foreground", destructive: "bg-destructive/10 text-destructive-text", warning: "bg-warning/15 text-warning-text", primary: "bg-primary/10 text-primary-text" }[tone]
         const pct = grand > 0 ? Math.max(0, Math.min(100, (paid / grand) * 100)) : 0
         const c = form.customer || {}
         const dueText = settled ? "Settled" : derivedStatus === "cancelled" ? "Cancelled" : derivedStatus === "draft" ? "Draft" : dueIn == null ? "No due date" : dueIn < 0 ? `${-dueIn}d overdue` : dueIn === 0 ? "Due today" : `Due in ${dueIn} day${dueIn === 1 ? "" : "s"}`

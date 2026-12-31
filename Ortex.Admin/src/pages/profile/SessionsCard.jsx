@@ -78,7 +78,7 @@ export default function SessionsCard() {
             const Icon = device.kind === "phone" ? Smartphone : Monitor
             return (
               <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                <span className="grid h-10 w-10 flex-none place-items-center rounded-lg bg-primary/10 text-primary">
+                <span className="grid h-10 w-10 flex-none place-items-center rounded-lg bg-primary/10 text-primary-text">
                   <Icon variant="Bold" className="h-5 w-5" />
                 </span>
                 <div className="min-w-0 flex-1">

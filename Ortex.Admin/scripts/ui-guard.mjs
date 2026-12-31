@@ -9,7 +9,7 @@ const SRC = fileURLToPath(new URL("../src", import.meta.url))
 
 // The kit itself, the Components page that shows it, and printed documents may
 // use raw elements; every other screen goes through them.
-const KIT = new RegExp(`^(components\\${sep}ui\\${sep}|components\\${sep}sales\\${sep}(ListParts|CrmParts|StatusTimeline)\\.jsx|pages\\${sep}dashboard\\${sep}parts\\.jsx|pages\\${sep}Components\\.jsx|components\\${sep}documents\\${sep})`)
+const KIT = new RegExp(`^(components\\${sep}ui\\${sep}|components\\${sep}sales\\${sep}(ListParts|CrmParts|StatusTimeline)\\.jsx|pages\\${sep}Components\\.jsx|components\\${sep}documents\\${sep})`)
 const notScreen = (f) => KIT.test(f)
 
 const RULES = [
@@ -42,6 +42,8 @@ const RULES = [
   { name: "<kbd> drawn by hand (use Kbd)", re: /<kbd\b/, skip: notScreen },
   { name: "<details> drawn by hand (use Disclosure)", re: /<details\b/, skip: notScreen },
   { name: "full-screen layer drawn by hand (use Modal, Drawer or Overlay)", re: /\bfixed inset-0\b/, skip: notScreen },
+  // Added 2026-12-31 at zero: six Tiles, five Sections and four Empties had grown on pages.
+  { name: "a page's own copy of a shared piece (use Tile, Block, Pair, Pill, LegendItem, Unset, EmptyNote, Banner, StatStrip, Pager from the kit)", re: /^(?:export )?(?:default )?function (?:Tile|Tiles|Stat|StatStrip|StatCard|Metric|Pill|Pair|Empty|Notice|Pager|TablePager|Check|Toggle|Spinner|Skeleton|Badge|Avatar|Modal|Drawer)\(/, skip: notScreen },
   { name: "pulse drawn by hand (use Skeleton or LiveDot)", re: /\banimate-pulse\b/, skip: notScreen },
 ]
 

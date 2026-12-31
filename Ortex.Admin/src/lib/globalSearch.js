@@ -13,6 +13,7 @@
 
 import { VOICE_SOURCE } from "../pages/voice-leads/helpers"
 import { voiceCalls } from "./analytics/today"
+import { recordPath } from "./recordLinks"
 
 export const MAX_PER_GROUP = 5
 export const MIN_QUERY = 2
@@ -109,25 +110,23 @@ export function buildSearchIndex(data = {}, can = () => true) {
       out.push(entry("voice", { ...call, updatedAt: call.endedAt }, [cu.name, cu.company, cu.email, call.reference, ...said], call.rows.map((r) => r.customer?.phone), {
         title: call.name || "Unnamed caller",
         meta: join(call.itemsList.map((i) => i.product).join(", ") || call.productInterest, call.status),
-        to: "/crm?tab=voice",
-        state: { openId: call.id },
+        to: recordPath("voice", call.id),
       }))
     }
   }
 
-  const docs = (kind, list, to) => {
+  const docs = (kind, list) => {
     for (const d of list || []) {
       const cu = d.customer || {}
       out.push(entry(kind, d, [d.number, d.reference, cu.name, cu.company, cu.email, cu.gstin], [cu.phone], {
         title: d.number || "Draft",
         meta: join(cu.company || cu.name, d.status),
-        to,
-        state: { openId: d.id },
+        to: recordPath(kind, d.id),
       }))
     }
   }
-  if (can("quotations")) docs("quotation", data.quotations, "/quotations")
-  if (can("invoices")) docs("invoice", data.invoices, "/billing?tab=invoices")
+  if (can("quotations")) docs("quotation", data.quotations)
+  if (can("invoices")) docs("invoice", data.invoices)
 
   if (can("products")) {
     for (const p of data.products || []) {
@@ -136,8 +135,7 @@ export function buildSearchIndex(data = {}, can = () => true) {
       out.push(entry("product", p, [p.name, p.sku, p.hsn, p.category, p.material], [], {
         title: p.name || "Unnamed product",
         meta: join(p.sku, p.category, status === "draft" ? "draft" : ""),
-        to: "/catalog?tab=products",
-        state: { openId: p.id },
+        to: recordPath("product", p.id),
       }))
     }
   }

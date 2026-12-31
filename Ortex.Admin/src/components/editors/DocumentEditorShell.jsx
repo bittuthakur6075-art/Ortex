@@ -41,7 +41,7 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
           {avatar}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="min-w-0 truncate text-[26px] font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
+              <h1 className="min-w-0 truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
               {badge}
             </div>
             {meta && <p className="mt-1.5 truncate text-[14px] text-muted-foreground">{meta}</p>}
@@ -63,48 +63,13 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
   )
 }
 
-// Compact tile: 50px tinted icon disc beside the figure, label above it.
-export function Tile({ icon: Icon, label, value, sub, tone = "primary", valueClassName }) {
-  const tones = {
-    primary: "bg-primary/10 text-primary",
-    success: "bg-success/12 text-success-text",
-    warning: "bg-warning/15 text-warning-text",
-    danger: "bg-destructive/10 text-destructive-text",
-    info: "bg-info/10 text-info-text",
-    slate: "bg-border text-muted-foreground",
-  }
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
-      {Icon && (
-        <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", tones[tone] || tones.primary)}>
-          <Icon className="h-5 w-5" />
-        </span>
-      )}
-      <div className="min-w-0">
-        <div className="truncate text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</div>
-        <span className={cn("block truncate text-[24px] font-semibold leading-8 tabular text-foreground", valueClassName)}>{value}</span>
-        {sub && <span className="block truncate text-[12px] leading-4 text-muted-foreground">{sub}</span>}
-      </div>
-    </div>
-  )
-}
-
-// One white card of figures split by hairlines: the same look as StatStrip.
-export function Tiles({ children, className }) {
-  return (
-    <div className={cn("squircle mb-4 grid grid-cols-2 rounded-card bg-card sm:flex sm:[&>*+*]:border-l sm:[&>*+*]:border-line", className)}>
-      {children}
-    </div>
-  )
-}
-
 // Section card with a titled header row, as on Keystone's record pages.
 export function Section({ title, description, action, children, className, bodyClassName }) {
   return (
     <Card className={className}>
       <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-3.5">
         <div className="min-w-0">
-          <h3 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h3>
+          <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
           {description && <p className="mt-0.5 text-[14px] text-muted-foreground">{description}</p>}
         </div>
         {action && <div className="flex flex-none items-center gap-2">{action}</div>}

@@ -16,6 +16,7 @@ import { touchSummary } from "../../lib/followUpLog"
 import { buildLead } from "./model"
 import { linkQuotes } from "../../lib/followUpThread"
 import { useLeadActions, useStaffNames, firstName } from "./actions"
+import { LoadFailed } from "../../components/ui/LoadErrorBanner"
 
 // The Pipeline board (/crm?tab=pipeline): the same enquiries as the Leads list,
 // one column per status. A card drags to another column (or "Move to" in its
@@ -29,14 +30,14 @@ const COLUMN_TINT = { new: "bg-info", contacted: "bg-warning", qualified: "bg-pr
 const COLUMN_HEAD = {
   new: "bg-info/10 text-info-text",
   contacted: "bg-warning/15 text-warning-text",
-  qualified: "bg-primary/10 text-primary",
+  qualified: "bg-primary/10 text-primary-text",
   quoted: "bg-secondary-foreground/10 text-secondary-foreground",
   won: "bg-success/12 text-success-text",
   lost: "bg-destructive/10 text-destructive-text",
 }
 
 export default function PipelineBoard({ onList }) {
-  const { items, loading } = useCollection("enquiries")
+  const { items, loading, error, reload } = useCollection("enquiries")
   const { items: products } = useCollection("products")
   const { items: quotations } = useCollection("quotations")
   const profile = useProfile()
@@ -94,6 +95,7 @@ export default function PipelineBoard({ onList }) {
     return by
   }, [leads, query, now])
 
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="The pipeline" />
   if (loading) return <PageLoader variant="board" />
 
   // What to act on, not a head count: nearly every imported lead is long overdue,

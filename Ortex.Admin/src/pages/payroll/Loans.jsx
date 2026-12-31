@@ -99,9 +99,11 @@ export default function Loans() {
       { header: "Note", value: (l) => l.note || "" },
     ], shown)
 
+  if (error && !loans?.length) return <LoadError error={error} onRetry={load} />
+
   return (
     <div>
-      <LoadError error={error} />
+      <LoadError error={error} onRetry={load} />
       <div className="mb-4 flex flex-wrap items-center gap-[10px]">
         <ChipGroup>
           {FILTERS.map((f) => (

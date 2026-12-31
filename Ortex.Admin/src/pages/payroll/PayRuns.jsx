@@ -60,6 +60,7 @@ export default function PayRuns() {
   }
 
   if (state.loading) return <PageLoader />
+  if (state.error && !state.runs?.length) return <LoadError error={state.error} onRetry={load} />
 
   return (
     <div className="space-y-5">

@@ -85,7 +85,7 @@ function AccountCard({ profile }) {
 
   return (
     <Card className="p-5 sm:p-6">
-      <h3 className="mb-4 font-semibold text-foreground">Account details</h3>
+      <h2 className="mb-4 font-semibold text-foreground">Account details</h2>
 
       <Field label="Full name">
         <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter full name" />

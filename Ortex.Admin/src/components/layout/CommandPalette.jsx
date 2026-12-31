@@ -6,6 +6,7 @@ import { useCollections } from "../../hooks/useCollection"
 import { useProfile } from "../../hooks/useProfile"
 import { canAccess } from "../../data/domain/modules"
 import { buildSearchIndex, searchIndex, MAX_PER_GROUP } from "../../lib/globalSearch"
+import { mayLeave } from "../../hooks/useLeaveGuard"
 
 // Global search (Ctrl/⌘ K): jumps to a module, or straight to a record,
 // a customer, web enquiry, Anu call, quotation, invoice or product, opened on
@@ -77,8 +78,9 @@ export function CommandPalette({ open, onClose, pages }) {
 
   if (!open) return null
 
-  const go = (item) => {
+  const go = async (item) => {
     onClose()
+    if (!(await mayLeave())) return
     navigate(item.to, item.state ? { state: item.state } : undefined)
   }
 

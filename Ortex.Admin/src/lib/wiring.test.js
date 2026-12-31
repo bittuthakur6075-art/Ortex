@@ -19,7 +19,7 @@ const layout = read("../components/layout/AdminLayout.jsx")
 
 // Top-level route paths declared in App.jsx, as "/x".
 const routes = new Set(
-  [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => "/" + m[1].replace(/^\//, "")).filter((p) => p !== "/*"),
+  [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((m) => "/" + m[1].replace(/^\//, "").replace(/\/:\w+\?/g, "")).filter((p) => p !== "/*"),
 )
 routes.add("/")
 
@@ -27,6 +27,10 @@ const firstSegment = (p) => "/" + String(p).split("?")[0].replace(/^\//, "").spl
 const known = (p) => routes.has(firstSegment(p)) || firstSegment(p) === "/"
 
 describe("wiring", () => {
+  it("loads its files from the root, so a refresh on /enquiries/<id> is not blank", () => {
+    expect(readFileSync(new URL("../../vite.config.js", import.meta.url), "utf8")).toMatch(/\n  base: "\/",/)
+  })
+
   it("every module path lands on a real route", () => {
     const bad = MODULES.filter((m) => !known(m.path)).map((m) => `${m.key} -> ${m.path}`)
     expect(bad).toEqual([])

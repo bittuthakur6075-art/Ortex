@@ -23,6 +23,7 @@ import LogFollowUp from "../../components/sales/LogFollowUp"
 import { saveQuoteFollowUp } from "../quotations/actions"
 import { followUpThread, linkQuotes } from "../../lib/followUpThread"
 import { dayKey } from "../../lib/followUpCalendar"
+import { LoadFailed } from "../../components/ui/LoadErrorBanner"
 
 // Follow-ups (/crm?tab=followups): one queue of everyone the team owes a call,
 // a quote decision, a payment or a repeat-order check-in, soonest first.
@@ -30,7 +31,7 @@ import { dayKey } from "../../lib/followUpCalendar"
 // writes `followUpAt` (the same field Snooze writes on the Leads and Quotations
 // lists), so a date set here shows there and the other way round.
 const KIND_ICON = { lead: Inbox, quote: FileText, invoice: Wallet, customer: Users }
-const KIND_CHIP = { lead: "bg-primary/10 text-primary", quote: "bg-info/10 text-info-text", invoice: "bg-destructive/10 text-destructive-text", customer: "bg-success/10 text-success-text" }
+const KIND_CHIP = { lead: "bg-primary/10 text-primary-text", quote: "bg-info/10 text-info-text", invoice: "bg-destructive/10 text-destructive-text", customer: "bg-success/10 text-success-text" }
 const GROUP_DOT = { overdue: "bg-destructive", today: "bg-warning", upcoming: "bg-primary", stale: "bg-subtle-foreground" }
 
 // "357d overdue" stays on one line; today and later read as the shared labels.
@@ -45,7 +46,7 @@ const dueShort = (x, now) => {
 export default function FollowUps({ onList }) {
   const profile = useProfile()
   const navigate = useNavigate()
-  const { items: enquiries, loading } = useCollection("enquiries")
+  const { items: enquiries, loading, error, reload } = useCollection("enquiries")
   const { items: quotations } = useCollection("quotations")
   const { items: invoices } = useCollection("invoices")
   const { items: payments } = useCollection("payments")
@@ -111,6 +112,7 @@ export default function FollowUps({ onList }) {
   const dayItems = calendarShown.filter((x) => dayKey(x.due) === day)
   const key = (x) => `${x.collection}:${x.id}`
 
+  if (error && !enquiries.length) return <LoadFailed error={error} onRetry={reload} noun="Follow-ups" />
   if (loading) return <PageLoader />
 
   // Every write is `followUpAt` on the record, with Undo putting the old value back.

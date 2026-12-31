@@ -10,10 +10,10 @@ import { cn } from "../../lib/cn"
 import { callContact } from "../../components/sales/ContactCard"
 import { Pills, MovePill } from "../../components/sales/CrmParts"
 import Tooltip from "../../components/ui/Tooltip"
-import { Panel, PanelLink } from "./parts"
+import { Panel, PanelLink } from "../../components/ui/Display"
 
 const KIND_ICON = { lead: Inbox, quote: FileText, invoice: Wallet, customer: Users }
-const KIND_DISC = { lead: "bg-primary/10 text-primary", quote: "bg-info/10 text-info-text", invoice: "bg-destructive/10 text-destructive-text", customer: "bg-success/12 text-success-text" }
+const KIND_DISC = { lead: "bg-primary/10 text-primary-text", quote: "bg-info/10 text-info-text", invoice: "bg-destructive/10 text-destructive-text", customer: "bg-success/12 text-success-text" }
 
 // "12d overdue", "Today, 4:30 pm", "Tomorrow": one short phrase per row.
 const when = (x, now) => {

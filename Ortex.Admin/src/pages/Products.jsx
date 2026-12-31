@@ -2,7 +2,6 @@ import { useState, useMemo, useEffect } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { Package, Plus, Search, Eye, AlertTriangle, Wallet } from "../components/ui/Icons"
 import { StatStrip } from "../components/sales/CrmParts"
-import { toast } from "sonner"
 import { useCollection, useCategories, useSorting } from "../hooks/useCollection"
 import { exportCsv } from "../lib/csv"
 import ProductImport from "../components/editors/ProductImport"
@@ -12,9 +11,12 @@ import ProductTable from "./products/ProductTable"
 import ProductDetail from "./products/ProductDetail"
 import ProductForm from "./products/ProductForm"
 import { filterAndSortProducts, PRODUCT_CSV_COLUMNS, productsCsvFile } from "./products/helpers"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 export default function Products() {
-  const { items, loading } = useCollection("products")
+  const { items, loading, error, reload } = useCollection("products")
   const categories = useCategories()
   const { items: quotations } = useCollection("quotations")
   const { items: invoices } = useCollection("invoices")
@@ -22,7 +24,8 @@ export default function Products() {
   const [category, setCategory] = useState("all")
   const [editing, setEditing] = useState(null) // product object or "new"
   const [presetCategory, setPresetCategory] = useState(null) // category name for a new product
-  const [viewing, setViewing] = useState(null) // product details viewing
+  const route = useRecordRoute("product")
+  const viewing = route.id ? items.find((p) => p.id === route.id) || null : null
   const [importing, setImporting] = useState(false)
   const [sort, onSort, setSort] = useSorting("name", false, "products")
   const [status, setStatus] = useState("all")
@@ -44,27 +47,23 @@ export default function Products() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  // Arriving from a link that names a product to show (Anu's "open it for me"),
-  // or from a category page's "Add a product here" (newProductCategory).
+  // Arriving from a category page's "Add a product here" (newProductCategory).
   useEffect(() => {
     const preset = location.state?.newProductCategory
     if (preset) {
       setPresetCategory(preset)
       setEditing("new")
       navigate(location.pathname + location.search, { replace: true })
-      return
     }
-    const id = location.state?.openId
-    if (!id || loading) return
-    const product = items.find((p) => p.id === id)
-    if (product) setViewing(product)
-    else toast.error("That product no longer exists.")
-    navigate(location.pathname + location.search, { replace: true })
-  }, [location.state, loading, items, navigate, location.pathname, location.search])
+  }, [location.state, navigate, location.pathname, location.search])
 
   const handleExport = () => {
     exportCsv(productsCsvFile(), PRODUCT_CSV_COLUMNS, filtered)
   }
+
+  if (route.id && !viewing && !loading) return <RecordMissing kind="product" noun="product" table="products" id={route.id} error={error} onRetry={reload} />
+
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Products" />
 
   return (
     <div>
@@ -117,7 +116,7 @@ export default function Products() {
           rows={filtered}
           sort={sort}
           onSort={onSort}
-          onView={setViewing}
+          onView={(p) => route.open(p.id)}
           onEdit={setEditing}
           title="Products"
           action={<Button onClick={() => setEditing("new")}>New product</Button>}
@@ -129,10 +128,10 @@ export default function Products() {
         product={viewing}
         quotations={quotations}
         invoices={invoices}
-        onClose={() => setViewing(null)}
+        onClose={route.close}
         onEdit={(p) => {
           setEditing(p)
-          setViewing(null)
+          route.close()
         }}
       />
 

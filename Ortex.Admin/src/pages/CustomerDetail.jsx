@@ -32,12 +32,14 @@ import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } f
 import { StatStrip } from "../components/sales/CrmParts"
 import { Initials } from "../components/sales/ListParts"
 import { EditorHeader, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { askConfirm, Banner, Button, EmptyNote, EmptyState, Field, Input, Modal, Money, PageLoader, RoundButton, Select, StatusBadge, Textarea } from "../components/ui/Ui"
+import { askConfirm, Banner, Button, EmptyNote, Field, Input, Modal, Money, PageLoader, RoundButton, Select, StatusBadge, Textarea } from "../components/ui/Ui"
 import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
 import { sameCompany } from "../lib/sameCompany"
 import useLeaveGuard from "../hooks/useLeaveGuard"
+import RecordMissing from "../components/ui/RecordMissing"
+import { recordPath } from "../lib/recordLinks"
 
 const byNewest = (a, b) => new Date(b.issueDate || b.createdAt || 0) - new Date(a.issueDate || a.createdAt || 0)
 
@@ -46,7 +48,7 @@ const byNewest = (a, b) => new Date(b.issueDate || b.createdAt || 0) - new Date(
 export default function CustomerDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { items: customers, loading } = useCollection("customers")
+  const { items: customers, loading, error, reload } = useCollection("customers")
   const { items: invoices } = useCollection("invoices")
   const { items: quotations } = useCollection("quotations")
   const { items: readPayments } = useCollection("payments")
@@ -97,14 +99,7 @@ export default function CustomerDetail() {
   if (loading) return <PageLoader variant="detail" tabs={false} />
 
   if (!record) {
-    return (
-      <EmptyState
-        icon={Users}
-        title="Customer not found"
-        description="This customer may have been deleted, or the link is out of date."
-        action={<Button onClick={() => navigate("/customers")}>Back to customers</Button>}
-      />
-    )
+    return <RecordMissing kind="customer" noun="customer" table="customers" id={id} error={error} onRetry={reload} />
   }
 
   const form = draft && draft.id === record.id ? draft : { ...newCustomer(), ...record }
@@ -368,8 +363,7 @@ export default function CustomerDetail() {
               rows={linked.invoices}
               empty="No invoices yet."
               render={(inv) => ({
-                to: "/billing?tab=invoices",
-                state: { openId: inv.id },
+                to: recordPath("invoice", inv.id),
                 icon: ReceiptIndianRupee,
                 title: inv.number || "Invoice",
                 sub: `${formatDate(inv.issueDate)}${inv.dueDate ? ` · due ${formatDate(inv.dueDate)}` : ""}`,
@@ -389,8 +383,7 @@ export default function CustomerDetail() {
               rows={linked.quotations}
               empty="No quotations yet."
               render={(q) => ({
-                to: "/quotations",
-                state: { openId: q.id },
+                to: recordPath("quotation", q.id),
                 icon: FileText,
                 title: q.number || "Quotation",
                 sub: formatDate(q.issueDate || q.createdAt),
@@ -437,7 +430,7 @@ export default function CustomerDetail() {
               <ul className="divide-y divide-border">
                 {linked.enquiries.map((e) => (
                   <li key={e.id} className="flex items-start gap-3 px-5 py-3">
-                    <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary">
+                    <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary/10 text-primary-text">
                       <Inbox className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">

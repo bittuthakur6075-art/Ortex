@@ -7,7 +7,7 @@ import { useMemo, useState } from "react"
 import usage, { custom } from "virtual:kit-usage"
 import { toast } from "sonner"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
-import { ActionTile, askConfirm, askText, Avatar, BackButton, Badge, Banner, BareInput, BareSelect, BareTextarea, Button, Card, CardFooter, CardHeader, ChatBubble, ChatInput, Checkbox, Chip, ChipGroup, ChoiceCard, CloseButton, CountBadge, DayCell, Delta, Disclosure, Drawer, DropZone, EmptyNote, EmptyState, ExportButton, Field, FileInput, HeaderPill, IconButton, ImageButton, Input, InsetButton, Kbd, LinkButton, LiveDot, MenuItem, MiniButton, MiniInput, Modal, Money, OptionTile, Overlay, OverlaySelect, PageHeadSkeleton, PillTabs, PopoverPanel, PropertyRow, Radio, RoundButton, RowButton, SearchInput, Segmented, Select, showNotice, Skeleton, SortTh, Spinner, StatCard, StatStripSkeleton, StatusBadge, Switch, TableFooter, TableSkeleton, TableWrap, Tabs, Textarea, ToolbarButton, TypingCaret, TypingDots } from "../components/ui/Ui"
+import { ActionTile, askConfirm, askText, Avatar, BackButton, Badge, Banner, BareInput, BareSelect, BareTextarea, Button, Card, CardFooter, CardHeader, ChatBubble, ChatInput, Checkbox, Chip, ChipGroup, ChoiceCard, CloseButton, CountBadge, DayCell, Delta, Disclosure, Drawer, DropZone, EmptyNote, EmptyState, ExportButton, Field, FileInput, HeaderPill, IconButton, ImageButton, Input, InsetButton, Kbd, LinkButton, LiveDot, MenuItem, MiniButton, MiniInput, Modal, Money, OptionTile, Overlay, OverlaySelect, PageHeadSkeleton, PillTabs, PopoverPanel, PropertyRow, Radio, RoundButton, RowButton, SearchInput, Segmented, Select, showNotice, Skeleton, SortTh, Spinner, StatStripSkeleton, StatusBadge, Switch, TableFooter, TableSkeleton, TableWrap, Tabs, Textarea, ToolbarButton, TypingCaret, TypingDots, CheckField } from "../components/ui/Ui"
 import * as Icons from "../components/ui/Icons"
 import SectionCard from "../components/ui/SectionCard"
 import Tooltip from "../components/ui/Tooltip"
@@ -37,12 +37,14 @@ import {
   ToolButton,
 } from "../components/sales/ListParts"
 import { DealDots, FactTile, MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
-import { Change, Dot, Kicker, MonthNav, PairBars, Panel, PanelLink, Pill, Row, Rows, Seg, Spark, SplitBar, Tile, Track } from "./dashboard/parts"
+import { Change, Dot, Kicker, MonthNav, PairBars, Panel, PanelLink, Pill, Row, Rows, Seg, Spark, SplitBar, Tile, Track, LegendItem, Block, Pair, Unset } from "../components/ui/Display"
 import { StatusTimeline } from "../components/sales/StatusTimeline"
-import { Section, Tiles } from "../components/editors/DocumentEditorShell"
+import { Section } from "../components/editors/DocumentEditorShell"
 import ListTextarea from "../components/ui/ListTextarea"
 import ClauseEditor from "../components/ui/ClauseEditor"
-import LoadErrorBanner from "../components/ui/LoadErrorBanner"
+import RecordLink from "../components/ui/RecordLink"
+import RecordMissing from "../components/ui/RecordMissing"
+import LoadErrorBanner, { LoadFailed } from "../components/ui/LoadErrorBanner"
 import { ImageViewer } from "../components/ui/ImageViewer"
 import OrtyDisc from "../components/anu/OrtyDisc"
 import AnuFace from "../components/anu/AnuFace"
@@ -53,7 +55,7 @@ const { Mail, MessageCircle, PhoneOutgoing, Pencil, Trash2, Plus, Download, Inbo
 const UI = "src/components/ui/Ui.jsx"
 const LIST = "src/components/sales/ListParts.jsx"
 const CRM = "src/components/sales/CrmParts.jsx"
-const DASH = "src/pages/dashboard/parts.jsx"
+const DASH = "src/components/ui/Display.jsx"
 
 const GROUPS = ["Foundations", "Buttons", "Forms", "Navigation", "Display", "Feedback", "Overlays", "Lists", "Dashboard", "Editors", "Charts", "Record pieces", "Custom (not shared)", "Icons"]
 const EDIT = "src/components/editors/DocumentEditorShell.jsx"
@@ -695,14 +697,13 @@ const ENTRIES = [
   },
   {
     group: "Display",
-    name: "StatCard, StatStrip, FactTile and Tile",
-    names: ["StatCard", "StatStrip", "FactTile", "Tile"],
-    file: `${UI} (StatCard), ${CRM} (StatStrip, FactTile), ${DASH} (Tile)`,
+    name: "StatStrip, FactTile and Tile",
+    names: ["StatStrip", "FactTile", "Tile"],
+    file: `${CRM} (StatStrip, FactTile), ${DASH} (Tile)`,
     note: "Four ways of showing a figure: the backlog merges them into one look.",
     demo: () => (
       <div className="grid w-full gap-4">
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard icon={Wallet} label="Collected" value={<Money value={1250000} compact />} hint={<Delta value={12} />} />
           <FactTile icon={Users} tone="info" label="Owner" value="S L Thakur" sub="Sales" />
           <Tile label="Open quotations" value="21" sub="₹8.4L" />
         </div>
@@ -901,17 +902,12 @@ const ENTRIES = [
   // Editors
   {
     group: "Editors",
-    name: "Section and Tiles",
-    names: ["Section", "Tiles"],
+    name: "Section",
+    names: ["Section"],
     file: EDIT,
-    note: "A titled card and the fact strip on record and editor pages.",
+    note: "A titled card on record and editor pages.",
     demo: () => (
       <div className="w-full">
-        <Tiles>
-          <Tile label="Items" value="4" />
-          <Tile label="Taxable" value="₹41,100" />
-          <Tile label="Total" value="₹48,500" />
-        </Tiles>
         <Section title="Terms" description="Printed under the items" action={<Button size="sm" variant="outline">Use standard terms</Button>}>
           <p className="text-[14px] text-foreground">Section body.</p>
         </Section>
@@ -921,6 +917,10 @@ const ENTRIES = [
   { group: "Editors", name: "ActionBar", file: "src/components/layout/PageHeader.jsx", note: "PageHeader without the title, for a page shown as a tab.", demo: () => <div className="w-full"><ActionBar subtitle="27 invoices this month"><Button size="sm">New invoice</Button></ActionBar></div> },
   { group: "Editors", name: "ListTextarea", file: "src/components/ui/ListTextarea.jsx", note: "A textarea that keeps numbered and bulleted lists.", demo: () => <ListTextareaDemo /> },
   { group: "Editors", name: "ClauseEditor", file: "src/components/ui/ClauseEditor.jsx", note: "The quotation's terms, one clause a row.", demo: () => <ClauseDemo /> },
+  { group: "Feedback", name: "LoadFailed and RecordMissing", names: ["LoadFailed", "RecordMissing"], file: "src/components/ui/LoadErrorBanner.jsx, RecordMissing.jsx", note: "A list that could not be read; an address whose record is not here.", demo: () => <div className="grid w-full gap-3"><LoadFailed error={new Error("Failed to fetch")} onRetry={() => {}} noun="Invoices" /><RecordMissing kind="quotation" noun="quotation" table="quotations" id="none" /></div> },
+  { group: "Dashboard", name: "Block, Pair, Unset and LegendItem", names: ["Block", "Pair", "Unset", "LegendItem"], file: DASH, note: "The inside of a record drawer, and a chart's key.", demo: () => <div className="grid w-full max-w-md gap-4"><Block title="Pricing" note="Before GST"><dl><Pair label="Base price" value="₹210" mono /></dl></Block><Block title="Photos"><Unset>No photo yet.</Unset></Block><LegendItem className="bg-primary">Collected</LegendItem></div> },
+  { group: "Forms", name: "CheckField", file: UI, note: "A checkbox with its label and a hint.", demo: () => <CheckField id="cf-demo" label="Pay overtime" hint="At the rate set below" checked onChange={() => {}} /> },
+  { group: "Lists", name: "RecordLink", file: "src/components/ui/RecordLink.jsx", note: "A record's number in a list: a real link, so it opens in a new tab.", demo: () => <RecordLink kind="quotation" id="demo">QTN-2627-0001</RecordLink> },
   { group: "Feedback", name: "LoadErrorBanner", file: "src/components/ui/LoadErrorBanner.jsx", demo: () => <LoadErrorBanner className="w-full" error={new Error("Network request failed")} onRetry={() => {}} /> },
   { group: "Feedback", name: "PageHeadSkeleton", file: UI, demo: () => <div className="w-full"><PageHeadSkeleton /></div> },
   { group: "Overlays", name: "ImageViewer", file: "src/components/ui/ImageViewer.jsx", demo: () => <ImageViewerDemo /> },

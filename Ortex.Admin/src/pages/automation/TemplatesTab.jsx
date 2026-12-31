@@ -24,7 +24,7 @@ export default function TemplatesTab({ templates, onEdit, onDelete }) {
               </div>
               <div className="flex flex-wrap gap-1.5 mb-4">
                 {tmpl.placeholders?.map(p => (
-                  <span key={p} className="text-[12px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-mono">
+                  <span key={p} className="text-[12px] bg-primary/10 text-primary-text px-1.5 py-0.5 rounded font-mono">
                     {`{${p}}`}
                   </span>
                 ))}

@@ -21,7 +21,7 @@ export const TOUR_STEPS = [
     title: "Welcome to the Ortex console",
     body: "A two-minute look at where things are and what is new: the lead board, quote-to-cash on one page, Team chat, Orty and more. You can leave at any time and replay it from your account menu.",
   },
-  { id: "search", target: 'header button[aria-label^="Search"]', title: "Find anything in one keystroke", body: "Press Ctrl K and type a name, phone number or document number. Leads, customers, quotations, invoices and every page open from here.", place: "bottom" },
+  { id: "search", target: 'header button[aria-label^="Search"]', title: "Find anything in one keystroke", body: "Press Ctrl K and type a name, phone number or document number. Leads, customers, quotations, invoices and every page open from here, each at its own link you can copy or open in a new tab.", place: "bottom" },
   { id: "new", target: '[data-tour="new"]', title: "Create from anywhere", body: "The New button starts a quotation, invoice, payment or customer without leaving the page you are on. Single-key shortcuts are shown in the menu.", place: "bottom" },
   { id: "orty", target: 'header button[aria-label^="Ask Orty"]', title: "Ask Orty", body: "Orty answers from your own data (\"who owes us money?\", \"leads due today\") and can start a quotation or change a lead's status after you confirm. Press Ctrl J, or talk to Orty.", place: "bottom" },
   { id: "notifications", target: 'header button[aria-label^="Notifications"]', title: "Notifications that sort themselves", body: "New enquiries, follow-ups due, expiring quotations, overdue invoices and payments, grouped by day. Click a headline to open the record, or mark it read.", place: "bottom" },

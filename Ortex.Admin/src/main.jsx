@@ -1,3 +1,4 @@
+import "./hooks/useLeaveGuard" // first: its Back listener must run before the router's
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import "./index.css"

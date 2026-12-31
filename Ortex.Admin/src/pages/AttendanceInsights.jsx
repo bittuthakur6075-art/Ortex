@@ -12,6 +12,7 @@ import { RANGES } from "../lib/analytics/today"
 import { changeWords, computeAttendanceInsights, windowFor } from "../lib/analytics/attendance"
 import { exportCsv } from "../lib/csv"
 import { cn } from "../lib/cn"
+import { Tile } from "../components/ui/Display"
 
 // Insights → Attendance: how the team turns up, over a rolling 7 / 30 / 90
 // days compared with the window before it. Everyone's day rows are readable
@@ -82,7 +83,7 @@ export default function AttendanceInsights({ embedded = false }) {
 
       {r && (
         <>
-          <Tiles r={r} noun={noun} />
+          <PeriodFigures r={r} noun={noun} />
           <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
             <DailyTrend r={r} className="lg:col-span-2" />
             <LatesByWeekday r={r} />
@@ -103,7 +104,7 @@ export default function AttendanceInsights({ embedded = false }) {
 
 // ---- tiles --------------------------------------------------------------------------------
 
-function Tiles({ r, noun }) {
+function PeriodFigures({ r, noun }) {
   const { now, before } = r
   const tiles = [
     {
@@ -141,19 +142,9 @@ function Tiles({ r, noun }) {
     <SectionCard title="This period" description="Rate = present + field + half of each half day, over the days people were due to work">
       <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
         {tiles.map((k) => (
-          <div key={k.label} className="rounded-xl bg-subtle px-3.5 py-3">
-            <div className="text-xs text-muted-foreground">{k.label}</div>
-            <div className="mt-1.5 text-lg font-semibold leading-none tracking-tight text-foreground tabular">{k.value}</div>
-            <div
-              className={cn(
-                "mt-1.5 text-[12px] leading-snug",
-                k.change.tone === "good" ? "text-success-text" : k.change.tone === "bad" ? "text-destructive-text" : "text-muted-foreground",
-              )}
-            >
-              {k.change.text}
-            </div>
-            <div className="mt-0.5 text-[12px] text-subtle-foreground">{k.hint}</div>
-          </div>
+          <Tile key={k.label} label={k.label} value={k.value} sub={k.hint}>
+            <div className={cn("text-[12px] leading-snug", k.change.tone === "good" ? "text-success-text" : k.change.tone === "bad" ? "text-destructive-text" : "text-muted-foreground")}>{k.change.text}</div>
+          </Tile>
         ))}
       </div>
     </SectionCard>

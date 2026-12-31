@@ -1,4 +1,5 @@
-import { Banner, Button } from "./Ui"
+import { Banner, Button, EmptyState } from "./Ui"
+import { AlertTriangle } from "./Icons"
 import { friendlyError } from "../../lib/friendlyError"
 
 /**
@@ -18,5 +19,22 @@ export default function LoadErrorBanner({ error, onRetry, className }) {
         </Button>
       )}
     </Banner>
+  )
+}
+
+/**
+ * In place of a list that could not be read at all, so a failed load never says
+ * "No invoices yet". Rows already on screen stay there when a refresh fails.
+ */
+export function LoadFailed({ error, onRetry, noun = "This list" }) {
+  return (
+    <div role="alert">
+      <EmptyState
+        icon={AlertTriangle}
+        title={`${noun} could not be loaded`}
+        description={friendlyError(error, "Check the connection and try again. Nothing has been changed or lost.")}
+        action={onRetry && <Button size="sm" onClick={() => onRetry()}>Try again</Button>}
+      />
+    </div>
   )
 }

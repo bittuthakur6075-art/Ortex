@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, CalendarClock, CheckCircle2, Clock, Smartphone } from "../../components/ui/Icons"
 import { Banner, Card, CardHeader, DayCell, EmptyState, PageLoader } from "../../components/ui/Ui"
+import { StatStrip } from "../../components/sales/CrmParts"
 import { useProfile } from "../../hooks/useProfile"
 import { currentUserId } from "../../lib/auth"
 import { repo } from "../../data/store/repository"
@@ -17,7 +18,7 @@ import {
 } from "../../lib/attendance"
 import { getSettings, listDays, listHolidays, listPunches, todayIST } from "../../services/attendance"
 import { cn } from "../../lib/cn"
-import { FlagBadges, StatStrip } from "./parts"
+import { FlagBadges } from "./parts"
 import { dayLabel, daysOf, dayView, toneFor, openRow } from "./format"
 import { MonthSwitcher, StatusLegend } from "./status"
 import StatusDayDrawer from "./StatusDayDrawer"
@@ -41,7 +42,7 @@ export default function Mine() {
   const [openDay, setOpenDay] = useState(null)
 
   const load = useCallback(async () => {
-    if (!selfId) return
+    if (!selfId) return setState({ loading: false, missing: true, rows: [], days: [] })
     const days = daysOf(month)
     const last = days[days.length - 1]
     const [punches, dayRows, todays, settings, holidays] = await Promise.all([
@@ -130,15 +131,15 @@ export default function Mine() {
 
       {!state.daysMissing && (
         <StatStrip
-          items={[
-            { icon: CheckCircle2, label: "Payable days", value: totals.payable, tone: "text-success-text" },
+          stats={[
+            { icon: CheckCircle2, label: "Payable days", value: totals.payable, tone: "success" },
             { icon: CalendarClock, label: "Days present", value: present },
             { icon: Clock, label: "Hours worked", value: durationWords(totals.workedMin) },
             {
               icon: AlertTriangle,
               label: totals.lates ? `Absent or no check-out · ${totals.lates} late` : "Absent or no check-out",
               value: absences,
-              tone: "text-warning-text",
+              tone: "warning",
             },
           ]}
         />

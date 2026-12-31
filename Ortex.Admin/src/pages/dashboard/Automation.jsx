@@ -4,7 +4,7 @@ import { Mic, PhoneOutgoing, Sparkles } from "../../components/ui/Icons"
 import { telecallerStats } from "../telecaller/useTelecallerData"
 import { DAY, voiceCalls } from "../../lib/analytics/today"
 import { cn } from "../../lib/cn"
-import { Dot, Pill, TONE, Tile, money } from "./parts"
+import { Dot, Pill, TONE, Tile, money } from "../../components/ui/Display"
 
 // Automation health: Anu on the website, the Call agent and
 // Anu's team bot. Each card only renders for someone who can open its module,

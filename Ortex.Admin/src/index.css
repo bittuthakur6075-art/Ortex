@@ -46,6 +46,7 @@
   --color-primary-hover: hsl(var(--primary-hover));
   --color-primary-pressed: hsl(var(--primary-pressed));
   --color-primary-soft: hsl(var(--primary-soft));
+  --color-primary-text: hsl(var(--primary-text));
   --color-primary-foreground: hsl(var(--primary-foreground));
   --color-secondary: hsl(var(--secondary));
   --color-secondary-foreground: hsl(var(--secondary-foreground));
@@ -161,6 +162,7 @@
   --primary-hover: 219.8 82.2% 58.2%; /* #3D78EC */
   --primary-pressed: 220.3 100% 45.9%; /* #004DEA */
   --primary-soft: 219.7 80.9% 86%;   /* soft tint of #2567E8 */
+  --primary-text: 220 76% 48.5%;     /* #1E5CDA, blue words on a blue tint, 4.6:1 */
   --primary-foreground: 0 0% 100%;
   --secondary: 200 33.3% 98.2%;  /* #F9FBFC Light BG */
   --secondary-foreground: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
@@ -190,15 +192,15 @@
   --ring: 224 17.2% 65.9%;  /* #99A1B7 Text 4 */
   --destructive: 345.6 93.7% 56.5%;  /* #F8285A Error 100% */
   --destructive-strong: 350.1 80.8% 52.9%;  /* #E82646 Error Active */
-  --destructive-text: 350.1 80.8% 52.9%;  /* #E82646 Error Active */
+  --destructive-text: 349 78% 44%;  /* #C81939, 4.6:1 on its own tint */
   --destructive-foreground: 0 0% 100%;  /* #FFFFFF white */
   --success: 140.6 79.2% 43.3%;  /* #17C653 Success 100% */
-  --success-text: 140.5 95.7% 36.1%;  /* #04B440 Success Active */
+  --success-text: 142 90% 23.5%;  /* #067228, 4.6:1 on its own tint */
   --whatsapp: 142.1 70.6% 45.3%;  /* #25D366 WhatsApp brand green */
   --warning: 43.2 100% 48.2%;  /* #F6B100 Warning 100% */
-  --warning-text: 43 100% 43.7%;  /* #DFA000 Warning Active */
+  --warning-text: 40 100% 28%;  /* #8F5F00, 4.6:1 on its own tint */
   --info: 212.4 100% 55.3%;  /* #1B84FF Info 100% */
-  --info-text: 212.4 95.8% 46.7%;  /* #056EE9 Info Active */
+  --info-text: 213 92% 41.5%;  /* #0964D3, 4.6:1 on its own tint */
   --kiosk: 223.8 77.4% 12.2%;  /* #071437 deep navy, the gate screen background */
   --kiosk-2: 223.8 33.3% 21.8%;  /* #252F4A Text 1 */
   --radius: 0.5rem;

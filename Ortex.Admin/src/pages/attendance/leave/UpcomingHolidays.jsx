@@ -33,7 +33,7 @@ export default function UpcomingHolidays({ holidays, className }) {
                 <span
                   className={cn(
                     "squircle grid w-11 flex-none place-items-center rounded-[10px] py-1 leading-none",
-                    i === 0 ? "bg-primary/10 text-primary" : "bg-subtle text-foreground",
+                    i === 0 ? "bg-primary/10 text-primary-text" : "bg-subtle text-foreground",
                   )}
                 >
                   <span className="text-[12px] font-semibold uppercase tracking-wide opacity-80">{date.toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" })}</span>

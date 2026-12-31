@@ -7,12 +7,14 @@ import { formatDateTime, relativeTime } from "../../lib/format"
 import { maskPhone, maskEmail } from "./helpers"
 import { INTEREST, formatDuration } from "./visitors"
 import { VOICE_SOURCE } from "../voice-leads/helpers"
+import { recordPath } from "../../lib/recordLinks"
+import { Block } from "../../components/ui/Display"
 
 // Interest -> the tinted well its icon sits in. Semantic tokens only.
 const INTEREST_WELL = {
   enquired: "bg-success/12 text-success-text",
   hot: "bg-warning/12 text-warning-text",
-  interested: "bg-primary/10 text-primary",
+  interested: "bg-primary/10 text-primary-text",
   browsing: "bg-secondary text-secondary-foreground",
 }
 
@@ -50,15 +52,6 @@ function Fact({ label, children }) {
       <div className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
       <div className="mt-0.5 break-words text-[14px] text-foreground">{children}</div>
     </div>
-  )
-}
-
-function Section({ title, children }) {
-  return (
-    <section className="space-y-2.5">
-      <h3 className="text-[14px] font-semibold text-foreground">{title}</h3>
-      {children}
-    </section>
   )
 }
 
@@ -103,7 +96,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
   const net = v.located?.ipAddress ? [v.located.ipAddress, v.located.isp].filter(Boolean).join(" · ") : ""
 
   const openLead = (lead, voice) => {
-    if (voice) navigate("/crm?tab=voice", { state: { openId: lead.id } })
+    if (voice) navigate(recordPath("voice", lead.id))
     else navigate(`/enquiries/${lead.id}`)
   }
 
@@ -163,7 +156,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
         </div>
 
         {(v.products.length > 0 || v.searches.length > 0) && (
-          <Section title="What they were interested in">
+          <Block title="What they were interested in">
             <div className="flex flex-wrap gap-1.5">
               {v.products.map((p) => (
                 <Badge key={`p:${p.value}`} tone="blue">{p.value}{p.count > 1 ? ` ×${p.count}` : ""}</Badge>
@@ -172,10 +165,10 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
                 <Badge key={`s:${s.value}`} tone="outline">Searched “{s.value}”</Badge>
               ))}
             </div>
-          </Section>
+          </Block>
         )}
 
-        <Section title={v.visits.length === 1 ? "Their visit" : `Their ${v.visits.length} visits, newest first`}>
+        <Block title={v.visits.length === 1 ? "Their visit" : `Their ${v.visits.length} visits, newest first`}>
           <ol className="space-y-4">
             {visits.map((visit) => (
               <li key={visit.start} className="rounded-xl border border-border">
@@ -205,7 +198,7 @@ export default function VisitorDrawer({ visitor, onClose, mask, access }) {
               {allVisits ? "Show fewer visits" : `Show all ${v.visits.length} visits`}
             </Button>
           )}
-        </Section>
+        </Block>
       </div>
     </Drawer>
   )

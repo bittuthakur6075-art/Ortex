@@ -23,7 +23,7 @@ import { Button, EmptyState, Skeleton, StatStripSkeleton } from "../components/u
 import PageHeader from "../components/layout/PageHeader"
 import { canShowGateCode } from "./attendance/gate"
 import { INSIGHTS_MODULE_KEYS } from "./Insights"
-import { Pill, MonthNav, money } from "./dashboard/parts"
+import { Pill, MonthNav, money } from "../components/ui/Display"
 import NeedsYou from "./dashboard/NeedsYou"
 import { CashFlow, Receivables } from "./dashboard/Money"
 import { LeadSources, Pipeline } from "./dashboard/Sales"
@@ -206,7 +206,7 @@ export default function Dashboard() {
         <div className="min-w-0">
           <p className="text-[12px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-subtle-foreground">{today}</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-[30px] font-semibold leading-9 tracking-[-0.02em] text-foreground">
+            <h1 className="text-2xl font-semibold leading-9 tracking-[-0.02em] text-foreground">
               {greeting()}
               {firstName ? `, ${firstName}` : ""}
             </h1>

@@ -61,7 +61,7 @@ describe("voice signals", () => {
     expect(feed).toHaveLength(1)
     expect(feed[0].id).toBe("voice-new-v3")
     expect(feed[0].kind).toBe("voice-new")
-    expect(feed[0].primary).toEqual({ label: "Open call", to: "/crm?tab=voice", state: { openId: "v3" } })
+    expect(feed[0].primary).toEqual({ label: "Open call", to: "/crm/voice/v3" })
     expect(feed[0].tags).toContain("3 captures")
     expect(feed[0].detail).toMatch(/^500 x MDF name boards · /)
     expect(feed[0].detail).toMatch(/\+91 98765 43210/)

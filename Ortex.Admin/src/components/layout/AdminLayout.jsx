@@ -36,10 +36,12 @@ import { useChatInbox } from "../../hooks/useChat"
 import { canAccess } from "../../data/domain/modules"
 import { isOwner, roleLabel } from "../../lib/roles"
 import { cn } from "../../lib/cn"
+import { pageKey } from "../../lib/recordLinks"
 import ChoosePassword from "./ChoosePassword"
 // The one version number: bump package.json and the sidebar follows. A named
 // import lets Vite inline just this field rather than the whole manifest.
 import { version as APP_VERSION } from "../../../package.json"
+import { mayLeave } from "../../hooks/useLeaveGuard"
 
 // The shell (Figma "V3 · Settings, minimal sidebar and slim top bar"): a 232px
 // sidebar with Dashboard and Team chat, the modules under section headings,
@@ -169,7 +171,7 @@ function NavRow({ to, end, label, icon: Icon, count = 0, also, tab, onNavigate }
       className={({ isActive: hit }) =>
         cn(
           "squircle group flex h-9 items-center gap-[11px] rounded-[10px] px-2.5 text-[14px] transition-colors",
-          (tab ? alsoActive : hit || alsoActive) ? "bg-primary/10 font-semibold text-primary" : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
+          (tab ? alsoActive : hit || alsoActive) ? "bg-primary/10 font-semibold text-primary-text" : "font-medium text-muted-foreground hover:bg-accent hover:text-foreground",
         )
       }
     >
@@ -240,7 +242,7 @@ function NewMenu() {
   const items = useMemo(() => NEW_ITEMS.filter((it) => canAccess(profile, it.key)), [profile])
   const go = (it) => {
     setOpen(false)
-    navigate(it.to, { state: { create: true } })
+    void mayLeave().then((ok) => ok && navigate(it.to, { state: { create: true } }))
   }
   // While open, the item's letter picks it.
   const onKey = (e) => {
@@ -450,7 +452,7 @@ function ChatHeaderButton() {
       title="Team chat"
       className={cn(
         "relative grid h-11 w-11 flex-none place-items-center rounded-full transition-colors [&>svg]:block",
-        on ? "bg-primary/10 text-primary" : "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary",
+        on ? "bg-primary/10 text-primary-text" : "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary",
       )}
     >
       <NavChat variant="Bulk" className="h-5 w-5" />
@@ -625,7 +627,7 @@ export default function AdminLayout() {
             ) : profile?.must_change_password ? (
               <ChoosePassword />
             ) : (
-              <RouteErrorBoundary key={location.pathname}>
+              <RouteErrorBoundary key={pageKey(location.pathname)}>
                 <Suspense fallback={<PageLoader variant="page" />}>
                   <div className="page-enter">
                     <Outlet />

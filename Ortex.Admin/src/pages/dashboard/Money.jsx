@@ -2,9 +2,8 @@ import { useMemo, useState } from "react"
 import { TrendingUp } from "../../components/ui/Icons"
 import { formatCurrency } from "../../lib/format"
 import { DAY, monthlyCash, partyName, weeklyCash } from "../../lib/analytics/today"
-import { cn } from "../../lib/cn"
 import { invoiceBalance, isSettled, resolveInvoiceStatus } from "../../lib/invoiceMoney"
-import { Dot, Initials, Kicker, Panel, PanelLink, PairBars, Pill, Row, Rows, Seg, SplitBar, Tile, money } from "./parts"
+import { Dot, Initials, Kicker, Panel, PanelLink, PairBars, Pill, Row, Rows, Seg, SplitBar, Tile, money, LegendItem } from "../../components/ui/Display"
 
 // ---- Cash flow ----------------------------------------------------------------
 
@@ -28,10 +27,10 @@ export function CashFlow({ data }) {
       action={<Seg items={[{ value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }]} value={by} onChange={setBy} />}
     >
       <div className="flex gap-2">
-        <Tile label={<Legend className="bg-primary">Collected</Legend>} value={money(collected)} sub={share == null ? "Nothing invoiced yet" : `${share}% of invoiced`} />
-        <Tile label={<Legend className="bg-primary-soft">Invoiced</Legend>} value={money(invoiced)} sub={`${invoicesIn} invoice${invoicesIn === 1 ? "" : "s"}`} />
-        <Tile label={<Legend className="bg-warning">Paid out</Legend>} value={money(paidOut)} sub={`${payoutsIn} payout${payoutsIn === 1 ? "" : "s"}`} />
-        <Tile label={<Legend className="bg-success">Net</Legend>} value={money(collected - paidOut)} sub={`Over ${span}`} />
+        <Tile label={<LegendItem className="bg-primary">Collected</LegendItem>} value={money(collected)} sub={share == null ? "Nothing invoiced yet" : `${share}% of invoiced`} />
+        <Tile label={<LegendItem className="bg-primary-soft">Invoiced</LegendItem>} value={money(invoiced)} sub={`${invoicesIn} invoice${invoicesIn === 1 ? "" : "s"}`} />
+        <Tile label={<LegendItem className="bg-warning">Paid out</LegendItem>} value={money(paidOut)} sub={`${payoutsIn} payout${payoutsIn === 1 ? "" : "s"}`} />
+        <Tile label={<LegendItem className="bg-success">Net</LegendItem>} value={money(collected - paidOut)} sub={`Over ${span}`} />
       </div>
 
       <PairBars series={series} height={220} format={(v) => formatCurrency(v, { compact: true })} />
@@ -45,15 +44,6 @@ export function CashFlow({ data }) {
         </p>
       )}
     </Panel>
-  )
-}
-
-function Legend({ className, children }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn("h-2 w-2 flex-none rounded-full", className)} aria-hidden="true" />
-      {children}
-    </span>
   )
 }
 

@@ -83,6 +83,7 @@ export default function Chat() {
 
   return (
     <div className="flex h-[calc(100dvh-70px)] min-h-[520px] overflow-hidden bg-card">
+      <h1 className="sr-only">Team chat</h1>
       <div className={cn("h-full w-full min-w-0 border-r border-line lg:w-[380px] lg:flex-none", active ? "hidden lg:block" : "block")}>
         <ChatList
           list={inbox.list}
@@ -108,7 +109,7 @@ export default function Chat() {
           />
         ) : (
           <div className="flex h-full flex-col items-center justify-center bg-background px-6 text-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-primary/10 text-primary">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-primary/10 text-primary-text">
               <MessageCircle variant="Bold" className="h-8 w-8" />
             </span>
             <h2 className="mt-4 text-lg font-semibold tracking-tight text-foreground">Team chat</h2>

@@ -1,3 +1,4 @@
+import RecordLink from "../../components/ui/RecordLink"
 import { Package, Pencil, EyeOff } from "../../components/ui/Icons"
 import { MovePill } from "../../components/sales/CrmParts"
 import { PhoneCard } from "../../components/sales/ListParts"
@@ -81,7 +82,7 @@ export default function ProductTable({
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="font-medium text-foreground truncate">{p.name}</div>
+                      <RecordLink kind="product" id={p.id} className="font-medium text-foreground">{p.name}</RecordLink>
                       <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
                         <span>{p.sku || "-"} · MOQ {p.moq}</span>
                         {p.showOnWebsite === false && (

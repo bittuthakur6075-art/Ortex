@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
-import { toast } from "sonner"
 import { ReceiptIndianRupee, Plus, Search, Wallet, AlertTriangle, Calendar, CheckCircle2 } from "../components/ui/Icons"
 import { StatStrip } from "../components/sales/CrmParts"
 import { formatCurrency, daysUntil } from "../lib/format"
@@ -13,14 +12,18 @@ import { Button, ExportButton, EmptyState, PageLoader } from "../components/ui/U
 import { emptyDraft, exportInvoicesXlsx } from "./invoices/helpers"
 import useInvoiceList from "./invoices/useInvoiceList"
 import { useProfile } from "../hooks/useProfile"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
 import { canAccess } from "../data/domain/modules"
+import { recordPath } from "../lib/recordLinks"
 import { paymentsOrStored } from "../data/domain/domain"
 import InvoiceFilters from "./invoices/InvoiceFilters"
 import InvoiceTable from "./invoices/InvoiceTable"
 import InvoiceEditor from "./invoices/InvoiceEditor"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 export default function Invoices({ onFocusChange }) {
-  const { items, loading } = useCollection("invoices")
+  const { items, loading, error, reload } = useCollection("invoices")
   const { items: catalogue } = useCollection("products")
   const { items: categories } = useCollection("categories")
   // A product with no HSN takes its category's (lib/catalogHsn.js).
@@ -31,18 +34,18 @@ export default function Invoices({ onFocusChange }) {
   const settingsOf = useSettingsFor()
   const { defaultCompany } = useCompany()
   const settings = settingsOf?.(defaultCompany) ?? null
-  const blank = () => emptyDraft(settings, defaultCompany)
   const profile = useProfile()
   // Without the payments module RLS returns none: use each invoice's stored amountPaid.
   const canPay = canAccess(profile, "payments")
   const payments = useMemo(() => paymentsOrStored(items, readPayments, canPay), [items, readPayments, canPay])
 
+  const [blank, setBlank] = useState(null)
   const [query, setQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all")
-  const [editing, setEditing] = useState(null)
+  const route = useRecordRoute("invoice")
   const [preview, setPreview] = useState(null)
   // Tell the Billing hub an invoice is open, so it drops its own header and tabs.
-  const isEditing = Boolean(editing)
+  const isEditing = Boolean(route.id)
   useEffect(() => {
     onFocusChange?.(isEditing)
     return () => onFocusChange?.(false)
@@ -55,19 +58,8 @@ export default function Invoices({ onFocusChange }) {
   // tax defaults) are in.
   useEffect(() => {
     if (!location.state?.create || !settings) return
-    setEditing(emptyDraft(settings, defaultCompany))
-    navigate(location.pathname + location.search, { replace: true })
-  }, [location.state, settings, defaultCompany, navigate, location.pathname, location.search])
-
-  // Arriving from a customer / product link that names an invoice to open.
-  useEffect(() => {
-    const id = location.state?.openId
-    if (!id || loading) return
-    const inv = items.find((i) => i.id === id)
-    if (inv) setEditing(inv)
-    else toast.error("That invoice no longer exists.")
-    navigate(location.pathname + location.search, { replace: true })
-  }, [location.state, loading, items, navigate, location.pathname, location.search])
+    navigate(recordPath("invoice", "new"), { replace: true })
+  }, [location.state, settings, navigate])
 
   const { rows, filtered } = useInvoiceList({ items, payments, query, statusFilter, sort })
   const quoteById = useMemo(() => new Map(quotations.map((q) => [q.id, q])), [quotations])
@@ -93,25 +85,36 @@ export default function Invoices({ onFocusChange }) {
 
   if (!settings) return <PageLoader />
 
-  const editingRow = editing && editing.id ? rows.find((r) => r.id === editing.id) || editing : editing
+  // One blank draft per new invoice, or its number and date would change under the form.
+  if (route.id !== "new" && blank) setBlank(null)
+  if (route.id === "new" && !blank) setBlank(emptyDraft(settings, defaultCompany))
+  const editingRow = route.id === "new" ? blank : route.id ? rows.find((r) => r.id === route.id) : null
 
-  if (editing) {
+  if (route.id && !editingRow) {
+    if (loading || route.id === "new") return <PageLoader variant="detail" />
+    return <RecordMissing kind="invoice" noun="invoice" table="invoices" id={route.id} error={error} onRetry={reload} />
+  }
+
+  if (editingRow) {
     return (
       <div>
         <InvoiceEditor
+          key={route.id}
           draft={editingRow}
           products={products}
           customers={customers}
           payments={payments}
           canPay={canPay}
           settingsOf={settingsOf}
-          onClose={() => setEditing(null)}
+          onClose={route.close}
           onPreview={(inv) => setPreview(inv)}
         />
         <DocumentView open={!!preview} onClose={() => setPreview(null)} doc={preview} settings={settingsOf(preview?.companyId)} type="invoice" />
       </div>
     )
   }
+
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Invoices" />
 
   return (
     <div>
@@ -144,7 +147,7 @@ export default function Invoices({ onFocusChange }) {
           title="No invoices yet"
           description="Generate an invoice from an accepted quotation, or create one directly."
           action={
-            <Button onClick={() => setEditing(blank())}>
+            <Button onClick={() => route.open("new")}>
               <Plus className="h-4 w-4" /> New invoice
             </Button>
           }
@@ -156,11 +159,11 @@ export default function Invoices({ onFocusChange }) {
           rows={filtered}
           sort={sort}
           onSort={onSort}
-          onEdit={setEditing}
+          onEdit={(i) => route.open(i.id)}
           onPreview={setPreview}
           quoteOf={quoteOf}
           title="Invoices"
-          action={<Button onClick={() => setEditing(blank())}>New invoice</Button>}
+          action={<Button onClick={() => route.open("new")}>New invoice</Button>}
         />
       )}
 

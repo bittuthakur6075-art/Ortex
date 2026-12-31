@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { useSearchParams } from "react-router-dom"
+import { useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { ReceiptIndianRupee, Wallet, ImportFile } from "../components/ui/Icons"
 import { useProfile } from "../hooks/useProfile"
 import { useCollections } from "../hooks/useCollection"
@@ -24,14 +24,16 @@ export const BILLING_MODULE_KEYS = TABS.map((t) => t.moduleKey)
 
 export default function Billing() {
   const profile = useProfile()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
+  const { tab } = useParams()
+  const navigate = useNavigate()
   const [importing, setImporting] = useState(false)
   // An invoice open on screen takes the whole page, like a lead: no hub header or tabs above it.
   const [focused, setFocused] = useState(false)
   const { data } = useCollections(["invoices", "payments"])
 
   const allowed = useMemo(() => TABS.filter((t) => canAccess(profile, t.moduleKey)), [profile])
-  const current = allowed.find((t) => t.value === params.get("tab")) || allowed[0]
+  const current = allowed.find((t) => t.value === (tab || params.get("tab"))) || allowed[0]
 
   const counts = useMemo(() => {
     const invoices = data.invoices || []
@@ -70,7 +72,7 @@ export default function Billing() {
         <Tabs
           items={items}
           value={current.value}
-          onChange={(v) => setParams({ tab: v }, { replace: true })}
+          onChange={(v) => navigate(`/billing?tab=${v}`, { replace: true })}
         />
       </HeaderBand>
       )}

@@ -10,9 +10,10 @@ import { computeMessagingImpact } from "../lib/analytics/messaging"
 import { formatNumber, formatCurrency } from "../lib/format"
 import { PERIODS } from "../lib/periods"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
-import { Badge, EmptyNote, EmptyState, Money, PageLoader, Segmented, StatCard } from "../components/ui/Ui"
+import { Badge, EmptyNote, EmptyState, Money, PageLoader, Segmented } from "../components/ui/Ui"
 import SectionCard from "../components/ui/SectionCard"
 import { BarChart, AreaChart, CHART_COLORS } from "../components/ui/Chart"
+import { StatStrip } from "../components/sales/CrmParts"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
 
 export default function Growth({ embedded = false }) {
@@ -123,34 +124,14 @@ export default function Growth({ embedded = false }) {
       <LoadErrorBanner error={loadError} onRetry={reload} className="mb-4" />
 
       {/* North-star row */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={Users}
-          label="Visitors"
-          value={formatNumber(g.visitors)}
-          hint="Who accepted analytics"
-          accent="bg-info/10 text-info-text"
-        />
-        <StatCard
-          icon={Flame}
-          label="Visitor → quote"
-          value={pct(g.visitorToQuote)}
-          accent="bg-warning/10 text-warning-text"
-        />
-        <StatCard
-          icon={Sparkles}
-          label="Engaged sessions"
-          value={pct(g.engagedRate)}
-          accent="bg-primary/10 text-primary"
-        />
-        <StatCard
-          icon={MessageCircle}
-          label="Page views"
-          value={formatNumber(g.pageViews)}
-          hint={g.anonymousViews ? `${formatNumber(g.anonymousViews)} without analytics consent` : "Every visitor counted"}
-          accent="bg-success/10 text-success-text"
-        />
-      </div>
+      <StatStrip
+        stats={[
+          { icon: Users, tone: "info", label: "Visitors", value: formatNumber(g.visitors), sub: "Who accepted analytics" },
+          { icon: Flame, tone: "warning", label: "Visitor to quote", value: pct(g.visitorToQuote) },
+          { icon: Sparkles, tone: "primary", label: "Engaged sessions", value: pct(g.engagedRate) },
+          { icon: MessageCircle, tone: "success", label: "Page views", value: formatNumber(g.pageViews), sub: g.anonymousViews ? `${formatNumber(g.anonymousViews)} without analytics consent` : "Every visitor counted" },
+        ]}
+      />
 
       {/* Funnel + trend */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -159,26 +140,14 @@ export default function Growth({ embedded = false }) {
       </div>
 
       {/* Revenue attribution */}
-      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard
-          icon={IndianRupee}
-          label="Web-influenced revenue"
-          value={<Money value={attr.webInfluencedRevenue} compact />}
-          accent="bg-success/10 text-success-text"
-        />
-        <StatCard
-          icon={Users}
-          label="Tracked enquiries"
-          value={formatNumber(attr.trackedEnquiryCount)}
-          accent="bg-info/10 text-info-text"
-        />
-        <StatCard
-          icon={Trophy}
-          label="Tracked → order"
-          value={attr.trackedConversion === null ? "-" : `${attr.trackedConversion}%`}
-          accent="bg-primary/10 text-primary"
-        />
-      </div>
+      <StatStrip
+        className="mt-4"
+        stats={[
+          { icon: IndianRupee, tone: "success", label: "Web-influenced revenue", value: <Money value={attr.webInfluencedRevenue} compact /> },
+          { icon: Users, tone: "info", label: "Tracked enquiries", value: formatNumber(attr.trackedEnquiryCount) },
+          { icon: Trophy, tone: "primary", label: "Tracked to order", value: attr.trackedConversion === null ? "-" : `${attr.trackedConversion}%` },
+        ]}
+      />
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <RevenueBars title="Revenue by acquisition channel" rows={attr.channelRevenue} />

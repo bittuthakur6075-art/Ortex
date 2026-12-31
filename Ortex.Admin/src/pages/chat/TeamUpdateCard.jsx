@@ -2,6 +2,7 @@ import { useMemo } from "react"
 import { CheckCircle2, Calendar } from "../../components/ui/Icons"
 import { cn } from "../../lib/cn"
 import { isQuietBlock, shortMoney, tidyCompanyName, updateTrend } from "../../lib/chat"
+import { Tile, LegendItem } from "../../components/ui/Display"
 
 // Orty's daily team update drawn as a report: tiles for the headline numbers,
 // bars for the biggest overdue bills, a small chart of the same number across
@@ -48,8 +49,8 @@ export default function TeamUpdateCard({ report, day, posts }) {
         <div className="flex flex-col gap-2">
           <Label>Waiting for approval</Label>
           <div className="grid grid-cols-2 gap-2">
-            <Tile label="Leave requests" value={String(report.approvals.leave)} tone={report.approvals.leave ? "warning" : null} />
-            <Tile label="Corrections" value={String(report.approvals.corrections)} tone={report.approvals.corrections ? "warning" : null} />
+            <Tile label="Leave requests" value={String(report.approvals.leave)} tone={report.approvals.leave ? "amber" : null} />
+            <Tile label="Corrections" value={String(report.approvals.corrections)} tone={report.approvals.corrections ? "amber" : null} />
           </div>
         </div>
       )}
@@ -62,9 +63,9 @@ export default function TeamUpdateCard({ report, day, posts }) {
             {a.absent > 0 && <div className="bg-destructive" style={{ flex: a.absent }} />}
           </div>
           <div className="flex flex-wrap gap-4 text-caption text-muted-foreground">
-            <Legend dot="bg-success">{a.present} present</Legend>
-            <Legend dot="bg-destructive">{a.absent} absent</Legend>
-            <Legend dot="bg-warning">{a.late} late</Legend>
+            <LegendItem className="bg-success">{a.present} present</LegendItem>
+            <LegendItem className="bg-destructive">{a.absent} absent</LegendItem>
+            <LegendItem className="bg-warning">{a.late} late</LegendItem>
           </div>
         </div>
       )}
@@ -91,13 +92,13 @@ function CompanyReport({ block: b, titled, day, posts }) {
       {titled && <p className="text-ui font-semibold text-foreground">{tidyCompanyName(b.name)}</p>}
 
       <div className="grid grid-cols-2 gap-2">
-        {b.overdue && <Tile label="Overdue" value={shortMoney(b.overdue.amount)} sub={plural(b.overdue.count, "invoice", "invoices")} tone={b.overdue.count ? "danger" : null} />}
-        {b.received && <Tile label="Received yesterday" value={shortMoney(b.received.amount)} sub={b.received.count ? plural(b.received.count, "payment", "payments") : "None"} tone={b.received.count ? "success" : null} />}
-        {b.overdue?.dueSoon && <Tile label="Due in 3 days" value={shortMoney(b.overdue.dueSoon.amount)} sub={plural(b.overdue.dueSoon.count, "invoice", "invoices")} tone="warning" />}
+        {b.overdue && <Tile label="Overdue" value={shortMoney(b.overdue.amount)} sub={plural(b.overdue.count, "invoice", "invoices")} tone={b.overdue.count ? "rose" : null} />}
+        {b.received && <Tile label="Received yesterday" value={shortMoney(b.received.amount)} sub={b.received.count ? plural(b.received.count, "payment", "payments") : "None"} tone={b.received.count ? "emerald" : null} />}
+        {b.overdue?.dueSoon && <Tile label="Due in 3 days" value={shortMoney(b.overdue.dueSoon.amount)} sub={plural(b.overdue.dueSoon.count, "invoice", "invoices")} tone="amber" />}
         {b.leads && <Tile label="Leads yesterday" value={String(b.leads.web + b.leads.anu)} sub={`${b.leads.web} website, ${b.leads.anu} Alisha`} />}
-        {b.stillNew?.count > 0 && <Tile label="Not contacted" value={String(b.stillNew.count)} sub={b.stillNew.waiting ? `${b.stillNew.waiting} over 2 days` : "All recent"} tone={b.stillNew.waiting ? "warning" : null} />}
+        {b.stillNew?.count > 0 && <Tile label="Not contacted" value={String(b.stillNew.count)} sub={b.stillNew.waiting ? `${b.stillNew.waiting} over 2 days` : "All recent"} tone={b.stillNew.waiting ? "amber" : null} />}
         {b.quotes && <Tile label="Quotes sent" value={String(b.quotes.sent)} sub={shortMoney(b.quotes.sentAmount)} />}
-        {b.quotes && <Tile label="Quotes won" value={String(b.quotes.won)} sub={shortMoney(b.quotes.wonAmount)} tone={b.quotes.won ? "success" : null} />}
+        {b.quotes && <Tile label="Quotes won" value={String(b.quotes.won)} sub={shortMoney(b.quotes.wonAmount)} tone={b.quotes.won ? "emerald" : null} />}
         {b.pipeline && <Tile label="Open pipeline" value={shortMoney(b.pipeline.amount)} sub={`${b.pipeline.count} sent`} />}
       </div>
 
@@ -153,31 +154,6 @@ function CompanyReport({ block: b, titled, day, posts }) {
 
 function Label({ children }) {
   return <p className="text-meta font-semibold uppercase tracking-wide text-muted-foreground">{children}</p>
-}
-
-const TONE = {
-  danger: "bg-destructive/10 text-destructive-text",
-  success: "bg-success/12 text-success-text",
-  warning: "bg-warning/12 text-warning-text",
-}
-
-function Tile({ label, value, sub, tone }) {
-  return (
-    <div className={cn("min-w-0 rounded-xl px-3 py-2.5", tone ? TONE[tone] : "bg-well text-foreground")}>
-      <p className={cn("truncate text-caption", !tone && "text-muted-foreground")}>{label}</p>
-      <p className="tabular truncate text-xl font-semibold leading-7">{value}</p>
-      {sub && <p className={cn("truncate text-caption", !tone && "text-muted-foreground")}>{sub}</p>}
-    </div>
-  )
-}
-
-function Legend({ dot, children }) {
-  return (
-    <span className="inline-flex items-center gap-1.5">
-      <span className={cn("h-2 w-2 rounded-full", dot)} />
-      {children}
-    </span>
-  )
 }
 
 // Bars for the same number across the updates loaded in this thread: drawn with

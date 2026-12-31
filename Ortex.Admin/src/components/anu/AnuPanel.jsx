@@ -240,7 +240,7 @@ function Section({ title, children }) {
 const ROW_TONE = {
   danger: "bg-destructive/10 text-destructive-text",
   warning: "bg-warning/12 text-warning-text",
-  primary: "bg-primary/10 text-primary",
+  primary: "bg-primary/10 text-primary-text",
   muted: "bg-well text-muted-foreground",
 }
 

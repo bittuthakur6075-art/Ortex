@@ -5,7 +5,7 @@ import { rangeFor } from "../../lib/analytics/today"
 import { computeVelocity } from "../../lib/analytics/velocity"
 import { VOICE_LABEL, computeSales, durationWords } from "../../lib/analytics/sales"
 import { cn } from "../../lib/cn"
-import { Dot, Kicker, Panel, PanelLink, Pill, Row, Rows, Track, money } from "./parts"
+import { Dot, Kicker, Panel, PanelLink, Pill, Row, Rows, Track, money } from "../../components/ui/Display"
 import { EmptyNote } from "../../components/ui/Ui"
 
 // ---- Pipeline -----------------------------------------------------------------

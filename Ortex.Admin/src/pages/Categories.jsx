@@ -10,13 +10,16 @@ import { askConfirm, Button, Card, CardHeader, Checkbox, Drawer, EmptyState, Fie
 import CategoryDetail from "./catalog/CategoryDetail"
 import { friendlyError } from "../lib/friendlyError"
 import { suggestHsn, hsnTitle } from "../lib/hsnDirectory"
+import useRecordRoute from "../hooks/useRecordRoute"
+import RecordMissing from "../components/ui/RecordMissing"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 export default function Categories() {
-  const { items, loading } = useCollection("categories")
+  const { items, loading, error, reload } = useCollection("categories")
   const { items: products } = useCollection("products")
   const [editing, setEditing] = useState(null) // category | "new" | null
-  const [viewingId, setViewingId] = useState(null) // category read view, by id so a save refreshes it
-  const viewing = viewingId ? items.find((c) => c.id === viewingId) || null : null
+  const route = useRecordRoute("category")
+  const viewing = route.id ? items.find((c) => c.id === route.id) || null : null
   const [sort, onSort] = useSorting("name")
   const countFor = (name) => products.filter((p) => p.category === name).length
 
@@ -55,6 +58,10 @@ export default function Categories() {
     }
   }
 
+  if (route.id && !viewing && !loading) return <RecordMissing kind="category" noun="category" table="categories" id={route.id} error={error} onRetry={reload} />
+
+  if (error && !items.length) return <LoadFailed error={error} onRetry={reload} noun="Categories" />
+
   return (
     <div>
       {loading ? (
@@ -89,12 +96,12 @@ export default function Categories() {
                   <SortTh sortKey="hsn" sort={sort} onSort={onSort}>Default HSN</SortTh>
                   <SortTh sortKey="gstRate" sort={sort} onSort={onSort} align="right">Default GST</SortTh>
                   <SortTh sortKey="productsCount" sort={sort} onSort={onSort} align="right">Products</SortTh>
-                  <th className="px-4 py-3" />
+                  <th className="px-4 py-3"><span className="sr-only">Open</span></th>
                 </tr>
               </thead>
               <tbody className="mt-body">
                 {sortedItems.map((c) => (
-                  <tr key={c.id} className="cursor-pointer" tabIndex={0} onClick={() => setViewingId(c.id)} onKeyDown={(e) => e.key === "Enter" && setViewingId(c.id)}>
+                  <tr key={c.id} className="cursor-pointer" tabIndex={0} onClick={() => route.open(c.id)} onKeyDown={(e) => e.key === "Enter" && route.open(c.id)}>
                     <td className="px-4 py-3">
                       <div className="font-medium text-foreground">{c.name}</div>
                       {c.description && <div className="max-w-md truncate text-xs text-muted-foreground">{c.description}</div>}
@@ -117,10 +124,10 @@ export default function Categories() {
         open={viewing !== null}
         category={viewing}
         products={products}
-        onClose={() => setViewingId(null)}
+        onClose={route.close}
         onEdit={(c) => {
           setEditing(c)
-          setViewingId(null)
+          route.close()
         }}
       />
 

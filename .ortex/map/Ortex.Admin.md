@@ -7,32 +7,32 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
 **Runs at:** Vercel project ortex-admin; deploys on push to Development
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.21.0
 **Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, backup:schedule, build:emails, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
-**Routes (39):** /login / profile whats-new components chat crm leads voice-leads enquiries enquiries/:id customers customers/:id catalog products categories work marketing social telecaller quotations billing invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
+**Routes (39):** /login / profile whats-new components chat crm/:tab?/:id? leads voice-leads enquiries enquiries/:id customers customers/:id catalog/:tab?/:id? products categories work marketing social telecaller quotations/:id? billing/:tab?/:id? invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
 
 ## Folders
 
-- `src/components` (61): Shared React components
+- `src/components` (64): Shared React components
   - `src/components/anu` (10): Staff Anu assistant: launcher, panel, voice session, prompt and tools
   - `src/components/chat` (4): Team chat building blocks
   - `src/components/documents` (7): Printable quotation (Proforma Invoice), tax invoice, receipt and payslip, with PDF export
   - `src/components/editors` (11): Document and record editors: line items, customer picker, ship-to, imports, photo studio
   - `src/components/layout` (7): App shell (AdminLayout), page header, command palette, notifications drawer, product tour, first-password chooser, route error boundary
   - `src/components/sales` (6): CRM pieces: contact card, deal chain, follow-up log, status timeline
-  - `src/components/ui` (16): Design-system kit (Button, inputs, overlays); rules enforced by scripts/ui-guard.mjs
+  - `src/components/ui` (19): Design-system kit (Button, inputs, overlays); rules enforced by scripts/ui-guard.mjs
 - `src/data` (21): Persistence layer
   - `src/data/domain` (8): Schema, domain rules (quotations), settings defaults, module registry, What's new. Mirrored in Mobile (.ortex/mirrors.json)
   - `src/data/seed` (2): Demo data for the no-database mode
   - `src/data/store` (11): repository.js picks apiStore (Supabase) or localStore (browser demo); list cache and auto-refresh
-- `src/hooks` (14): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
-- `src/lib` (126): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
+- `src/hooks` (15): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
+- `src/lib` (128): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
   - `src/lib/analytics` (14): Dashboard, sales, growth, attendance and messaging statistics
-- `src/pages` (177): One page per module (top-level files) plus feature folders below
+- `src/pages` (175): One page per module (top-level files) plus feature folders below
   - `src/pages/attendance` (23): Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings
-  - `src/pages/automation` (19): Website visitors, automation rules and message logs (Insights module)
+  - `src/pages/automation` (18): Website visitors, automation rules and message logs (Insights module)
   - `src/pages/billing` (1): Import from Tally (XML upload): the only way Tally data comes in
   - `src/pages/catalog` (3): Category and portfolio work detail pages
   - `src/pages/chat` (9): Team chat: list, thread, composer, groups, team update card, automations drawer
-  - `src/pages/dashboard` (8): Dashboard cards: money, sales, people, follow-ups, needs-you, automation
+  - `src/pages/dashboard` (7): Dashboard cards: money, sales, people, follow-ups, needs-you, automation
   - `src/pages/invoices` (9): Tax invoices: list, editor, print, Tally badge
   - `src/pages/leads` (7): Leads list and actions (mirrored in Mobile leads.ts)
   - `src/pages/modules` (4): Modules page (/modules): role matrix, per-person access, module switches (Super Admin)

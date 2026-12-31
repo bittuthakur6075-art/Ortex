@@ -194,7 +194,7 @@ export default function Requests({ ctx, canDecide }) {
           />
         ) : (
           <div className="relative overflow-x-auto">
-            <table className={canDecide ? "w-full min-w-[1160px] text-sm" : "w-full min-w-[980px] text-sm"}>
+            <table className={canDecide ? "w-full min-w-[1040px] text-sm" : "w-full min-w-[980px] text-sm"}>
               <thead className="mt-head">
                 <tr className="text-left">
                   {canDecide && (
@@ -212,7 +212,7 @@ export default function Requests({ ctx, canDecide }) {
                   <th>Dates</th>
                   <th>Days</th>
                   <th>Reason</th>
-                  <th>Applied</th>
+                  <th className="hidden 2xl:table-cell">Applied</th>
                   <th>Status</th>
                   {canDecide && <th className="text-right">Decision</th>}
                 </tr>
@@ -241,10 +241,10 @@ export default function Requests({ ctx, canDecide }) {
                         </div>
                       </td>
                       <td><TypeChip code={r.type_code} /></td>
-                      <td className="text-foreground">{datesText(r)}</td>
+                      <td className="whitespace-nowrap text-foreground">{datesText(r)}</td>
                       <td className="tabular">{num(r.days)}</td>
-                      <td className="max-w-[240px] truncate text-muted-foreground">{r.reason}</td>
-                      <td className="text-muted-foreground">{relativeTime(r.created_at)}</td>
+                      <td className="max-w-[180px] truncate text-muted-foreground" title={r.reason}>{r.reason}</td>
+                      <td className="hidden text-muted-foreground 2xl:table-cell">{relativeTime(r.created_at)}</td>
                       <td><LeaveStatusBadge status={r.status} /></td>
                       {canDecide && (
                         <td className="text-right" onClick={(e) => e.stopPropagation()}>

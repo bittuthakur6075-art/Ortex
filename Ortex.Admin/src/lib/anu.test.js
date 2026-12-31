@@ -84,7 +84,7 @@ describe("panel plumbing", () => {
 
   it("routes every kind to a console page", () => {
     expect(routeFor("customer", "c1").to).toBe("/customers/c1")
-    expect(routeFor("voice_call", "v1")).toEqual({ to: "/crm?tab=voice", state: { openId: "v1" } })
+    expect(routeFor("voice_call", "v1")).toEqual({ to: "/crm/voice/v1" })
     expect(routeFor("nope", "x")).toBeNull()
   })
 })

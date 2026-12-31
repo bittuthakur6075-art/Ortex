@@ -45,6 +45,17 @@ describe("apiStore.update", () => {
     expect((await apiStore.update("x", "1", (now) => ({ activity: [...now.activity, "mine"] }))).activity).toEqual(["x", "theirs", "mine"])
   })
 
+  it("says so when a crowd keeps getting in first, instead of calling it refused", async () => {
+    let n = 0
+    const again = () => {
+      row = { ...row, updated_at: `c${++n}` }
+      queueMicrotask(() => (meanwhile = again))
+    }
+    meanwhile = again
+    await expect(apiStore.update("x", "1", { a: 5 })).rejects.toThrow(/press Save again/)
+    expect(row.doc.a).toBe(1)
+  })
+
   it("a refused write and a deleted record both fail, never a quiet success", async () => {
     refuse = true
     await expect(apiStore.update("x", "1", { a: 5 })).rejects.toMatchObject({ code: "PGRST116" })

@@ -9,6 +9,7 @@ import { relativeTime, formatCurrency } from "../../lib/format"
 import { accessFor, buildFeed } from "../../lib/notifications"
 import { cn } from "../../lib/cn"
 import { canAccess } from "../../data/domain/modules"
+import { mayLeave } from "../../hooks/useLeaveGuard"
 
 // The feed itself is built by lib/notifications.js (pure, tested). Read /
 // archived flags live in localStorage keyed by notification id, so the drawer
@@ -182,7 +183,7 @@ export function NotificationsDrawer() {
   }
   const go = (to, state) => {
     setOpen(false)
-    navigate(to, state ? { state } : undefined)
+    void mayLeave().then((ok) => ok && navigate(to, state ? { state } : undefined))
   }
   const openItem = (item) => {
     update(item.id, { read: true })

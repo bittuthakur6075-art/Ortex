@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { BareInput, Kbd, OverlaySelect, ROUND_TONE } from "../ui/Ui"
 import { createPortal } from "react-dom"
 import { ArrowDownLeft as Chevron, Search, LayoutGrid, Tick } from "../ui/Icons"
-import { Dot, TONE } from "../../pages/dashboard/parts"
+import { Dot, TONE } from "../ui/Display"
 import { initials } from "../../lib/format"
 import { cn } from "../../lib/cn"
 
@@ -61,7 +61,7 @@ export function SmartViews({ views, value, onChange, className = "md:grid-cols-3
           >
             <span className="flex items-center gap-1.5">
               {v.tone && !active && <Dot tone={v.tone} size={7} />}
-              <span className={cn("truncate text-xs font-medium leading-[15px]", active ? "text-primary" : "text-muted-foreground")}>{v.label}</span>
+              <span className={cn("truncate text-xs font-medium leading-[15px]", active ? "text-primary-text" : "text-muted-foreground")}>{v.label}</span>
             </span>
             <span className="flex min-w-0 items-baseline gap-1.5">
               <span className={cn("text-xl font-semibold leading-6 tabular", v.alert && !active ? TONE.rose.text : "text-foreground")}>{v.value}</span>
@@ -90,7 +90,7 @@ export function ToolButton({ icon: Icon = LayoutGrid, count, active, children, c
       type="button"
       className={cn(
         "squircle inline-flex h-[34px] flex-none items-center gap-1.5 whitespace-nowrap rounded-[10px] border px-2.5 text-[14px] font-medium transition-colors",
-        active ? "border-primary bg-primary/[0.05] text-primary" : "border-line bg-card text-foreground hover:bg-muted",
+        active ? "border-primary bg-primary/[0.05] text-primary-text" : "border-line bg-card text-foreground hover:bg-muted",
         className,
       )}
       {...props}
@@ -104,7 +104,7 @@ export function ToolButton({ icon: Icon = LayoutGrid, count, active, children, c
 
 /** An applied filter: "Owner: Me ×". */
 export const FilterChip = ({ children, onClear }) => (
-  <span className="squircle inline-flex h-[26px] flex-none items-center gap-1.5 rounded-lg bg-primary/[0.08] pl-2.5 pr-2 text-xs font-medium text-primary">
+  <span className="squircle inline-flex h-[26px] flex-none items-center gap-1.5 rounded-lg bg-primary/[0.08] pl-2.5 pr-2 text-xs font-medium text-primary-text">
     {children}
     <button type="button" onClick={onClear} aria-label="Clear filter" className="text-[14px] leading-none hover:opacity-70">×</button>
   </span>
@@ -211,7 +211,7 @@ export function RowAction({ icon: Icon, label, href, external, onClick, tone, ac
   const cls = cn(
     "grid h-9 w-9 flex-none place-items-center rounded-full",
     ROUND_TONE[tone === "green" ? "whatsapp" : tone === "blue" ? "primary" : "neutral"],
-    active && "bg-primary/15 text-primary",
+    active && "bg-primary/15 text-primary-text",
     disabled && "pointer-events-none opacity-40",
   )
   const glyph = <Icon variant={tone ? "Bold" : undefined} className="h-[18px] w-[18px]" />
@@ -408,14 +408,14 @@ export function Pager({ page, pageSize, total, noun = "rows", onPage, onPageSize
       <span className="tabular">
         Showing <span className="font-semibold text-foreground">{from}–{to}</span> of <span className="font-semibold text-foreground">{total.toLocaleString("en-IN")}</span> {noun}
       </span>
-      <label className="flex items-center gap-1.5">
+      {onPageSize && <label className="flex items-center gap-1.5">
         Rows
         <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))} className="squircle h-8 cursor-pointer rounded-lg border border-line bg-card px-2 text-xs font-medium text-foreground outline-none focus:border-primary">
           {[25, 50, 100].map((n) => (
             <option key={n} value={n}>{n}</option>
           ))}
         </select>
-      </label>
+      </label>}
       <div className="ml-auto flex items-center gap-1">
         {shortcuts && (
           <button type="button" onClick={(e) => setKeysAt(keysAt ? null : e.currentTarget)} className="mr-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted hover:text-foreground">
@@ -518,17 +518,15 @@ export function SortMenu({ presets, sort, setSort }) {
 export function PhoneCard({ avatar, title, sub, amount, amountSub, status, next, actions, checked, onOpen }) {
   return (
     <div
-      role="button"
-      tabIndex={0}
       data-selected={checked}
       onClick={onOpen}
-      onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onOpen() }}
       className={cn("flex flex-col gap-2.5 border-t border-list-line px-4 py-3.5 first:border-t-0 active:bg-subtle", checked && "bg-list-select/5")}
     >
       <div className="flex items-start gap-3">
         {avatar}
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[16px] font-semibold leading-5 text-foreground">{title}</div>
+          {/* The name is the control; the rest of the card is a bigger target for the same thing. */}
+          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen() }} className="block max-w-full truncate text-left text-[16px] font-semibold leading-6 text-foreground">{title}</button>
           {sub && <div className="mt-0.5 truncate text-[12px] leading-4 text-muted-foreground">{sub}</div>}
         </div>
         {amount != null && amount !== false && (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Badge, Card, CardHeader, LinkButton, PillTabs, Segmented, StatCard } from "../../components/ui/Ui"
+import { Badge, Card, CardHeader, LinkButton, PillTabs, Segmented } from "../../components/ui/Ui"
 import { Users, UserCheck, Flame, RefreshCw } from "../../components/ui/Icons"
 import { formatDateTime, relativeTime } from "../../lib/format"
 import { repo } from "../../data/store/repository"
@@ -7,7 +7,8 @@ import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { PAGE_SIZE, maskPhone, maskEmail } from "./helpers"
 import WindowNotice from "./WindowNotice"
-import TablePager from "./TablePager"
+import { Pager } from "../../components/sales/ListParts"
+import { StatStrip } from "../../components/sales/CrmParts"
 import VisitorDrawer, { VisitorIcon } from "./VisitorDrawer"
 import {
   buildVisitors, headline, summarise, periodStart,
@@ -192,12 +193,14 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
 
       {view === "visitors" && (
         <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            <StatCard icon={Users} label="Visitors" value={stats.total.toLocaleString()} hint="Who accepted analytics" />
-            <StatCard icon={UserCheck} label="Sent an enquiry" value={stats.enquired.toLocaleString()} accent="bg-success/12 text-success-text" />
-            <StatCard icon={Flame} label="Close to enquiring" value={stats.hot.toLocaleString()} accent="bg-warning/12 text-warning-text" />
-            <StatCard icon={RefreshCw} label="Came back" value={stats.returning.toLocaleString()} accent="bg-info/10 text-info-text" />
-          </div>
+          <StatStrip
+            stats={[
+              { icon: Users, tone: "primary", label: "Visitors", value: stats.total.toLocaleString("en-IN"), sub: "Who accepted analytics" },
+              { icon: UserCheck, tone: "success", label: "Sent an enquiry", value: stats.enquired.toLocaleString("en-IN") },
+              { icon: Flame, tone: "warning", label: "Close to enquiring", value: stats.hot.toLocaleString("en-IN") },
+              { icon: RefreshCw, tone: "info", label: "Came back", value: stats.returning.toLocaleString("en-IN") },
+            ]}
+          />
 
           <PillTabs
             items={VISITOR_FILTERS.map((f) => ({ value: f.value, label: f.label, count: filterCounts[f.value] }))}
@@ -274,7 +277,7 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
                 </tbody>
               </table>
             </div>
-            <TablePager page={safePage} pageCount={pageCount} total={rows.length} onPage={onPage} />
+            <Pager page={safePage} pageSize={PAGE_SIZE} total={rows.length} onPage={onPage} />
           </Card>
         </>
       )}
@@ -341,7 +344,7 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
               </tbody>
             </table>
           </div>
-          <TablePager page={safePage} pageCount={pageCount} total={rows.length} onPage={onPage} />
+          <Pager page={safePage} pageSize={PAGE_SIZE} total={rows.length} onPage={onPage} />
         </Card>
       )}
 

@@ -37,7 +37,7 @@ for (const k of keys) {
 }
 
 // 2. What exists in the code.
-const norm = (p) => (p === "/" || p === "*" || p === "/login" ? p : p.replace(/^\//, ""))
+const norm = (p) => (p === "/" || p === "*" || p === "/login" ? p : p.replace(/^\//, "").replace(/\/:\w+\?/g, ""))
 const consoleRoutes = new Set(all(/path="([^"]+)"/g, read("Ortex.Admin/src/App.jsx")).map(norm))
 const phoneScreens = new Set(
   tracked.filter((f) => /^Ortex\.Mobile\/src\/navigation\/.*\.tsx$/.test(f)).flatMap((f) => all(/<(?:Stack|Tab)\.Screen\b[^>]*?\bname="(\w+)"/g, read(f))),

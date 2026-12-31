@@ -325,7 +325,9 @@ export const repo = {
     patch: Record<string, unknown> | ((now: Record<string, unknown>) => Record<string, unknown>),
   ): Promise<T | null> {
     let seen: string | null = null
-    for (let tries = 0; tries < 5; tries++) {
+    for (let tries = 0; tries < 12; tries++) {
+      // Several people saving one record at once: wait a moment, a different one each, and try again.
+      if (tries) await new Promise((resolve) => setTimeout(resolve, Math.random() * 30 * tries))
       const existing = await this.get<Record<string, unknown>>(name, id)
       if (!existing) return null
       const stamp = typeof existing.updatedAt === "string" ? existing.updatedAt : null
@@ -339,6 +341,7 @@ export const repo = {
       if (error) throw error
       if (data?.length) return fromRow<T>(data[0] as Row)
       if (stamp === null) break
+      if (tries === 11) throw new Error("Several people are saving this record at the same moment. Nothing of yours was saved: press Save again.")
     }
     throw Object.assign(new Error("Cannot coerce the result to a single JSON object"), { code: "PGRST116" })
   },

@@ -7,7 +7,7 @@ import { ROLES, roleLabel } from "../../lib/roles"
 import { ACTION_VERB, collectionLabel } from "../../lib/auditWords"
 import { relativeTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Dot, Initials, Kicker, Panel, PanelLink, Pill, Row, Rows, SplitBar, Tile, TONE, Track, money } from "./parts"
+import { Dot, Initials, Kicker, Panel, PanelLink, Pill, Row, Rows, SplitBar, Tile, TONE, Track, money } from "../../components/ui/Display"
 
 // ---- Team today ------------------------------------------------------------------
 

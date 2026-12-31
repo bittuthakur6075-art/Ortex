@@ -110,7 +110,7 @@ export default function PayrollDashboard() {
 
       <Card className="p-5">
         <div className="flex items-center gap-3">
-          <span className="inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-primary/10 text-primary">
+          <span className="inline-grid h-11 w-11 flex-none place-items-center rounded-full bg-primary/10 text-primary-text">
             <Users className="h-5 w-5" />
           </span>
           <div>

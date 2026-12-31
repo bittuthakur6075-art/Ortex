@@ -3,13 +3,13 @@ import { cn } from "../../lib/cn"
 import { Tick } from "../ui/Icons"
 import Tooltip from "../ui/Tooltip"
 
-const CHIP = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
+const CHIP = { primary: "bg-primary/10 text-primary-text", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
 
 // Small pieces the three CRM pages (Follow-ups, Pipeline, Customers) share, so
 // they read as one product: a stat strip and a row of filter pills.
 
-/** One white card of 2 to 5 figures split by hairlines. `alert` paints a figure red; `icon` (a Bulk icon) with `tone` draws a tinted disc before the figure. */
-const FACT_TONE = { primary: "bg-primary/10 text-primary", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
+/** One white card of figures split by hairlines; more than five wrap into a grid. Empty entries are skipped. `alert` paints a figure red; `icon` (a Bulk icon) with `tone` draws a tinted disc before the figure. */
+const FACT_TONE = { primary: "bg-primary/10 text-primary-text", info: "bg-info/10 text-info-text", success: "bg-success/12 text-success-text", warning: "bg-warning/15 text-warning-text", destructive: "bg-destructive/10 text-destructive-text" }
 
 // One fact under a record's header (Lead and Quotation pages): a tinted icon
 // disc, a small caps label, the value and an optional second line.
@@ -30,13 +30,15 @@ export function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
 
 // Plain elements, not a <dl>: the icons and separators a <dl> may not hold. Each
 // figure is read with its label as one group.
-export function StatStrip({ stats, className }) {
+export function StatStrip({ stats: given, className }) {
+  const stats = given.filter(Boolean)
+  const wraps = stats.length > 5
   return (
-    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
+    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card", wraps ? "sm:grid-cols-3 lg:grid-cols-4" : "sm:flex", className)}>
       {stats.map((s, i) => (
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
-          {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
+          {i > 0 && !wraps && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
         <div role="group" aria-label={s.label} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-3.5">
           {s.icon && (
             <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full sm:h-10 sm:w-10", CHIP[s.tone] || CHIP.primary)}>
@@ -44,7 +46,7 @@ export function StatStrip({ stats, className }) {
             </span>
           )}
           <div className="min-w-0">
-            <div className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate">{s.label}</div>
+            <div className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate" title={s.label}>{s.label}</div>
             <div>
               <span className={cn("block text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
               {s.sub && <span className="block text-[12px] leading-4 text-muted-foreground sm:truncate">{s.sub}</span>}
@@ -95,7 +97,7 @@ export function DealDots({ done = [], labels = ["Lead", "Quotation", "Invoice", 
       <p className="text-[12px] font-semibold uppercase tracking-[0.04em] text-muted-foreground">Deal progress</p>
       {labels.map((l, i) => (
         <div key={l} className="flex items-center gap-2">
-          <span className={cn("grid h-5 w-5 flex-none place-items-center rounded-full", done[i] ? (i === labels.length - 1 ? "bg-success/12 text-success-text" : "bg-primary/10 text-primary") : "bg-border text-subtle-foreground")}>
+          <span className={cn("grid h-5 w-5 flex-none place-items-center rounded-full", done[i] ? (i === labels.length - 1 ? "bg-success/12 text-success-text" : "bg-primary/10 text-primary-text") : "bg-border text-subtle-foreground")}>
             {done[i] ? <Tick variant="Bold" className="h-3 w-3" /> : <span className="h-1 w-1 rounded-full bg-current" />}
           </span>
           <span className={cn("font-medium", !done[i] && "text-muted-foreground")}>{l}</span>
@@ -123,7 +125,7 @@ const PILL_TONE = {
   destructive: "bg-destructive/10 text-destructive-text",
   warning: "bg-warning/15 text-warning-text",
   info: "bg-info/10 text-info-text",
-  primary: "bg-primary/10 text-primary",
+  primary: "bg-primary/10 text-primary-text",
   ok: "bg-success/12 text-success-text",
   muted: "bg-muted text-muted-foreground",
   card: "bg-card font-medium text-muted-foreground",

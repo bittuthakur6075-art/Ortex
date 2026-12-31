@@ -11,6 +11,7 @@ import { callContact } from "../../components/sales/ContactCard"
 import TallyBadge from "./TallyBadge"
 import { CompanyChip } from "../../components/ui/CompanyChip"
 import { cn } from "../../lib/cn"
+import RecordLink from "../../components/ui/RecordLink"
 
 // When it is due, as a short pill: "12d overdue", "Due in 2 days", "Due 14 Dec", "Paid".
 function dueRead(i) {
@@ -74,16 +75,16 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
 })}
 </div>
 <div className="relative hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[1220px] table-fixed text-left">
+        <table className="w-full min-w-[1150px] table-fixed text-left">
           <colgroup>
-            <col className="w-[170px]" />
-            <col className="w-[190px]" />
             <col className="w-[160px]" />
-            <col className="w-[130px]" />
-            <col className="w-[130px]" />
-            <col className="w-[110px]" />
+            <col className="w-[170px]" />
+            <col className="w-[136px]" />
+            <col className="w-[122px]" />
+            <col className="w-[122px]" />
+            <col className="w-[100px]" />
             <col className="w-[190px]" />
-            <col className="w-[140px]" />
+            <col className="w-[150px]" />
           </colgroup>
           <thead className="v2-head">
             <tr>
@@ -111,7 +112,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
               return (
                 <tr key={i.id} className="v2-row cursor-pointer" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open()}>
                   <td>
-                    <div className="truncate text-[14px] font-semibold tabular text-foreground">{i.number}</div>
+                    <RecordLink kind="invoice" id={i.id} className="text-[14px] font-semibold tabular text-foreground">{i.number}</RecordLink>
                     <div className="flex items-center gap-1.5 truncate text-[12px] text-muted-foreground">
                       <CompanyChip companyId={i.companyId} />
                       {formatDate(i.issueDate)}{q?.number ? ` · ${q.number}` : ""}

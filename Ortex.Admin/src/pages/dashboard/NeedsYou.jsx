@@ -16,7 +16,7 @@ import {
 } from "../../components/ui/Icons"
 import { Button, LinkButton } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
-import { Dot, Kicker, Panel, Pill, Seg, TONE, money } from "./parts"
+import { Dot, Kicker, Panel, Pill, Seg, TONE, money } from "../../components/ui/Display"
 import { friendlyError } from "../../lib/friendlyError"
 
 // One queue for every module, most urgent first. Quote-to-cash items come from

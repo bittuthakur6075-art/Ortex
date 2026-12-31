@@ -206,7 +206,7 @@ export default function ScreenshotReader({ onRead, onClear }) {
           {preview ? (
             <img src={preview} alt="" className="h-12 w-9 shrink-0 rounded-md border border-border object-cover" />
           ) : (
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary-text">
               <ImageIcon size={20} />
             </span>
           )}

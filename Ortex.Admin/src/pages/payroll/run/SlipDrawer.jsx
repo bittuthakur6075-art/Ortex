@@ -2,6 +2,7 @@ import { Eye } from "../../../components/ui/Icons"
 import { Badge, Banner, Button, Drawer } from "../../../components/ui/Ui"
 import { PAY_TYPES, hoursWords } from "../../../lib/payroll"
 import { SLIP_STATUS, money } from "./shared"
+import { Tile } from "../../../components/ui/Display"
 
 // One person's payslip in a pay run, taken apart: how they are paid, every
 // earning and deduction, overtime worked, and the attendance it was paid on.
@@ -136,14 +137,5 @@ export default function SlipDrawer({ row, onClose, onPreview, onDownload, downlo
         </section>
       </div>
     </Drawer>
-  )
-}
-
-function Tile({ label, value, strong }) {
-  return (
-    <div className="rounded-lg border border-border px-3 py-2.5">
-      <div className="text-[12px] text-muted-foreground">{label}</div>
-      <div className={strong ? "mt-0.5 text-base font-semibold text-foreground tabular" : "mt-0.5 text-sm font-medium text-foreground tabular"}>{value}</div>
-    </div>
   )
 }

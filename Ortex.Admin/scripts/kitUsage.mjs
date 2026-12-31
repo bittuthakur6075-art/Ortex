@@ -66,7 +66,7 @@ export const CUSTOM_PATTERNS = {
   rawField: /<(?:input|textarea|select)\b(?![^>]*\btype="(?:checkbox|radio|file)")/g,
   rawKbd: /<kbd\b/g,
 }
-const KIT_FILES = /^(components\/ui\/|components\/sales\/(ListParts|CrmParts|StatusTimeline)\.jsx|pages\/dashboard\/parts\.jsx|pages\/Components\.jsx|components\/documents\/)/
+const KIT_FILES = /^(components\/ui\/|components\/sales\/(ListParts|CrmParts|StatusTimeline)\.jsx|pages\/Components\.jsx|components\/documents\/)/
 
 /** { pattern: { count, files: [path, ...] } } over src/, kit files left out. */
 export function customUsage(srcDir) {

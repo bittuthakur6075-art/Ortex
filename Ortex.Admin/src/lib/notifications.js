@@ -19,6 +19,7 @@ import { formatCurrency, formatDate } from "./format"
 import { VOICE_SOURCE, prettyPhone } from "../pages/voice-leads/helpers"
 import { voiceCalls } from "./analytics/today"
 import { invoiceBalance, paidForInvoice, paymentsOrStored, resolveInvoiceStatus } from "./invoiceMoney"
+import { recordPath } from "./recordLinks"
 
 export const DAY_MS = 86400000
 
@@ -165,7 +166,7 @@ function voiceSignals(enquiries, now) {
         call.captures > 1 ? `${call.captures} captures` : null,
       ].filter(Boolean),
       phone,
-      primary: { label: "Open call", to: "/crm?tab=voice", state: { openId: call.id } },
+      primary: { label: "Open call", to: recordPath("voice", call.id) },
     })
   }
   return out

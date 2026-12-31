@@ -17,6 +17,7 @@ import { sameCustomer } from "../data/domain/domain"
 import { companyName } from "../data/store/company"
 import { sameCompany } from "./sameCompany"
 import { followUpThread, isOpenQuote, linkQuotes } from "./followUpThread"
+import { recordPath } from "./recordLinks"
 
 export const QUIET_DAYS = 90
 // Invoices start to show this many days before they fall due.
@@ -149,8 +150,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         owner: lead?.owner || q.sellerName || "",
         starred: Boolean(lead?.starred),
         ...(lead ? { leadId: lead.id } : {}),
-        href: "/quotations",
-        state: { openId: q.id },
+        href: recordPath("quotation", q.id),
         // The message names one quotation, so it carries that one's amount.
         message: messages.quote(c.name, q.number, Number(q.totals?.grandTotal) || 0, companyName(q.companyId)),
         defaultSnoozeDays: 3,
@@ -183,8 +183,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         detail: `${inv.number || "Invoice"} · ${rupees(balance)} pending`,
         amount: balance,
         overdueDays,
-        href: "/billing?tab=invoices",
-        state: { openId: inv.id },
+        href: recordPath("invoice", inv.id),
         message: messages.invoice(c.name, inv.number, balance, overdueDays, companyName(inv.companyId)),
         defaultSnoozeDays: 3,
       }, now),

@@ -13,7 +13,7 @@ import { cn } from "../../lib/cn"
 const TONE = {
   danger: "bg-destructive/10 text-destructive-text",
   warning: "bg-warning/12 text-warning-text",
-  info: "bg-primary/10 text-primary",
+  info: "bg-primary/10 text-primary-text",
   success: "bg-success/12 text-success-text",
 }
 

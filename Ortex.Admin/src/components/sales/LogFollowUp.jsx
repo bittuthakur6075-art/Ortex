@@ -17,7 +17,7 @@ import { OUTCOMES, QUICK_NOTES, TYPES, TYPE_OUTCOMES, attemptsOf, suggestNext, s
 // `onSave(input)` does the write (useLeadActions).
 const TONE_DOT = { success: "bg-success", info: "bg-info", warning: "bg-warning", danger: "bg-destructive" }
 const TYPE_ICON = { call: PhoneOutgoing, whatsapp: MessageCircle, email: Mail, meeting: Users, visit: MapPin, sample: Package }
-const TYPE_TONE = { call: "bg-primary/10 text-primary", whatsapp: "bg-whatsapp/10 text-whatsapp", email: "bg-info/10 text-info-text", meeting: "bg-warning/15 text-warning-text", visit: "bg-success/12 text-success-text", sample: "bg-destructive/10 text-destructive-text" }
+const TYPE_TONE = { call: "bg-primary/10 text-primary-text", whatsapp: "bg-whatsapp/10 text-whatsapp", email: "bg-info/10 text-info-text", meeting: "bg-warning/15 text-warning-text", visit: "bg-success/12 text-success-text", sample: "bg-destructive/10 text-destructive-text" }
 const GROUPS = [
   { label: "Reached them", keys: ["spoke", "interested", "callback", "replied", "sent", "needs_time"] },
   { label: "Could not reach", keys: ["no_answer", "busy"] },

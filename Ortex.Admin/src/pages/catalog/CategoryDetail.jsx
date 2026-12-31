@@ -8,7 +8,8 @@ import { formatCurrency, formatNumber } from "../../lib/format"
 import { Badge, Button, Drawer, ImageButton, RowButton, StatusBadge } from "../../components/ui/Ui"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { ImageViewer } from "../../components/ui/ImageViewer"
-import { Section, Pair, Empty, Copy } from "./DetailParts"
+import { Copy } from "./DetailParts"
+import { Block, Unset, Pair } from "../../components/ui/Display"
 
 // A category as a shelf rather than a form, the console's port of the phone's
 // CategoryDetailScreen: the banner, how many products sit on it and whether the
@@ -85,7 +86,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
           {Number(category.sortOrder) ? <span className="text-xs text-subtle-foreground">Sort order {category.sortOrder}</span> : null}
         </div>
 
-        <Section title="Tax defaults" note="Every new product on this shelf inherits these">
+        <Block title="Tax defaults" note="Every new product on this shelf inherits these">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[14px]">
             <Pair label="HSN" value={category.hsn || "Not set"} mono />
             <Pair label="GST" value={`${category.gstRate ?? 18}%`} />
@@ -95,9 +96,9 @@ export default function CategoryDetail({ open, category, products = [], onClose,
               {differing.length} product{differing.length === 1 ? " carries" : "s carry"} a different HSN or GST rate from these defaults.
             </p>
           )}
-        </Section>
+        </Block>
 
-        <Section
+        <Block
           title="Products"
           action={
             canProducts ? (
@@ -108,7 +109,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
           }
         >
           {onShelf.length === 0 ? (
-            <Empty>Nothing on this shelf yet. The website shows an empty category until a product is added to it.</Empty>
+            <Unset>Nothing on this shelf yet. The website shows an empty category until a product is added to it.</Unset>
           ) : (
             <ul className="divide-y divide-dashed divide-border">
               {onShelf.map((p) => {
@@ -146,26 +147,26 @@ export default function CategoryDetail({ open, category, products = [], onClose,
               })}
             </ul>
           )}
-        </Section>
+        </Block>
 
-        <Section title="Website copy" note="Edited in the category editor">
+        <Block title="Website copy" note="Edited in the category editor">
           <div className="space-y-3">
             <Copy label="Display heading" value={category.displayName} missing={`Not set. The site shows "${category.name}"`} />
             <Copy label="Intro paragraph" value={category.intro} />
             <Copy label="SEO title" value={category.seoTitle} />
             <Copy label="SEO description" value={category.seoDescription} />
           </div>
-        </Section>
+        </Block>
 
         {category.description && (
-          <Section title="Internal notes" note="Never shown on the website">
+          <Block title="Internal notes" note="Never shown on the website">
             <p className="whitespace-pre-line text-[14px] leading-relaxed text-muted-foreground">{category.description}</p>
-          </Section>
+          </Block>
         )}
 
-        <Section title="Activity">
+        <Block title="Activity">
           <RecordActivity collection="categories" record={category} bare title="" />
-        </Section>
+        </Block>
       </div>
       <ImageViewer
         open={viewerOpen && !!category.image}

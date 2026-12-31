@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react"
 import { Navigate, useNavigate, useSearchParams } from "react-router-dom"
-import { toast } from "sonner"
 import { Plus, Users as UsersIcon } from "../components/ui/Icons"
 import { Avatar, Button, Card, CardHeader, Badge, PageLoader, EmptyState, SortTh } from "../components/ui/Ui"
 import { listProfiles } from "../services/users"
@@ -13,7 +12,8 @@ import { useRolePermissions } from "../hooks/useRolePermissions"
 import { useModuleControls } from "../hooks/useModuleControls"
 import RowActions from "./users/RowActions"
 import UserEditor from "./users/UserEditor"
-import { friendlyError } from "../lib/friendlyError"
+import PageHeader from "../components/layout/PageHeader"
+import { LoadFailed } from "../components/ui/LoadErrorBanner"
 
 // The people. What each role may open moved to the Super Admin's Modules page
 // (/modules); the old ?tab=roles link lands there.
@@ -28,6 +28,7 @@ function People() {
   const { grants } = useRolePermissions()
   const { controls } = useModuleControls()
   const [rows, setRows] = useState(null)
+  const [error, setError] = useState(null)
   const [editing, setEditing] = useState(null) // profile object or "new"
   const navigate = useNavigate()
   const selfId = currentUserId()
@@ -59,9 +60,10 @@ function People() {
   const load = useCallback(async () => {
     try {
       setRows(await listProfiles())
+      setError(null)
     } catch (e) {
-      toast.error(friendlyError(e, "Could not load users. Try again."))
-      setRows([])
+      setError(e)
+      setRows((r) => r || [])
     }
   }, [])
 
@@ -73,7 +75,10 @@ function People() {
 
   return (
     <div>
-      {rows.length === 0 ? (
+      <PageHeader title="Users" subtitle="Everyone who can sign in, their role and what they can open" />
+      {error && !rows.length ? (
+        <LoadFailed error={error} onRetry={load} noun="Users" />
+      ) : rows.length === 0 ? (
         <EmptyState icon={UsersIcon} title="No users yet" description="Add your first team member." action={
           <Button onClick={() => setEditing("new")}><Plus className="h-4 w-4" /> Add user</Button>
         } />
@@ -89,7 +94,7 @@ function People() {
                   <SortTh sortKey="role" sort={sort} onSort={onSort}>Role</SortTh>
                   <SortTh sortKey="modules" sort={sort} onSort={onSort}>Modules</SortTh>
                   <SortTh sortKey="active" sort={sort} onSort={onSort}>Status</SortTh>
-                  <th className="w-12 px-4 py-2.5" />
+                  <th className="w-12 px-4 py-2.5"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody className="mt-body">

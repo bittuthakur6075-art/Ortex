@@ -10,6 +10,7 @@ import { getPayrollSettings, myPayslips } from "../services/payroll"
 import { LoadError } from "./payroll/setup/common"
 import PayslipPreview from "./payroll/run/PayslipPreview"
 import { ROW_LINK, monthWords, rowOpens, rupees } from "./payroll/run/shared"
+import { Tile } from "../components/ui/Display"
 
 // My payslips (/my-records?tab=payslips): every signed-in person's own payslips, once payroll
 // has recorded the payment (a payslip is released with its run, migration
@@ -19,13 +20,14 @@ import { ROW_LINK, monthWords, rowOpens, rupees } from "./payroll/run/shared"
 export default function MyPayslips() {
   const profile = useProfile()
   // Payslips carry Ortex's details whatever company is in view (owner's decision, 0075).
-  const company = useSettings("ortex")?.company
+  const company = useSettings("ortex", { quiet: true })?.company
   const [state, setState] = useState({ loading: true, slips: [] })
   const [fy, setFy] = useState(null)
   const [open, setOpen] = useState(null)
 
   useEffect(() => {
-    if (!profile?.id) return
+    if (!profile) return
+    if (!profile.id) return setState({ loading: false, slips: [] })
     let live = true
     Promise.all([myPayslips(profile.id), getPayrollSettings().catch(() => null)])
       .then(([slips, settings]) => live && setState({ loading: false, slips, org: settings?.organisation || null }))
@@ -33,7 +35,7 @@ export default function MyPayslips() {
     return () => {
       live = false
     }
-  }, [profile?.id])
+  }, [profile])
 
   // Payroll settings are payroll's to read; for everyone else the company's
   // own name and address stand in on the payslip.
@@ -91,10 +93,10 @@ export default function MyPayslips() {
                 />
               )}
               <div className={`grid grid-cols-2 gap-3 ${ytd.tds ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
-                <Tile label={`Gross, FY ${current[0]}`} value={rupees(ytd.gross)} />
-                <Tile label="Deductions" value={rupees(ytd.deductions)} />
-                {ytd.tds > 0 && <Tile label="Income tax deducted" value={rupees(ytd.tds)} />}
-                <Tile label="Net pay received" value={rupees(ytd.net)} strong />
+                <Tile className="bg-card" label={`Gross, FY ${current[0]}`} value={rupees(ytd.gross)} />
+                <Tile className="bg-card" label="Deductions" value={rupees(ytd.deductions)} />
+                {ytd.tds > 0 && <Tile className="bg-card" label="Income tax deducted" value={rupees(ytd.tds)} />}
+                <Tile className="bg-card" label="Net pay received" value={rupees(ytd.net)} strong />
               </div>
               <Card className="overflow-hidden">
                 <CardHeader title={`Financial year ${current[0]}`} description="April to March. Click a month to see the payslip and download it." />
@@ -137,14 +139,5 @@ export default function MyPayslips() {
       )}
       <PayslipPreview item={open ? { slip: open.data, status: open.status, payDate: open.released_at } : null} org={org} onClose={() => setOpen(null)} />
     </div>
-  )
-}
-
-function Tile({ label, value, strong }) {
-  return (
-    <Card className="gap-1.5 p-4">
-      <span className="text-xs font-medium uppercase leading-none tracking-wide text-muted-foreground">{label}</span>
-      <span className={strong ? "text-lg font-semibold text-primary tabular" : "text-lg font-semibold text-foreground tabular"}>{value}</span>
-    </Card>
   )
 }
