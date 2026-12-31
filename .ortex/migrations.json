@@ -4,6 +4,7 @@
   "lastVerified": "2026-12-31",
   "appliedThrough": "0098",
   "exceptions": {
+    "0100": "Written 2026-12-31, NOT applied. Speed only: the row rules of the document tables call the access functions once per query. Access compared before and after for 160 kinds of person (5,440 checks): identical.",
     "0093": "No remote record in migration list as of 2026-12-31 (0095, 0097 and 0098 were applied alone with db query -f so 0093 was not pushed). Check whether public.social and public.social_connections still exist before assuming either way."
   },
   "howToCheck": "Root CLAUDE.md, Database migration status and operations",
