@@ -153,7 +153,7 @@ const total = names.reduce((sum, table) => sum + saved[table].length, 0)
 const mb = (statSync(target).size / 1024 / 1024).toFixed(2)
 console.log(`\n✔ ${total} rows, all ${names.length} tables → ${target} (${mb} MB)`)
 
-// Retention. A daily backup with no cleanup fills the disk, so --keep N prunes
+// Retention. A scheduled backup with no cleanup fills the disk, so --keep N prunes
 // the oldest dumps once the new one is safely written. Pruning happens AFTER
 // the write, never before: a failed run must not delete the history that is
 // standing in for it. Which files go is decided by selectStale() in prune.mjs,

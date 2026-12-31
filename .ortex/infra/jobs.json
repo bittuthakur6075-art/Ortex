@@ -40,10 +40,10 @@
     "indiamart jobs": "Unscheduled by 0085"
   },
   "windows": {
-    "Ortex daily backup": {
-      "where": "The PC where scripts/schedule-backup.ps1 was run. Not confirmed which machine, or that the task is still registered: schtasks /query on it",
-      "runs": "Ortex.Admin/scripts/backup-daily.cmd -> npm run backup -- --keep 30 (JSON dump of every table via the service-role key)",
-      "register": "powershell -ExecutionPolicy Bypass -File scripts\\schedule-backup.ps1 [-At 02:30] [-Remove]",
+    "Ortex weekly backup": {
+      "where": "The owner's Windows PC (C:\\Code\\Ortex), task \"Ortex Admin - Weekly DB Backup\", every Saturday 13:00, registered 2026-12-31. Runs while signed in; a missed run is caught up",
+      "runs": "Ortex.Admin/scripts/backup-scheduled.cmd -> npm run backup -- --keep 30 (JSON dump of every table via the service-role key)",
+      "register": "powershell -ExecutionPolicy Bypass -File scripts\\schedule-backup.ps1 [-Day Monday] [-At 11:00] [-Remove]",
       "log": "Ortex.Admin/backups/backup.log",
       "covers": "Every public table (scripts/backupTables.mjs); a table that cannot be read fails the run. Not the schema (migrations), auth users or Storage objects"
     }

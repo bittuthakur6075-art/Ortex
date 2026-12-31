@@ -1,25 +1,26 @@
-# Register (or remove) the daily Ortex database backup as a Windows scheduled task.
+# Register (or remove) the weekly Ortex database backup as a Windows scheduled task.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1 -At 02:30
+#   powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1 -Day Monday -At 11:00
 #   powershell -ExecutionPolicy Bypass -File scripts\schedule-backup.ps1 -Remove
 #
 # The task runs as the current user, so it needs no elevation and reuses your
-# normal environment. It does NOT require you to be logged in at the time, and
-# if the machine is asleep or off at the scheduled moment the run is caught up
-# as soon as it wakes (StartWhenAvailable) -- a backup an hour late is worth
-# infinitely more than one that never happened.
+# normal environment. It runs while you are signed in; if the machine is asleep,
+# off or signed out at the scheduled moment, the run is caught up afterwards
+# (StartWhenAvailable) -- a late backup is worth infinitely more than one that
+# never happened.
 
 param(
-  [string] $At = "20:00",
-  [string] $TaskName = "Ortex Admin - Daily DB Backup",
+  [System.DayOfWeek] $Day = "Saturday",
+  [string] $At = "13:00",
+  [string] $TaskName = "Ortex Admin - Weekly DB Backup",
   [switch] $Remove
 )
 
 $ErrorActionPreference = "Stop"
 
 $app = Split-Path -Parent $PSScriptRoot
-$cmd = Join-Path $PSScriptRoot "backup-daily.cmd"
+$cmd = Join-Path $PSScriptRoot "backup-scheduled.cmd"
 
 if ($Remove) {
   if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
@@ -44,7 +45,7 @@ if (-not (Test-Path $envFile)) {
 }
 
 $action    = New-ScheduledTaskAction -Execute $cmd -WorkingDirectory $app
-$trigger   = New-ScheduledTaskTrigger -Daily -At $At
+$trigger   = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $Day -At $At
 $settings  = New-ScheduledTaskSettingsSet -StartWhenAvailable `
                                           -DontStopIfGoingOnBatteries `
                                           -AllowStartIfOnBatteries `
@@ -61,7 +62,7 @@ Register-ScheduledTask -TaskName $TaskName `
                        -Action $action -Trigger $trigger -Settings $settings -Principal $principal `
                        -Force | Out-Null
 
-Write-Host "Registered '$TaskName' -- runs daily at $At."
+Write-Host "Registered '$TaskName' -- runs every $Day at $At."
 Write-Host "  Script : $cmd"
 Write-Host "  Output : $app\backups (newest 30 kept)"
 Write-Host "  Log    : $app\backups\backup.log"

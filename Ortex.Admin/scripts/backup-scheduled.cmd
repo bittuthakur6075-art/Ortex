@@ -1,8 +1,8 @@
 @echo off
-rem Daily backup entry point for Windows Task Scheduler.
+rem Weekly backup entry point for Windows Task Scheduler.
 rem
 rem Registered by scripts/schedule-backup.ps1. Run it by hand any time to check
-rem the scheduled run will work:  scripts\backup-daily.cmd
+rem the scheduled run will work:  scripts\backup-scheduled.cmd
 rem
 rem Everything it prints is appended to backups\backup.log, because a scheduled
 rem task runs with no window: without a log, a run that started failing months

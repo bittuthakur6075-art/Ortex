@@ -281,16 +281,16 @@ The schema lives in `supabase/migrations/`, so
 a full restore is `npm run provision -- <ref>` followed by loading the JSON
 back. Auth users and Storage objects are not included.
 
-#### Running it daily
+#### Running it weekly
 
 ```bash
-npm run backup:schedule                 # daily at 20:00
-npm run backup:schedule -- -At 02:30    # pick another time
+npm run backup:schedule                 # every Saturday at 13:00
+npm run backup:schedule -- -Day Monday -At 11:00
 npm run backup:schedule -- -Remove      # unregister
 ```
 
-That registers a Windows scheduled task, **Ortex Admin - Daily DB Backup**,
-which runs `scripts/backup-daily.cmd` → `npm run backup -- --keep 30`. No
+That registers a Windows scheduled task, **Ortex Admin - Weekly DB Backup**,
+which runs `scripts/backup-scheduled.cmd` → `npm run backup -- --keep 30`. No
 administrator rights are needed: the task is registered with an Interactive
 principal, so it runs while you are signed in. `StartWhenAvailable` means a run
 missed because the machine was off fires as soon as you next sign in, rather
@@ -303,7 +303,7 @@ shows a message on the screen. Check the log
 occasionally, or after any change to `.env.production`.
 
 `--keep 30` prunes the oldest dumps once the new one is safely written, so the
-folder settles at a month of history. The pruning decision is `selectStale()`
+folder settles at about seven months of history. The pruning decision is `selectStale()`
 in `scripts/prune.mjs`, kept separate and covered by `scripts/prune.test.js`
 because it is the only code here that deletes data unattended: it never removes
 the newest file, ignores anything that is not one of our dumps, and prunes
