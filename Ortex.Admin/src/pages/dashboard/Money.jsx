@@ -40,8 +40,8 @@ export function CashFlow({ data }) {
         <p className="squircle flex items-center gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] font-medium leading-4 text-primary">
           <TrendingUp className="h-[18px] w-[18px] flex-none" />
           {ahead >= 3 && by === "week"
-            ? `Collections ran ahead of invoicing in ${ahead} of the last 4 weeks. ${share}% of what was invoiced is already in.`
-            : `${share}% of what was invoiced over ${span} is already in.`}
+            ? `Collections ran ahead of invoicing in ${ahead} of the last 4 weeks. Money received came to ${share}% of what was invoiced.`
+            : `Money received over ${span} came to ${share}% of what was invoiced.`}
         </p>
       )}
     </Panel>

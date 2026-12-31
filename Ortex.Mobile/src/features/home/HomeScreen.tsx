@@ -346,7 +346,7 @@ export default function HomeScreen({ navigation }: TabScreenProps<"Home">) {
                     ) : null}
                     {access.quotes ? (
                       <InsetTile
-                        label="Open"
+                        label="Waiting"
                         value={money(d.openValue)}
                         note={`${d.aging.reduce((s, a) => s + a.count, 0)} quotes`}
                       />

@@ -131,6 +131,30 @@ describe("computeToday", () => {
   })
 })
 
+describe("the month so far, and what is waiting", () => {
+  const at = (s) => new Date(s).getTime()
+  const jan3 = new Date(2027, 0, 3, 12).getTime()
+  const day = (y, m, d) => new Date(y, m, d, 10).toISOString()
+  const pay = (id, date) => ({ id, type: "inflow", amount: 100, date })
+
+  it("measures a running month against the same days of the month before", () => {
+    const t = computeToday({ payments: [pay("a", day(2027, 0, 2)), pay("b", day(2026, 11, 2)), pay("c", day(2026, 11, 20))] }, "m:2027-01", jan3)
+    expect([t.cash.value, t.cash.prev, t.noun]).toEqual([100, 100, "the same days last month"])
+  })
+
+  it("measures a finished month against the whole month before", () => {
+    const t = computeToday({ payments: [pay("b", day(2026, 11, 2)), pay("d", day(2026, 10, 28))] }, "m:2026-12", jan3)
+    expect([t.cash.value, t.cash.prev, t.noun]).toEqual([100, 100, "the month before"])
+  })
+
+  it("only a sent quotation still in validity is waiting; a draft is not quoted", () => {
+    const q = (id, status, validUntil) => ({ id, status, validUntil, issueDate: day(2027, 0, 1), totals: { grandTotal: 10 } })
+    const quotations = [q("w", "sent", day(2027, 0, 9)), q("lapsed", "sent", day(2027, 0, 1)), q("d", "draft"), q("a", "accepted")]
+    const t = computeToday({ quotations }, "m:2027-01", at(new Date(jan3)))
+    expect([t.openQuotes.count, t.openQuotes.value, t.quoted.count]).toEqual([1, 10, 3])
+  })
+})
+
 describe("approvalItems", () => {
   const day = (days) => ahead(days).slice(0, 10)
   const all = { leave: true, corrections: true, payroll: true, calls: true }
@@ -163,6 +187,12 @@ describe("approvalItems", () => {
     expect(items.find((i) => i.id === "leave-l1").title).toBe("Priya Nair · casual leave, 2 days")
     expect(items.find((i) => i.id === "run-r1")).toMatchObject({ amount: 486000, priority: 0, to: "/payroll?tab=runs" })
     expect(items.find((i) => i.id === "tc-t1")).toMatchObject({ group: "leads", kind: "Deal closed", amount: 120000 })
+  })
+
+  it("leaves out a pay run the viewer submitted, unless they are the Super Admin", () => {
+    const runs = [{ ...data.runs[0], submitted_by: "me" }]
+    expect(approvalItems({ runs }, ctx, all, NOW)).toEqual([])
+    expect(approvalItems({ runs }, { ...ctx, superAdmin: true }, all, NOW)).toHaveLength(1)
   })
 
   it("shows only what this person may decide", () => {

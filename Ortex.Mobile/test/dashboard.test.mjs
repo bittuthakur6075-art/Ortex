@@ -11,7 +11,7 @@ import test from "node:test"
 
 import { loadTs } from "./loadTs.mjs"
 
-const { computeDashboard, computeWebTraffic, attentionItems, upcomingFollowUps, delta, channelOf, durationWords, leadsFrom } =
+const { isWaitingQuote, computeDashboard, computeWebTraffic, attentionItems, upcomingFollowUps, delta, channelOf, durationWords, leadsFrom } =
   await loadTs("domain/dashboard.ts")
 const { VOICE_SOURCE } = await loadTs("domain/voice.ts")
 
@@ -348,4 +348,13 @@ test("upcoming follow-ups: soonest first, overdue ahead, closed ones left out", 
   assert.equal(items[2].kind, "quote")
   // No access, no rows.
   assert.deepEqual(upcomingFollowUps({ enquiries: rows, quotations: quotes, now: NOW }, { enquiries: false, voice: false, quotations: false }), [])
+})
+
+test("only a sent quotation still in validity is waiting on the customer", () => {
+  const now = Date.now()
+  const day = (n) => new Date(now + n * 86400000).toISOString()
+  assert.equal(isWaitingQuote({ status: "sent", validUntil: day(5) }, now), true)
+  assert.equal(isWaitingQuote({ status: "sent" }, now), true)
+  assert.equal(isWaitingQuote({ status: "sent", validUntil: day(-2) }, now), false)
+  assert.equal(isWaitingQuote({ status: "draft" }, now), false)
 })

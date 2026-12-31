@@ -18,7 +18,7 @@ import { sourceLabel } from "../../data/domain/schema"
 
 import { round2 } from "../format"
 import { VOICE_SOURCE } from "../../pages/voice-leads/helpers"
-import { DAY, DECIDED, OPEN_QUOTE, WON, delta, partyName, rangeFor, voiceCalls } from "./today"
+import { DAY, DECIDED, WON, delta, isWaitingQuote, partyName, rangeFor, voiceCalls } from "./today"
 
 const HOUR = 3600000
 
@@ -87,19 +87,19 @@ export function leadsFrom(enquiries = []) {
 export const STATUS_ORDER = ["draft", "sent", "accepted", "invoiced", "rejected", "expired"]
 
 export function computeSales({ enquiries = [], quotations = [] }, range = "30d", now = Date.now()) {
-  const r = rangeFor(range)
+  const r = rangeFor(range, now)
   const to = r.to ?? endOfToday(now)
   const from = r.from ?? to - r.days * DAY
   const prevFrom = r.prevFrom ?? from - r.days * DAY
 
   const leads = leadsFrom(enquiries)
   const inWindow = leads.filter((l) => l.at >= from && l.at < to)
-  const inPrev = leads.filter((l) => l.at >= prevFrom && l.at < from)
+  const inPrev = leads.filter((l) => l.at >= prevFrom && l.at < (r.prevTo ?? from))
 
   // A draft is not a quotation anyone has seen, so it is not "quoted".
   const issued = quotations.filter((q) => q.status !== "draft")
   const qNow = issued.filter((q) => within(quoteDate(q), from, to))
-  const qPrev = issued.filter((q) => within(quoteDate(q), prevFrom, from))
+  const qPrev = issued.filter((q) => within(quoteDate(q), prevFrom, r.prevTo ?? from))
 
   const rate = (list) => {
     const decided = list.filter((q) => DECIDED.has(q.status))
@@ -206,7 +206,7 @@ export function computeSales({ enquiries = [], quotations = [] }, range = "30d",
   const lostReasons = [...lostMap.entries()].map(([reason, count]) => ({ reason, count })).sort((a, b) => b.count - a.count)
 
   let openValue = 0
-  for (const q of quotations) if (OPEN_QUOTE.has(q.status)) openValue = round2(openValue + value(q))
+  for (const q of quotations) if (isWaitingQuote(q, now)) openValue = round2(openValue + value(q))
 
   return {
     range: r.value,

@@ -16,7 +16,7 @@ import {
 } from "../../components/ui/Icons"
 import { Button, LinkButton } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
-import { Dot, Kicker, Panel, PanelLink, Pill, Seg, TONE, money } from "./parts"
+import { Dot, Kicker, Panel, Pill, Seg, TONE, money } from "./parts"
 import { friendlyError } from "../../lib/friendlyError"
 
 // One queue for every module, most urgent first. Quote-to-cash items come from
@@ -25,7 +25,7 @@ import { friendlyError } from "../../lib/friendlyError"
 // every other action) opens the record's own page.
 
 const GROUPS = [
-  { value: "approvals", label: "Approvals", title: "Approvals · only you or an admin can give these", tone: "violet" },
+  { value: "approvals", label: "Approvals", title: "Approvals", tone: "violet" },
   { value: "money", label: "Money", title: "Money", tone: "rose" },
   { value: "leads", label: "Leads", title: "Leads", tone: "blue" },
   { value: "quotes", label: "Quotes", title: "Quotes", tone: "amber" },
@@ -86,10 +86,9 @@ export default function NeedsYou({ items, onApprove }) {
   const list = active === "all" ? items : items.filter((it) => it.group === active)
   const shown = expanded ? list : list.slice(0, PREVIEW)
   const sections = GROUPS.map((g) => ({ ...g, rows: shown.filter((it) => it.group === g.value) })).filter((g) => g.rows.length)
-  const hasApprovals = counts.approvals > 0
 
   return (
-    <Panel title="Needs you today" description="Every module in one queue, most urgent first" action={items.length > 0 && <Pill tone="blue" size="md">{items.length} open</Pill>}>
+    <Panel title="Needs you today" description="Decisions and calls waiting for you, most urgent first" action={items.length > 0 && <Pill tone="blue" size="md">{items.length} open</Pill>}>
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-success/12 text-success-text">
@@ -124,10 +123,7 @@ export default function NeedsYou({ items, onApprove }) {
               <LinkButton size="md" strong onClick={() => setExpanded((e) => !e)}>
                 {expanded ? "Show fewer" : `Show all ${list.length} →`}
               </LinkButton>
-            ) : (
-              <PanelLink to="/crm">All leads</PanelLink>
-            )}
-            {hasApprovals && <span className="text-[12px] text-subtle-foreground">Leave, corrections and pay runs now arrive here too</span>}
+            ) : null}
           </div>
         </>
       )}

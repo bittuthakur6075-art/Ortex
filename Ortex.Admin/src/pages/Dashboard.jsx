@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { FileText, Sparkles, TrendingUp, Wallet, ClipboardCheck, Inbox, AlertTriangle } from "../components/ui/Icons"
 import { StatStrip } from "../components/sales/CrmParts"
-import { buildFollowUps, summarize, quoteStatus } from "../lib/followUps"
+import { buildFollowUps, summarize } from "../lib/followUps"
 import FollowUpsCard from "./dashboard/FollowUpsCard"
 import GateCard from "./dashboard/GateCard"
 import { useCollections } from "../hooks/useCollection"
@@ -10,9 +10,9 @@ import { useCompany } from "../hooks/useCompany"
 import { useProfile } from "../hooks/useProfile"
 import { canAccess } from "../data/domain/modules"
 import { paymentsOrStored } from "../lib/invoiceMoney"
-import { isAdmin, roleLabel } from "../lib/roles"
+import { isAdmin, isSuperAdmin, roleLabel } from "../lib/roles"
 import { currentUserId } from "../lib/auth"
-import { approvalItems, attentionItems, computeToday, monthValue, rangeFor, shiftMonthValue } from "../lib/analytics/today"
+import { approvalItems, computeToday, isWaitingQuote, monthValue, rangeFor, shiftMonthValue } from "../lib/analytics/today"
 import { loadOps } from "../services/dashboard"
 import { decideLeave } from "../services/leave"
 import { decideCorrection } from "../services/attendance"
@@ -27,6 +27,7 @@ import { Pill, MonthNav, money } from "./dashboard/parts"
 import NeedsYou from "./dashboard/NeedsYou"
 import { CashFlow, Receivables } from "./dashboard/Money"
 import { LeadSources, Pipeline } from "./dashboard/Sales"
+import { MyRecords, PayrollCard, TeamToday } from "./dashboard/People"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
 
 // A page for the next hour, not a report (V2). Two columns:
@@ -36,9 +37,12 @@ import LoadErrorBanner from "../components/ui/LoadErrorBanner"
 //   · the rail is LIVE OPERATIONS: the gate code, who is in today, what is
 //     owed, where leads come from, who has access, what just changed.
 // Every figure is a pure function in lib/analytics (tested) or a read in
-// services/dashboard.js, and every card is gated by the module it reads, so a
-// Sales Executive sees their leads and quotations rather than a wall of empty
-// tiles. The slower questions stay in Insights.
+// services/dashboard.js, and every card is gated by the module it reads:
+//   · Sales: follow-ups, pipeline, lead sources, plus what they were given;
+//   · Accounts: payments to chase, cash flow, receivables, payroll, team today;
+//   · Staff: their own records, plus team today or payroll where granted;
+//   · Admins: all of the business, with approvals first.
+// The slower questions stay in Insights.
 
 function greeting() {
   const h = new Date().getHours()
@@ -61,7 +65,6 @@ export default function Dashboard() {
       voice: canAccess(profile, "voice-leads"),
       quotations: canAccess(profile, "quotations"),
       customers: canAccess(profile, "customers"),
-      products: canAccess(profile, "products"),
       telecaller: canAccess(profile, "telecaller"),
       payroll: canAccess(profile, "payroll"),
       attendance: admin || canAccess(profile, "attendance-team"),
@@ -81,7 +84,6 @@ export default function Dashboard() {
         "payments",
         access.telecaller && "telecaller_jobs",
         access.telecaller && "telecaller_calls",
-        access.products && !access.payroll && "products",
       ].filter(Boolean),
     [access],
   )
@@ -98,8 +100,8 @@ export default function Dashboard() {
   const [ops, setOps] = useState(null)
   const refreshOps = useCallback(async () => {
     if (!profile) return
-    setOps(await loadOps({ attendance: access.gate || access.attendance, people: access.gate && admin, decide: admin, payroll: false, bot: false, locks: false, companies: scope }))
-  }, [profile, access.gate, access.attendance, admin, scope])
+    setOps(await loadOps({ attendance: access.gate || access.attendance, people: access.gate && admin, decide: admin, payroll: access.payroll, bot: false, locks: false, companies: scope }))
+  }, [profile, access.gate, access.attendance, access.payroll, admin, scope])
   useEffect(() => {
     void refreshOps()
     if (!repo.subscribe) return undefined
@@ -115,15 +117,15 @@ export default function Dashboard() {
   }, [refreshOps])
 
   const t = useMemo(() => computeToday(data, range), [data, range])
+  // Decisions and call outcomes only: leads, quotations and invoices waiting on a
+  // person are the follow-up queue below, so nothing is counted twice.
   const items = useMemo(() => {
-    const work = attentionItems(data, access)
-    const decisions = approvalItems(
+    return approvalItems(
       { leave: ops?.leave || [], corrections: ops?.corrections || [], runs: ops?.runs || [], calls: data.telecaller_calls || [] },
-      { names: Object.fromEntries(Object.entries(ops?.names || {}).map(([id, p]) => [id, p.name])), leaveTypes: ops?.leaveTypes, selfId: currentUserId() },
+      { names: Object.fromEntries(Object.entries(ops?.names || {}).map(([id, p]) => [id, p.name])), leaveTypes: ops?.leaveTypes, selfId: currentUserId(), superAdmin: isSuperAdmin(profile) },
       { leave: admin, corrections: admin, payroll: access.payroll, calls: access.telecaller },
     )
-    return [...decisions, ...work].sort((a, b) => a.priority - b.priority || (b.amount || 0) - (a.amount || 0))
-  }, [data, ops, access, admin])
+  }, [data, ops, access, admin, profile])
 
   const now = useMemo(() => Date.now(), [data])
   const followUps = useMemo(() => {
@@ -139,8 +141,8 @@ export default function Dashboard() {
   }, [data, access, now])
   const fu = useMemo(() => summarize(followUps), [followUps])
   const openQuotes = useMemo(() => {
-    const open = (data.quotations || []).filter((q) => ["draft", "sent", "accepted"].includes(quoteStatus(q)))
-    return { count: open.length, value: open.reduce((n, q) => n + (Number(q.totals?.grandTotal) || 0), 0) }
+    const open = (data.quotations || []).filter((q) => isWaitingQuote(q))
+    return { count: open.length, drafts: (data.quotations || []).filter((q) => q.status === "draft").length, value: open.reduce((n, q) => n + (Number(q.totals?.grandTotal) || 0), 0) }
   }, [data.quotations])
 
   const approve = useCallback(
@@ -176,8 +178,7 @@ export default function Dashboard() {
 
   const firstName = (profile?.name || "").split(" ")[0]
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })
-  const approvalList = items.filter((i) => i.group === "approvals")
-  const approvals = approvalList.length
+  const approvals = items.filter((i) => i.group === "approvals").length
   const inIds = new Set((ops?.punches || []).filter((p) => p.kind === "in").map((p) => p.user_id))
   const inToday = inIds.size
   // "Of N": everyone expected in today (attendanceExpectations), plus anyone who came in anyway.
@@ -192,6 +193,10 @@ export default function Dashboard() {
   ].filter(Boolean)
 
   const showPipeline = access.quotations || access.enquiries || access.voice
+  const hasQueue = showPipeline || access.invoices
+  const due = fu.overdue + fu.today
+  const waiting = [hasQueue && (showPipeline ? `${due} follow-up${due === 1 ? "" : "s"} due` : `${due} payment${due === 1 ? "" : "s"} to chase`), approvals > 0 && `${approvals} approval${approvals === 1 ? "" : "s"} waiting`].filter(Boolean).join(", ")
+  const against = (d) => (d?.dir === "flat" ? `Level with ${t.noun}` : d?.pct != null ? `${d.dir === "down" ? "Down" : "Up"} ${Math.abs(Math.round(d.pct))}% on ${t.noun}` : null)
 
   return (
     <div className="space-y-6">
@@ -208,18 +213,17 @@ export default function Dashboard() {
             {admin && <Pill tone="violet">{roleLabel(profile)}</Pill>}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            {items.length === 0 && fu.overdue + fu.today === 0 ? (
+            {items.length === 0 && due === 0 ? (
               <Pill tone="emerald" size="md">Nothing is waiting on you</Pill>
             ) : (
               <p className="text-[14px] text-muted-foreground">
-                {fu.overdue + fu.today} follow-up{fu.overdue + fu.today === 1 ? "" : "s"} due
-                {approvals > 0 ? `, ${approvals} approval${approvals === 1 ? "" : "s"} waiting` : ""}
+                {waiting || `${items.length} call${items.length === 1 ? "" : "s"} to act on`}
               </p>
             )}
           </div>
         </div>
         <div className="phone-actions flex flex-wrap items-center gap-2.5">
-          <MonthNav label={rangeFor(range).label} onPrev={() => setRange(shiftMonthValue(range, -1))} onNext={() => setRange(shiftMonthValue(range, 1))} canNext={range !== monthValue()} isCurrent={range === monthValue()} onToday={() => setRange(monthValue())} />
+          {(showPipeline || access.payments) && <MonthNav label={rangeFor(range).label} onPrev={() => setRange(shiftMonthValue(range, -1))} onNext={() => setRange(shiftMonthValue(range, 1))} canNext={range !== monthValue()} isCurrent={range === monthValue()} onToday={() => setRange(monthValue())} />}
           {actions.map((a) => (
             <Button key={a.to} variant={a.primary ? "primary" : "outline"} onClick={() => navigate(a.to, a.create ? { state: { create: true } } : undefined)}>
               <a.icon className="h-4 w-4" /> {a.label}
@@ -229,29 +233,33 @@ export default function Dashboard() {
       </header>
 
 
-      <StatStrip
+      {hasQueue || access.payments ? <StatStrip
         stats={[
-          (access.enquiries || access.quotations || access.invoices) && { icon: ClipboardCheck, tone: "primary", label: "Follow-ups due", value: fu.overdue + fu.today, alert: fu.overdue > 0, sub: fu.overdue ? `${fu.overdue} overdue, ${fu.today} today` : `${fu.today} today` },
-          (access.enquiries || access.voice) && { icon: Inbox, tone: "info", label: "New leads", value: formatNumber(t.leads.value), sub: t.leads.delta?.dir === "flat" ? `Level with ${t.noun}` : t.leads.delta?.pct != null ? `${t.leads.delta.dir === "down" ? "Down" : "Up"} ${Math.abs(Math.round(t.leads.delta.pct))}% on ${t.noun}` : "Web and Alisha calls" },
-          access.quotations && { icon: FileText, tone: "warning", label: "Open quotations", value: money(openQuotes.value), sub: `${openQuotes.count} waiting for a decision` },
+          hasQueue && { icon: ClipboardCheck, tone: "primary", label: showPipeline ? "Follow-ups due" : "Payments to chase", value: due, alert: fu.overdue > 0, sub: fu.overdue ? `${fu.overdue} overdue, ${fu.today} today` : `${fu.today} today` },
+          (access.enquiries || access.voice) && { icon: Inbox, tone: "info", label: "New leads", value: formatNumber(t.leads.value), sub: against(t.leads.delta) || "Web and Alisha calls" },
+          access.quotations && { icon: FileText, tone: "warning", label: "Open quotations", value: money(openQuotes.value), sub: `${openQuotes.count} waiting for a decision${openQuotes.drafts ? `, ${openQuotes.drafts} draft${openQuotes.drafts === 1 ? "" : "s"} to send` : ""}` },
           access.invoices && { icon: AlertTriangle, tone: "destructive", label: "To collect", value: money(t.outstanding), alert: t.overdue > 0, sub: t.overdue > 0 ? `${money(t.overdue)} overdue` : "Nothing overdue" },
-          access.payments && { icon: Wallet, tone: "success", label: "Collected", value: money(t.cash.value), sub: t.winRate.pct != null ? `Win rate ${t.winRate.pct}%` : `In ${t.period}` },
+          access.payments && { icon: Wallet, tone: "success", label: "Collected", value: money(t.cash.value), sub: against(t.cash.delta) || `In ${t.period}` },
         ].filter(Boolean)}
-      />
+      /> : null}
 
       {/* ---- work | live ---- */}
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-6">
-          {approvalList.length > 0 && admin && <NeedsYou items={approvalList} onApprove={approve} />}
-          {followUps.length > 0 || access.enquiries || access.quotations || access.invoices ? <FollowUpsCard items={followUps} now={now} /> : null}
+          {items.length > 0 && <NeedsYou items={items} onApprove={approve} />}
+          {hasQueue && <FollowUpsCard items={followUps} now={now} billing={!showPipeline} />}
           {showPipeline && <Pipeline t={t} data={data} access={access} />}
-          {(access.payments || access.invoices) && <CashFlow data={data} />}
+          {/* Without the payments module nothing dated comes back, and the chart would say ₹0 collected. */}
+          {access.payments && <CashFlow data={data} />}
+          {!hasQueue && !access.payments && <MyRecords />}
+          {!admin && access.attendance && ops?.punches && <TeamToday ops={ops} pendingLeave={ops.leave ? ops.leave.length : null} pendingCorrections={ops.corrections?.length || 0} />}
         </div>
 
         <aside className="min-w-0 space-y-6">
+          {!admin && access.payroll && ops?.runs && <PayrollCard ops={ops} />}
           {access.gate && <GateCard inToday={inToday} total={expectedToday} punches={ops?.punches || []} names={ops?.names || {}} />}
           {access.invoices && <Receivables t={t} invoices={data.invoices || []} payments={data.payments || []} />}
-          {(access.enquiries || access.voice) && <LeadSources data={data} range={range} />}
+          {(access.enquiries || access.voice) && <LeadSources data={data} range={range} insights={canAccess(profile, "insights")} />}
         </aside>
       </div>
     </div>

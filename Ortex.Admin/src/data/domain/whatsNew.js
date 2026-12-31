@@ -10,6 +10,19 @@
 
 export const RELEASES = [
   {
+    id: "1.67.3",
+    version: "1.67.3",
+    date: "2026-12-31",
+    title: "A Dashboard for your job",
+    items: [
+      { kind: "improved", title: "Each role sees its own work", detail: "Accounts get payments to chase, cash flow, payroll and the team's attendance. Staff get their own attendance, leave and payslips. Sales no longer see cards they cannot open." },
+      { kind: "fixed", title: "Late payments never drop off", detail: "An invoice more than 30 days late stays in Follow-ups until it is paid. It used to move to Gone cold, out of the Dashboard." },
+      { kind: "fixed", title: "Open quotations means waiting for the customer", detail: "Only quotations sent and still valid are counted. Drafts are shown as drafts to send, and lapsed ones stay in Follow-ups to extend or revise." },
+      { kind: "improved", title: "A fair comparison early in the month", detail: "This month is compared with the same days of last month, not the whole of it." },
+      { kind: "fixed", title: "Pay runs waiting for approval show up", detail: "Whoever can approve one sees it in Needs you today." },
+    ],
+  },
+  {
     id: "1.67.2",
     version: "1.67.2",
     date: "2026-12-31",

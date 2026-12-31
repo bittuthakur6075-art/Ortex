@@ -368,7 +368,7 @@ function StatusMix({ s }) {
   const total = s.statusMix.reduce((n, m) => n + m.value, 0)
   const count = s.statusMix.reduce((n, m) => n + m.count, 0)
   return (
-    <SectionCard title={`Quotation status, last ${s.days} days`} description={`By value, every quotation dated in the period, drafts included · ${money(s.openValue)} open overall`}>
+    <SectionCard title={`Quotation status, last ${s.days} days`} description={`By value, every quotation dated in the period, drafts included · ${money(s.openValue)} waiting for a decision overall`}>
       {count ? (
         <>
           <span className="text-[28px] font-semibold leading-none tracking-tight text-foreground tabular">{formatCurrency(total)}</span>

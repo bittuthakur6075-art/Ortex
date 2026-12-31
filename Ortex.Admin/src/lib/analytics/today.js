@@ -16,6 +16,7 @@ import { sourceLabel } from "../../data/domain/schema"
 // collapse, which is the one thing a comparison must never do by accident.
 
 import { round2 } from "../format"
+import { quoteStatus } from "../salesWork"
 import { invoiceBalance, isSettled, resolveInvoiceStatus } from "../invoiceMoney"
 import { VOICE_SOURCE, displayName, flagsFor, groupIntoCalls, itemsFor, parseMessage } from "../../pages/voice-leads/helpers"
 
@@ -37,14 +38,18 @@ export const shiftMonthValue = (value, step) => {
   const [y, m] = value.slice(2).split("-").map(Number)
   return monthValue(new Date(y, m - 1 + step, 1).getTime())
 }
-function monthRange(value) {
+function monthRange(value, now = Date.now()) {
   const [y, m] = value.slice(2).split("-").map(Number)
   const from = new Date(y, m - 1, 1).getTime()
   const to = new Date(y, m, 1).getTime()
   const label = new Date(from).toLocaleDateString("en-IN", { month: "long", year: "numeric" })
-  return { value, label, days: Math.round((to - from) / DAY), noun: "last month", from, to, prevFrom: new Date(y, m - 2, 1).getTime(), month: true }
+  const prevFrom = new Date(y, m - 2, 1).getTime()
+  // A month still running is measured against the SAME days of the month before:
+  // two days of January against all of December would read as a collapse.
+  const running = now >= from && now < to
+  return { value, label, days: Math.round((to - from) / DAY), noun: running ? "the same days last month" : "the month before", from, to, prevFrom, prevTo: running ? Math.min(from, prevFrom + (now - from)) : from, month: true }
 }
-export const rangeFor = (value) => (typeof value === "string" && /^m:\d{4}-\d{2}$/.test(value) ? monthRange(value) : RANGES.find((r) => r.value === value) || RANGES[1])
+export const rangeFor = (value, now) => (typeof value === "string" && /^m:\d{4}-\d{2}$/.test(value) ? monthRange(value, now) : RANGES.find((r) => r.value === value) || RANGES[1])
 
 // ---- helpers ------------------------------------------------------------------
 
@@ -62,7 +67,9 @@ const grand = (doc) => Number(doc?.totals?.grandTotal) || 0
 
 export const WON = new Set(["accepted", "invoiced"])
 export const DECIDED = new Set(["accepted", "invoiced", "rejected", "expired"])
-export const OPEN_QUOTE = new Set(["draft", "sent"])
+/** Sent, not lapsed, no answer yet: what the customer is deciding on. A draft is
+ *  our own work, and a lapsed one needs a new price, so neither is waiting. */
+export const isWaitingQuote = (q, now = Date.now()) => quoteStatus(q, now) === "sent"
 const CLOSED_LEAD = new Set(["won", "lost", "quoted"])
 
 export const partyName = (c) => (c?.company || "").trim() || (c?.name || "").trim() || "Unnamed customer"
@@ -323,7 +330,7 @@ const monthWords = (iso) => {
  */
 export function approvalItems(
   { leave = [], corrections = [], runs = [], calls = [] },
-  { names = {}, leaveTypes = {}, selfId = null } = {},
+  { names = {}, leaveTypes = {}, selfId = null, superAdmin = false } = {},
   access = { leave: false, corrections: false, payroll: false, calls: false },
   now = Date.now(),
 ) {
@@ -368,7 +375,8 @@ export function approvalItems(
 
   if (access.payroll) {
     for (const r of runs) {
-      if (r.status !== "pending_approval") continue
+      // Whoever submitted it cannot approve it, the Super Admin apart (payroll_run_transition).
+      if (r.status !== "pending_approval" || (r.submitted_by && r.submitted_by === selfId && !superAdmin)) continue
       out.push({
         id: `run-${r.id}`,
         group: "approvals",
@@ -421,13 +429,13 @@ function runningTotal(entries, from, days) {
 }
 
 export function computeToday({ enquiries = [], quotations = [], invoices = [], payments = [] }, range = "30d", now = Date.now()) {
-  const rg = rangeFor(range)
+  const rg = rangeFor(range, now)
   const { days, noun } = rg
   const to = rg.to ?? now
   const from = rg.from ?? now - days * DAY
   const prevFrom = rg.prevFrom ?? from - days * DAY
   const cur = (ts) => within(ts, from, to)
-  const prev = (ts) => within(ts, prevFrom, from)
+  const prev = (ts) => within(ts, prevFrom, rg.prevTo ?? from)
 
   // ---- cash, with a pacing line against the previous window ----
   const inflows = payments.filter((p) => p.type === "inflow")
@@ -446,8 +454,10 @@ export function computeToday({ enquiries = [], quotations = [], invoices = [], p
   const revPrev = sum(live.filter((i) => prev(i.issueDate)).map((i) => i.totals?.taxable))
 
   // ---- quotations ----
-  const qNow = quotations.filter((q) => cur(quoteDate(q)))
-  const qPrev = quotations.filter((q) => prev(quoteDate(q)))
+  // A draft is not a quotation anyone has seen, so it is not "quoted" (as in computeSales).
+  const issued = quotations.filter((q) => q.status !== "draft")
+  const qNow = issued.filter((q) => cur(quoteDate(q)))
+  const qPrev = issued.filter((q) => prev(quoteDate(q)))
   const quotedNow = sum(qNow.map(grand))
   const quotedPrev = sum(qPrev.map(grand))
   const rate = (list) => {
@@ -477,7 +487,7 @@ export function computeToday({ enquiries = [], quotations = [], invoices = [], p
     { key: "paid", label: "Paid", count: paidNow.length, value: sum(paidNow.map(grand)) },
   ]
 
-  // ---- open quotations by age (now, not windowed) ----
+  // ---- quotations waiting on the customer, by age (now, not windowed) ----
   const quoteAging = [
     { key: "0-7", label: "Under a week", max: 7, tone: "emerald", count: 0, value: 0 },
     { key: "8-15", label: "1 to 2 weeks", max: 15, tone: "amber", count: 0, value: 0 },
@@ -485,7 +495,7 @@ export function computeToday({ enquiries = [], quotations = [], invoices = [], p
     { key: "30+", label: "Over a month", max: Infinity, tone: "rose", count: 0, value: 0 },
   ]
   for (const q of quotations) {
-    if (!OPEN_QUOTE.has(q.status)) continue
+    if (!isWaitingQuote(q, now)) continue
     const age = Math.max(0, Math.floor((now - ms(quoteDate(q))) / DAY)) || 0
     const b = quoteAging.find((x) => age <= x.max)
     b.count += 1

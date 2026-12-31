@@ -21,6 +21,7 @@
 // today, how is the period going against the last one, and only then where it
 // is coming from. The screen follows that order; so does this file.
 
+import { quoteStatus } from "@/domain/followUpThread"
 import { round2 } from "@/domain/format"
 import { sourceLabel, type Enquiry, type Quotation } from "@/domain/schema"
 import { VOICE_SOURCE, voiceCallsFrom, type VoiceCall } from "@/domain/voice"
@@ -62,7 +63,9 @@ const sum = (xs: number[]) => round2(xs.reduce((s, x) => s + x, 0))
 
 export const WON = new Set(["accepted", "invoiced"])
 export const DECIDED = new Set(["accepted", "invoiced", "rejected", "expired"])
-export const OPEN = new Set(["draft", "sent"])
+/** Sent, not lapsed, no answer yet. A draft is our own work and a lapsed one needs a
+ *  new price, so neither is waiting on the customer (the console's isWaitingQuote). */
+export const isWaitingQuote = (q: Quotation, now = Date.now()) => quoteStatus(q, now) === "sent"
 
 export function median(values: number[]): number | null {
   if (!values.length) return null
@@ -539,7 +542,7 @@ export function computeDashboard({
   ]
   let openValue = 0
   for (const q of quotations) {
-    if (!OPEN.has(q.status)) continue
+    if (!isWaitingQuote(q, now)) continue
     const age = Math.floor((now - ms(quoteDate(q))) / DAY)
     if (Number.isNaN(age)) continue
     const b = age <= 7 ? aging[0] : age <= 15 ? aging[1] : age <= 30 ? aging[2] : aging[3]

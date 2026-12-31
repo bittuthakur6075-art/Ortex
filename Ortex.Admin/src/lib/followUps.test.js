@@ -208,3 +208,12 @@ describe("buildFollowUps: fixes", () => {
     expect(buildFollowUps({ quotations: [{ ...acc, followUpAt: iso(now + 2 * DAYMS) }], now })[0].group).toBe("upcoming")
   })
 })
+
+describe("money owed", () => {
+  it("stays in the queue however late it is, while an old lead goes cold", () => {
+    const now = new Date(2026, 11, 31, 12).getTime()
+    const old = new Date(now - 60 * 86400000).toISOString()
+    const items = buildFollowUps({ now, invoices: [{ id: "i", number: "INV-1", status: "sent", dueDate: old, customer: { name: "A" }, totals: { grandTotal: 500 } }], enquiries: [{ id: "e", status: "new", createdAt: old, customer: { name: "B" } }] })
+    expect(items.map((x) => [x.kind, x.group])).toEqual([["invoice", "overdue"], ["lead", "stale"]])
+  })
+})

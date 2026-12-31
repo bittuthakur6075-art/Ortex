@@ -54,17 +54,18 @@ export function Pipeline({ t, data, access }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <Kicker className="mb-2.5">Speed, median</Kicker>
+          <Kicker className="mb-2.5">Win rate and median speed</Kicker>
           <Rows>
-            <SpeedRow label="Enquiry to quote" value={days(speed.enquiryToQuote)} tone={speed.enquiryToQuote != null && speed.enquiryToQuote <= 1 ? "emerald" : "slate"} />
-            <SpeedRow label="Quote to invoice" value={days(speed.quoteToInvoice)} />
-            <SpeedRow label="Invoice to paid" value={days(speed.invoiceToPaid)} tone={speed.invoiceToPaid != null && speed.invoiceToPaid > 14 ? "amber" : "slate"} />
-            <SpeedRow label="Full cycle" value={days(speed.fullCycle)} />
+            {access.quotations && <SpeedRow label={`Win rate, ${t.period}`} value={t.winRate.pct == null ? "None decided" : `${t.winRate.pct}%, ${t.winRate.won} of ${t.winRate.decided}`} />}
+            {access.quotations && (access.enquiries || access.voice) && <SpeedRow label="Enquiry to quote" value={days(speed.enquiryToQuote)} tone={speed.enquiryToQuote != null && speed.enquiryToQuote <= 1 ? "emerald" : "slate"} />}
+            {access.quotations && access.invoices && <SpeedRow label="Quote to invoice" value={days(speed.quoteToInvoice)} />}
+            {access.payments && access.invoices && <SpeedRow label="Invoice to paid" value={days(speed.invoiceToPaid)} tone={speed.invoiceToPaid != null && speed.invoiceToPaid > 14 ? "amber" : "slate"} />}
+            {access.enquiries && access.payments && access.invoices && <SpeedRow label="Full cycle" value={days(speed.fullCycle)} />}
           </Rows>
         </div>
         {access.quotations && (
           <div>
-            <Kicker className="mb-2.5">Open quotations by age</Kicker>
+            <Kicker className="mb-2.5">Waiting for a decision, by age</Kicker>
             <Rows>
               {t.quoteAging.map((b) => (
                 <Row key={b.key}>
@@ -101,15 +102,15 @@ const SOURCE_ICON = [
 ]
 const iconFor = (label) => SOURCE_ICON.find(([re]) => re.test(label))?.[1] || Inbox
 
-export function LeadSources({ data, range }) {
+export function LeadSources({ data, range, insights }) {
   const sales = useMemo(() => computeSales(data, range), [data, range])
   const rows = sales.sources.slice(0, 5)
   const max = Math.max(1, ...rows.map((r) => r.count))
   const best = [...rows].filter((r) => r.count >= 3 && r.conv > 0).sort((a, b) => b.conv - a.conv)[0]
-  const total = rows.reduce((s, r) => s + r.count, 0)
+  const total = sales.leads.total
 
   return (
-    <Panel title="Lead sources" description={`${formatNumber(total)} leads in ${rangeFor(range).month ? rangeFor(range).label : `the last ${rangeFor(range).days} days`}, and how many became orders`} action={<PanelLink to="/insights?tab=sales">Insights</PanelLink>}>
+    <Panel title="Lead sources" description={`${formatNumber(total)} leads in ${rangeFor(range).month ? rangeFor(range).label : `the last ${rangeFor(range).days} days`}, and how many became orders`} action={insights && <PanelLink to="/insights?tab=sales">Insights</PanelLink>}>
       {rows.length === 0 ? (
         <EmptyNote>No leads in this window yet.</EmptyNote>
       ) : (

@@ -67,10 +67,10 @@ export function TeamToday({ ops, pendingLeave, pendingCorrections }) {
           </span>
         ))}
       </div>
-      <div className="grid grid-cols-3 gap-2">
+      <div className={cn("grid gap-2", pendingLeave == null ? "grid-cols-2" : "grid-cols-3")}>
         <Flag to="/attendance?tab=today" tone="amber" value={v.review} label="Needs review" />
         <Flag to="/attendance?tab=register" tone="rose" value={v.missed} label="No check-out" />
-        <Flag to="/attendance?tab=leave-requests" tone="violet" value={pendingLeave} label="Leave pending" />
+        {pendingLeave != null && <Flag to="/attendance?tab=leave-requests" tone="violet" value={pendingLeave} label="Leave pending" />}
       </div>
       {v.notIn && v.notIn.length > 0 && (
         <div>
@@ -109,6 +109,31 @@ function Flag({ to, tone, value, label }) {
       <div className={cn("text-lg font-semibold leading-[22px] tabular", value ? t.text : "text-subtle-foreground")}>{value}</div>
       <div className="text-[12px] font-medium leading-[14px] text-muted-foreground">{label}</div>
     </Link>
+  )
+}
+
+// ---- Your own records --------------------------------------------------------------
+
+const OWN = [
+  { to: "/my-records?tab=mine", label: "My attendance", sub: "Your days, and corrections" },
+  { to: "/my-records?tab=leave", label: "My leave", sub: "Balance and requests" },
+  { to: "/my-records?tab=payslips", label: "My payslips", sub: "Every month paid" },
+  { to: "/chat", label: "Team chat", sub: "Messages from the team" },
+]
+
+/** For someone with no sales or billing work: the pages that are theirs. */
+export function MyRecords() {
+  return (
+    <Panel title="Your records" description="Attendance, leave and pay">
+      <div className="grid gap-2 sm:grid-cols-2">
+        {OWN.map((x) => (
+          <Link key={x.to} to={x.to} className="squircle rounded-xl bg-subtle px-4 py-3.5 transition-opacity hover:opacity-80">
+            <div className="text-[14px] font-semibold text-foreground">{x.label}</div>
+            <div className="mt-0.5 text-[12px] text-muted-foreground">{x.sub}</div>
+          </Link>
+        ))}
+      </div>
+    </Panel>
   )
 }
 

@@ -27,7 +27,9 @@ const when = (x, now) => {
 // The dashboard's main card: who the team owes a call, a quote decision or a
 // payment chase right now. It is the Follow-ups queue (lib/followUps.js), cut to
 // the ten that matter, with the same quick actions.
-export default function FollowUpsCard({ items, now, limit = 8 }) {
+// `billing`: someone who holds invoices but no leads or quotations (Accounts). Their
+// queue is payments only, and the Leads hub it would link to is closed to them.
+export default function FollowUpsCard({ items, now, limit = 8, billing = false }) {
   const navigate = useNavigate()
   const [view, setView] = useState("all")
   const counts = useMemo(() => summarize(items), [items])
@@ -37,9 +39,9 @@ export default function FollowUpsCard({ items, now, limit = 8 }) {
 
   return (
     <Panel
-      title="Follow-ups"
-      description="Who you owe a call, a decision or a payment, most urgent first"
-      action={<PanelLink to="/crm?tab=followups">All {live.length}</PanelLink>}
+      title={billing ? "Payments to chase" : "Follow-ups"}
+      description={billing ? "Who owes money now, most urgent first" : "Who you owe a call, a decision or a payment, most urgent first"}
+      action={<PanelLink to={billing ? "/billing?tab=invoices" : "/crm?tab=followups"}>All {live.length}</PanelLink>}
     >
       <Pills
         value={view}
@@ -48,8 +50,8 @@ export default function FollowUpsCard({ items, now, limit = 8 }) {
           { key: "all", label: "All", count: live.length },
           { key: "overdue", label: "Overdue", count: counts.overdue, dot: "bg-destructive" },
           { key: "today", label: "Today", count: counts.today, dot: "bg-warning" },
-          { key: "invoice", label: "Payments", count: live.filter((x) => x.kind === "invoice").length },
-        ]}
+          !billing && live.some((x) => x.kind === "invoice") && { key: "invoice", label: "Payments", count: live.filter((x) => x.kind === "invoice").length },
+        ].filter(Boolean)}
       />
       {shown.length === 0 ? (
         <EmptyNote className="rounded-xl bg-background px-4 py-8 text-center">Nothing is due here. Nice.</EmptyNote>

@@ -40,8 +40,9 @@ const rupees = (n) => `₹${Math.round(Number(n) || 0).toLocaleString("en-IN")}`
 // that can still be saved today.
 export const STALE_DAYS = 30
 
-function groupOf(due, now) {
-  if (due < now - STALE_DAYS * DAY) return "stale"
+function groupOf(due, now, kind) {
+  // Money owed never goes cold: the older the debt, the more it needs chasing.
+  if (kind !== "invoice" && due < now - STALE_DAYS * DAY) return "stale"
   if (due < now) return "overdue"
   if (startOfDay(due) === startOfDay(now)) return "today"
   return "upcoming"
@@ -49,7 +50,7 @@ function groupOf(due, now) {
 
 function make(kind, record, collection, fields, now) {
   const due = fields.due
-  return { kind, collection, id: record.id, record, group: groupOf(due, now), ...fields }
+  return { kind, collection, id: record.id, record, group: groupOf(due, now, kind), ...fields }
 }
 
 // Wording for the WhatsApp button. Plain Indian English, no dashes.
