@@ -4,6 +4,7 @@
 // over shim.sql, which stands in for Supabase (auth, storage, cron, net, vault).
 import "./clock.mjs"
 import { buildDb, SUPER_ID } from "./db.mjs"
+import { BACKUP_TABLES, VIEWS } from "../../scripts/backupTables.mjs"
 import { randomUUID } from "node:crypto"
 import { readFileSync } from "node:fs"
 
@@ -1875,6 +1876,20 @@ await scenario("Product HSN from its category (0095)", async () => {
   await run(null, "insert into categories (doc) values ($1)", [J({ name: "QA Bad", hsn: "12" })])
   const bad = (await one(null, "insert into products (doc) values ($1) returning id", [J({ name: "QA Bad Product", category: "QA Bad" })])).id
   eq("an invalid category HSN is never copied", await hsnOf(bad), null)
+})
+
+await scenario("Backup: every table is in scripts/backupTables.mjs", async () => {
+  const { rows } = await run(null, `
+    select c.relname as name, c.relkind as kind, (
+      select array_agg(a.attname::text order by array_position(i.indkey::int2[], a.attnum))
+      from pg_index i join pg_attribute a on a.attrelid = c.oid and a.attnum = any(i.indkey)
+      where i.indrelid = c.oid and i.indisprimary) as key
+    from pg_class c
+    where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm') order by 1`)
+  const real = rows.filter((r) => r.kind === "r" || r.kind === "p")
+  const line = (name, key) => `${name}: ${(key ?? []).join(", ")}`
+  eq("tables and their primary keys", real.map((r) => line(r.name, r.key)).sort(), Object.entries(BACKUP_TABLES).map(([n, k]) => line(n, k)).sort())
+  eq("views", rows.filter((r) => r.kind === "v" || r.kind === "m").map((r) => r.name).sort(), [...VIEWS].sort())
 })
 
 // ---- report -----------------------------------------------------------------------------

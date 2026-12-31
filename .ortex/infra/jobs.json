@@ -45,7 +45,7 @@
       "runs": "Ortex.Admin/scripts/backup-daily.cmd -> npm run backup -- --keep 30 (JSON dump of every table via the service-role key)",
       "register": "powershell -ExecutionPolicy Bypass -File scripts\\schedule-backup.ps1 [-At 02:30] [-Remove]",
       "log": "Ortex.Admin/backups/backup.log",
-      "covers": "Business data only: not the schema (migrations), auth users or Storage objects"
+      "covers": "Every public table (scripts/backupTables.mjs); a table that cannot be read fails the run. Not the schema (migrations), auth users or Storage objects"
     }
   }
 }

@@ -270,7 +270,14 @@ SUPABASE_SERVICE_ROLE_KEY=eyJ...      # Dashboard → Settings → API → servi
 
 It is not `VITE_`-prefixed, so Vite never bundles it into the browser build.
 
-What this captures is your data. The schema lives in `supabase/migrations/`, so
+It saves every table (`scripts/backupTables.mjs`; `npm run test:db` fails when a
+migration adds one that is not listed) and checks each against the server's row
+count. If any table cannot be read in full, the run says BACKUP INCOMPLETE,
+exits 1, deletes no older backup and writes `incomplete-latest.json` instead of
+an `ortex-*.json`. The file holds salaries, bank details and private chats, so
+keep it where only the owner can open it.
+
+The schema lives in `supabase/migrations/`, so
 a full restore is `npm run provision -- <ref>` followed by loading the JSON
 back. Auth users and Storage objects are not included.
 
@@ -291,7 +298,8 @@ than being skipped.
 
 Every run appends to `backups/backup.log`, including failures and the exit
 code. A scheduled task has no window, so without that log a job that started
-failing months ago looks exactly like one that is working. Check it
+failing months ago looks exactly like one that is working. A failed run also
+shows a message on the screen. Check the log
 occasionally, or after any change to `.env.production`.
 
 `--keep 30` prunes the oldest dumps once the new one is safely written, so the

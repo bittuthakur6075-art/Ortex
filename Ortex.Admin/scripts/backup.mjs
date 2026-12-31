@@ -19,16 +19,20 @@
 // script read every table. It is NOT prefixed with VITE_, so Vite never bundles
 // it into the browser build. Keep it out of git; .env* is already ignored.
 //
-// Scope: this captures your business DATA. It does not capture the schema
+// Scope: every table in the public schema (scripts/backupTables.mjs, checked
+// against the migrations by `npm run test:db`). If any table cannot be read in
+// full the run exits 1, prunes nothing and writes incomplete-latest.json, never
+// an ortex-*.json. The file holds salaries, bank details and private chats:
+// keep it somewhere only the owner can open. It does not capture the schema
 // (that lives in supabase/migrations/), auth users, or Storage objects. To
 // restore, provision a project with `npm run provision -- <ref>` and load the
 // JSON back through the app or a small insert script.
 
-import { existsSync, readFileSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from "node:fs"
+import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { resolve, dirname } from "node:path"
 import { fileURLToPath } from "node:url"
 import { createClient } from "@supabase/supabase-js"
-import { COLLECTIONS } from "../src/data/domain/schema.js"
+import { BACKUP_TABLES, readTable, unlistedTables } from "./backupTables.mjs"
 import { selectStale } from "./prune.mjs"
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
@@ -68,51 +72,86 @@ if (!key) {
 // file can land straight on a synced or remote drive.
 const outFlag = process.argv.indexOf("--out")
 const outDir = outFlag > -1 ? process.argv[outFlag + 1] : resolve(root, "backups")
+if (!outDir || outDir.startsWith("--")) die("--out needs a folder.")
 const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")
 const file = resolve(outDir, `ortex-${stamp}.json`)
 
 const supabase = createClient(url, key, { auth: { persistSession: false } })
 
-// Page through a table. The REST API caps a response at 1000 rows, so a table
-// that ever outgrows that must still come back whole.
-async function fetchAll(table) {
-  const PAGE = 1000
-  const rows = []
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await supabase.from(table).select("*").range(from, from + PAGE - 1)
-    if (error) throw new Error(`${table}: ${error.message}`)
-    rows.push(...data)
-    if (data.length < PAGE) return rows
-  }
+const reader = (table, key) => async (from, to) => {
+  let query = supabase.from(table).select("*", { count: "exact" })
+  for (const column of key) query = query.order(column)
+  const { data, error, count } = await query.range(from, to)
+  if (error) throw new Error(error.message || error.code || "read refused")
+  return { rows: data, total: count }
 }
 
 const ref = url.replace(/^https:\/\//, "").split(".")[0]
 console.log(`Backing up project "${ref}"\n`)
 
-const dump = { takenAt: new Date().toISOString(), project: ref, tables: {} }
-let total = 0
-const missing = []
+const takenAt = new Date().toISOString()
+const failed = []
+const tables = { ...BACKUP_TABLES }
 
-for (const table of [...COLLECTIONS, "settings", "sequences"]) {
-  try {
-    const rows = await fetchAll(table)
-    dump.tables[table] = rows
-    total += rows.length
-    console.log(`  ${String(rows.length).padStart(6)}  ${table}`)
-  } catch (err) {
-    // A table can be legitimately absent when a migration has not been applied
-    // to this project yet. Record it and keep going rather than losing the run.
-    missing.push(table)
-    console.log(`  ${"—".padStart(6)}  ${table}  (skipped: ${err.message})`)
-  }
+// Ask the live project what it holds, so a table nobody listed is saved too.
+try {
+  const res = await fetch(`${url}/rest/v1/`, { headers: { apikey: key, Authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(30_000) })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const extra = unlistedTables(await res.json())
+  Object.assign(tables, extra)
+  if (Object.keys(extra).length) console.log(`  Not in scripts/backupTables.mjs, saved anyway: ${Object.keys(extra).join(", ")}\n`)
+} catch (err) {
+  failed.push(`the list of live tables (${err.message})`)
 }
 
-mkdirSync(outDir, { recursive: true })
-writeFileSync(file, JSON.stringify(dump, null, 2))
+// Four at a time: the database is about 330 ms away.
+const saved = {}
+const queue = Object.entries(tables)
+await Promise.all(
+  Array.from({ length: 4 }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) {
+      const [table, tableKey] = next
+      try {
+        saved[table] = await readTable(reader(table, tableKey), tableKey)
+        console.log(`  ${String(saved[table].length).padStart(6)}  ${table}`)
+      } catch (err) {
+        failed.push(`${table} (${err.message})`)
+        console.log(`  FAILED  ${table}: ${err.message}`)
+      }
+    }
+  }),
+)
 
-const mb = (Buffer.byteLength(JSON.stringify(dump)) / 1024 / 1024).toFixed(2)
-console.log(`\n✔ ${total} rows across ${Object.keys(dump.tables).length} tables → ${file} (${mb} MB)`)
-if (missing.length) console.log(`  Skipped: ${missing.join(", ")}`)
+// An incomplete run never looks like a backup: it goes to one fixed name that
+// --keep does not count, replaced by the next incomplete run. The file is
+// written under a temporary name first, so a crash or a full disk cannot leave
+// half a file under a backup's name.
+mkdirSync(outDir, { recursive: true })
+const target = failed.length ? resolve(outDir, "incomplete-latest.json") : file
+const temp = `${target}.tmp`
+const names = Object.keys(tables).filter((table) => saved[table])
+const out = openSync(temp, "w")
+writeFileSync(out, `{"takenAt":${JSON.stringify(takenAt)},"project":${JSON.stringify(ref)},"failed":${JSON.stringify(failed)},"tables":{`)
+names.forEach((table, i) => {
+  writeFileSync(out, `${i ? "," : ""}\n${JSON.stringify(table)}:[`)
+  saved[table].forEach((row, j) => writeFileSync(out, `${j ? "," : ""}\n${JSON.stringify(row)}`))
+  writeFileSync(out, "]")
+})
+writeFileSync(out, "\n}}\n")
+fsyncSync(out)
+closeSync(out)
+renameSync(temp, target)
+
+if (failed.length) {
+  die(
+    `BACKUP INCOMPLETE. Not saved:\n${failed.map((f) => `    ${f}`).join("\n")}\n\n` +
+      `  What could be read is in ${target}.\n  Older backups were left alone. Fix the cause and run it again.`,
+  )
+}
+
+const total = names.reduce((sum, table) => sum + saved[table].length, 0)
+const mb = (statSync(target).size / 1024 / 1024).toFixed(2)
+console.log(`\n✔ ${total} rows, all ${names.length} tables → ${target} (${mb} MB)`)
 
 // Retention. A daily backup with no cleanup fills the disk, so --keep N prunes
 // the oldest dumps once the new one is safely written. Pruning happens AFTER

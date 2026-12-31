@@ -31,6 +31,8 @@ if "%CODE%"=="0" (
   echo Run finished OK %DATE% %TIME% >> "%LOG%"
 ) else (
   echo *** FAILED with exit code %CODE% at %DATE% %TIME% >> "%LOG%"
+  rem A log nobody opens is not a warning: say it on the screen too.
+  msg "%USERNAME%" /TIME:86400 "The Ortex database backup FAILED. See Ortex.Admin\backups\backup.log" 2>nul
 )
 
 endlocal & exit /b %CODE%
