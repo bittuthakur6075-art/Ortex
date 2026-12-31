@@ -10,6 +10,22 @@
 
 export const RELEASES = [
   {
+    id: "1.67.2",
+    version: "1.67.2",
+    date: "2026-12-31",
+    title: "Safer money, payroll and follow-ups",
+    items: [
+      { kind: "fixed", title: "Two people can work on one record", detail: "When two people save different details of the same lead, quotation or customer, both changes are kept. Undo takes back only your own entry." },
+      { kind: "fixed", title: "Tally invoices keep Tally's total", detail: "Correcting a note or an HSN on an invoice imported from Tally no longer changes its total. A receipt links only to an invoice of the same party, and a voucher cancelled in Tally is pointed out in the import." },
+      { kind: "fixed", title: "Numbers follow the document's date", detail: "An invoice or quotation dated in March takes that financial year's number, even when you make it in April. A company with no GSTIN can no longer turn a quotation that charges GST into an invoice." },
+      { kind: "fixed", title: "The bank file lists only bank payments", detail: "People paid by cash or cheque, or with no account saved, are left out of the bank file, and you are told who they are." },
+      { kind: "fixed", title: "Extending a lapsed quotation works", detail: "The new validity counts from today, so the quotation is open again." },
+      { kind: "improved", title: "Fairer attendance and leave", detail: "Half a day of unpaid leave with the other half worked is half a day's pay. Switching off Always present keeps the days already marked. Sundays before joining or after leaving are not paid. New joiners get casual and sick leave at once, for the months left in the year, and a holiday inside approved leave gives the day back." },
+      { kind: "improved", title: "Withheld salaries are shown apart", detail: "A pay run's gross, deductions and net pay count only what is being paid. A withheld salary has its own figure and joins the net pay when it is released." },
+      { kind: "improved", title: "Easier on a phone", detail: "The Control centre shows the section you are in, and the stages on a lead no longer overlap. Fields carry their names for screen readers." },
+    ],
+  },
+  {
     id: "1.67.1",
     version: "1.67.1",
     date: "2026-12-19",

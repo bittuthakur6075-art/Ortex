@@ -21,7 +21,7 @@ export async function writeLeadStatus(rows: LeadDoc[], status: string, toast: To
   const at = new Date().toISOString()
   const before = rows.map((r) => ({ id: r.id, prev: undoPatch(r) }))
   try {
-    await Promise.all(rows.map((r) => repo.update("enquiries", r.id, statusPatch(r, status, at, extra))))
+    await Promise.all(rows.map((r) => repo.update("enquiries", r.id, (now) => statusPatch(now as LeadDoc, status, at, extra))))
   } catch (e) {
     feedback.error()
     toast.show({ message: errorMessage(e, "Could not change the status"), tone: "danger" })

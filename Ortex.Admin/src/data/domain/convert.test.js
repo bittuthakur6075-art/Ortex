@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const db = { quotations: [], invoices: [] }
 let seq = 0
+// The selling company as its settings hold it; a test may blank the GSTIN.
+const company = { stateCode: "07", gstin: "07AADCO6923A1ZR" }
 
 vi.mock("../store/repository", () => ({
   repo: {
@@ -22,7 +24,7 @@ vi.mock("../store/repository", () => ({
     },
     nextSequence: async () => ++seq,
     getSettings: async () => ({
-      company: { stateCode: "07" },
+      company,
       numbering: { invoicePrefix: "INV" },
       documents: { invoiceTerms: "" },
       quotation: {},
@@ -108,5 +110,19 @@ describe("convertQuotationToInvoice", () => {
     const second = await convertQuotationToInvoice("q1")
     expect(second.id).not.toBe(first.id)
     expect(db.invoices).toHaveLength(2)
+  })
+})
+
+describe("a company with no GSTIN", () => {
+  it("cannot turn a quotation that charges GST into an invoice", async () => {
+    const kept = company.gstin
+    company.gstin = ""
+    try {
+      db.quotations.push(quote())
+      await expect(convertQuotationToInvoice("q1")).rejects.toThrow(/no GSTIN/)
+      expect(db.invoices).toHaveLength(0)
+    } finally {
+      company.gstin = kept
+    }
   })
 })

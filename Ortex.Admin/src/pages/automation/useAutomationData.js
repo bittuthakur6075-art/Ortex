@@ -1,11 +1,14 @@
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback, useRef } from "react"
 import { toast } from "sonner"
 import { repo } from "../../data/store/repository"
 import { LOG_WINDOW } from "./helpers"
 import { friendlyError } from "../../lib/friendlyError"
 
+const TABLES = ["user_activities", "event_logs", "whatsapp_logs", "ai_messages", "automation_rules", "message_templates", "customers"]
+
 // Loads every collection the console reads, tracks which ones failed, and
-// re-runs on store updates.
+// re-runs (quietly, without the page loader) when one of them changes. The rules
+// and templates are not in the live feed, so their editors call `reload`.
 export function useAutomationData() {
   const [loading, setLoading] = useState(true)
 
@@ -27,12 +30,11 @@ export function useAutomationData() {
   // True row counts, so we can tell the user when the loaded window is partial.
   const [totals, setTotals] = useState({ user_activities: null, event_logs: null })
 
-  // Load all required collections on mount
-  useEffect(() => {
-    async function loadData() {
+  // Only the newest load may write: a slow earlier one must not undo it.
+  const turn = useRef(0)
+  const reload = useCallback(async () => {
+      const mine = ++turn.current
       try {
-        setLoading(true)
-
         // Record which collections we couldn't read instead of swallowing the
         // error. An RLS denial used to fall back to [], rendering as "No
         // activities found", indistinguishable from a table that is simply
@@ -58,6 +60,7 @@ export function useAutomationData() {
           safeCount("event_logs")
         ])
 
+        if (mine !== turn.current) return
         setLoadErrors(failures)
         setTotals({ user_activities: actTotal, event_logs: evtTotal })
         setActivities(actList)
@@ -69,25 +72,33 @@ export function useAutomationData() {
         setCustomers(custList)
 
         if (custList.length > 0) {
-          // Pre-select first customer for timeline
-          setSelectedCustomerId(custList[0].id || "")
+          // Pre-select the first customer for the timeline, but keep one already picked
+          setSelectedCustomerId((id) => (custList.some((c) => c.id === id) ? id : custList[0].id || ""))
         }
       } catch (err) {
         toast.error("Failed to load automation records: " + friendlyError(err))
       } finally {
         setLoading(false)
       }
-    }
-    loadData()
-
-    // Subscribe to store updates
-    const unsubscribe = repo.subscribe(() => {
-      loadData()
-    })
-    return () => unsubscribe()
   }, [])
 
+  useEffect(() => {
+    reload()
+    // Changes come in bursts (a visitor's clicks): one reload for each burst.
+    let timer = 0
+    const unsubscribe = repo.subscribe((table) => {
+      if (table && !TABLES.includes(table)) return
+      clearTimeout(timer)
+      timer = setTimeout(reload, 800)
+    })
+    return () => {
+      clearTimeout(timer)
+      unsubscribe()
+    }
+  }, [reload])
+
   return {
+    reload,
     loading,
     activities,
     events,

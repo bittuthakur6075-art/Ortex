@@ -98,6 +98,8 @@ export function parseDate(v: Cell, prev: string | null, today = new Date()): str
       const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
       options = [utc(y, Number(m[2]), Number(m[1]))]
     }
+    const iso = norm(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/)
+    if (iso) options = [utc(Number(iso[1]), Number(iso[2]), Number(iso[3]))]
   }
   const valid = options.filter(ok)
   if (!valid.length) return null

@@ -56,7 +56,7 @@ export function dayAt10(days: number, now = Date.now()): string {
 
 /** A status change: dates the new step, clears a follow-up that belonged to the old one. */
 export function statusPatch(e: LeadDoc, status: string, at: string, extra: Record<string, unknown> = {}) {
-  return { status, followUpAt: null, statusAt: { ...(e.statusAt || {}), [status]: at }, ...extra }
+  return { status, followUpAt: null, nextStep: "", statusAt: { ...(e.statusAt || {}), [status]: at }, ...extra }
 }
 
 /** What Undo writes back, as the console's: the row's own status, dates, follow-up and lost reason. */
@@ -65,6 +65,7 @@ export function undoPatch(e: LeadDoc) {
     status: e.status || "new",
     statusAt: e.statusAt || {},
     followUpAt: e.followUpAt ?? null,
+    nextStep: e.nextStep || "",
     lostReason: e.lostReason || "",
   }
 }

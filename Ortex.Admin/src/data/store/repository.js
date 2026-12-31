@@ -9,6 +9,9 @@
 //   list(collection, { limit }) / count(collection) / get(collection, id)
 //   create(collection, data) / bulkCreate(collection, items)
 //   update(collection, id, patch) / remove(collection, id)
+//     patch: the fields to change, or a function of the record as it is now that
+//     returns them (for a list such as `activity`, where building on the copy on
+//     screen would drop what someone else just added). A record that is gone throws.
 //   getSettings(companyId?) / getGlobalSettings() / saveSettings(next) / nextSequence(series, companyId?)
 //   listCompanies() / saveCompany({ id, name, doc, active, sort })
 //   The six company tables (lib/roles.js COMPANY_TABLES) read companyId and

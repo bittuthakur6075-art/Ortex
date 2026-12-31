@@ -9,6 +9,7 @@ import { repo } from "../../data/store/repository"
 import { linesWithProductHsn } from "../../lib/catalogHsn"
 import {
   createInvoice,
+  keepsTallyTotals,
   updateInvoice,
   paidForInvoice,
   invoiceBalance,
@@ -43,6 +44,7 @@ import RecordPaymentModal from "./RecordPaymentModal"
 import { friendlyError } from "../../lib/friendlyError"
 import useLeaveGuard from "../../hooks/useLeaveGuard"
 import { MovePill } from "../../components/sales/CrmParts"
+import { companyName } from "../../data/store/company"
 
 // Full-page invoice editor: form on the left in the order people fill it in
 // (customer → dates → line items → terms → extras), the live A4 document on
@@ -100,9 +102,9 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   // Live document from the form as it stands. Imported invoices may carry
   // aggregate totals without lines; keep those rather than recomputing to zero.
   const liveDoc = useMemo(() => {
-    const totals = form.lines?.length ? computeDocument(form.lines, { interState, extraDiscountPercent: form.extraDiscountPercent }) : form.totals
+    const totals = keepsTallyTotals(saved, form) ? saved.totals : form.lines?.length ? computeDocument(form.lines, { interState, extraDiscountPercent: form.extraDiscountPercent }) : form.totals
     return { ...form, totals, amountPaid: paid, status: derivedStatus, _paid: paid, _status: derivedStatus }
-  }, [form, interState, paid, derivedStatus])
+  }, [form, saved, interState, paid, derivedStatus])
   const grand = liveDoc.totals?.grandTotal || 0
   const balance = isEdit ? invoiceBalance({ ...form, totals: liveDoc.totals }, payments) : grand
   const settled = isEdit && isSettled(balance)
@@ -285,7 +287,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
                 </Button>
               )}
               {!settled && !draftOrCancelled && hasPhone(c.phone) && (
-                <Button variant="primaryTonal" onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, form.number, balance, overdue ? -dueIn : 0)), "_blank", "noopener")}>
+                <Button variant="primaryTonal" onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, form.number, balance, overdue ? -dueIn : 0, companyName(form.companyId))), "_blank", "noopener")}>
                   <MessageCircle className="h-4 w-4" /> Remind
                 </Button>
               )}

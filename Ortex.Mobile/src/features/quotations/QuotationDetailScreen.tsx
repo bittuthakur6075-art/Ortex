@@ -162,7 +162,8 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
     try {
       // A plain status change never touches lines or totals, so it goes straight
       // through repo rather than the recomputing updateQuotation.
-      await repo.update("quotations", doc.id, lostReason ? { status, lostReason } : { status })
+      const at = new Date().toISOString()
+      await repo.update("quotations", doc.id, (now) => ({ status, statusAt: { ...((now.statusAt as object) || {}), [status]: at }, ...(lostReason ? { lostReason } : {}) }))
       feedback.created()
       toast.show({ message: `Marked ${status}`, tone: "success" })
     } catch (e) {
@@ -228,7 +229,8 @@ export default function QuotationDetailScreen({ route, navigation }: StackScreen
       // console's `sentPatch` does.
       const fu = (doc as { followUpAt?: string | null }).followUpAt
       const stale = !!fu && (doc.status === "draft" || new Date(fu).getTime() <= Date.now())
-      await repo.update("quotations", doc.id, { status: "sent", sentAt: new Date().toISOString(), ...(stale ? { followUpAt: null } : {}) })
+      const at = new Date().toISOString()
+      await repo.update("quotations", doc.id, (now) => ({ status: "sent", sentAt: at, statusAt: { ...((now.statusAt as object) || {}), sent: at }, ...(stale ? { followUpAt: null } : {}) }))
       feedback.created()
       toast.show({ message: `${doc.number} marked sent`, tone: "success" })
     } catch (e) {

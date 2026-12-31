@@ -227,18 +227,31 @@ export const apiStore = {
   },
 
   // Top-level shallow merge, matching localStore's {...existing, ...patch}.
+  // The patch is merged into the row as it is now, and written only if nobody
+  // changed the row in between (its updated_at still matches); otherwise it is read
+  // and merged again, so two people saving different fields both keep their change.
   async update(name, id, patch) {
-    const existing = await this.get(name, id)
-    if (!existing) return null
-    // Never company_id: only a create stamps it (both clients).
-    const { data, error } = await supabase
-      .from(name)
-      .update({ doc: { ...toDoc(existing), ...toDoc(patch) } })
-      .eq("id", id)
-      .select("*")
-      .single()
-    if (error) throw error
-    return fromRow(data)
+    let seen = null
+    for (let tries = 0; tries < 5; tries++) {
+      const existing = await this.get(name, id)
+      if (!existing) break
+      // Written nothing although nobody touched it: the database refused this person.
+      if (seen !== null && existing.updatedAt === seen) break
+      seen = existing.updatedAt ?? null
+      // Never company_id: only a create stamps it (both clients).
+      let write = supabase
+        .from(name)
+        .update({ doc: { ...toDoc(existing), ...toDoc(typeof patch === "function" ? patch(existing) : patch) } })
+        .eq("id", id)
+      if (seen !== null) write = write.eq("updated_at", seen)
+      const { data, error } = await write.select("*")
+      if (error) throw error
+      if (data?.length) return fromRow(data[0])
+      if (seen === null) break
+    }
+    // Deleted, or refused: lib/friendlyError.js says so. Never a quiet null, which
+    // every caller would show as saved.
+    throw Object.assign(new Error("Cannot coerce the result to a single JSON object"), { code: "PGRST116" })
   },
 
   async remove(name, id) {
@@ -319,7 +332,10 @@ export const apiStore = {
     if (!companyId) return global
     const { data, error } = await supabase.from("companies").select("doc").eq("id", companyId).maybeSingle()
     // Before 0075 (no table) or a company this person cannot read: the global blocks.
-    if (error || !data) return global
+    // Any other failure stops here: the global blocks are Ortex's, and another
+    // company's document must never print Ortex's GSTIN because a read timed out.
+    if (error && !isMissingRelation(error)) throw error
+    if (!data) return global
     return settingsFor(global, data.doc)
   },
 

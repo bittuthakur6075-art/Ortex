@@ -37,7 +37,7 @@ export async function recordPayment(d: PaymentDraft, settings: Settings, company
   const prefix = String(settings.numbering?.paymentPrefix ?? "").trim() || "PAY"
   return repo.create<Payment>("payments", {
     companyId,
-    number: documentNumber(prefix, seq),
+    number: documentNumber(prefix, seq, paymentDateIso(d.date)),
     type: d.type,
     amount: amountOf(d.amount),
     method: d.method,

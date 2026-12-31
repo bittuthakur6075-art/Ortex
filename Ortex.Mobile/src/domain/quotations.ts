@@ -58,11 +58,12 @@ export function totalsFor(
 // A blank prefix falls back as the console's generateNumber does (Admin domain.js).
 const FALLBACK_PREFIX: Record<string, string> = { quotation: "QTN", invoice: "INV", payment: "PAY" }
 
-async function generateNumber(series: string, settings: Settings, companyId?: string): Promise<string> {
+// `date` is the document's own date: its number carries that financial year.
+async function generateNumber(series: string, settings: Settings, companyId?: string, date?: string): Promise<string> {
   const seq = await repo.nextSequence(series, companyId)
   const set = String((settings.numbering as Record<string, string>)[`${series}Prefix`] ?? "").trim()
   const prefix = set || FALLBACK_PREFIX[series] || series.toUpperCase()
-  return documentNumber(prefix, seq)
+  return documentNumber(prefix, seq, date || new Date())
 }
 
 /**
@@ -129,7 +130,9 @@ export async function upsertCustomer(customer: Customer, companyId?: string): Pr
     return
   }
   // Stored as national digits, the shape the contact editor saves.
-  await repo.create("customers", { ...customer, phone: nationalDigits(customer.phone), companyId })
+  // Never the source record's id: it may be another company's customer row.
+  const { id: _id, ...details } = customer as Customer & { id?: string }
+  await repo.create("customers", { ...details, phone: nationalDigits(customer.phone), companyId })
 }
 
 export type QuotationDraft = {
@@ -203,7 +206,7 @@ export async function createQuotation(
     const landed = await findQuotationByNumber(attempt.number, draft.companyId)
     if (landed) return landed
   }
-  const number = attempt.number || (await generateNumber("quotation", settings, draft.companyId))
+  const number = attempt.number || (await generateNumber("quotation", settings, draft.companyId, draft.issueDate))
   attempt.number = number
   const issueDate = draft.issueDate || new Date().toISOString()
   const validityDays = draft.validityDays ?? settings.quotation.validityDays
@@ -328,5 +331,7 @@ export async function updateQuotation(
 /** Mark the enquiry a quotation came from as quoted, unless it is already won. */
 export async function markEnquiryQuoted(enquiryId: string): Promise<void> {
   const e = await repo.get<Enquiry>("enquiries", enquiryId)
-  if (e && e.status !== "won") await repo.update("enquiries", enquiryId, { status: "quoted" })
+  if (!e || e.status === "won" || e.status === "quoted") return
+  const at = new Date().toISOString()
+  await repo.update("enquiries", enquiryId, (now) => ({ status: "quoted", statusAt: { ...((now.statusAt as object) || {}), quoted: at } }))
 }

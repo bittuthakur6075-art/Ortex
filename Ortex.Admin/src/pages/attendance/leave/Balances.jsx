@@ -174,7 +174,9 @@ function AdjustModal({ target, ctx, types, balanceOf, onClose, onDone }) {
   // the difference goes into the ledger as one adjustment.
   const [mode, setMode] = useState("change")
   const [setTo, setSetTo] = useState("")
-  const [changeBy, setDelta] = useState(1)
+  // Kept as typed: turned into a number on every key, "1.5" became 15 and "-2" became 2.
+  const [typed, setDelta] = useState("1")
+  const changeBy = Math.round((Number(typed) || 0) * 2) / 2
   // "Set balance" sets the BALANCE (what the ledger sums to), not what is
   // available after pending requests, so the delta is taken against it.
   const current = code ? balanceOf(code) : 0
@@ -185,14 +187,14 @@ function AdjustModal({ target, ctx, types, balanceOf, onClose, onDone }) {
   useEffect(() => {
     if (target) {
       setCode(target.code || types[0]?.code || "")
-      setDelta(1)
+      setDelta("1")
       setMode("change")
       setSetTo("")
       setNote("")
     }
   }, [target, types])
 
-  const step = (by) => setDelta((d) => Math.max(-60, Math.min(60, Math.round((d + by) * 2) / 2)))
+  const step = (by) => setDelta((d) => String(Math.max(-60, Math.min(60, Math.round(((Number(d) || 0) + by) * 2) / 2))))
 
   const save = async () => {
     setBusy(true)
@@ -258,8 +260,8 @@ function AdjustModal({ target, ctx, types, balanceOf, onClose, onDone }) {
               id="adjust-days"
               inputMode="decimal"
               className="w-24 text-center tabular"
-              value={changeBy}
-              onChange={(e) => setDelta(Number(e.target.value) || 0)}
+              value={typed}
+              onChange={(e) => setDelta(e.target.value)}
             />
             <Button size="sm" variant="outline" icon aria-label="Half a day more" onClick={() => step(0.5)}>
               <Plus className="h-4 w-4" />

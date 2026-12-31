@@ -265,9 +265,9 @@ describe("run totals, variance and the bank file", () => {
     { user_id: "b", name: "Ravi Kumar", account_number: "654321", ifsc: "ICIC0004321" },
   ]
 
-  it("totals skip the skipped", () => {
+  it("totals skip the skipped, and count a withheld salary apart", () => {
     const t = runTotals([slip("a"), slip("b", { status: "skipped" }), slip("c", { status: "withheld" })])
-    expect(t).toEqual({ employees: 2, gross: 54000, deductions: 0, netPay: 54000, withheld: 1 })
+    expect(t).toEqual({ employees: 2, gross: 27000, deductions: 0, netPay: 27000, withheld: 1, withheldPay: 27000 })
   })
 
   it("flags big changes and people who came and went", () => {

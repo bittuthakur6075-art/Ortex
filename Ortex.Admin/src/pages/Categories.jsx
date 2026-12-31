@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { Tags, Plus, Trash2, Sparkles, ArrowRight } from "../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
@@ -38,12 +38,21 @@ export default function Categories() {
   }, [items, sort, products])
 
   // One-click seed of the standard Ortex categories the first time.
+  const seeding = useRef(false)
   const seedDefaults = async () => {
-    await repo.bulkCreate(
-      "categories",
-      PRODUCT_CATEGORIES.map((name) => newCategory({ name, gstRate: 18 })),
-    )
-    toast.success("Standard categories added")
+    if (seeding.current) return
+    seeding.current = true
+    try {
+      await repo.bulkCreate(
+        "categories",
+        PRODUCT_CATEGORIES.map((name) => newCategory({ name, gstRate: 18 })),
+      )
+      toast.success("Standard categories added")
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not add the categories"))
+    } finally {
+      seeding.current = false
+    }
   }
 
   return (
@@ -134,6 +143,8 @@ function CategoryForm({ open, category, products, usage, onClose }) {
   const dirty = open && opened !== "" && JSON.stringify(form) !== opened
   const [error, setError] = useState("")
   const [aiBusy, setAiBusy] = useState(false)
+  // A second click while a save is running must not add the category twice.
+  const saving = useRef(false)
   // The HSN the form filled from the name (lib/hsnDirectory.js); "" once typed by hand.
   const [autoHsn, setAutoHsn] = useState("")
 
@@ -191,6 +202,18 @@ function CategoryForm({ open, category, products, usage, onClose }) {
   }
 
   const save = async () => {
+    if (saving.current) return
+    saving.current = true
+    try {
+      await write()
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not save the category"))
+    } finally {
+      saving.current = false
+    }
+  }
+
+  const write = async () => {
     const name = form.name.trim()
     if (!name) return setError("Name is required")
     const payload = {
@@ -210,7 +233,10 @@ function CategoryForm({ open, category, products, usage, onClose }) {
       if (name !== category.name) {
         const orphans = (products || []).filter((p) => p.category === category.name)
         if (orphans.length) {
-          await Promise.all(orphans.map((p) => repo.update("products", p.id, { category: name })))
+          const moved = await Promise.allSettled(orphans.map((p) => repo.update("products", p.id, { category: name })))
+          const left = moved.filter((r) => r.status === "rejected").length
+          if (left) toast.error(`Category renamed, but ${left} of ${orphans.length} products are still on "${category.name}". Press Save again to move them.`)
+          if (left) return
           toast.success(`Category renamed. ${orphans.length} product(s) moved to "${name}".`)
         } else {
           toast.success("Category renamed")

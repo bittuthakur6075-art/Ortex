@@ -26,7 +26,7 @@ export default function ProductFilters({ query, setQuery, category, setCategory,
       />
       <div className="flex flex-wrap items-center gap-2.5">
         <SearchInput className="w-full sm:w-[320px]" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, SKU or HSN" />
-        <Select value={category} onChange={(e) => setCategory(e.target.value)} className="sm:w-64">
+        <Select aria-label="Category" value={category} onChange={(e) => setCategory(e.target.value)} className="sm:w-64">
           <option value="all">All categories</option>
           {categories.map((c) => (
             <option key={c.id} value={c.name}>{c.name}</option>

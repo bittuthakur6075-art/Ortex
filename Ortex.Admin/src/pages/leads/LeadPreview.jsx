@@ -34,7 +34,7 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
   const related = useMemo(() => (l ? quotations.filter((q) => q.enquiryId === l.id || sameCustomer(l.e.customer, q.customer)) : []), [l, quotations])
   const advice = useMemo(() => (l ? enquiryAdvisories(l.e, { rfq: l.rfq, products, related }) : []), [l, products, related])
   const lines = useMemo(() => (l?.items.length ? rfqToQuotationLines(l.items, products) : []), [l, products])
-  const history = useMemo(() => (l ? historyWith(l.e.customer, { invoices, quotations, customers }) : null), [l, invoices, quotations, customers])
+  const history = useMemo(() => (l ? historyWith(l.e.customer, { invoices, quotations, customers }, l.e.companyId) : null), [l, invoices, quotations, customers])
 
   if (!l) return null
   const e = l.e

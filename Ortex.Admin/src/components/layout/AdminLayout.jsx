@@ -258,6 +258,7 @@ function NewMenu() {
       <HeaderPill
         tone="primary"
         data-tour="new"
+        aria-label="New"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"

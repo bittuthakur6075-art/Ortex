@@ -44,6 +44,7 @@ export default function Automation({ embedded = false }) {
   const [eventPage, setEventPage] = useState(1)
 
   const {
+    reload,
     loading,
     activities,
     events,
@@ -58,7 +59,7 @@ export default function Automation({ embedded = false }) {
     totals,
   } = useAutomationData()
 
-  const { handleOpenWhatsApp } = useWhatsAppDispatch()
+  const { handleOpenWhatsApp } = useWhatsAppDispatch(reload)
 
   const {
     ruleDrawerOpen,
@@ -70,7 +71,7 @@ export default function Automation({ embedded = false }) {
     handleOpenRuleDrawer,
     handleSaveRule,
     handleDeleteRule,
-  } = useRuleEditor(templates)
+  } = useRuleEditor(templates, reload)
 
   const {
     templateDrawerOpen,
@@ -81,7 +82,7 @@ export default function Automation({ embedded = false }) {
     handleOpenTemplateDrawer,
     handleSaveTemplate,
     handleDeleteTemplate,
-  } = useTemplateEditor()
+  } = useTemplateEditor(reload)
 
   // A new search or tab should start at page one, not wherever the last one left off.
   useEffect(() => {

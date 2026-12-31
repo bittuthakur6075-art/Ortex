@@ -303,7 +303,9 @@ export async function computeRun(run, { edits = {} } = {}) {
 
   const payees = people.filter((person) => {
     const e = person.employee
-    return e && person.active && e.status !== "settled" && !(e.exit_date && e.exit_date < month) && !(e.doj && e.doj > monthEnd) && revisionFor(person.revisions, month)
+    // A leaver whose login is already off is still paid up to their last working day.
+    const employed = person.active || (e?.exit_date && e.exit_date >= month)
+    return e && employed && e.status !== "settled" && !(e.exit_date && e.exit_date < month) && !(e.doj && e.doj > monthEnd) && revisionFor(person.revisions, month)
   })
   const anyDaily = !offCycle && payees.some((p) => payTermsOf(revisionFor(p.revisions, month))?.type === "daily")
   const [worked, ot] = await Promise.all([anyDaily ? daysWorkedRows(month) : new Map(), offCycle ? null : overtimeFor(month, autoOvertime)])

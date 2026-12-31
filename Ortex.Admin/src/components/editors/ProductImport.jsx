@@ -8,6 +8,7 @@ import { downloadCsvRaw, parseCsv } from "../../lib/csv"
 import { extractSheetImages, sheetRowForDataIndex } from "../../lib/xlsxImages"
 import { uploadImage } from "../../lib/imageUpload"
 import { round2 } from "../../lib/format"
+import { friendlyError } from "../../lib/friendlyError"
 import { Badge, Button, Checkbox, FileInput, Modal } from "../ui/Ui"
 
 // Import column order = template order. Header names are matched
@@ -98,6 +99,10 @@ function validateRow(raw, categories = [], embedded = []) {
 
   const basePrice = Number(get("basePrice"))
   if (get("basePrice") !== "" && Number.isNaN(basePrice)) errors.push("Base price is not a number")
+  else if (basePrice < 0) errors.push("Base price is below 0")
+  const costPrice = Number(get("costPrice"))
+  if (get("costPrice") !== "" && Number.isNaN(costPrice)) errors.push("Cost price is not a number")
+  else if (costPrice < 0) errors.push("Cost price is below 0")
 
   const categoryName = get("category").trim()
   let detectedCategory = null
@@ -112,11 +117,15 @@ function validateRow(raw, categories = [], embedded = []) {
   if (!hsn && cat) {
     hsn = cat.hsn || ""
   }
+  // The database refuses anything else, and one refused row fails the whole file.
+  if (get("hsn").trim() && !/^\d{4}(\d{2}){0,2}$/.test(hsn)) errors.push("HSN must be 4, 6 or 8 digits")
 
-  let gstRate = get("gstRate") !== "" ? Number(get("gstRate")) : NaN
-  if (Number.isNaN(gstRate)) {
-    gstRate = cat && cat.gstRate != null ? cat.gstRate : 18
-  } else if (!GST_RATES.includes(gstRate)) {
+  // Blank takes the category's rate; anything typed must be a rate on offer, never
+  // quietly changed to 18%. "18%" is read as 18.
+  const gstText = get("gstRate").replace("%", "").trim()
+  let gstRate = gstText === "" ? (cat?.gstRate ?? 18) : Number(gstText)
+  if (gstText !== "" && !GST_RATES.includes(gstRate)) {
+    errors.push(`GST must be ${GST_RATES.join(", ")}, not ${get("gstRate").trim()}`)
     gstRate = 18
   }
 
@@ -143,7 +152,7 @@ function validateRow(raw, categories = [], embedded = []) {
     hsn,
     unit,
     basePrice: round2(basePrice || 0),
-    costPrice: round2(Number(get("costPrice")) || 0),
+    costPrice: round2(costPrice || 0),
     moq: Math.max(1, parseInt(get("moq")) || 1),
     gstRate,
     leadTimeDays: parseInt(get("leadTimeDays")) || 7,
@@ -307,7 +316,7 @@ export default function ProductImport({ open, onClose }) {
       onClose()
     } catch (err) {
       console.error("Import failed:", err)
-      toast.error("Import failed. Nothing was saved")
+      toast.error(`Nothing was imported. ${friendlyError(err)}`)
     } finally {
       setBusy(false)
       setProgress(null)

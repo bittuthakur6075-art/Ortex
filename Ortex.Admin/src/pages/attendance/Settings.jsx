@@ -610,7 +610,7 @@ function People() {
     <Card className="overflow-hidden">
       <CardHeader
         title="People"
-        description="How each person clocks in. Office staff scan a station code; field staff (Sales) mark without one, and it is flagged for review. Always present skips the gate entirely."
+        description="How each person clocks in. Office staff scan a station code; field staff (Sales) mark without one, and it is flagged for review. Always present skips the gate entirely; switching it off applies from today and keeps the days already marked."
       />
       <div className="relative overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">

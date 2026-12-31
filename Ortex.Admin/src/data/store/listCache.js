@@ -29,9 +29,17 @@ export const DELTA_TABLES = new Set([
 
 const cache = new Map()
 const noDelta = new Set()
+// Moves on at every sign-out, so a load that started before it is not kept after it.
+let era = 0
+
+// An error that will repeat: no such column or table, or a refused filter. A network
+// drop, a timeout or an expired token is not, and must not cost the whole session
+// its cheap refreshes.
+const isStructural = (e) => /^42/.test(e?.code || "") || /^PGRST[12]/.test(e?.code || "") || /does not exist/i.test(e?.message || "")
 
 export const cachedList = (name) => cache.get(name) || null
 export const forgetLists = () => {
+  era++
   cache.clear()
   noDelta.clear()
 }
@@ -72,6 +80,7 @@ export function dropFromList(name, id) {
  * Returns the complete list either way and keeps it.
  */
 export async function syncList(store, name, now = Date.now()) {
+  const started = era
   const hit = cache.get(name)
   const canDelta =
     DELTA_TABLES.has(name) && hit && hit.cursor && typeof store.listSince === "function" && !noDelta.has(name) && now - hit.fullAt < FULL_MS
@@ -88,18 +97,19 @@ export async function syncList(store, name, now = Date.now()) {
       const rows = mergeRows(latest.rows, changed)
       if (total != null && total !== rows.length) throw Object.assign(new Error("count differs"), { recount: true })
       const cursor = [latest.cursor, newest(changed)].sort().pop()
-      cache.set(name, { ...latest, rows, at: now, cursor })
+      if (started === era) cache.set(name, { ...latest, rows, at: now, cursor })
       return rows
     } catch (e) {
-      // A count that disagrees just means this once. Anything else (no updated_at on
-      // this table, a policy that refuses the filter): full loads from now on.
+      // A count that disagrees, or a dropped connection, just means this once. No
+      // updated_at on this table, or a policy that refuses the filter: full loads
+      // from now on.
       if (!e?.recount) {
         console.warn(`Delta load of "${name}" failed, loading in full:`, e)
-        noDelta.add(name)
+        if (isStructural(e)) noDelta.add(name)
       }
     }
   }
   const rows = await store.list(name)
-  keepList(name, rows)
+  if (started === era) keepList(name, rows)
   return rows
 }

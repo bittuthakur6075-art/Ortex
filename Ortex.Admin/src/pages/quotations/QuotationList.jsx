@@ -215,7 +215,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
           { icon: ClipboardCheck, label: "Follow up", key: "F", disabled: ["rejected", "invoiced"].includes(r.st), onSelect: () => setLogging(q) },
           { icon: RefreshCw, label: "Revise as a new draft", key: "V", onSelect: () => onOpen(duplicateDraft(q)) },
           { icon: Calendar, label: "Extend validity", hint: "+15 days", key: "X", disabled: !["draft", "sent", "expired"].includes(r.st), onSelect: () => extendValidity(q, 15) },
-          { icon: CheckCircle2, label: "Mark accepted", key: "A", disabled: !["draft", "sent", "expired"].includes(r.st), onSelect: () => setQuoteStatus(q, "accepted").then(() => toast.success("Marked accepted")) },
+          { icon: CheckCircle2, label: "Mark accepted", key: "A", disabled: !["draft", "sent", "expired"].includes(r.st), onSelect: () => setQuoteStatus(q, "accepted").then((ok) => ok && toast.success("Marked accepted")) },
           ...(r.st === "accepted" ? [{ icon: FileCheck2, label: "Convert to invoice", key: "I", onSelect: () => convert.ask(q) }] : []),
           { icon: Copy, label: "Duplicate", key: "⇧D", onSelect: () => onOpen(duplicateDraft(q)) },
         ],
@@ -431,7 +431,7 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
             <Chip
               key={reason}
               onClick={async () => {
-                await setQuoteStatus(lostFor, "rejected", { lostReason: reason })
+                if (!(await setQuoteStatus(lostFor, "rejected", { lostReason: reason }))) return
                 toast.success("Marked as lost")
                 setLostFor(null)
               }}

@@ -113,18 +113,21 @@ export function computeDocument(
   }
 }
 
-// The tax lines a document prints. One rate: the classic CGST/SGST or IGST rows
-// with the rate derived from the money (imported documents carry no taxByRate).
+// The tax lines a document prints. One rate: the classic CGST/SGST or IGST rows,
+// named by that rate (0% lines beside it must not dilute it); with no taxByRate
+// (an imported document) the rate is derived from the money.
 // Several rates: one row per rate, as a GST tax invoice must show the rate of
 // each supply (CGST 9% / SGST 9%, CGST 2.5% / SGST 2.5%; or IGST 18%, IGST 5%).
 export function taxRows(t: Partial<DocumentTotals> = {}): { label: string; amount: number }[] {
   const pct = (part?: number) => ((t.taxable || 0) > 0 ? String(Math.round(((part || 0) / (t.taxable as number)) * 10000) / 100) : "0")
   const rates = Object.keys(t.taxByRate || {}).map(Number).filter((r) => r > 0 && (t.taxByRate as Record<string, number>)[r] > 0).sort((a, b) => b - a)
   if (rates.length <= 1) {
-    if (t.interState) return (t.igst || 0) > 0 ? [{ label: `IGST (${pct(t.igst)}%)`, amount: t.igst as number }] : []
+    const full = rates.length ? String(rates[0]) : pct(t.igst)
+    const half = (part?: number) => (rates.length ? String(rates[0] / 2) : pct(part))
+    if (t.interState) return (t.igst || 0) > 0 ? [{ label: `IGST (${full}%)`, amount: t.igst as number }] : []
     return [
-      (t.cgst || 0) > 0 && { label: `CGST (${pct(t.cgst)}%)`, amount: t.cgst as number },
-      (t.sgst || 0) > 0 && { label: `SGST (${pct(t.sgst)}%)`, amount: t.sgst as number },
+      (t.cgst || 0) > 0 && { label: `CGST (${half(t.cgst)}%)`, amount: t.cgst as number },
+      (t.sgst || 0) > 0 && { label: `SGST (${half(t.sgst)}%)`, amount: t.sgst as number },
     ].filter(Boolean) as { label: string; amount: number }[]
   }
   return rates.flatMap((r) => {

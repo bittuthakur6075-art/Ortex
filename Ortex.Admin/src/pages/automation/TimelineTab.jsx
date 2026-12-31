@@ -20,19 +20,20 @@ export default function TimelineTab({ customers, selectedCustomerId, onSelectCus
     // Match activities based on user ID or metadata details
     const matchedActivities = activities.filter(a => {
       if (a.userId === customer.id) return true
-      if (a.metadata?.customer?.email === customerEmail) return true
-      if (a.metadata?.customer?.phone === customerPhone) return true
+      // A blank matches nothing: most visitors leave no email or phone.
+      if (customerEmail && a.metadata?.customer?.email === customerEmail) return true
+      if (customerPhone && a.metadata?.customer?.phone === customerPhone) return true
       return false
     })
 
     // Match Whatsapp notifications
     const matchedWA = whatsappLogs.filter(l =>
-      l.phone === customerPhone || l.customerName === customerName
+      (customerPhone && l.phone === customerPhone) || (customerName && l.customerName === customerName)
     )
 
     // Match suggested messages
     const matchedAI = aiMessages.filter(m =>
-      m.customerName === customerName
+      customerName && m.customerName === customerName
     )
 
     // Compile into timeline events

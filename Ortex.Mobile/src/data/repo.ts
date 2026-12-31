@@ -315,17 +315,32 @@ export const repo = {
   // Top-level shallow merge, matching the console's {...existing, ...patch}.
   // The company is never moved from the phone (zz_company_guard allows only the
   // Super Admin, and only an unnumbered record), so company_id is not written.
-  async update<T>(name: Collection, id: string, patch: Record<string, unknown>): Promise<T | null> {
-    const existing = await this.get<Record<string, unknown>>(name, id)
-    if (!existing) return null
-    const { data, error } = await supabase
-      .from(name)
-      .update({ doc: { ...toDoc(existing), ...toDoc(patch) } })
-      .eq("id", id)
-      .select("*")
-      .single()
-    if (error) throw error
-    return fromRow<T>(data as Row)
+  // Written only if nobody changed the row since it was read (its updated_at still
+  // matches), else read and merged again, as the console does: two people saving
+  // different fields both keep their change. `patch` may be a function of the record
+  // as it is now, for a list such as `activity`.
+  async update<T>(
+    name: Collection,
+    id: string,
+    patch: Record<string, unknown> | ((now: Record<string, unknown>) => Record<string, unknown>),
+  ): Promise<T | null> {
+    let seen: string | null = null
+    for (let tries = 0; tries < 5; tries++) {
+      const existing = await this.get<Record<string, unknown>>(name, id)
+      if (!existing) return null
+      const stamp = typeof existing.updatedAt === "string" ? existing.updatedAt : null
+      // Written nothing although nobody touched it: the database refused this person.
+      if (seen !== null && stamp === seen) break
+      seen = stamp
+      const change = typeof patch === "function" ? patch(existing) : patch
+      let write = supabase.from(name).update({ doc: { ...toDoc(existing), ...toDoc(change) } }).eq("id", id)
+      if (stamp !== null) write = write.eq("updated_at", stamp)
+      const { data, error } = await write.select("*")
+      if (error) throw error
+      if (data?.length) return fromRow<T>(data[0] as Row)
+      if (stamp === null) break
+    }
+    throw Object.assign(new Error("Cannot coerce the result to a single JSON object"), { code: "PGRST116" })
   },
 
   async remove(name: Collection, id: string): Promise<boolean> {

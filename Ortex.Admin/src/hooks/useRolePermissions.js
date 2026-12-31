@@ -26,6 +26,8 @@ export async function reloadRolePermissions() {
   }
   const { data, error } = await supabase.from("role_permissions").select("role, modules")
   if (error || !data) {
+    // A dropped connection keeps the grants already read.
+    if (snapshot.ready) return
     publish({ grants: { ...DEFAULT_ROLE_MODULES }, ready: false, loaded: true })
     return
   }

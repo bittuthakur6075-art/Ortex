@@ -6,6 +6,7 @@ import { beginWhatsAppShare, renderDocumentPdf, shareQuotationOnWhatsApp } from 
 import { hasPhone, quotationFileName, quotationShareMessage, whatsappLink } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
 import { planQuoteLog } from "../../lib/followUpLog"
+import { undoWrite } from "../../lib/undoWrite"
 import { isOpenQuote } from "../../lib/followUpThread"
 
 // Every outward action a quotation takes, shared by the list, the editor and
@@ -94,15 +95,36 @@ export async function downloadPdf(q, settings) {
   }
 }
 
+// True when it was saved. A failure is said here, so no caller can show a status
+// that was never written.
 export async function setQuoteStatus(q, status, extra = {}) {
-  await repo.update("quotations", q.id, { status, statusAt: { ...q.statusAt, [status]: stamp() }, ...extra })
+  try {
+    await repo.update("quotations", q.id, (now) => ({ status, statusAt: { ...now.statusAt, [status]: stamp() }, ...extra }))
+    return true
+  } catch (err) {
+    toast.error(friendlyError(err, "Could not change the status"))
+    return false
+  }
 }
 
 // Validity runs from the issue date, so extending it adds days to validityDays;
 // updateQuotation re-derives validUntil the same way the editor does.
+// One that has already lapsed gets the days from today: added to the old end date
+// they could still leave it lapsed.
+export function extendedValidityDays(q, days = 15, now = Date.now()) {
+  const current = Number(q.validityDays) || 0
+  const issued = new Date(q.issueDate).getTime()
+  const age = Number.isNaN(issued) ? 0 : Math.max(0, Math.ceil((now - issued) / 86400000))
+  return Math.max(current, age) + days
+}
+
 export async function extendValidity(q, days = 15) {
-  await updateQuotation(q.id, { validityDays: (Number(q.validityDays) || 0) + days, ...(q.status === "expired" ? { status: "sent" } : {}) })
-  toast.success(`Validity extended by ${days} days`)
+  try {
+    await updateQuotation(q.id, { validityDays: extendedValidityDays(q, days), ...(q.status === "expired" ? { status: "sent" } : {}) })
+    toast.success(`Validity extended by ${days} days`)
+  } catch (err) {
+    toast.error(friendlyError(err, "Could not extend the validity"))
+  }
 }
 
 // One conversion per quotation at a time: a second click (or the I key) while
@@ -149,31 +171,41 @@ export function duplicateDraft(q) {
 // second write is best effort: someone without the Leads module still saves
 // the quotation.
 export async function saveQuoteFollowUp(q, input, by = "", lead = null, siblings = []) {
-  const { patch } = planQuoteLog(q, { ...input, by })
-  const before = Object.fromEntries(Object.keys(patch).map((k) => [k, q[k] ?? (k === "activity" ? [] : null)]))
+  // Planned on the quotation as it is now, so an entry a colleague just logged stays.
+  let plan, before
   try {
-    await repo.update("quotations", q.id, patch)
+    await repo.update("quotations", q.id, (now) => {
+      before = now
+      plan = planQuoteLog(now, { ...input, by })
+      return plan.patch
+    })
   } catch (err) {
     toast.error(friendlyError(err, "Could not save the follow-up"))
     throw err
   }
+  const { patch } = plan
   let leadBefore = null
+  let leadPatch = null
   const othersOpen = siblings.some((x) => x.id !== q.id && isOpenQuote(x))
   const leadStage = patch.status === "accepted" ? "won" : patch.status === "rejected" && !othersOpen ? "lost" : null
   if (leadStage && lead?.id && ["new", "contacted", "qualified", "quoted"].includes(lead.status || "new")) {
     const at = patch.statusAt?.[patch.status] || new Date().toISOString()
-    const leadPatch = { status: leadStage, statusAt: { ...(lead.statusAt || {}), [leadStage]: at }, followUpAt: null, nextStep: "", ...(leadStage === "lost" ? { lostReason: patch.lostReason || "Not interested" } : {}) }
     try {
-      await repo.update("enquiries", lead.id, leadPatch)
-      leadBefore = Object.fromEntries(Object.keys(leadPatch).map((k) => [k, lead[k] ?? null]))
+      let was = null
+      await repo.update("enquiries", lead.id, (now) => {
+        was = now
+        leadPatch = { status: leadStage, statusAt: { ...(now.statusAt || {}), [leadStage]: at }, followUpAt: null, nextStep: "", ...(leadStage === "lost" ? { lostReason: patch.lostReason || "Not interested" } : {}) }
+        return leadPatch
+      })
+      leadBefore = was
     } catch (err) {
       console.warn("Lead not closed with its quotation", err)
     }
   }
   const undo = async () => {
     try {
-      await repo.update("quotations", q.id, before)
-      if (leadBefore) await repo.update("enquiries", lead.id, leadBefore)
+      await repo.update("quotations", q.id, undoWrite(patch, before, plan.entry.id))
+      if (leadBefore) await repo.update("enquiries", lead.id, undoWrite(leadPatch, leadBefore))
       toast.success("Put back")
     } catch (err) {
       toast.error(friendlyError(err, "Could not undo"))

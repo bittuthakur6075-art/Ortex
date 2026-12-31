@@ -127,9 +127,10 @@ export const localStore = {
   async update(name, id, patch) {
     const rows = readCollection(name)
     const idx = rows.findIndex((r) => r.id === id)
-    if (idx === -1) return null
+    if (idx === -1) throw Object.assign(new Error("This record no longer exists."), { code: "PGRST116" })
+    const change = typeof patch === "function" ? patch(rows[idx]) : patch
     // Never the company: only a create stamps it (as on Supabase).
-    rows[idx] = { ...rows[idx], ...patch, id, ...(rows[idx].companyId ? { companyId: rows[idx].companyId } : {}), updatedAt: nowIso() }
+    rows[idx] = { ...rows[idx], ...change, id, ...(rows[idx].companyId ? { companyId: rows[idx].companyId } : {}), updatedAt: nowIso() }
     writeCollection(name, rows)
     return rows[idx]
   },

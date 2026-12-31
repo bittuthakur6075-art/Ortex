@@ -27,6 +27,9 @@ export async function reloadModuleControls() {
   }
   const { data, error } = await supabase.from("module_controls").select("key, enabled, admin_access")
   if (error || !data) {
+    // A dropped connection keeps the switches already read; only a first read that
+    // fails leaves nothing.
+    if (snapshot.ready) return
     publish({ controls: {}, ready: false, loaded: true })
     return
   }

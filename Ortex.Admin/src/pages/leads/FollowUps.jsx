@@ -142,14 +142,13 @@ export default function FollowUps({ onList }) {
     if (x.kind === "lead-quick") {
       const stamp = new Date().toISOString()
       const e = x.record
-      const wasNew = (e.status || "new") === "new"
       try {
-        await repo.update("enquiries", e.id, {
+        await repo.update("enquiries", e.id, (now) => ({
           followUpAt: at,
           followUpSetAt: stamp,
-          activity: [...(e.activity || []), { id: crypto.randomUUID(), type: "call", text: "Followed up", at: stamp, by: profile?.name || "" }],
-          ...(wasNew ? { status: "contacted", statusAt: { ...e.statusAt, contacted: stamp } } : {}),
-        })
+          activity: [...(now.activity || []), { id: crypto.randomUUID(), type: "call", text: "Followed up", at: stamp, by: profile?.name || "" }],
+          ...((now.status || "new") === "new" ? { status: "contacted", statusAt: { ...now.statusAt, contacted: stamp } } : {}),
+        }))
         toast.success("Logged. Next follow-up set")
       } catch (err) {
         toast.error(friendlyError(err, "Could not save the follow-up"))

@@ -1,3 +1,4 @@
+import { companyName } from "../../data/store/company"
 import { Eye, MessageCircle, PhoneOutgoing } from "../../components/ui/Icons"
 import { formatDate, formatCurrency, daysUntil } from "../../lib/format"
 import { isSettled, SETTLE_TOLERANCE } from "../../lib/invoiceMoney"
@@ -62,7 +63,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
             <RoundButton tone="primary" disabled={!phone} aria-label={`Call ${c.company || c.name}`} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
               <PhoneOutgoing variant="Bold" className="h-[18px] w-[18px]" />
             </RoundButton>
-            <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, iv.number, iv._balance)), "_blank", "noopener")}>
+            <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, iv.number, iv._balance, iv._status === "overdue" ? Math.max(0, -daysUntil(iv.dueDate)) : 0, companyName(iv.companyId))), "_blank", "noopener")}>
               <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
             </RoundButton>
           </>
@@ -154,7 +155,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                         </RoundButton>
                       )}
                       {owes && (
-                        <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} title={phone ? "WhatsApp reminder" : "No phone number"} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, i.number, i._balance, i._status === "overdue" ? Math.max(0, -daysUntil(i.dueDate)) : 0)), "_blank", "noopener")}>
+                        <RoundButton tone="whatsapp" disabled={!phone} aria-label={`Remind ${c.company || c.name} on WhatsApp`} title={phone ? "WhatsApp reminder" : "No phone number"} onClick={() => window.open(whatsappLink(c.phone, messages.invoice(c.name, i.number, i._balance, i._status === "overdue" ? Math.max(0, -daysUntil(i.dueDate)) : 0, companyName(i.companyId))), "_blank", "noopener")}>
                           <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
                         </RoundButton>
                       )}

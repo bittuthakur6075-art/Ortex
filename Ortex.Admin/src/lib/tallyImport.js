@@ -453,7 +453,7 @@ export function parseTallyFiles(files, { masters: remembered, today = new Date()
   const m = emptyMasters()
   for (const k of Object.keys(m)) if (remembered?.[k] && typeof remembered[k] === "object") Object.assign(m[k], remembered[k])
   for (const { root } of trees) learnMasters(root, m)
-  const out = { customers: [], products: [], invoices: [], receipts: [], payouts: [], others: {}, cancelled: 0, otherLedgers: 0, files: [], masters: m }
+  const out = { customers: [], products: [], invoices: [], receipts: [], payouts: [], others: {}, cancelled: 0, cancelledGuids: [], otherLedgers: 0, files: [], masters: m }
   const seen = new Map()
   // The same Tally object twice (two overlapping Day Books): keep the newest.
   const keep = (list, rec) => {
@@ -484,6 +484,7 @@ export function parseTallyFiles(files, { masters: remembered, today = new Date()
       const base = voucherBase(v, kind, typeName, guessed)
       if (base.cancelled) {
         out.cancelled++
+        if (base.tally?.guid) out.cancelledGuids.push(base.tally.guid)
         continue
       }
       if (kind === "sales") keep("invoices", salesVoucher(v, base, m))
@@ -713,15 +714,15 @@ function planInvoices(parsed, existing, syncedAt, snapshots) {
   return { rows, targets }
 }
 
-// The invoice a receipt's Agst Ref bill names: same party first, then the latest
-// one on or before the receipt (bill numbers repeat across financial years).
+// The invoice a receipt's Agst Ref bill names: the same party's, and the latest one
+// on or before the receipt (bill numbers repeat across financial years). Never
+// another party's invoice that happens to share the number.
 function findTarget(targets, rec) {
   const ref = lower(rec.billRef)
   if (!ref) return null
   const hits = targets.filter((t) => t.refs.includes(ref))
-  if (!hits.length) return null
-  const party = hits.filter((t) => t.party === lower(rec.party))
-  const pool = party.length ? party : hits
+  const pool = hits.filter((t) => t.party === lower(rec.party))
+  if (!pool.length) return null
   const before = pool.filter((t) => !t.date || t.date <= rec.date)
   return (before.length ? before : pool).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0]
 }
@@ -808,6 +809,31 @@ function linkRow(row, ex, target) {
   }
 }
 
+// Records already imported that Tally no longer stands behind: a voucher since
+// cancelled (or made optional), and the later part of a receipt that used to
+// settle more bills than it does now. Shown as problems, never changed here: money
+// records are corrected by a person.
+function staleRecords(parsed, existing) {
+  const cancelled = new Set(parsed.cancelledGuids || [])
+  const live = new Set([...parsed.receipts, ...parsed.payouts].map((r) => r.tally.guid))
+  const rootOf = (guid) => String(guid).replace(/\/\d+$/, "")
+  const out = { invoices: [], receipts: [], payouts: [] }
+  const say = (r, sub, amount, date, reason) => ({ key: `stale:${r.id}`, title: r.number, sub, amount, date: String(date || "").slice(0, 10), status: "problem", flagged: true, reason })
+  for (const i of existing.invoices || []) {
+    if (i.tally?.guid && cancelled.has(i.tally.guid) && i.status !== "cancelled")
+      out.invoices.push(say(i, i.customer?.company || i.customer?.name || "", i.totals?.grandTotal ?? null, i.issueDate, "Cancelled or optional in Tally, but still live here. Open it and mark it cancelled."))
+  }
+  for (const p of existing.payments || []) {
+    const guid = p.tally?.guid
+    if (!guid) continue
+    const root = rootOf(guid)
+    const list = p.type === "payout" ? out.payouts : out.receipts
+    if (cancelled.has(root)) list.push(say(p, p.party || "", p.amount, p.date, "Cancelled or optional in Tally, but still counted here. The Super Admin can delete it."))
+    else if (root !== guid && live.has(root) && !live.has(guid)) list.push(say(p, p.party || "", p.amount, p.date, "Part of a receipt that no longer settles this bill in Tally, so it is counted twice. The Super Admin can delete it."))
+  }
+  return out
+}
+
 // existing: { customers, products, invoices, payments } as the repository lists
 // them. Returns rows per kind: { key, title, sub, date, amount, status, reason,
 // action "create" | "update" | "link" | undefined, id, doc | patch, link? }.
@@ -815,12 +841,13 @@ export function planTallyImport(parsed, existing, { syncedAt = new Date().toISOS
   const customers = planCustomers(parsed, existing.customers || [], syncedAt)
   const invoices = planInvoices(parsed, existing.invoices || [], syncedAt, customers.snapshots)
   const payments = planPayments(parsed, existing.payments || [], syncedAt, customers.snapshots, invoices.targets)
+  const stale = staleRecords(parsed, existing)
   return {
     customers: customers.rows,
     products: planProducts(parsed, existing.products || [], syncedAt, categories),
-    invoices: invoices.rows,
-    receipts: payments.receipts,
-    payouts: payments.payouts,
+    invoices: [...stale.invoices, ...invoices.rows],
+    receipts: [...stale.receipts, ...payments.receipts],
+    payouts: [...stale.payouts, ...payments.payouts],
   }
 }
 

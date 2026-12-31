@@ -190,6 +190,10 @@ export default function Register() {
       listHolidays({ from: list[0], to: list[list.length - 1] }),
       seesOvertime ? overtimeByUser({ from: list[0], to: list[list.length - 1] }) : Promise.resolve({ byUser: {} }),
     ])
+    // A month that could not be read stops the export: a workbook with a month
+    // quietly missing looks complete.
+    const failed = [summary, dayRows, holidays, ot].find((r) => r?.error)
+    if (failed) throw new Error(`${m} could not be read, so no file was made. Try again.`)
     return {
       month: m,
       summary: withNoCheckout(summary.rows || [], dayRows.rows || []),
@@ -233,6 +237,7 @@ export default function Register() {
     setExcel("all")
     try {
       const [first, locks] = await Promise.all([firstAttendanceMonth(), lockedMonths()])
+      if (locks?.error) throw new Error("The month locks could not be read, so no file was made. Try again.")
       const lockSet = lockedSet(locks)
       const list = monthsBetween(first || thisMonth, thisMonth)
       const built = []

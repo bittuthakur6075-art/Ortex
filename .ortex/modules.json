@@ -246,6 +246,7 @@
         "attendance_punches",
         "attendance_people",
         "attendance_settings",
+        "auto_present_spans",
         "regularisations",
         "leave_types",
         "leave_ledger",

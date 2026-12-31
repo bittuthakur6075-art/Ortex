@@ -94,7 +94,9 @@ export function useProfile() {
       if (kept) setProfile((p) => (p && p.id === id && !p.loadError ? p : kept))
       const next = await readProfile(id)
       if (!alive) return
-      setProfile(next)
+      // A failed re-read keeps the profile already on screen; "Could not load your
+      // account" is for a person there is no profile for yet.
+      setProfile((p) => (next.loadError && p && p.id === id && !p.loadError ? p : next))
     }
     load()
     return () => {

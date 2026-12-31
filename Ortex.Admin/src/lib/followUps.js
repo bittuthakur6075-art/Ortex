@@ -14,6 +14,8 @@ import { touchSummary } from "./followUpLog"
 import { leadNextStep, quoteFollowUp, quoteStatus, OPEN_LEAD, DAY } from "./salesWork"
 import { outstandingBalance } from "./invoiceMoney"
 import { sameCustomer } from "../data/domain/domain"
+import { companyName } from "../data/store/company"
+import { sameCompany } from "./sameCompany"
 import { followUpThread, isOpenQuote, linkQuotes } from "./followUpThread"
 
 export const QUIET_DAYS = 90
@@ -51,13 +53,14 @@ function make(kind, record, collection, fields, now) {
 }
 
 // Wording for the WhatsApp button. Plain Indian English, no dashes.
-const company = "Ortex Industries"
+// The last argument is the record's own company (companyName(record.companyId)).
+const ORTEX = "Ortex Industries"
 export const messages = {
-  lead: (name, what) => `Hello ${firstName(name) || "there"}, this is ${company}. Thank you for your enquiry${what ? ` about ${what}` : ""}. Could we confirm the quantity and the date you need it by?`,
-  quote: (name, number, amount) => `Hello ${firstName(name) || "there"}, this is ${company}. Following up on quotation ${number}${amount ? ` of ${rupees(amount)}` : ""}. Please let us know if you would like any change, and we will be happy to start your order.`,
-  invoice: (name, number, balance, overdueDays) =>
-    `Hello ${firstName(name) || "there"}, a gentle reminder from ${company}: invoice ${number} has ${rupees(balance)} pending${overdueDays > 0 ? `, ${overdueDays} day${overdueDays === 1 ? "" : "s"} past the due date` : ""}. Kindly share the payment details once done. Thank you.`,
-  customer: (name) => `Hello ${firstName(name) || "there"}, this is ${company}. It has been a while since your last order. Are you planning anything new, such as gifts, lanyards or branded items? We would be glad to help.`,
+  lead: (name, what, from) => `Hello ${firstName(name) || "there"}, this is ${from || ORTEX}. Thank you for your enquiry${what ? ` about ${what}` : ""}. Could we confirm the quantity and the date you need it by?`,
+  quote: (name, number, amount, from) => `Hello ${firstName(name) || "there"}, this is ${from || ORTEX}. Following up on quotation ${number}${amount ? ` of ${rupees(amount)}` : ""}. Please let us know if you would like any change, and we will be happy to start your order.`,
+  invoice: (name, number, balance, overdueDays, from) =>
+    `Hello ${firstName(name) || "there"}, a gentle reminder from ${from || ORTEX}: invoice ${number} has ${rupees(balance)} pending${overdueDays > 0 ? `, ${overdueDays} day${overdueDays === 1 ? "" : "s"} past the due date` : ""}. Kindly share the payment details once done. Thank you.`,
+  customer: (name, from) => `Hello ${firstName(name) || "there"}, this is ${from || ORTEX}. It has been a while since your last order. Are you planning anything new, such as gifts, lanyards or branded items? We would be glad to help.`,
 }
 
 // `horizonDays`: how far ahead to look. The list shows a week; the calendar
@@ -92,7 +95,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         owner: e.owner || "",
         starred: Boolean(e.starred),
         href: `/enquiries/${e.id}`,
-        message: messages.lead(c.name, e.productInterest),
+        message: messages.lead(c.name, e.productInterest, companyName(e.companyId)),
         defaultSnoozeDays: 1,
       }, now),
     )
@@ -148,7 +151,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         href: "/quotations",
         state: { openId: q.id },
         // The message names one quotation, so it carries that one's amount.
-        message: messages.quote(c.name, q.number, Number(q.totals?.grandTotal) || 0),
+        message: messages.quote(c.name, q.number, Number(q.totals?.grandTotal) || 0, companyName(q.companyId)),
         defaultSnoozeDays: 3,
       }, now),
     )
@@ -181,7 +184,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         overdueDays,
         href: "/billing?tab=invoices",
         state: { openId: inv.id },
-        message: messages.invoice(c.name, inv.number, balance, overdueDays),
+        message: messages.invoice(c.name, inv.number, balance, overdueDays, companyName(inv.companyId)),
         defaultSnoozeDays: 3,
       }, now),
     )
@@ -190,16 +193,17 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
   // ---- customers gone quiet -----------------------------------------------
   // Skip a customer who already has an open lead or quote in the queue, or who
   // owes money past due (collect first, then ask for the next order).
-  const covered = out.filter((x) => x.kind === "lead" || x.kind === "quote" || (x.kind === "invoice" && x.overdueDays > 0)).map((x) => x.record.customer || {})
+  const covered = out.filter((x) => x.kind === "lead" || x.kind === "quote" || (x.kind === "invoice" && x.overdueDays > 0)).map((x) => ({ companyId: x.record.companyId, customer: x.record.customer || {} }))
   for (const cust of customers) {
     if (cust.status === "inactive" || cust.status === "archived") continue
-    const mine = invoices.filter((i) => i.status !== "cancelled" && i.status !== "draft" && sameCustomer(cust, i.customer))
+    const mine = invoices.filter((i) => i.status !== "cancelled" && i.status !== "draft" && sameCompany(cust, i) && sameCustomer(cust, i.customer))
     if (!mine.length) continue
     const last = Math.max(...mine.map((i) => time(i.issueDate) || time(i.createdAt)))
     if (!last) continue
-    const due = cust.followUpAt ? time(cust.followUpAt) : last + QUIET_DAYS * DAY
+    // A date set before their latest order has been answered by that order.
+    const due = time(cust.followUpAt) > last ? time(cust.followUpAt) : last + QUIET_DAYS * DAY
     if (due > now + horizonDays * DAY) continue
-    if (covered.some((x) => sameCustomer(cust, x))) continue
+    if (covered.some((x) => sameCompany(cust, x) && sameCustomer(cust, x.customer))) continue
     const total = mine.reduce((s, i) => s + (Number(i.totals?.grandTotal) || 0), 0)
     const quietFor = Math.floor((now - last) / DAY)
     out.push(
@@ -213,7 +217,7 @@ export function buildFollowUps({ enquiries = [], quotations = [], invoices = [],
         detail: `${mine.length} order${mine.length === 1 ? "" : "s"} · ${rupees(total)} so far · last ${quietFor} days ago`,
         amount: total,
         href: `/customers/${cust.id}`,
-        message: messages.customer(cust.name),
+        message: messages.customer(cust.name, companyName(cust.companyId)),
         defaultSnoozeDays: 30,
       }, now),
     )

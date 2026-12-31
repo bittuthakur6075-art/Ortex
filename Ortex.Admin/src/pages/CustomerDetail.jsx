@@ -32,10 +32,12 @@ import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } f
 import { StatStrip } from "../components/sales/CrmParts"
 import { Initials } from "../components/sales/ListParts"
 import { EditorHeader, Section, EditorFooter } from "../components/editors/DocumentEditorShell"
-import { Banner, Button, EmptyNote, EmptyState, Field, Input, Modal, Money, PageLoader, RoundButton, Select, StatusBadge, Textarea } from "../components/ui/Ui"
+import { askConfirm, Banner, Button, EmptyNote, EmptyState, Field, Input, Modal, Money, PageLoader, RoundButton, Select, StatusBadge, Textarea } from "../components/ui/Ui"
 import { GST_STATES, selectableStates } from "../lib/gstStates"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { friendlyError } from "../lib/friendlyError"
+import { sameCompany } from "../lib/sameCompany"
+import useLeaveGuard from "../hooks/useLeaveGuard"
 
 const byNewest = (a, b) => new Date(b.issueDate || b.createdAt || 0) - new Date(a.issueDate || a.createdAt || 0)
 
@@ -64,18 +66,27 @@ export default function CustomerDetail() {
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
 
+  // Typed details not saved yet: leaving asks first.
+  const unsaved = !!draft && draft.id === record?.id && JSON.stringify(draft) !== JSON.stringify({ ...newCustomer(), ...record })
+  useLeaveGuard(unsaved && !saving, "Leave without saving? Your changes to this customer will be lost.")
+  const leave = async () => {
+    if (unsaved && !(await askConfirm({ message: "Discard the changes to this customer?", confirmLabel: "Discard", tone: "danger" }))) return
+    navigate("/customers")
+  }
+
   const linked = useMemo(() => {
     if (!record) return { invoices: [], quotations: [], payments: [], enquiries: [] }
-    const invs = invoices.filter((i) => sameCustomer(record, i.customer)).sort(byNewest)
+    const mine = (doc) => sameCompany(record, doc) && sameCustomer(record, doc.customer)
+    const invs = invoices.filter(mine).sort(byNewest)
     const invoiceIds = new Set(invs.map((i) => i.id))
     return {
       invoices: invs,
-      quotations: quotations.filter((q) => sameCustomer(record, q.customer)).sort(byNewest),
+      quotations: quotations.filter(mine).sort(byNewest),
       payments: payments
-        .filter((p) => p.type === "inflow" && !p.stored && (invoiceIds.has(p.invoiceId) || sameCustomer(record, p.customer)))
+        .filter((p) => p.type === "inflow" && !p.stored && (invoiceIds.has(p.invoiceId) || mine(p)))
         .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0)),
       enquiries: enquiries
-        .filter((e) => sameCustomer(record, e.customer))
+        .filter(mine)
         .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)),
     }
   }, [record, invoices, quotations, payments, enquiries])
@@ -99,12 +110,14 @@ export default function CustomerDetail() {
   const form = draft && draft.id === record.id ? draft : { ...newCustomer(), ...record }
   const title = form.company || form.name || "Customer"
   const wa = whatsappNumber(form.phone)
-  // Every blur is a save, so every blur is checked with lib/validateCustomer.js
+  // Checked as it is typed with lib/validateCustomer.js
   // (the phone's rules). Only a problem this edit INTRODUCED blocks the save: a
   // legacy row that already had one (no phone, a stale duplicate) must still be
   // editable, and its standing problems are shown without trapping the address.
-  const errors = validateCustomer(form, customers, record.id)
-  const standing = validateCustomer({ ...newCustomer(), ...record }, customers, record.id)
+  // Duplicates are judged within the customer's own company (0076).
+  const peers = customers.filter((c) => sameCompany(record, c))
+  const errors = validateCustomer(form, peers, record.id)
+  const standing = validateCustomer({ ...newCustomer(), ...record }, peers, record.id)
   const blocking = Object.keys(errors).filter((k) => errors[k] && errors[k] !== standing[k])
   const saveDetails = async () => {
     if (blocking.length) {
@@ -113,7 +126,9 @@ export default function CustomerDetail() {
     }
     setSaving(true)
     try {
-      const next = normaliseCustomer(form)
+      // Only what this edit changed, so a colleague's correction to another field stays.
+      const all = normaliseCustomer(form)
+      const next = Object.fromEntries(Object.keys(all).filter((k) => JSON.stringify(all[k] ?? "") !== JSON.stringify(record[k] ?? "")).map((k) => [k, all[k]]))
       await repo.update("customers", record.id, next)
       setDraft(null)
       setEditing(false)
@@ -129,7 +144,7 @@ export default function CustomerDetail() {
     setEditing(false)
   }
   const set = (k, v) => setDraft({ ...form, [k]: v })
-  const clash = errors.form ? findDuplicate(form, customers, record.id) : null
+  const clash = errors.form ? findDuplicate(form, peers, record.id) : null
 
   // Hand Quotations a clean master snapshot, none of the derived figures.
   const startQuotation = () => {
@@ -161,7 +176,7 @@ export default function CustomerDetail() {
   return (
     <div>
       <EditorHeader
-        onBack={() => navigate("/customers")}
+        onBack={leave}
         backLabel="Back to customers"
         trail={["Customers", title]}
         title={title}
@@ -457,8 +472,8 @@ export default function CustomerDetail() {
         }
         right={
           <>
-            <span className="mr-2 hidden text-[14px] text-muted-foreground sm:inline">Changes save as you type</span>
-            <Button variant="outline" size="sm" onClick={() => navigate("/customers")}>
+            {unsaved && <span className="mr-2 hidden text-[14px] text-muted-foreground sm:inline">Unsaved changes. Press Save in Contact & GST.</span>}
+            <Button variant="outline" size="sm" onClick={leave}>
               Back to customers
             </Button>
           </>

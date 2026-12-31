@@ -78,6 +78,8 @@ export type AppNotification = {
   /** The figure, where the signal has one. */
   value?: number
   customerName: string
+  /** The record's company, named in the WhatsApp opener. */
+  companyId?: string
   /** National 10-digit number, or "" when the lead never gave one. */
   phone: string
   target: NotificationTarget
@@ -283,6 +285,7 @@ function enquiryNotifications(
           rfq ? `${formatNumber(rfqUnits(rfq.items))} pcs` : null,
         ].filter(Boolean) as string[],
         customerName: name,
+        companyId: (e as { companyId?: string }).companyId,
         phone,
         target: { screen: "EnquiryDetail", id: e.id },
         actions: actionsFor(phone, "Open enquiry"),
@@ -295,7 +298,8 @@ function enquiryNotifications(
 
     // Still new after two days: the same advisory the lead pages carry, said
     // once rather than only when somebody happens to open the record.
-    if (prefs.stale && e.status === "new" && days >= STALE_DAYS) {
+    // A logged try (a call with no answer) is a touch, though it leaves the lead new.
+    if (prefs.stale && e.status === "new" && days >= STALE_DAYS && !((e as { activity?: unknown[] }).activity || []).length) {
       const detail = [
         `No one has touched it since it arrived ${plural(days, "day")} ago`,
         wanted,
@@ -318,6 +322,7 @@ function enquiryNotifications(
         body: detail,
         facts: [`${plural(days, "day")} old`, e.source, city].filter(Boolean) as string[],
         customerName: name,
+        companyId: (e as { companyId?: string }).companyId,
         phone,
         target: { screen: "EnquiryDetail", id: e.id },
         actions: actionsFor(phone, "Open enquiry"),
@@ -382,6 +387,7 @@ function voiceNotifications(calls: VoiceCall[], now: number): AppNotification[] 
         call.captures > 1 ? `${call.captures} captures` : null,
       ].filter(Boolean) as string[],
       customerName: call.name,
+      companyId: (call.rows?.[0] as { companyId?: string } | undefined)?.companyId,
       phone,
       target: { screen: "VoiceCallDetail", id: call.id },
       actions: actionsFor(phone, "Open call"),
@@ -447,6 +453,7 @@ function quotationNotifications(quotations: Quotation[], now: number): AppNotifi
       facts: [q.number, timing].filter(Boolean),
       value: total,
       customerName: name,
+      companyId: (q as { companyId?: string }).companyId,
       phone,
       target: { screen: "QuotationDetail", id: q.id },
       actions: actionsFor(phone, "View quotation"),

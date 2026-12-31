@@ -39,6 +39,7 @@ import {
 } from "@/domain/anuConversation"
 import { canAccess, type Profile } from "@/domain/modules"
 import { ENQUIRY_STATUS, newCustomer } from "@/domain/schema"
+import { statusPatch, type LeadDoc } from "@/domain/leads"
 import { VOICE_SOURCE, voiceCallsFrom } from "@/domain/voice"
 import { staffInstruction } from "@/features/anu/prompt"
 import { companyNote, companyNow, inCurrentCompanies } from "@/store/CompanyContext"
@@ -361,7 +362,8 @@ export function useAnuSession(profile: Profile | null) {
           return { response: { ok: false, error: "That record was not found. Search again first." } }
         try {
           // A folded Anu call is several rows; its status is all of them, as on its page.
-          await Promise.all(ids.map((rowId) => repo.update("enquiries", rowId, { status: statusId })))
+          const at = new Date().toISOString()
+          await Promise.all(ids.map((rowId) => repo.update("enquiries", rowId, (now) => statusPatch(now as LeadDoc, statusId, at))))
           void loadCollection("enquiries")
           const record = known.current.get(`${kind}:${args.id}`)
           return {

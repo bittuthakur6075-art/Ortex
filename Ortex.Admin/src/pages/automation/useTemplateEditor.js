@@ -5,7 +5,7 @@ import { friendlyError } from "../../lib/friendlyError"
 import { askConfirm } from "../../components/ui/Ui"
 
 // Drawer + form state and CRUD handlers for message_templates.
-export function useTemplateEditor() {
+export function useTemplateEditor(reload) {
   const [templateDrawerOpen, setTemplateDrawerOpen] = useState(false)
   const [editingTemplate, setEditingTemplate] = useState(null)
 
@@ -49,6 +49,7 @@ export function useTemplateEditor() {
         toast.success("New message template created")
       }
       setTemplateDrawerOpen(false)
+      reload()
     } catch (err) {
       toast.error("Failed to save template: " + friendlyError(err))
     }
@@ -59,6 +60,7 @@ export function useTemplateEditor() {
     try {
       await repo.remove("message_templates", id)
       toast.success("Template deleted")
+      reload()
     } catch (err) {
       toast.error("Failed to delete template: " + friendlyError(err))
     }

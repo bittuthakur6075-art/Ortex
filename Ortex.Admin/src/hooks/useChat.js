@@ -13,7 +13,8 @@ import { sortInbox, totalUnread } from "../lib/chat"
    live by the chat channel. A THREAD is per open conversation (useChatThread).
    ============================================================ */
 
-let state = { list: [], loading: true, error: "", missing: false }
+const EMPTY = { list: [], loading: true, error: "", missing: false }
+let state = EMPTY
 const listeners = new Set()
 const emit = () => listeners.forEach((fn) => fn())
 const set = (patch) => { state = { ...state, ...patch }; emit() }
@@ -23,14 +24,30 @@ let inflight = null
 let started = false
 let activeConversation = null
 
+// Whose inbox `state` holds. Another person signing in on this browser must never
+// see it, not even for the moment their own is loading.
+let owner = null
+function claimInbox() {
+  const id = (hasSupabase && currentUserId()) || null
+  if (id === owner) return id
+  owner = id
+  inflight = null
+  activeConversation = null
+  set(EMPTY)
+  return id
+}
+
 export async function reloadInbox() {
-  if (!hasSupabase || !currentUserId()) return
+  const id = claimInbox()
+  if (!id) return
   if (inflight) return inflight
-  inflight = chat.inbox()
-    .then((list) => set({ list: sortInbox(list || []), loading: false, error: "", missing: false }))
-    .catch((e) => set({ loading: false, error: e.message, missing: Boolean(e.missing) }))
-    .finally(() => { inflight = null })
-  return inflight
+  const mine = (patch) => { if (owner === id) set(patch) }
+  const run = chat.inbox()
+    .then((list) => mine({ list: sortInbox(list || []), loading: false, error: "", missing: false }))
+    .catch((e) => mine({ loading: false, error: e.message, missing: Boolean(e.missing) }))
+    .finally(() => { if (inflight === run) inflight = null })
+  inflight = run
+  return run
 }
 
 const reloadSoon = () => {
@@ -58,7 +75,10 @@ export function useChatInbox() {
     () => state,
   )
   useEffect(() => {
-    if (!authed) return
+    if (!authed) {
+      claimInbox()
+      return
+    }
     start()
     reloadInbox()
   }, [authed])

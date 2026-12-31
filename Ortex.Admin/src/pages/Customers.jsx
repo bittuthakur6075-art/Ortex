@@ -39,9 +39,13 @@ import {
   RoundButton,
  } from "../components/ui/Ui"
 import { friendlyError } from "../lib/friendlyError"
+import { sameCompany } from "../lib/sameCompany"
 
 // Match a stored document customer snapshot to a master customer (email → phone).
-const matches = (customer, doc) => sameCustomer(customer, doc.customer)
+const matches = (customer, doc) => sameCompany(customer, doc) && sameCustomer(customer, doc.customer)
+
+// The contact details alone, none of the list's own figures: what a new quotation takes.
+const contactSnapshot = (c) => Object.fromEntries(Object.keys(newCustomer()).map((k) => [k, c[k] ?? newCustomer()[k]]))
 
 // Columns that sort as numbers; everything else sorts as text (lib/listSort).
 const NUMERIC_KEYS = new Set(["_orders", "_business", "_outstanding"])
@@ -321,7 +325,7 @@ export default function Customers() {
                           <RoundButton tone="whatsapp" disabled={!phone} aria-label={`WhatsApp ${c.company || c.name}`} title={phone ? "WhatsApp" : "No phone number"} onClick={() => window.open(whatsappLink(c.phone, ""), "_blank", "noopener")}>
                             <MessageCircle variant="Bold" className="h-[18px] w-[18px]" />
                           </RoundButton>
-                          <RoundButton tone="info" aria-label={`New quotation for ${c.company || c.name}`} title="New quotation" onClick={() => navigate("/quotations", { state: { fromCustomer: c } })}>
+                          <RoundButton tone="info" aria-label={`New quotation for ${c.company || c.name}`} title="New quotation" onClick={() => navigate("/quotations", { state: { fromCustomer: contactSnapshot(c), companyId: c.companyId } })}>
                             <FileText variant="Bold" className="h-[18px] w-[18px]" />
                           </RoundButton>
                         </div>
@@ -353,7 +357,7 @@ function NewCustomerModal({ open, onClose, customers: allCustomers }) {
   const [companyId, setCompanyId] = useState(defaultCompany)
   const customers = useMemo(() => (companyId ? allCustomers.filter((c) => !c.companyId || c.companyId === companyId) : allCustomers), [allCustomers, companyId])
   useEffect(() => {
-    if (open) setCompanyId((c) => c || defaultCompany)
+    if (open) setCompanyId(defaultCompany)
   }, [open, defaultCompany])
   const [errors, setErrors] = useState({})
   const [saving, setSaving] = useState(false)

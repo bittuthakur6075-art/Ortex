@@ -52,7 +52,7 @@ const utc = (y, m, d) => {
 }
 
 /**
- * A date cell as "YYYY-MM-DD", or null. Text is DD/MM/YY(YY). An Excel date
+ * A date cell as "YYYY-MM-DD", or null. Text is DD/MM/YY(YY) or YYYY-MM-DD. An Excel date
  * number is often a DD/MM entry that Excel read as MM/DD, so when both readings
  * exist the one nearer the previous row's date wins (the log is chronological).
  * Anything before 2020 or in the future is refused.
@@ -69,6 +69,8 @@ export function parseDate(v, prev, today = new Date()) {
       const y = m[3].length === 2 ? 2000 + Number(m[3]) : Number(m[3])
       options = [utc(y, Number(m[2]), Number(m[1]))]
     }
+    const iso = norm(v).match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/)
+    if (iso) options = [utc(Number(iso[1]), Number(iso[2]), Number(iso[3]))]
   }
   options = options.filter(ok)
   if (!options.length) return null

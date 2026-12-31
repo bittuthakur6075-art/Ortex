@@ -91,7 +91,7 @@ export default function EnquiryImportSheet({ visible, onClose, existing, onImpor
     try {
       // SheetJS is large; load it only when someone imports.
       const XLSX = await import("xlsx")
-      const wb = XLSX.read(await new File(asset.uri).base64(), { type: "base64" })
+      const wb = XLSX.read(await new File(asset.uri).base64(), { type: "base64", raw: true })
       const ws = wb.Sheets[wb.SheetNames[0]]
       setRows(XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true }) as unknown[][])
       setFileName(asset.name)

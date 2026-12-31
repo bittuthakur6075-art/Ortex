@@ -28,30 +28,32 @@ export function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
   )
 }
 
+// Plain elements, not a <dl>: the icons and separators a <dl> may not hold. Each
+// figure is read with its label as one group.
 export function StatStrip({ stats, className }) {
   return (
-    <dl className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
+    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
       {stats.map((s, i) => (
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
           {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
-        <div className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-3.5">
+        <div role="group" aria-label={s.label} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-3.5">
           {s.icon && (
             <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full sm:h-10 sm:w-10", CHIP[s.tone] || CHIP.primary)}>
               <s.icon className="h-5 w-5" />
             </span>
           )}
           <div className="min-w-0">
-            <dt className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate">{s.label}</dt>
-            <dd>
+            <div className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate">{s.label}</div>
+            <div>
               <span className={cn("block text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
               {s.sub && <span className="block text-[12px] leading-4 text-muted-foreground sm:truncate">{s.sub}</span>}
-            </dd>
+            </div>
           </div>
         </div>
         </Fragment>
       ))}
-    </dl>
+    </div>
   )
 }
 

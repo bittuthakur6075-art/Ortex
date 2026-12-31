@@ -211,6 +211,7 @@ export default function PayRun() {
     { label: "Gross", value: t.gross, before: pt.gross },
     { label: "Deductions", value: t.deductions, before: pt.deductions },
     { label: "Net pay", value: t.netPay, before: pt.netPay },
+    ...(t.withheldPay > 0 ? [{ label: "Withheld, not in net pay", value: t.withheldPay }] : []),
   ]
   const nextMonth = (() => {
     const [y, m] = String(run.month).split("-").map(Number)
@@ -666,7 +667,7 @@ export default function PayRun() {
             <Input value={form.ref || ""} maxLength={60} onChange={(e) => setForm({ ...form, ref: e.target.value })} />
           </Field>
           <p className="text-[14px] text-muted-foreground">
-            {counts.included} {counts.included === 1 ? "payslip" : "payslips"}, net pay {rupees(t.netPay)}.{counts.withheld ? ` ${counts.withheld} withheld stay unpaid until released.` : ""}
+            {counts.included} {counts.included === 1 ? "payslip" : "payslips"}, net pay {rupees(t.netPay)}.{counts.withheld ? ` ${counts.withheld} withheld${t.withheldPay > 0 ? ` (${rupees(t.withheldPay)})` : ""} stay unpaid until released.` : ""}
           </p>
         </div>
       </Modal>

@@ -31,6 +31,9 @@ import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, co
 import { callContact } from "../components/sales/ContactCard"
 import DealChain from "../components/sales/DealChain"
 import { friendlyError } from "../lib/friendlyError"
+import { companyName } from "../data/store/company"
+import { sameCompany } from "../lib/sameCompany"
+import { validateCustomer } from "../lib/validateCustomer"
 
 const TRACK = ["new", "contacted", "qualified", "quoted", "won"]
 const dayMonth = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
@@ -67,8 +70,8 @@ export default function EnquiryDetail() {
   const links = useMemo(() => linkQuotes(items, quotations), [items, quotations])
   const thread = useMemo(() => (enquiry ? followUpThread({ lead: enquiry, quotes: links.quotesOf.get(enquiry.id) || [] }, now) : null), [enquiry, links, now])
   const l = useMemo(() => (enquiry ? buildLead(enquiry, { products, quotations, now, links }) : null), [enquiry, products, quotations, now, links])
-  const related = useMemo(() => (enquiry ? quotations.filter((q) => q.enquiryId === enquiry.id || sameCustomer(enquiry.customer, q.customer)) : []), [enquiry, quotations])
-  const history = useMemo(() => (enquiry ? historyWith(enquiry.customer, { invoices, quotations, customers }) : null), [enquiry, invoices, quotations, customers])
+  const related = useMemo(() => (enquiry ? quotations.filter((q) => q.enquiryId === enquiry.id || (sameCompany(enquiry, q) && sameCustomer(enquiry.customer, q.customer))) : []), [enquiry, quotations])
+  const history = useMemo(() => (enquiry ? historyWith(enquiry.customer, { invoices, quotations, customers }, enquiry.companyId) : null), [enquiry, invoices, quotations, customers])
   const advice = useMemo(() => (l ? enquiryAdvisories(l.e, { rfq: l.rfq, products, related }) : []), [l, products, related])
   const lines = useMemo(() => (l?.items.length ? rfqToQuotationLines(l.items, products) : []), [l, products])
   const anuCalls = useMemo(() => {
@@ -209,7 +212,7 @@ export default function EnquiryDetail() {
         </div>
 
         {/* Status timeline New → Won, with Close as lost beside it */}
-        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3.5">
+        <div className="mt-4 flex flex-col gap-3 border-t border-border pt-3.5 sm:flex-row sm:items-center sm:gap-4">
           <StatusTimeline
             label="Lead status timeline"
             steps={TRACK.map((s) => ({ id: s, label: ENQUIRY_STATUS.find((x) => x.id === s).label, when: s === "new" ? e.createdAt : e.statusAt?.[s] }))}
@@ -219,7 +222,7 @@ export default function EnquiryDetail() {
             onPick={(s) => s !== status && actions.setStatus(e, s)}
           />
           {status !== "lost" && (
-            <Button variant="dangerTonal" size="sm" className="flex-none" onClick={() => actions.setStatus(e, "lost")}>
+            <Button variant="dangerTonal" size="sm" className="flex-none self-start sm:self-auto" onClick={() => actions.setStatus(e, "lost")}>
               Close as lost
             </Button>
           )}
@@ -443,10 +446,10 @@ export default function EnquiryDetail() {
                   purpose: "Private internal notes on a sales enquiry: what the customer wants, what was discussed, and the next step for the sales team",
                   context: () => ({ source: e.source, status: e.status, productInterest: e.productInterest, customerMessage: e.message }),
                   maxChars: 600,
-                  onApplied: (notes) => repo.update("enquiries", e.id, { notes }),
+                  onApplied: (notes) => actions.patch(e, { notes }),
                 }}
                 defaultValue={e.notes || ""}
-                onBlur={(ev) => ev.target.value !== (e.notes || "") && repo.update("enquiries", e.id, { notes: ev.target.value })}
+                onBlur={(ev) => ev.target.value !== (e.notes || "") && actions.patch(e, { notes: ev.target.value })}
                 placeholder="Enter internal notes"
                 rows={4}
               />
@@ -711,6 +714,7 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
   const [mode, setMode] = useState("note")
   const [feed, setFeed] = useState("all")
   const [text, setText] = useState("")
+  const [sending, setSending] = useState(false)
 
   const entries = useMemo(() => {
     const out = (e.activity || []).filter((a) => !OUTCOMES[a.outcome]).map((a) => {
@@ -738,6 +742,7 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
   const current = COMPOSER.find((m) => m.key === mode)
 
   const submit = async () => {
+    if (sending) return
     const t = text.trim()
     if (!t) return toast.error("Write something first")
     if (mode === "whatsapp") {
@@ -746,8 +751,11 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
       window.open(`${href}?text=${encodeURIComponent(t)}`, "_blank", "noopener")
     }
     // A logged call answers the follow-up that was due, as the preview's does.
-    await actions.logActivity(e, mode, t, {}, mode === "whatsapp" ? "Logged" : "Note saved")
-    setText("")
+    setSending(true)
+    const saved = await actions.logActivity(e, mode, t, {}, mode === "whatsapp" ? "Logged" : "Note saved")
+    setSending(false)
+    // Not saved: what was typed stays, to try again.
+    if (saved) setText("")
   }
 
   return (
@@ -775,12 +783,12 @@ function ActivityBox({ e, l, related, anuCalls, actions }) {
             <AiWriter
               value={text}
               onApply={setText}
-              purpose={mode === "whatsapp" ? "A short, polite WhatsApp message from Ortex Industries sales to this lead" : "A short internal note on a sales lead for the team"}
+              purpose={mode === "whatsapp" ? `A short, polite WhatsApp message from ${companyName(e.companyId) || "Ortex Industries"} sales to this lead` : "A short internal note on a sales lead for the team"}
               context={() => ({ asked: l.asked, quantity: e.quantity, status: e.status, customerMessage: e.message })}
               maxChars={400}
             />
           )}
-          <Button size="sm" onClick={submit}>
+          <Button size="sm" onClick={submit} disabled={sending}>
             {current.button}
           </Button>
         </div>
@@ -886,13 +894,13 @@ function MiniTile({ label, value, sub, danger, good }) {
   )
 }
 
-const Rows = ({ children }) => <dl className="space-y-3 text-[14px]">{children}</dl>
+const Rows = ({ children }) => <div className="space-y-3 text-[14px]">{children}</div>
 
 function Row({ label, value, copy, action }) {
   return (
     <div className="flex items-center gap-3">
-      <dt className="w-[110px] flex-none text-[14px] text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{value || <span className="font-normal text-subtle-foreground">Not given</span>}</dd>
+      <span className="w-[110px] flex-none text-[14px] text-muted-foreground">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{value || <span className="font-normal text-subtle-foreground">Not given</span>}</span>
       {copy && (
         <TextBtn onClick={() => navigator.clipboard?.writeText(copy).then(() => toast.success(`${label} copied`))}>Copy</TextBtn>
       )}
@@ -911,23 +919,41 @@ const TextBtn = ({ onClick, children, plain }) => (
 
 function EditModal({ kind, e, onClose }) {
   const [form, setForm] = useState(null)
+  const [start, setStart] = useState(null) // the lead as the form opened: only what differs is saved
+  const [saving, setSaving] = useState(false)
   useEffect(() => {
-    if (kind) setForm({ ...newEnquiry(), ...e, customer: { ...newEnquiry().customer, ...e.customer } })
-  }, [kind, e])
+    if (!kind) return
+    const opened = { ...newEnquiry(), ...e, customer: { ...newEnquiry().customer, ...e.customer } }
+    setForm(opened)
+    setStart(opened)
+    // Only when it opens: a background refresh hands over a new copy of the same
+    // lead, and filling the form again would wipe what is being typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [kind, e?.id])
   if (!kind || !form) return null
   const setC = (k, v) => setForm((f) => ({ ...f, customer: { ...f.customer, [k]: v } }))
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+  // The customer rules (lib/validateCustomer.js). A problem the lead already had,
+  // or a detail left blank, does not stop another correction.
+  const found = kind === "contact" ? validateCustomer(form.customer) : {}
+  const standing = kind === "contact" ? validateCustomer(start.customer) : {}
+  const problem = (k) => (form.customer[k] && found[k] && found[k] !== standing[k] ? found[k] : undefined)
+  const blocked = ["name", "company", "phone", "email", "gstin", "stateCode"].map(problem).find(Boolean)
+  const changedOf = (now, was) => Object.fromEntries(Object.keys(now).filter((k) => JSON.stringify(now[k]) !== JSON.stringify(was[k])).map((k) => [k, now[k]]))
   const save = async () => {
-    const patch =
-      kind === "contact"
-        ? { customer: form.customer, altPhone: form.altPhone }
-        : { productInterest: form.productInterest, quantity: form.quantity, rate: form.rate, message: form.message, source: form.source }
+    if (saving) return
+    if (blocked) return toast.error(`Not saved. ${blocked}`)
+    const { customer: _c, ...fields } = changedOf(form, start)
+    const contact = changedOf(form.customer, start.customer)
+    setSaving(true)
     try {
-      await repo.update("enquiries", e.id, patch)
+      await repo.update("enquiries", e.id, (now) => ({ ...fields, ...(Object.keys(contact).length ? { customer: { ...now.customer, ...contact } } : {}) }))
       toast.success("Saved")
       onClose()
     } catch (err) {
       toast.error(friendlyError(err, "Could not save"))
+    } finally {
+      setSaving(false)
     }
   }
   return (
@@ -938,20 +964,20 @@ function EditModal({ kind, e, onClose }) {
       footer={
         <>
           <Button variant="outline" size="sm" onClick={onClose}>Cancel</Button>
-          <Button size="sm" onClick={save}>Save</Button>
+          <Button size="sm" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
         </>
       }
     >
       {kind === "contact" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Field label="Name"><Input value={form.customer.name} onChange={(ev) => setC("name", ev.target.value)} /></Field>
-          <Field label="Company"><Input value={form.customer.company} onChange={(ev) => setC("company", ev.target.value)} /></Field>
-          <Field label="Phone"><Input value={form.customer.phone} onChange={(ev) => setC("phone", ev.target.value)} /></Field>
+          <Field label="Name" error={problem("name")}><Input value={form.customer.name} onChange={(ev) => setC("name", ev.target.value)} /></Field>
+          <Field label="Company" error={problem("company")}><Input value={form.customer.company} onChange={(ev) => setC("company", ev.target.value)} /></Field>
+          <Field label="Phone" error={problem("phone")}><Input value={form.customer.phone} onChange={(ev) => setC("phone", ev.target.value)} /></Field>
           <Field label="Alternate mobile"><Input value={form.altPhone || ""} onChange={(ev) => set("altPhone", ev.target.value)} /></Field>
-          <Field label="Email"><Input type="email" value={form.customer.email} onChange={(ev) => setC("email", ev.target.value)} /></Field>
+          <Field label="Email" error={problem("email")}><Input type="email" value={form.customer.email} onChange={(ev) => setC("email", ev.target.value)} /></Field>
           <Field label="City"><Input value={form.customer.city || ""} onChange={(ev) => setC("city", ev.target.value)} /></Field>
-          <Field label="GSTIN"><Input value={form.customer.gstin} onChange={(ev) => setC("gstin", ev.target.value.toUpperCase())} placeholder="Enter GSTIN" /></Field>
-          <Field label="State code" hint="e.g. 07 Delhi, 27 Maharashtra"><Input value={form.customer.stateCode} onChange={(ev) => setC("stateCode", ev.target.value)} placeholder="Enter state code" /></Field>
+          <Field label="GSTIN" error={problem("gstin")}><Input value={form.customer.gstin} onChange={(ev) => setC("gstin", ev.target.value.toUpperCase())} placeholder="Enter GSTIN" /></Field>
+          <Field label="State code" error={problem("stateCode")} hint="e.g. 07 Delhi, 27 Maharashtra"><Input value={form.customer.stateCode} onChange={(ev) => setC("stateCode", ev.target.value)} placeholder="Enter state code" /></Field>
         </div>
       ) : (
         <div className="space-y-4">

@@ -57,12 +57,14 @@ function numberTaken(key, label) {
 
 // Reserve the next human-facing document number for a series and bump its
 // counter. Prefix comes from settings so the business can rebrand references.
-async function generateNumber(series, companyId) {
+// `date` is the document's own date: its number carries that financial year, so
+// an invoice dated 31 March but entered on 1 April still reads as the old year.
+async function generateNumber(series, companyId, date) {
   const settings = await repo.getSettings(companyId)
   const seq = await repo.nextSequence(series, companyId)
   // A blank prefix falls back to the phone's (Ortex.Mobile/src/lib/payments.ts).
   const prefix = String(settings.numbering?.[`${series}Prefix`] ?? "").trim() || FALLBACK_PREFIX[series] || series.toUpperCase()
-  return documentNumber(prefix, seq)
+  return documentNumber(prefix, seq, date || new Date())
 }
 
 // GST place of supply for goods follows the ship-to (consignee) location when
@@ -83,8 +85,8 @@ function totalsFor(lines, settings, customer, extraDiscountPercent = 0, shipTo =
 export async function createQuotation(draft) {
   const companyId = companyForNew(draft.companyId)
   const settings = await repo.getSettings(companyId)
-  const number = await generateNumber("quotation", companyId)
   const issueDate = draft.issueDate || new Date().toISOString()
+  const number = await generateNumber("quotation", companyId, issueDate)
   const validityDays = draft.validityDays ?? settings.quotation.validityDays
   const validUntil = new Date(new Date(issueDate).getTime() + validityDays * 86400000).toISOString()
   const totals = totalsFor(draft.lines || [], settings, draft.customer, draft.extraDiscountPercent, draft.shipTo)
@@ -175,7 +177,7 @@ export async function convertQuotationToInvoice(quotationId) {
   // quotation with no place of supply cannot silently print CGST + SGST.
   // Only what changes the tax or the total is blocking here: an old accepted
   // quotation with a thin contact record must still become an invoice.
-  const { errors } = validateDocument({ ...q, issueDate: new Date().toISOString() }, { kind: "invoice" })
+  const { errors } = validateDocument({ ...q, issueDate: new Date().toISOString() }, { kind: "invoice", companyGstin: settings.company?.gstin ?? "" })
   const blocking = Object.entries(errors).find(([k]) => /stateCode$|^total$|^lines/.test(k))
   if (blocking) throw new Error(`Fix the quotation first: ${blocking[1]}.`)
 
@@ -225,8 +227,8 @@ export async function convertQuotationToInvoice(quotationId) {
 export async function createInvoice(draft) {
   const companyId = companyForNew(draft.companyId)
   const settings = await repo.getSettings(companyId)
-  const number = draft.number || await generateNumber("invoice", companyId)
   const issueDate = draft.issueDate || new Date().toISOString()
+  const number = draft.number || await generateNumber("invoice", companyId, issueDate)
   const dueDate = draft.dueDate || draft.dueDate === null ? draft.dueDate : new Date(Date.now() + 15 * 86400000).toISOString()
   const totals = draft.totals || totalsFor(draft.lines || [], settings, draft.customer, draft.extraDiscountPercent, draft.shipTo)
   await upsertCustomer(draft.customer, companyId)
@@ -275,14 +277,30 @@ export function editableInvoicePatch(patch) {
   return out
 }
 
+// An invoice imported from Tally keeps Tally's own totals (they may include a
+// freight or other ledger that is no stock line) until something that changes the
+// money is edited: a quantity, rate, discount, GST rate or the place of supply.
+export function keepsTallyTotals(before, after) {
+  if (before?.tally?.source !== "tally" || !before.totals) return false
+  const money = (d) =>
+    JSON.stringify([
+      (d.lines || []).map((l) => [Number(l.quantity) || 0, Number(l.rate) || 0, Number(l.discountPercent) || 0, Number(l.gstRate) || 0]),
+      Number(d.extraDiscountPercent) || 0,
+      placeOfSupplyState(d.customer, d.shipTo) || "",
+    ])
+  return money(before) === money(after)
+}
+
 export async function updateInvoice(id, patch) {
   const existing = await repo.get("invoices", id)
   if (!existing) return null
   const settings = await repo.getSettings(existing.companyId)
   const safe = editableInvoicePatch(patch)
   const merged = { ...existing, ...safe }
-  // Tally imports carry aggregate totals and no lines: keep those.
-  const totals = merged.lines?.length
+  // An import with aggregate totals and no lines keeps those too.
+  const totals = keepsTallyTotals(existing, merged)
+    ? existing.totals
+    : merged.lines?.length
     ? totalsFor(merged.lines, settings, merged.customer, merged.extraDiscountPercent, merged.shipTo)
     : merged.totals || totalsFor([], settings, merged.customer, merged.extraDiscountPercent, merged.shipTo)
   return repo.update("invoices", id, { ...safe, totals })
@@ -343,7 +361,9 @@ export async function upsertCustomer(customer, companyId) {
     return match
   }
   // Stored as national digits, the shape the Customers page and the phone save.
-  return repo.create("customers", { ...customer, phone: nationalDigits(customer.phone), ...withCompany(companyId) })
+  // Never the source record's id: it may be another company's customer row.
+  const { id: _id, ...details } = customer
+  return repo.create("customers", { ...details, phone: nationalDigits(customer.phone), ...withCompany(companyId) })
 }
 
 // ---- leads (CRM pipeline) --------------------------------------------------
@@ -446,7 +466,7 @@ export async function recordPayment(draft) {
   // 0075), so its number comes from that company's series.
   const invoice = type !== "payout" && draft.invoiceId ? await repo.get("invoices", draft.invoiceId) : null
   const companyId = invoice?.companyId || companyForNew(draft.companyId)
-  const number = await generateNumber("payment", companyId)
+  const number = await generateNumber("payment", companyId, paymentDateIso(draft.date))
   const payment = await repo.create("payments", {
     ...withCompany(companyId),
     number,

@@ -50,6 +50,6 @@ test("lost needs a reason, and a follow-up in the past is refused", () => {
 
 test("status changes stamp statusAt and Undo puts the old fields back", () => {
   const e = { id: "e1", status: "contacted", statusAt: { contacted: "c" }, followUpAt: "f", lostReason: "" }
-  assert.deepEqual(L.statusPatch(e, "qualified", "q"), { status: "qualified", followUpAt: null, statusAt: { contacted: "c", qualified: "q" } })
-  assert.deepEqual(L.undoPatch(e), { status: "contacted", statusAt: { contacted: "c" }, followUpAt: "f", lostReason: "" })
+  assert.deepEqual(L.statusPatch(e, "qualified", "q"), { status: "qualified", followUpAt: null, nextStep: "", statusAt: { contacted: "c", qualified: "q" } })
+  assert.deepEqual(L.undoPatch(e), { status: "contacted", statusAt: { contacted: "c" }, followUpAt: "f", nextStep: "", lostReason: "" })
 })

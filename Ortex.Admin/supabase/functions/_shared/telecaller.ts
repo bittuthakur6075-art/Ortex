@@ -90,7 +90,10 @@ export const DEFAULT_TELECALLER = {
 export type TelecallerSettings = typeof DEFAULT_TELECALLER
 
 export async function loadSettings(db: Db): Promise<{ telecaller: TelecallerSettings; company: Doc }> {
-  const { data } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
+  // Never on defaults after a failed read: the do-not-call list would be empty and
+  // the calling hours not the owner's.
+  const { data, error } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
+  if (error) throw new Error(`Call settings could not be read: ${error.message}`)
   const saved = (data?.doc?.telecaller || {}) as Partial<TelecallerSettings>
   const telecaller: TelecallerSettings = {
     ...DEFAULT_TELECALLER,
@@ -646,6 +649,15 @@ export async function dialJob(db: Db, jobId: string, opts: { force?: boolean; pr
     lastAttemptAt: new Date().toISOString(),
   })
 
+  // A call that never started waits for the next slot, and stops at the attempt
+  // limit: queued again at once, a number the provider rejects was redialled forever.
+  const notPlaced = (msg: string) => {
+    const attempts = (job.attempts || 0) + 1
+    return attempts >= (job.maxAttempts || settings.maxAttempts)
+      ? { status: "failed", lastError: msg }
+      : { status: "queued", lastError: msg, scheduledAt: nextCallingSlot(settings, new Date(Date.now() + hours(settings.retryGapHours))).toISOString() }
+  }
+
   if (provider === "simulate") {
     try {
       const started = Date.now()
@@ -660,7 +672,7 @@ export async function dialJob(db: Db, jobId: string, opts: { force?: boolean; pr
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e)
       await patchDoc(db, "telecaller_calls", call.id, { status: "failed", error: msg, endedAt: new Date().toISOString() })
-      await patchDoc(db, "telecaller_jobs", jobId, { status: "queued", lastError: msg })
+      await patchDoc(db, "telecaller_jobs", jobId, notPlaced(msg))
       return { callId: call.id, status: "failed", simulated: true, error: msg }
     }
   }
@@ -672,7 +684,7 @@ export async function dialJob(db: Db, jobId: string, opts: { force?: boolean; pr
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e)
     await patchDoc(db, "telecaller_calls", call.id, { status: "failed", error: msg, endedAt: new Date().toISOString() })
-    await patchDoc(db, "telecaller_jobs", jobId, { status: "queued", lastError: msg })
+    await patchDoc(db, "telecaller_jobs", jobId, notPlaced(msg))
     return { callId: call.id, status: "failed", simulated: false, error: msg }
   }
 }
@@ -747,10 +759,13 @@ async function applyOutcome(db: Db, job: Doc, call: Doc, a: Doc) {
 
   // 2. do-not-call goes straight onto settings so nothing rings them again
   if (outcome === "do_not_call") {
-    const { data } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
-    const doc = data?.doc || {}
+    // The whole document is written back: a failed read must not empty it.
+    const { data, error } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
+    if (error || !data?.doc) throw new Error(`Do-not-call was not saved for this number: settings could not be read (${error?.message || "no row"})`)
+    const doc = data.doc
     const list = new Set([...(doc.telecaller?.doNotCall || []).map(normalizePhone), job.phone])
-    await db.from("settings").upsert({ id: true, doc: { ...doc, telecaller: { ...(doc.telecaller || {}), doNotCall: [...list] } } })
+    const saved = await db.from("settings").update({ doc: { ...doc, telecaller: { ...(doc.telecaller || {}), doNotCall: [...list] } } }).eq("id", true)
+    if (saved.error) throw new Error(`Do-not-call was not saved for this number: ${saved.error.message}`)
   }
 
   // 3. reflect on the CRM record the job came from

@@ -465,18 +465,19 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
   const changeStatus = async (next) => {
     if (next === "rejected") return setShowLost(true)
+    // Saved first: a failed write must not leave the new status on screen.
+    if (isEdit && !(await setQuoteStatus(form, next))) return
     set({ status: next })
     if (isEdit) {
-      await setQuoteStatus(form, next)
       setBaseline((b) => ({ ...b, status: next }))
     }
   }
 
   const confirmReject = async (reason) => {
+    if (isEdit && !(await setQuoteStatus(form, "rejected", { lostReason: reason }))) return
     set({ status: "rejected", lostReason: reason })
     setShowLost(false)
     if (isEdit) {
-      await setQuoteStatus(form, "rejected", { lostReason: reason })
       setBaseline((b) => ({ ...b, status: "rejected", lostReason: reason }))
     }
   }
@@ -510,9 +511,16 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   const snooze = async () => {
     const when = tomorrowAt10()
     const setAt = new Date().toISOString()
+    if (isEdit) {
+      try {
+        await repo.update("quotations", form.id, { followUpAt: when, followUpSetAt: setAt })
+      } catch (err) {
+        toast.error(friendlyError(err, "Could not move the follow-up"))
+        return
+      }
+    }
     set({ followUpAt: when, followUpSetAt: setAt })
     if (isEdit) {
-      await repo.update("quotations", form.id, { followUpAt: when, followUpSetAt: setAt })
       setBaseline((b) => ({ ...b, followUpAt: when, followUpSetAt: setAt }))
     }
     toast.success("Follow-up moved to tomorrow")

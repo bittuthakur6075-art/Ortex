@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { LayoutGrid, Plus, Eye, Trash2, Sparkles } from "../components/ui/Icons"
 import { toast } from "sonner"
 import { repo } from "../data/store/repository"
@@ -74,7 +74,7 @@ export default function Work({ embedded = false }) {
           title="No work items yet"
           description="Add the sample photos to get started, or create your own."
           action={
-            <div className="flex gap-2">
+            <div className="flex flex-wrap justify-center gap-2">
               <Button onClick={seedDefaults}>
                 <Sparkles className="h-4 w-4" /> Add sample work
               </Button>
@@ -197,7 +197,20 @@ function WorkForm({ open, work, onClose }) {
     }
   }
 
+  const saving = useRef(false)
   const save = async () => {
+    if (saving.current) return
+    saving.current = true
+    try {
+      await write()
+    } catch (err) {
+      toast.error(friendlyError(err, "Could not save the work item"))
+    } finally {
+      saving.current = false
+    }
+  }
+
+  const write = async () => {
     if (!form.image) return setError("An image is required")
     if (!form.title.trim()) return setError("A title is required")
     const payload = {

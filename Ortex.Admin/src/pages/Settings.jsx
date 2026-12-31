@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, useRef } from "react"
+import { cloneElement, isValidElement, useState, useEffect, useMemo, useCallback, useRef } from "react"
 import { Link, useSearchParams } from "react-router-dom"
 import {
   AlertTriangle,
@@ -78,6 +78,12 @@ const SECTIONS = [
 const GROUPS = [...new Set(SECTIONS.map((s) => s.group))]
 
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/
+
+// On a phone the sections are one scrolling row: bring the open one into view.
+function showActive(nav) {
+  const item = nav?.querySelector("[aria-current=page]")
+  if (item) nav.scrollLeft = item.offsetLeft - nav.offsetLeft - 16
+}
 
 // Every leaf that differs between two settings objects, as "a.b.c" paths.
 function changedPaths(a, b, prefix = "") {
@@ -235,7 +241,7 @@ export default function Settings() {
   // One company's changed paths, merged into its LIVE doc, so a logo uploaded
   // meanwhile (or another block) is not overwritten with this page's copy.
   const saveCompanyPaths = async (paths) => {
-    const row = companies.find((c) => c.id === cedit.id)
+    const row = (await repo.listCompanies()).find((c) => c.id === cedit.id)
     if (!row) throw new Error("That company no longer exists.")
     const merged = mergePaths(companyShape(settings, row), cedit.draft, paths)
     const doc = { ...row.doc }
@@ -250,7 +256,7 @@ export default function Settings() {
   // someone else changed meanwhile is not overwritten with this page's copy.
   const savePaths = async (paths) => {
     if (loadFailed) throw new Error("Settings could not be loaded, so nothing can be saved. Reload the page.")
-    const next = mergePaths(settings, draft, paths)
+    const next = mergePaths(await repo.getGlobalSettings(), draft, paths)
     await repo.saveSettings(next)
     setEdit((e) => ({ base: mergePaths(e.base, e.draft, paths), draft: e.draft }))
   }
@@ -311,7 +317,7 @@ export default function Settings() {
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* ---- section menu ---- */}
-        <nav className="flex flex-none gap-1 overflow-x-auto lg:sticky lg:top-20 lg:w-[212px] lg:flex-col lg:gap-0.5 lg:overflow-visible" aria-label="Control centre sections">
+        <nav ref={showActive} className="flex flex-none gap-1 overflow-x-auto lg:sticky lg:top-20 lg:w-[212px] lg:flex-col lg:gap-0.5 lg:overflow-visible" aria-label="Control centre sections">
           {GROUPS.flatMap((group) => [
             // The heading is desktop only: the mobile nav is one scrolling row,
             // where a heading between items reads as another item.
@@ -330,7 +336,7 @@ export default function Settings() {
                 key={s.id}
                 onClick={() => go(s.id)}
                 aria-current={active ? "page" : undefined}
-                className="flex-none"
+                className="w-auto flex-none lg:w-full"
               >
                 <s.icon className={cn("h-[18px] w-[18px] flex-none", active ? "text-primary" : "text-subtle-foreground")} />
                 <span className="flex-1 whitespace-nowrap text-left">{s.label}</span>
@@ -436,7 +442,10 @@ function Group({ title, description, children, className }) {
 }
 
 // A setting: label and why on the left, the control on the right; stacked on a phone.
+// A single control takes the row's label as its name, for a screen reader; one inside
+// other markup carries its own aria-label.
 function Row({ label, hint, error, children }) {
+  const named = isValidElement(children) && [Input, Select, Textarea].includes(children.type) && !children.props["aria-label"] && typeof label === "string"
   return (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:gap-5">
       <div className="sm:w-[170px] sm:flex-none">
@@ -444,7 +453,7 @@ function Row({ label, hint, error, children }) {
         {hint && <div className="mt-0.5 text-xs text-subtle-foreground">{hint}</div>}
       </div>
       <div className="min-w-0 flex-1">
-        {children}
+        {named ? cloneElement(children, { "aria-label": label }) : children}
         {error && <p className="mt-1.5 text-xs font-medium text-destructive-text">{error}</p>}
       </div>
     </div>
@@ -477,7 +486,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             </Row>
             {perCompany && (
               <Row label="Short name" hint="On the company tag in lists, and the logo text">
-                <Input value={c.logoText || ""} onChange={(e) => set("company", "logoText", e.target.value)} className="max-w-[220px]" />
+                <Input aria-label="Short name" value={c.logoText || ""} onChange={(e) => set("company", "logoText", e.target.value)} className="max-w-[220px]" />
               </Row>
             )}
             <Row label="Tagline" hint="Optional, under the name">
@@ -485,6 +494,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             </Row>
             <Row label="GSTIN" hint="15 characters" error={problems.gstin}>
               <Input
+                aria-label="GSTIN"
                 value={c.gstin}
                 onChange={(e) => {
                   const v = e.target.value.toUpperCase()
@@ -521,7 +531,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             </Row>
             {perCompany && (
               <Row label="Tally company name" hint="As it is named in TallyPrime. An import warns when the files come from another company">
-                <Input value={draft.tallyCompany || ""} onChange={(e) => set(null, "tallyCompany", e.target.value)} />
+                <Input aria-label="Tally company name" value={draft.tallyCompany || ""} onChange={(e) => set(null, "tallyCompany", e.target.value)} />
               </Row>
             )}
           </Group>
@@ -535,6 +545,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             <Row label="Account number" error={problems.bankAccount}>
               <div className="relative">
                 <Input
+                  aria-label="Account number"
                   value={showAcct || !acct ? acct : `•••• •••• ${acct.slice(-4)}`}
                   readOnly={!showAcct && !!acct}
                   onFocus={() => setShowAcct(true)}
@@ -554,8 +565,8 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
             </Row>
             <Row label="IFSC and branch" error={problems.bankIfsc}>
               <div className="grid grid-cols-2 gap-2.5">
-                <Input value={c.bankIfsc} onChange={(e) => set("company", "bankIfsc", e.target.value.toUpperCase())} placeholder="IFSC" />
-                <Input value={c.bankBranch} onChange={(e) => set("company", "bankBranch", e.target.value)} placeholder="Branch" />
+                <Input aria-label="IFSC" value={c.bankIfsc} onChange={(e) => set("company", "bankIfsc", e.target.value.toUpperCase())} placeholder="IFSC" />
+                <Input aria-label="Bank branch" value={c.bankBranch} onChange={(e) => set("company", "bankBranch", e.target.value)} placeholder="Branch" />
               </div>
             </Row>
             <Row label="UPI ID" hint="Optional" error={problems.upi}>
@@ -725,7 +736,7 @@ function CompanyPicker({ companies, value, onChange }) {
         <div className="text-[14px] font-medium text-foreground">Company</div>
         <div className="mt-0.5 text-xs text-subtle-foreground">Whose details you are editing</div>
       </div>
-      <Select value={value} onChange={(e) => onChange(e.target.value)} className="sm:max-w-[320px]">
+      <Select aria-label="Company" value={value} onChange={(e) => onChange(e.target.value)} className="sm:max-w-[320px]">
         {companies.map((c) => (
           <option key={c.id} value={c.id}>
             {c.active === false ? `${displayNameOf(c)} (switched off)` : displayNameOf(c)}
@@ -747,10 +758,19 @@ function CompaniesSection({ companies, onEdit }) {
   const sorted = [...companies].sort((a, b) => (a.sort ?? 0) - (b.sort ?? 0) || a.id.localeCompare(b.id))
   const newId = name.trim() ? companySlug(name, companies.map((c) => c.id)) : ""
 
+  // The company as it is in the database now. This page may have been open for hours,
+  // and saving its own copy would put old bank details or an old GSTIN back.
+  const live = async (row) => {
+    const found = (await repo.listCompanies()).find((c) => c.id === row.id)
+    if (!found) throw new Error("That company no longer exists.")
+    return found
+  }
+
+  // `row`: a new company, or a function giving the row to save.
   const write = async (key, row, done) => {
     setBusy(key)
     try {
-      await repo.saveCompany(row)
+      await repo.saveCompany(typeof row === "function" ? await row() : row)
       await reloadCompanies()
       if (done) toast.success(done)
       return true
@@ -776,8 +796,8 @@ function CompaniesSection({ companies, onEdit }) {
     setBusy(`move-${row.id}`)
     try {
       // Positions, not the old sort values, so two equal sorts still swap.
-      await repo.saveCompany({ ...row, sort: i + dir })
-      await repo.saveCompany({ ...other, sort: i })
+      await repo.saveCompany({ ...(await live(row)), sort: i + dir })
+      await repo.saveCompany({ ...(await live(other)), sort: i })
       await reloadCompanies()
     } catch (e) {
       toast.error(friendlyError(e, "Could not reorder"))
@@ -797,8 +817,9 @@ function CompaniesSection({ companies, onEdit }) {
     setBusy(`logo-${row.id}`)
     try {
       const url = await uploadCompanyLogo(file, row.id)
-      const old = row.doc?.company?.logoUrl
-      await repo.saveCompany({ ...row, doc: { ...row.doc, company: { ...row.doc?.company, logoUrl: url } } })
+      const now = await live(row)
+      const old = now.doc?.company?.logoUrl
+      await repo.saveCompany({ ...now, doc: { ...now.doc, company: { ...now.doc?.company, logoUrl: url } } })
       await reloadCompanies()
       if (old) void removeCompanyLogo(old)
       toast.success("Logo saved")
@@ -810,10 +831,15 @@ function CompaniesSection({ companies, onEdit }) {
   }
 
   const removeLogo = async (row) => {
-    const old = row.doc?.company?.logoUrl
-    const company = { ...row.doc?.company }
-    delete company.logoUrl
-    if (await write(`logo-${row.id}`, { ...row, doc: { ...row.doc, company } }, "Logo removed")) {
+    let old = ""
+    const withoutLogo = async () => {
+      const now = await live(row)
+      const company = { ...now.doc?.company }
+      old = company.logoUrl
+      delete company.logoUrl
+      return { ...now, doc: { ...now.doc, company } }
+    }
+    if (await write(`logo-${row.id}`, withoutLogo, "Logo removed")) {
       if (old) void removeCompanyLogo(old)
     }
   }
@@ -872,7 +898,7 @@ function CompaniesSection({ companies, onEdit }) {
                 <Switch
                   checked={row.active !== false}
                   disabled={!!busy || row.id === "ortex"}
-                  onChange={(v) => write(`active-${row.id}`, { ...row, active: v }, v ? `${row.name} switched on` : `${row.name} switched off`)}
+                  onChange={(v) => write(`active-${row.id}`, async () => ({ ...(await live(row)), active: v }), v ? `${row.name} switched on` : `${row.name} switched off`)}
                   label={`${row.name} is in use`}
                 />
               </div>
@@ -925,7 +951,7 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
         ].map(([label, key]) => (
           <Row key={key} label={`${label} prefix`}>
             <div className="flex items-center gap-3">
-              <Input value={n[key]} onChange={(e) => set("numbering", key, e.target.value.toUpperCase())} className="max-w-[160px]" />
+              <Input aria-label={`${label} prefix`} value={n[key]} onChange={(e) => set("numbering", key, e.target.value.toUpperCase())} className="max-w-[160px]" />
               <span className="text-[14px] text-subtle-foreground">
                 Next looks like <span className="font-medium text-foreground tabular">{(n[key] || "?") + `-${fy}-0001`}</span>
               </span>
@@ -942,7 +968,7 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
       </Group>
       <Group title="Quotation terms" description="Pre-filled on every new quotation; each one can be edited.">
         <Row label="Valid for" hint="Days from the issue date">
-          <Input type="number" min="1" max="365" step="1" value={draft.quotation.validityDays} onChange={(e) => set("quotation", "validityDays", e.target.value === "" ? "" : Number(e.target.value))} className="max-w-[160px]" />
+          <Input aria-label="Quotation validity in days" type="number" min="1" max="365" step="1" value={draft.quotation.validityDays} onChange={(e) => set("quotation", "validityDays", e.target.value === "" ? "" : Number(e.target.value))} className="max-w-[160px]" />
           {companySettingsProblems({}, draft.quotation).validityDays && (
             <p className="mt-1.5 text-xs font-medium text-destructive-text">{companySettingsProblems({}, draft.quotation).validityDays}</p>
           )}

@@ -2,7 +2,8 @@
 // from the engine (lib/payroll.js); this file only gathers the inputs and
 // saves the result. Skipped and withheld payslips are left out.
 
-import { bankFileRows, toCsv } from "../../../lib/payroll"
+import { bankFileRows, bankPayable, toCsv } from "../../../lib/payroll"
+import { formatCurrency } from "../../../lib/format"
 import { bankDetails } from "../../../services/payroll"
 import { downloadText, employeesFrom, flatSlip } from "./shared"
 
@@ -26,9 +27,9 @@ export async function downloadBankFile(run, rows, settings) {
   downloadText(`bank-transfer-${stemOf(run)}.csv`, toCsv(out), "text/csv;charset=utf-8")
   const payable = slips.filter((s) => s.status === "included" && s.netPay > 0)
   const byUser = new Map(employees.map((e) => [e.user_id, e]))
-  const missing = payable.filter((s) => {
-    const e = byUser.get(s.user_id) || {}
-    return (e.pay_mode || "bank") === "bank" && (!e.account_number || !e.ifsc)
+  // Everyone the file leaves out, so their pay is not forgotten.
+  return payable.filter((s) => !bankPayable(byUser.get(s.user_id))).map((s) => {
+    const mode = byUser.get(s.user_id)?.pay_mode || "bank"
+    return `${s.employee?.name || "Someone"} (${formatCurrency(s.netPay)}) is not in the file: ${mode === "bank" ? "no bank account or IFSC" : `paid by ${mode}`}`
   })
-  return missing.map((s) => `${s.employee?.name || "Someone"} has no bank account or IFSC`)
 }

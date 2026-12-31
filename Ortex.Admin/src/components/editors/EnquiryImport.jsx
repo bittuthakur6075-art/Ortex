@@ -88,8 +88,9 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
     setReading(true)
     try {
       // SheetJS loads only when someone imports (same as the product import).
+      // `raw`: a .csv's dates stay as typed. SheetJS would read 05/09 as 9 May.
       const XLSX = await import("xlsx")
-      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" })
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array", raw: true })
       const ws = wb.Sheets[wb.SheetNames[0]]
       setRows(XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: true }))
       setFileName(file.name)

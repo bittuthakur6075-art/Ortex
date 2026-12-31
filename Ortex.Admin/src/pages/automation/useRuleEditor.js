@@ -5,7 +5,7 @@ import { friendlyError } from "../../lib/friendlyError"
 import { askConfirm } from "../../components/ui/Ui"
 
 // Drawer + form state and CRUD handlers for automation_rules.
-export function useRuleEditor(templates) {
+export function useRuleEditor(templates, reload) {
   const [ruleDrawerOpen, setRuleDrawerOpen] = useState(false)
   const [editingRule, setEditingRule] = useState(null)
 
@@ -54,6 +54,7 @@ export function useRuleEditor(templates) {
         toast.success("New automation rule created")
       }
       setRuleDrawerOpen(false)
+      reload()
     } catch (err) {
       toast.error("Failed to save rule: " + friendlyError(err))
     }
@@ -64,6 +65,7 @@ export function useRuleEditor(templates) {
     try {
       await repo.remove("automation_rules", id)
       toast.success("Rule deleted")
+      reload()
     } catch (err) {
       toast.error("Failed to delete rule: " + friendlyError(err))
     }

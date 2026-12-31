@@ -11,6 +11,7 @@ import { useProfile } from "../../hooks/useProfile"
 import { isSuperAdmin } from "../../lib/roles"
 import { refreshPulse } from "../../services/telecaller"
 import { formatDateTime } from "../../lib/format"
+import { mergeAgentSettings } from "../../lib/agentSettings"
 import { friendlyError } from "../../lib/friendlyError"
 
 const Section = ({ title, hint, children }) => (
@@ -45,6 +46,8 @@ export default function AgentTab({ onPractice }) {
   // settings is written only by the Super Admin (0050): anyone else reads.
   const canSave = isSuperAdmin(useProfile())
   const [t, setT] = useState(null)
+  // The settings the form was filled from: a save writes only what differs.
+  const [base, setBase] = useState(null)
   const [saving, setSaving] = useState(false)
   const [pulsing, setPulsing] = useState(false)
   const pulse = settings?.telecaller?.pulse
@@ -56,7 +59,16 @@ export default function AgentTab({ onPractice }) {
     toast.success("Pulse refreshed")
   }
 
-  useEffect(() => { if (settings && !t) setT(settings.telecaller || DEFAULT_SETTINGS.telecaller) }, [settings, t])
+  // Never from a failed load: those are defaults, and saving them would replace the
+  // real settings and empty the do-not-call list.
+  const loadFailed = !!settings?.loadFailed
+  useEffect(() => {
+    if (!settings || loadFailed || t) return
+    const start = settings.telecaller || DEFAULT_SETTINGS.telecaller
+    setT(start)
+    setBase(start)
+  }, [settings, loadFailed, t])
+  if (loadFailed && !t) return <Banner tone="warning">The agent's settings could not be loaded. Reload the page.</Banner>
   if (!t) return null
 
   const set = (key, v) => setT((x) => ({ ...x, [key]: v }))
@@ -67,7 +79,10 @@ export default function AgentTab({ onPractice }) {
     setSaving(true)
     try {
       const latest = await repo.getSettings()
-      await repo.saveSettings({ ...latest, telecaller: { ...t, doNotCall: (t.doNotCall || []).map((p) => String(p).replace(/\D/g, "").slice(-10)).filter(Boolean) } })
+      const telecaller = mergeAgentSettings(latest.telecaller || DEFAULT_SETTINGS.telecaller, base, t)
+      await repo.saveSettings({ ...latest, telecaller })
+      setT(telecaller)
+      setBase(telecaller)
       toast.success("Agent settings saved")
     } catch (e) {
       toast.error(friendlyError(e, "Could not save"))

@@ -15,6 +15,7 @@ import { Button, Chip, Input, Modal } from "../../components/ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
 import LogFollowUp from "../../components/sales/LogFollowUp"
 import { planLog } from "../../lib/followUpLog"
+import { undoWrite } from "../../lib/undoWrite"
 
 // People a lead can be assigned to. `owner` on an enquiry is a display name
 // (it always was), so this is a list of names: the staff directory where the
@@ -75,12 +76,16 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
   const [logging, setLogging] = useState(null) // the lead the Log follow-up dialog is for
   const [loggingThread, setLoggingThread] = useState(null) // its customer's follow-ups across the lead and its quotations, when known
 
+  // True when it was saved, so a caller clears what was typed only then.
+  // `changes`: the fields, or a function of the lead as it is now.
   const patch = async (e, changes, message) => {
     try {
       await repo.update("enquiries", e.id, changes)
       if (message) toast.success(message)
+      return true
     } catch (err) {
       toast.error(friendlyError(err, "Could not save the lead"))
+      return false
     }
   }
 
@@ -90,9 +95,9 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
   // each row's own status, dates, follow-up and lost reason back.
   const writeStatus = async (rows, status, extra = {}) => {
     const at = new Date().toISOString()
-    const before = rows.map((r) => ({ id: r.id, status: r.status || "new", statusAt: r.statusAt || {}, followUpAt: r.followUpAt ?? null, lostReason: r.lostReason || "" }))
+    const before = rows.map((r) => ({ id: r.id, status: r.status || "new", statusAt: r.statusAt || {}, followUpAt: r.followUpAt ?? null, nextStep: r.nextStep || "", lostReason: r.lostReason || "" }))
     try {
-      await Promise.all(rows.map((r) => repo.update("enquiries", r.id, { status, followUpAt: null, statusAt: { ...r.statusAt, [status]: at }, ...extra })))
+      await Promise.all(rows.map((r) => repo.update("enquiries", r.id, (now) => ({ status, followUpAt: null, nextStep: "", statusAt: { ...now.statusAt, [status]: at }, ...extra }))))
     } catch (err) {
       toast.error(friendlyError(err, "Could not change the status"))
       return false
@@ -159,24 +164,32 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
   const logActivity = (e, type, text, extra = {}, message = "Saved") => {
     const at = new Date().toISOString()
     const entry = { id: crypto.randomUUID(), type, text: text.trim(), at, by: me }
-    const moved = type === "call" && (e.status || "new") === "new" ? { status: "contacted", statusAt: { ...e.statusAt, contacted: at }, followUpAt: null } : {}
-    return patch(e, { activity: [...(e.activity || []), entry], ...moved, ...extra }, message)
+    const changes = (now) => ({
+      activity: [...(now.activity || []), entry],
+      ...(type === "call" && (now.status || "new") === "new" ? { status: "contacted", statusAt: { ...now.statusAt, contacted: at }, followUpAt: null } : {}),
+      ...extra,
+    })
+    return patch(e, changes, message)
   }
 
   // One logged follow-up (lib/followUpLog.js): the activity entry, the next
   // follow-up and the stage together, with Undo putting the lead's old fields back.
   const saveFollowUp = async (e, input) => {
-    const { patch: changes } = planLog(e, { ...input, by: me })
-    const keys = Object.keys(changes)
-    const before = Object.fromEntries(keys.map((k) => [k, e[k] ?? (k === "activity" ? [] : null)]))
+    // Planned on the lead as it is now, so an entry a colleague just logged stays.
+    let plan, before
     try {
-      await repo.update("enquiries", e.id, changes)
+      await repo.update("enquiries", e.id, (now) => {
+        before = now
+        plan = planLog(now, { ...input, by: me })
+        return plan.patch
+      })
     } catch (err) {
       toast.error(friendlyError(err, "Could not save the follow-up"))
       throw err
     }
+    const changes = plan.patch
     toast.success(changes.status === "lost" ? "Logged. Lead closed as lost" : changes.status === "won" ? "Logged. Lead marked won" : changes.followUpAt ? "Logged. Next follow-up set" : "Follow-up logged", {
-      action: { label: "Undo", onClick: () => repo.update("enquiries", e.id, before).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
+      action: { label: "Undo", onClick: () => repo.update("enquiries", e.id, undoWrite(changes, before, plan.entry.id)).then(() => toast.success("Put back"), (err) => toast.error(friendlyError(err, "Could not undo"))) },
     })
   }
   // `thread`: the customer's logged follow-ups (lib/followUpThread.js), so the
@@ -275,8 +288,7 @@ export function useLeadActions({ products = [], staff = [], me = "" } = {}) {
     const t = tag.trim()
     if (!t) return
     const e = dialog.e
-    await patch(e, { tags: [...new Set([...(e.tags || []), t])] }, "Tag added")
-    setDialog(null)
+    if (await patch(e, (now) => ({ tags: [...new Set([...(now.tags || []), t])] }), "Tag added")) setDialog(null)
   }
 
   const deleting = dialog?.type === "delete" ? dialog.rows : []

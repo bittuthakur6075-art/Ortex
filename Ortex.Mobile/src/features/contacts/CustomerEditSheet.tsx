@@ -62,7 +62,10 @@ export default function CustomerEditSheet({
       setDraft(fields(customer))
       setErrors({})
     }
-  }, [visible, customer])
+    // Only when it opens: a refresh hands over a new copy of the same customer, and
+    // filling the form again would wipe what is being typed.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [visible, customer.id])
 
   const set = (patch: Partial<ReturnType<typeof fields>>) => {
     setDraft((d) => ({ ...d, ...patch }))
@@ -93,7 +96,11 @@ export default function CustomerEditSheet({
       // because `sameCustomer` matches on the STORED string, and a GSTIN fills a
       // blank place of supply. Saving `draft.phone.trim()` — what this did — left
       // "+91 98765 43210" in a column the matcher compares against "9876543210".
-      await repo.update("customers", customer.id, normaliseContact(draft))
+      // Only what this edit changed, so a colleague's correction to another field stays.
+      const all = normaliseContact(draft) as Record<string, unknown>
+      const was = customer as unknown as Record<string, unknown>
+      const changed = Object.fromEntries(Object.entries(all).filter(([k, v]) => JSON.stringify(v ?? "") !== JSON.stringify(was[k] ?? "")))
+      if (Object.keys(changed).length) await repo.update("customers", customer.id, changed)
       toast.show({ message: "Customer updated", tone: "success" })
       onClose()
     } catch (e) {

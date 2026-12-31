@@ -2,21 +2,13 @@ import { useEffect, useState } from "react"
 import { Mic } from "../../components/ui/Icons"
 import { Skeleton } from "../../components/ui/Ui"
 import { formatDateTime } from "../../lib/format"
+import { recordingsOf } from "../../lib/callRecordings"
 import { voiceRecordingUrl } from "../../services/voiceRecordings"
 
 // The website records each voice call and files it at `doc.call.recording` on
 // every lead row that call produced (Ortex.Web live-orty/recording.js). A folded
 // call can hold more than one website call when the same person rang back
 // inside the fold window, so every distinct recording is listed, newest first.
-function recordingsOf(call) {
-  const seen = new Map()
-  for (const r of call.rows || []) {
-    const path = r.call?.recording
-    if (path && !seen.has(path)) seen.set(path, r.createdAt)
-  }
-  return [...seen.entries()].map(([path, at]) => ({ path, at }))
-}
-
 export default function CallRecordings({ call }) {
   const list = recordingsOf(call)
   if (!list.length) return null

@@ -58,6 +58,10 @@ const monthKey = (t) => {
 // step is due. A row click (or Enter) opens the lead's page; P opens the quick
 // preview. The view, search, filters and page live in the URL, so Back from a
 // lead returns to the same list.
+// When a lead was won: the date its status changed. An imported row has none, so its
+// own date; `updatedAt` last, since any edit at all moves it.
+const wonAt = (e) => e.statusAt?.won || (e.imported ? e.createdAt : e.updatedAt) || e.createdAt
+
 export default function Enquiries() {
   const { items, loading } = useCollection("enquiries")
   const { items: products } = useCollection("products")
@@ -135,7 +139,7 @@ export default function Enquiries() {
     const support = open.filter((l) => l.flags.support)
     const thisMonth = monthKey(now)
     const received = leads.filter((l) => monthKey(l.e.createdAt) === thisMonth)
-    const won = leads.filter((l) => l.e.status === "won" && monthKey(l.e.updatedAt || l.e.createdAt) === thisMonth)
+    const won = leads.filter((l) => l.e.status === "won" && monthKey(wonAt(l.e)) === thisMonth)
     const wonValue = won.reduce((s, l) => s + l.value, 0)
     const month = new Date(now).toLocaleDateString("en-IN", { month: "short" })
     const pct = received.length ? Math.round((won.length / received.length) * 100) : 0
@@ -145,7 +149,7 @@ export default function Enquiries() {
       { key: "quotes", label: "Quote requests", tone: "blue", value: quotes.length, sub: "not yet quoted", match: (l) => l.open && l.flags.quote && l.e.status !== "quoted" },
       { key: "anu", label: "Alisha calls", tone: "violet", value: anu.length, sub: `${anu.filter((l) => l.e.status === "new").length} to call back`, match: (l) => l.open && l.channel === "anu" },
       { key: "support", label: "Support", tone: "amber", value: support.length, sub: "route to accounts", match: (l) => l.open && l.flags.support },
-      { key: "won", label: `Won · ${month}`, tone: "emerald", value: won.length, sub: `${compact(wonValue)} · ${pct}%`, match: (l) => l.e.status === "won" && monthKey(l.e.updatedAt || l.e.createdAt) === thisMonth },
+      { key: "won", label: `Won · ${month}`, tone: "emerald", value: won.length, sub: `${compact(wonValue)} · ${pct}%`, match: (l) => l.e.status === "won" && monthKey(wonAt(l.e)) === thisMonth },
     ]
   }, [leads, now])
 
@@ -517,7 +521,10 @@ function NewLeadDrawer({ open, onClose, onCreated }) {
   }
   const shown = (k) => (touched[k] ? problems[k] : null)
   const touch = (k) => setTouched((t) => ({ ...t, [k]: true }))
-  useEffect(() => setForm((f) => (f.companyId ? f : { ...f, companyId: defaultCompany })), [defaultCompany])
+  // The company in view when it opens, not the one from when the page was opened.
+  useEffect(() => {
+    if (open) setForm((f) => ({ ...f, companyId: defaultCompany }))
+  }, [open, defaultCompany])
 
   const save = async () => {
     if (savingRef.current) return

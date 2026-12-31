@@ -52,9 +52,12 @@ Facts only from the search results; if something is uncertain, leave it out. End
     .slice(0, 8)
   const pulse: Pulse = { text, at: new Date().toISOString(), model: PULSE_MODEL, sources }
 
-  const { data: row } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
-  const doc = row?.doc || {}
-  await db.from("settings").upsert({ id: true, doc: { ...doc, telecaller: { ...(doc.telecaller || {}), pulse } } })
+  // The whole settings document is written back, so a failed read must stop here:
+  // treating it as empty would wipe every setting.
+  const { data: row, error } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
+  if (error || !row?.doc) throw new Error(`Pulse: settings could not be read (${error?.message || "no row"})`)
+  const saved = await db.from("settings").update({ doc: { ...row.doc, telecaller: { ...(row.doc.telecaller || {}), pulse } } }).eq("id", true)
+  if (saved.error) throw new Error(`Pulse: not saved (${saved.error.message})`)
   return pulse
 }
 

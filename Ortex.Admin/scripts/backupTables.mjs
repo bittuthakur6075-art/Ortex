@@ -34,6 +34,7 @@ export const BACKUP_TABLES = {
   attendance_punches: ["id"],
   attendance_qr: ["site_id"],
   attendance_settings: ["id"],
+  auto_present_spans: ["user_id", "from_day"],
   holidays: ["id"],
   leave_ledger: ["id"],
   leave_requests: ["id"],

@@ -22,7 +22,7 @@ Nothing was dropped from the database. Every PAID payslip keeps the lines it was
 ## Pay types (on the effective-dated salary revision)
 
 * **Monthly salary**: `pay_type = 'monthly'`, `monthly_gross` = the salary (`earnings` holds one SALARY line). Pay = salary × paid days / basis days. Paid days are attendance's payable days (`attendance_month_summary`), clamped to the employed span; the basis is the month's actual days or a fixed 26 / 30 (settings).
-* **Daily wage**: `pay_type = 'daily'`, `daily_rate`. Pay = days worked × rate. Days worked count only the effective status (override, else computed): P = 1, OD = 1, HD = 0.5; WO, H, L, LOP, A and MP are 0, so Sundays, holidays and leave are not paid. Read through `payroll_days_worked(month)` (0077, security definer, `is_payroll()`), because payroll may not hold `attendance-team`.
+* **Daily wage**: `pay_type = 'daily'`, `daily_rate`. Pay = days worked × rate. Days worked count only the effective status (override, else computed): P = 1, OD = 1, HD = 0.5; WO, H, L, LOP, A and MP are 0, so Sundays, holidays and leave are not paid; of a half-day leave only the half worked is (0098). Read through `payroll_days_worked(month)` (0077, security definer, `is_payroll()`), because payroll may not hold `attendance-team`.
 * **An older revision** (no `pay_type`) is monthly at the sum of its earning components (its gross): `payTermsOf` in `lib/payroll.js` (mirrored in the phone's `payFormat.ts`).
 
 Both are paid monthly, in the same run.

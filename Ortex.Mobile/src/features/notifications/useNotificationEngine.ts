@@ -30,6 +30,7 @@ import {
 } from "@/lib/push"
 import { navigateWhenReady } from "@/navigation/navigationRef"
 import { useAuth } from "@/store/AuthContext"
+import { companyNow } from "@/store/CompanyContext"
 
 /**
  * Turns the derived feed into notifications in the shade, and the taps on those
@@ -264,12 +265,13 @@ const handled = new Set<string>()
  * this is about, since they may have asked three suppliers.
  */
 function greeting(item: AppNotification): string {
+  const from = companyNow().nameOf(item.companyId) || "Ortex Industries"
   const who = item.customerName && item.customerName !== "Unknown contact" ? ` ${item.customerName}` : ""
   const about =
     item.module === "Quotations"
       ? `about ${item.facts[0] || "your quotation"}`
-      : "about your enquiry with Ortex Industries"
-  return `Hello${who}, this is Ortex Industries getting back to you ${about}.`
+      : `about your enquiry with ${from}`
+  return `Hello${who}, this is ${from} getting back to you ${about}.`
 }
 
 /**

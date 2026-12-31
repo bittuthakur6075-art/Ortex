@@ -1,3 +1,4 @@
+import { sameCompany } from "../../lib/sameCompany"
 import { Globe, Mic, MessageCircle, FileSpreadsheet, Hash, Mail, Phone } from "../../components/ui/Icons"
 import { parseQuoteRfq, rfqSummary, rfqUnits } from "../../lib/quoteRfq"
 import { leadNextStep, leadFlags, leadGroup, OPEN_LEAD } from "../../lib/salesWork"
@@ -149,10 +150,12 @@ export function gstRead(customer, companyState) {
 }
 
 // Lifetime business with the same party, on the console's email-then-phone rule.
-export function historyWith(customer, { invoices = [], quotations = [], customers = [] }) {
-  const inv = invoices.filter((i) => i.status !== "cancelled" && sameCustomer(customer, i.customer))
-  const quotes = quotations.filter((q) => sameCustomer(customer, q.customer))
-  const master = customers.find((c) => sameCustomer(customer, c)) || null
+// `companyId`: the lead's company; another company's business with them is not its own.
+export function historyWith(customer, { invoices = [], quotations = [], customers = [] }, companyId = null) {
+  const ours = (x) => sameCompany({ companyId }, x)
+  const inv = invoices.filter((i) => i.status !== "cancelled" && ours(i) && sameCustomer(customer, i.customer))
+  const quotes = quotations.filter((q) => ours(q) && sameCustomer(customer, q.customer))
+  const master = customers.find((c) => ours(c) && sameCustomer(customer, c)) || null
   const lifetime = inv.reduce((s, i) => s + (Number(i.totals?.grandTotal) || 0), 0)
   const last = inv.map((i) => i.issueDate).filter(Boolean).sort().pop() || null
   return { invoices: inv, quotes, master, lifetime, last }

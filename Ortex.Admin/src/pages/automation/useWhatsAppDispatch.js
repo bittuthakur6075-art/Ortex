@@ -4,7 +4,7 @@ import { repo } from "../../data/store/repository"
 import { friendlyError } from "../../lib/friendlyError"
 
 // Browser-side send throttle plus the wa.me hand-off for a whatsapp_logs row.
-export function useWhatsAppDispatch() {
+export function useWhatsAppDispatch(reload) {
   // Rate limit simulator counter
   const [rateLimitCounter, setRateLimitCounter] = useState(0)
 
@@ -49,6 +49,7 @@ export function useWhatsAppDispatch() {
         responsePayload: { method: "whatsapp_web", opened_at: new Date().toISOString() }
       })
       toast.success(`Opening WhatsApp for ${log.customerName}...`)
+      reload()
     } catch (err) {
       toast.error("Failed to update log: " + friendlyError(err))
     }

@@ -34,13 +34,16 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 
 // The tax rows a document prints: taxRows() in src/lib/pricing.js, kept in step by hand.
 function taxRows(t: Doc): [string, string][] {
+  // One rate names itself (0% lines beside it must not dilute it).
   const pct = (part: number) => ((t.taxable || 0) > 0 ? String(Math.round(((part || 0) / t.taxable) * 10000) / 100) : "0")
   const rates = Object.keys(t.taxByRate || {}).map(Number).filter((r) => r > 0 && t.taxByRate[r] > 0).sort((a, b) => b - a)
   if (rates.length <= 1) {
-    if (t.interState) return (t.igst || 0) > 0 ? [[`IGST (${pct(t.igst)}%)`, inr(t.igst)]] : []
+    const full = rates.length ? String(rates[0]) : pct(t.igst)
+    const half = (part: number) => (rates.length ? String(rates[0] / 2) : pct(part))
+    if (t.interState) return (t.igst || 0) > 0 ? [[`IGST (${full}%)`, inr(t.igst)]] : []
     const out: [string, string][] = []
-    if ((t.cgst || 0) > 0) out.push([`CGST (${pct(t.cgst)}%)`, inr(t.cgst)])
-    if ((t.sgst || 0) > 0) out.push([`SGST (${pct(t.sgst)}%)`, inr(t.sgst)])
+    if ((t.cgst || 0) > 0) out.push([`CGST (${half(t.cgst)}%)`, inr(t.cgst)])
+    if ((t.sgst || 0) > 0) out.push([`SGST (${half(t.sgst)}%)`, inr(t.sgst)])
     return out
   }
   return rates.flatMap((r): [string, string][] => {
@@ -66,9 +69,13 @@ const docTotals = (t: Doc = {}) => {
   return { taxable: inr(t.taxable), tax, grandTotal: inr(t.grandTotal) }
 }
 
-/** settingsFor(): the company's blocks laid over the global settings, block by block. */
+/**
+ * settingsFor(): the company's blocks laid over the global settings, block by block.
+ * The company block itself never falls back, as in the console: the global one is
+ * Ortex's, and its GSTIN or phone must not go out under another company's name.
+ */
 function settingsFor(global: Doc, company: Doc | null): Doc {
-  const out: Doc = { ...global }
+  const out: Doc = company ? { ...global, company: {} } : { ...global }
   for (const [k, v] of Object.entries(company || {})) {
     if (v && typeof v === "object" && !Array.isArray(v)) out[k] = { ...(global[k] || {}), ...v }
   }
@@ -134,9 +141,10 @@ Deno.serve(async (req) => {
     const { data: row } = await asCaller.from(table).select("id, doc, company_id").eq("id", body.id).maybeSingle()
     if (!row) return json({ error: "Not found" }, 404)
     const d = (row.doc || {}) as Doc
-    const { data: company } = row.company_id
+    const { data: company, error: companyError } = row.company_id
       ? await service.from("companies").select("doc").eq("id", row.company_id).maybeSingle()
-      : { data: null }
+      : { data: null, error: null }
+    if (companyError || (row.company_id && !company)) return json({ error: "The company's details could not be read. Try again." }, 503)
     const s = settingsFor(global, (company?.doc as Doc) || null)
     const sender = senderOf(s, row.company_id)
     const cust = (d.customer || {}) as Doc

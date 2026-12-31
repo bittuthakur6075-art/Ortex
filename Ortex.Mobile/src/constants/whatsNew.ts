@@ -29,6 +29,19 @@ export const KIND_LABEL: Record<ChangeKind, string> = {
 
 export const RELEASES: Release[] = [
   {
+    id: "1.15.1",
+    version: "1.15.1",
+    date: "2026-12-31",
+    title: "In step with the console",
+    summary: "The phone and the console now save, count and word things the same way.",
+    items: [
+      { kind: "fixed", title: "Two people can work on one record", detail: "When you and a colleague change different details of the same lead, quotation or customer, both changes are kept. Undo takes back only your own entry." },
+      { kind: "fixed", title: "Status dates are always kept", detail: "Changing a quotation or lead on the phone, or asking Orty to, records the date of that step, so the timeline in the console is complete." },
+      { kind: "improved", title: "WhatsApp from an alert names the right company", detail: "The opening message says the company the customer wrote to. A lead you have already tried is no longer called untouched." },
+      { kind: "improved", title: "Fairer attendance and leave", detail: "A holiday announced inside your approved leave gives that day back. New joiners get casual and sick leave from the day they join, for the months left in the year." },
+    ],
+  },
+  {
     id: "1.15.0",
     version: "1.15.0",
     date: "2026-12-15",

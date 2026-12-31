@@ -302,14 +302,18 @@ export function ytdLines(prior, slip) {
 
 // ---- the run's totals and the month-on-month check ----------------------------------------------------
 
+// The money is what this run pays: a withheld salary is counted apart until it is
+// released (payroll_release_withheld then moves it into the totals).
 export function runTotals(payslips) {
-  const inc = payslips.filter((p) => p.status !== "skipped")
+  const held = payslips.filter((p) => p.status === "withheld")
+  const inc = payslips.filter((p) => p.status !== "skipped" && p.status !== "withheld")
   return {
-    employees: inc.length,
+    employees: inc.length + held.length,
     gross: sum(inc.map((p) => p.gross)),
     deductions: sum(inc.map((p) => p.totalDeductions)),
     netPay: sum(inc.map((p) => p.netPay)),
-    withheld: inc.filter((p) => p.status === "withheld").length,
+    withheld: held.length,
+    withheldPay: sum(held.map((p) => p.netPay)),
   }
 }
 
@@ -344,13 +348,16 @@ export function varianceFlags(current, previous, pct = 10) {
 // from profiles people edit themselves, and the bank file is opened in Excel.
 export const toCsv = (rows) => rows.map((r) => r.map(cell).join(",")).join("\r\n")
 
-/** A generic NEFT bulk-transfer CSV; the column order is the bank's, set in Settings. */
+/** Whether the bank can pay this person: paid by bank, with an account number and IFSC. */
+export const bankPayable = (e) => ((e?.pay_mode || "bank") === "bank" && !!e?.account_number && !!e?.ifsc)
+
+/** A generic NEFT bulk-transfer CSV; the column order is the bank's, set in Settings. Cash and cheque people are left out. */
 export function bankFileRows(payslips, employees, { debitAccount = "", narration = "Salary", date = "", columns } = {}) {
   const cols = columns || ["mode", "debit_account", "beneficiary_name", "account_number", "ifsc", "amount", "date", "narration", "email"]
   const byUser = new Map(employees.map((e) => [e.user_id, e]))
   const header = cols.map((c) => c.toUpperCase())
   const rows = payslips
-    .filter((p) => p.status === "included" && p.netPay > 0)
+    .filter((p) => p.status === "included" && p.netPay > 0 && bankPayable(byUser.get(p.user_id)))
     .map((p) => {
       const e = byUser.get(p.user_id) || {}
       const v = {

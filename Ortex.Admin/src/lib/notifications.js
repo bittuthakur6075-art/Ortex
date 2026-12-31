@@ -97,7 +97,8 @@ function enquirySignals(enquiries, now) {
 
     // Still new after two days: said once a day, like the phone, so a lead
     // left alone keeps asking rather than being read once and forgotten.
-    if (days >= STALE_DAYS) {
+    // A logged try (a call with no answer) is a touch, though it leaves the lead new.
+    if (days >= STALE_DAYS && !(e.activity || []).length) {
       out.push({
         id: `enq-stale-${e.id}-${Math.floor(created / DAY_MS)}-${days}`,
         kind: "enquiry-stale",

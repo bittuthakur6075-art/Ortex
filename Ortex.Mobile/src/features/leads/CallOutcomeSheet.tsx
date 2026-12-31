@@ -144,19 +144,27 @@ export default function CallOutcomeSheet({
       if (input.nextAt && new Date(input.nextAt).getTime() <= input.now) {
         throw new Error("That time has passed. Pick one in the future.")
       }
-      const { patch } = isQuote
-        ? planQuoteLog(target, input, newPunchId)
-        : planLog(target, input, newPunchId)
+      // Planned on the record as it is now, so an entry a colleague just logged stays;
+      // undo takes out only this one.
+      let plan = isQuote ? planQuoteLog(target, input, newPunchId) : planLog(target, input, newPunchId)
+      let was: Record<string, unknown> = target
+      const log = (now: Record<string, unknown>) => {
+        was = now
+        plan = isQuote ? planQuoteLog(now as never, input, newPunchId) : planLog(now as never, input, newPunchId)
+        return plan.patch
+      }
+      const withoutEntry = (now: Record<string, unknown>) => ({
+        activity: ((now.activity as { id?: string }[]) || []).filter((a) => a.id !== plan.entry.id),
+      })
       let undo: () => Promise<unknown>
       let closedLead = ""
       if (isQuote) {
-        const before = Object.fromEntries(
-          Object.keys(patch).map((k) => [k, target[k] ?? (k === "activity" ? [] : null)]),
-        )
-        await repo.update("quotations", target.id, patch)
+        await repo.update("quotations", target.id, log)
+        const { activity: _logged, ...fields } = plan.patch
+        const before = Object.fromEntries(Object.keys(fields).map((k) => [k, was[k] ?? null]))
         // Order confirmed wins the lead; a closing No loses it when nothing else is open.
         // Best effort: the quotation is saved whatever happens to the lead.
-        const leadPatch = leadCloseFor(patch as never, lead as never, siblings, target.id)
+        const leadPatch = leadCloseFor(plan.patch as never, lead as never, siblings, target.id)
         let leadBefore: Record<string, unknown> | null = null
         if (lead && leadPatch) {
           try {
@@ -168,28 +176,28 @@ export default function CallOutcomeSheet({
           }
         }
         undo = async () => {
-          await repo.update("quotations", target.id, before)
+          await repo.update("quotations", target.id, (now) => ({ ...before, ...withoutEntry(now) }))
           if (lead && leadBefore) await repo.update("enquiries", lead.id, leadBefore)
         }
       } else {
-        const { activity: _activity, ...rest } = patch
+        await repo.update("enquiries", target.id, log)
+        const { activity: _activity, ...rest } = plan.patch
         const moved = "status" in rest
         const before = rows.map((r) => ({
           id: r.id,
           prev: {
             ...undoPatch(r),
             nextStep: (r as LeadDoc).nextStep || "",
-            ...(r === target ? { activity: r.activity || [] } : {}),
           },
         }))
-        await repo.update("enquiries", target.id, patch)
         // The stage (and its follow-up) reach every folded row, as the console's.
         if (moved && rows.length > 1) {
           await Promise.all(rows.slice(1).map((r) => repo.update("enquiries", r.id, rest)))
         }
-        undo = () => Promise.all(before.map(({ id, prev }) => repo.update("enquiries", id, prev)))
+        undo = () => Promise.all(before.map(({ id, prev }) => repo.update("enquiries", id, id === target.id ? (now) => ({ ...prev, ...withoutEntry(now) }) : prev)))
       }
       feedback.created()
+      const { patch } = plan
       toast.show({
         message:
           patch.status === "rejected"

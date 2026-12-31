@@ -316,6 +316,9 @@ await scenario("Corrections", async () => {
 
 // ---- leave ---------------------------------------------------------------------------------
 await scenario("Leave", async () => {
+  // The grant made as each login was created (0098) is for the months left; these people
+  // stand in for staff of the whole year.
+  await run(null, "delete from leave_ledger where reason = 'grant'")
   await run(null, "select leave_grant_year(2026)")
   const bal = async (u, code) => one(u, "select balance::float, available::float, taken_year::float from leave_balances($1) where code = $2", [u, code])
   eq("CL granted 7", (await bal(U.STAFF2, "CL")).balance, 7)
@@ -412,6 +415,8 @@ await scenario("Payroll summary + transitions after lock", async () => {
   const s2 = rows.find((r) => r.user_id === U.STAFF2)
   eq("STAFF2 leave counted", s2.leave, 1)
 
+  like("(0097) a run calculated before the lock is refused", await err(U.PAY, "select payroll_run_transition($1, 'submit')", [regRun]), /calculated before attendance for September 2026 was locked\. Calculate it again/)
+  await run(U.PAY, "select payroll_run_save($1, $2, '{}')", [regRun, JSON.stringify([{ user_id: U.STAFF1, data: {}, gross: 1, net_pay: 1 }])])
   check("regular run submits after lock", (await err(U.PAY, "select payroll_run_transition($1, 'submit')", [regRun])) === null, "null", "ok")
   like("submitter cannot approve own run", await err(U.PAY, "select payroll_run_transition($1, 'approve')", [regRun]), /Someone other than/)
   check("Super Admin approves", (await err(U.SUPER, "select payroll_run_transition($1, 'approve')", [regRun])) === null, "null", "ok")
@@ -491,6 +496,11 @@ await scenario("Second pass: lock, leave and pay (15, 23, 24)", async () => {
     /lock table public\.regularisations, public\.leave_requests, public\.attendance_punches/.test(src), "unchanged", "")
   await run(U.ADMIN, "select leave_decide($1, false, 'no')", [lv.id])
   check("lock succeeds once the leave is decided", (await err(U.ACCT, "select attendance_lock_month('2026-09-01', 'relock')")) === null, "null", "ok")
+  like("(0097) ... but not on the days it was calculated from before the unlock", await err(U.PAY, "select payroll_run_transition($1, 'pay')", [regRun]), /Recall it and Calculate it again/)
+  await run(U.PAY, "select payroll_run_transition($1, 'recall')", [regRun])
+  await run(U.PAY, "select payroll_run_save($1, $2, '{}')", [regRun, JSON.stringify([{ user_id: U.STAFF1, data: {}, gross: 1, net_pay: 1 }])])
+  await run(U.PAY, "select payroll_run_transition($1, 'submit')", [regRun])
+  await run(U.SUPER, "select payroll_run_transition($1, 'approve')", [regRun])
   check("(24) ... and the regular run can then be paid", (await err(U.PAY, "select payroll_run_transition($1, 'pay')", [regRun])) === null, "null", "ok")
   // A request that reached a locked month anyway (filed before 0065).
   const stray = (await one(null, `insert into leave_requests (user_id, type_code, from_day, to_day, days, reason)
@@ -1225,6 +1235,97 @@ await scenario("0077 simple payroll: days worked, pay types, no new claims", asy
   await run(U.PAY, "insert into loan_recoveries (loan_id, amount) values ($1, 4000)", [loan])
   eq("a fully recovered advance closes itself", await val(U.PAY, "select status from loans where id = $1", [loan]), "closed")
   eq("the employee sees their own advance", await val(U.STAFF2, "select count(*)::int from loans where id = $1", [loan]), 1)
+})
+
+await scenario("Paying and releasing settle an advance once (0097)", async () => {
+  const balance = (id) => val(null, "select (l.amount - coalesce((select sum(v.amount) from loan_recoveries v where v.loan_id = l.id), 0))::int from loans l where l.id = $1", [id])
+  const advance = () => val(U.PAY, "insert into loans (user_id, amount, instalment, start_month) values ($1, 9000, 3000, '2026-10-01') returning id", [U.STAFF2])
+  const makeRun = async (loan, status, amount = 3000) => {
+    const id = await val(U.PAY, "select payroll_run_create('2026-10-01', 'off_cycle', 'advance test')")
+    await run(U.PAY, "select payroll_run_save($1, $2, '{}')", [id, JSON.stringify([{ user_id: U.STAFF2, status, gross: 20000, net_pay: 20000 - amount, data: { employee: { name: "Staff Two" }, deductions: [{ code: "LOAN", loanId: loan, amount }] } }])])
+    return id
+  }
+  const step = (id, who, action) => err(who, "select payroll_run_transition($1, $2)", [id, action])
+  const upToPaid = async (id) => [await step(id, U.PAY, "submit"), await step(id, U.SUPER, "approve"), await step(id, U.PAY, "pay")]
+
+  const a = await advance()
+  eq("a paid run goes through", await upToPaid(await makeRun(a, "included")), [null, null, null])
+  eq("... and records its recovery once", await balance(a), 6000)
+
+  const held = await makeRun(a, "withheld")
+  eq("a run with a withheld salary goes through", await upToPaid(held), [null, null, null])
+  eq("nothing is recovered while it is withheld", await balance(a), 6000)
+  const slip = await val(null, "select id from payslips where run_id = $1", [held])
+  await run(null, "update pay_runs set totals = '{\"gross\":0,\"deductions\":0,\"netPay\":0,\"withheld\":1,\"withheldPay\":17000}' where id = $1", [held])
+  check("payroll releases it", (await err(U.PAY, "select payroll_release_withheld($1)", [slip])) === null, "null", "ok")
+  eq("releasing records the recovery", await balance(a), 3000)
+  eq("... and moves the salary into the run's net pay", await one(null, "select (totals ->> 'netPay')::float net, (totals ->> 'withheldPay')::float held, (totals ->> 'withheld')::int n from pay_runs where id = $1", [held]), { net: 17000, held: 0, n: 0 })
+  like("it cannot be released twice", await err(U.PAY, "select payroll_release_withheld($1)", [slip]), /Only a withheld salary/)
+  eq("the balance is unchanged", await balance(a), 3000)
+
+  const late = await makeRun(a, "included")
+  await run(U.PAY, "insert into loan_recoveries (loan_id, amount) values ($1, 2000)", [a])
+  like("a run that would recover more than the balance is refused", await step(late, U.PAY, "submit"), /advance of Staff Two has a smaller balance.*Calculate it again/)
+  like("staff cannot settle a payslip themselves", await err(U.STAFF2, "select payroll_settle_slip($1)", [slip]), /permission denied/)
+})
+
+await scenario("Attendance and pay rules (0098)", async () => {
+  const N = randomUUID()
+  await run(null, "insert into auth.users (id, email, raw_user_meta_data) values ($1, 'qa98@test.local', '{\"name\":\"QA98\"}')", [N])
+  const bal = (code) => val(null, "select coalesce(sum(delta), 0)::float from leave_ledger where user_id = $1 and type_code = $2", [N, code])
+  await run("service", "update profiles set active = false where id = $1", [N])
+  await run(null, "delete from leave_ledger where user_id = $1", [N])
+  await run("service", "update profiles set active = true where id = $1", [N])
+  const left = await val(null, "select (floor(7 * (13 - extract(month from now() at time zone 'Asia/Kolkata')) / 12 * 2) / 2)::float")
+  eq("a joiner has casual and sick leave at once, for the months left", [await bal("CL"), await bal("SL")], [left, left])
+  await run("service", "update profiles set active = false where id = $1", [N])
+  await run("service", "update profiles set active = true, created_at = '2026-05-01' where id = $1", [N])
+  eq("switched off and on again: no second grant", await bal("CL"), left)
+
+  // Half-day leave. 12 to 14 August 2026 are Wednesday to Friday.
+  const status = async (day) => (await recompute(N, day), (await dayRow(N, day))?.status)
+  const leave = async (type, day, to = day, half = "second") =>
+    (await one(null, "insert into leave_requests (user_id, type_code, from_day, to_day, from_half, days, reason, status) values ($1, $2, $3, $4, $5, $6, 'qa98', 'approved') returning id", [N, type, day, to, half, half === "second" ? 0.5 : 1])).id
+  const worked = async (day, from, to) => { await rawPunch(N, "in", ist(day, from)); await rawPunch(N, "out", ist(day, to)) }
+  await leave("LOP", "2026-08-12"); await worked("2026-08-12", "09:30", "13:30")
+  await leave("CL", "2026-08-13"); await worked("2026-08-13", "09:30", "13:30")
+  await leave("CL", "2026-08-14")
+  eq("half unpaid + half worked: HD; half paid + half worked: P; half paid only: HD", [await status("2026-08-12"), await status("2026-08-13"), await status("2026-08-14")], ["HD", "P", "HD"])
+  const days = async () => Object.fromEntries((await run(U.PAY, "select day::text, status from payroll_days_worked('2026-08-01') where user_id = $1 order by day", [N])).rows.map((r) => [r.day.slice(8), r.status]))
+  eq("a daily wage is paid for the halves worked, never the leave", await days(), { 12: "HD", 13: "HD" })
+
+  // Always present, by the days it was on.
+  await setCfg({ autoPresent: [N] })
+  eq("always present on: a working day is P", await status("2026-08-18"), "P")
+  eq("... and the half they are due to work counts", await status("2026-08-14"), "P")
+  await setCfg({ autoPresent: [] })
+  eq("on and off the same day leaves no trace", await status("2026-08-18"), "A")
+  await setCfg({ autoPresent: [N] })
+  await run(null, "update auto_present_spans set set_on = set_on - 3 where user_id = $1", [N])
+  await setCfg({ autoPresent: [] })
+  eq("switched off later: the days it was on stay P", await status("2026-08-18"), "P")
+  const span = await one(null, "select (to_day = (now() at time zone 'Asia/Kolkata')::date - 1) as yesterday from auto_present_spans where user_id = $1", [N])
+  eq("... up to yesterday", span.yesterday, true)
+  await run(null, "delete from auto_present_spans where user_id = $1", [N])
+  await dropCfg("autoPresent")
+
+  // Joining and leaving dates.
+  eq("a Sunday while employed is WO", [await status("2026-08-09"), await status("2026-08-30")], ["WO", "WO"])
+  await run(null, "insert into employees (user_id, doj, exit_date) values ($1, '2026-08-11', '2026-08-28') on conflict (user_id) do update set doj = excluded.doj, exit_date = excluded.exit_date", [N])
+  eq("before joining and after leaving there is no day", [await status("2026-08-09"), await status("2026-08-30"), await status("2026-08-16")], [undefined, undefined, "WO"])
+
+  // A holiday inside approved leave. 25 and 26 August: Tuesday, Wednesday.
+  const id = await leave("SL", "2026-08-25", "2026-08-26", "full")
+  await run(null, "update leave_requests set days = 2 where id = $1", [id])
+  const sl = await bal("SL")
+  const req = () => val(null, "select days::float from leave_requests where id = $1", [id])
+  const h = (await one(U.ADMIN, "insert into holidays (day, name, kind) values ('2026-08-25', 'QA98', 'festival') returning id")).id
+  eq("the day comes back", [await bal("SL") - sl, await req(), (await dayRow(N, "2026-08-25")).status], [1, 1, "H"])
+  await run(U.ADMIN, "update holidays set name = 'QA98 renamed' where id = $1", [h])
+  eq("a rename changes nothing", await bal("SL") - sl, 1)
+  await run(U.ADMIN, "delete from holidays where id = $1", [h])
+  eq("... and is taken again when the holiday goes", [await bal("SL") - sl, await req(), (await dayRow(N, "2026-08-25")).status], [0, 2, "L"])
+  await run(null, "delete from auth.users where id = $1", [N])
 })
 
 await scenario("Companies (0075, 0076)", async () => {

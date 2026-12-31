@@ -64,8 +64,9 @@ export function computeDocument(lines = [], { interState = false, extraDiscountP
     grandTotal: rounded,
   }
 }
-// The tax lines a document prints. One rate: the classic CGST/SGST or IGST rows
-// with the rate derived from the money (imported documents carry no taxByRate).
+// The tax lines a document prints. One rate: the classic CGST/SGST or IGST rows,
+// named by that rate (0% lines beside it must not dilute it); with no taxByRate
+// (an imported document) the rate is derived from the money.
 // Several rates: one row per rate, as a GST tax invoice must show the rate of
 // each supply (CGST 9% / SGST 9%, CGST 2.5% / SGST 2.5%; or IGST 18%, IGST 5%).
 export function taxRows(t = {}) {
@@ -75,10 +76,12 @@ export function taxRows(t = {}) {
     .filter((r) => r > 0 && t.taxByRate[r] > 0)
     .sort((a, b) => b - a)
   if (rates.length <= 1) {
-    if (t.interState) return (t.igst || 0) > 0 ? [{ label: `IGST (${pct(t.igst)}%)`, amount: t.igst }] : []
+    const full = rates.length ? String(rates[0]) : pct(t.igst)
+    const half = (part) => (rates.length ? String(rates[0] / 2) : pct(part))
+    if (t.interState) return (t.igst || 0) > 0 ? [{ label: `IGST (${full}%)`, amount: t.igst }] : []
     return [
-      (t.cgst || 0) > 0 && { label: `CGST (${pct(t.cgst)}%)`, amount: t.cgst },
-      (t.sgst || 0) > 0 && { label: `SGST (${pct(t.sgst)}%)`, amount: t.sgst },
+      (t.cgst || 0) > 0 && { label: `CGST (${half(t.cgst)}%)`, amount: t.cgst },
+      (t.sgst || 0) > 0 && { label: `SGST (${half(t.sgst)}%)`, amount: t.sgst },
     ].filter(Boolean)
   }
   return rates.flatMap((r) => {

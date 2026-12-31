@@ -1,5 +1,6 @@
 import { Button, Modal } from "../../components/ui/Ui"
 import { prettyPhone } from "./helpers"
+import { recordingsOf } from "../../lib/callRecordings"
 
 /**
  * Confirm before deleting a folded Anu call.
@@ -18,7 +19,7 @@ import { prettyPhone } from "./helpers"
  */
 export default function DeleteCallDialog({ call, busy, onCancel, onConfirm }) {
   const rows = call?.rows?.length || 0
-  const recordings = new Set((call?.rows || []).map((r) => r.call?.recording).filter(Boolean))
+  const recordings = recordingsOf(call)
 
   return (
     <Modal
@@ -50,9 +51,9 @@ export default function DeleteCallDialog({ call, busy, onCancel, onConfirm }) {
             deleted, so the call cannot come back as older captures.
           </p>
 
-          {recordings.size > 0 && (
+          {recordings.length > 0 && (
             <p className="text-muted-foreground">
-              The call {recordings.size === 1 ? "recording stays" : "recordings stay"} in storage.
+              The call {recordings.length === 1 ? "recording stays" : "recordings stay"} in storage.
               Recordings are kept as a record of what was said and cannot be deleted from here.
             </p>
           )}
