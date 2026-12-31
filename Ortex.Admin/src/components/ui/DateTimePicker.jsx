@@ -159,7 +159,7 @@ export default function DateTimePicker({ value, onChange, min = 0, placeholder =
                     onClick={() => pickDay(d)}
                     className={cn(
                       "mx-auto grid h-9 w-9 place-items-center rounded-full text-[14px] tabular transition-colors disabled:pointer-events-none disabled:opacity-30",
-                      on ? "bg-primary font-semibold text-primary-foreground" : same(d, today) ? "bg-primary/10 font-semibold text-primary" : out ? "text-subtle-foreground hover:bg-border" : "text-foreground hover:bg-border",
+                      on ? "bg-primary font-semibold text-primary-foreground" : same(d, today) ? "bg-primary/10 font-semibold text-primary-text" : out ? "text-subtle-foreground hover:bg-border" : "text-foreground hover:bg-border",
                     )}
                   >
                     {d.getDate()}

@@ -14,9 +14,9 @@ import {
   ReceiptIndianRupee,
   Wallet,
 } from "../../components/ui/Icons"
-import { Button, LinkButton } from "../../components/ui/Ui"
+import { Button, LinkButton, Badge, Segmented } from "../../components/ui/Ui"
 import { cn } from "../../lib/cn"
-import { Dot, Kicker, Panel, Pill, Seg, TONE, money } from "../../components/ui/Display"
+import { Dot, Kicker, Panel, TONE, money } from "../../components/ui/Display"
 import { friendlyError } from "../../lib/friendlyError"
 
 // One queue for every module, most urgent first. Quote-to-cash items come from
@@ -88,7 +88,7 @@ export default function NeedsYou({ items, onApprove }) {
   const sections = GROUPS.map((g) => ({ ...g, rows: shown.filter((it) => it.group === g.value) })).filter((g) => g.rows.length)
 
   return (
-    <Panel title="Needs you today" description="Decisions and calls waiting for you, most urgent first" action={items.length > 0 && <Pill tone="blue" size="md">{items.length} open</Pill>}>
+    <Panel title="Needs you today" description="Decisions and calls waiting for you, most urgent first" action={items.length > 0 && <Badge tone="blue" size="md">{items.length} open</Badge>}>
       {items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-10 text-center">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-success/12 text-success-text">
@@ -100,7 +100,7 @@ export default function NeedsYou({ items, onApprove }) {
       ) : (
         <>
           <div className="flex items-center justify-between gap-3">
-            <Seg items={tabs} value={active} onChange={(v) => { setGroup(v); setExpanded(false) }} />
+            <Segmented variant="track" items={tabs} value={active} onChange={(v) => { setGroup(v); setExpanded(false) }} />
             <span className="hidden text-[12px] font-medium text-subtle-foreground sm:inline">Sorted by urgency</span>
           </div>
 

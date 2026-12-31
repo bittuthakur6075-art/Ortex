@@ -4,7 +4,8 @@ import { Mic, PhoneOutgoing, Sparkles } from "../../components/ui/Icons"
 import { telecallerStats } from "../telecaller/useTelecallerData"
 import { DAY, voiceCalls } from "../../lib/analytics/today"
 import { cn } from "../../lib/cn"
-import { Dot, Pill, TONE, Tile, money } from "../../components/ui/Display"
+import { Dot, TONE, Tile, money } from "../../components/ui/Display"
+import { Badge } from "../../components/ui/Ui"
 
 // Automation health: Anu on the website, the Call agent and
 // Anu's team bot. Each card only renders for someone who can open its module,
@@ -27,7 +28,7 @@ export default function Automation({ access, data, settings, bot }) {
           <h2 className="text-lg font-semibold leading-[22px] tracking-[-0.01em] text-foreground">Automation health</h2>
           <p className="mt-1 text-[14px] leading-4 text-subtle-foreground">Alisha (website voice), the Call agent and Orty, the team bot. Failures also land in Needs you.</p>
         </div>
-        {failing > 0 && <Pill tone="rose" className="text-xs">{failing} need{failing === 1 ? "s" : ""} attention</Pill>}
+        {failing > 0 && <Badge tone="rose" className="text-xs">{failing} need{failing === 1 ? "s" : ""} attention</Badge>}
       </header>
       <div className="grid gap-4 sm:grid-cols-2">{cards}</div>
     </section>
@@ -87,7 +88,7 @@ function VoiceCard({ enquiries }) {
       title="Alisha, voice"
       subtitle="Website voice assistant"
       to="/crm?tab=voice"
-      status={<Pill tone={s.support ? "rose" : "emerald"}>{s.support ? `${s.support} support` : "Live"}</Pill>}
+      status={<Badge tone={s.support ? "rose" : "emerald"}>{s.support ? `${s.support} support` : "Live"}</Badge>}
       stats={[["Calls today", s.today], ["Calls, 7 days", s.week], ["Not contacted", s.waiting], ["Support issues", s.support]]}
       foot={s.top ? `Most asked this week: ${s.top}` : "No calls this week yet"}
       footTone={s.top ? "blue" : "slate"}
@@ -105,7 +106,7 @@ function CallAgentCard({ jobs, calls, provider }) {
       title="Call agent"
       subtitle="Outbound follow-up calls"
       to="/telecaller"
-      status={<Pill tone={simulate ? "amber" : "emerald"}>{simulate ? "Simulate" : "Live"}</Pill>}
+      status={<Badge tone={simulate ? "amber" : "emerald"}>{simulate ? "Simulate" : "Live"}</Badge>}
       stats={[["Due now", stats.due], ["Calls, 7 days", stats.week], ["Deals closed", stats.deals ? `${stats.deals} · ${money(stats.pipeline)}` : 0], ["Needs a human", stats.actions]]}
       foot={simulate ? "On Simulate: no real calls go out until Vapi is set up" : `${stats.connectRate}% of calls connected this week`}
       footTone={simulate ? "amber" : "emerald"}
@@ -126,7 +127,7 @@ function BotCard({ runs }) {
       title="Orty team bot"
       subtitle="Daily posts in Team chat"
       to="/chat"
-      status={<Pill tone={failed ? "rose" : "emerald"}>{failed ? `${failed} failed` : "On"}</Pill>}
+      status={<Badge tone={failed ? "rose" : "emerald"}>{failed ? `${failed} failed` : "On"}</Badge>}
       stats={[["Posted today", posted], ["Failed runs", failed], ["Nothing to say", quiet], ["Last run", lastAt || "Not yet"]]}
       foot={failed ? "Open Team chat and use the gear icon to send a failed post again" : "Settings are in Team chat, under the gear icon"}
       footTone={failed ? "rose" : "emerald"}

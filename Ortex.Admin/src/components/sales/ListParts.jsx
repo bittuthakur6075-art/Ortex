@@ -180,11 +180,6 @@ export const StatusDot = ({ tone, children }) => (
   </span>
 )
 
-/** A small tag: 2×8 padding, fully round, 11px. Colour only for risk. */
-export const Tag = ({ tone = "slate", children, className }) => (
-  <span className={cn("inline-flex h-[17px] flex-none items-center whitespace-nowrap rounded-full px-2 text-[12px] font-medium leading-none", TONE[tone].soft, TONE[tone].text, className)}>{children}</span>
-)
-
 // Initials in a tinted disc; the tint is picked from the name so a person keeps
 // one colour on every row.
 const AVATAR_TONES = ["blue", "violet", "emerald", "amber", "rose"]
@@ -416,7 +411,7 @@ export function Pager({ page, pageSize, total, noun = "rows", onPage, onPageSize
           ))}
         </select>
       </label>}
-      <div className="ml-auto flex items-center gap-1">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
         {shortcuts && (
           <button type="button" onClick={(e) => setKeysAt(keysAt ? null : e.currentTarget)} className="mr-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted hover:text-foreground">
             <Kbd>?</Kbd>

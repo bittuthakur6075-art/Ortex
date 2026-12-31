@@ -18,6 +18,8 @@ import { ACTION_TONE, ACTION_VERB, AUDIT_COLLECTIONS, changedFields, collectionL
 import RowActions from "./RowActions"
 import { useCompany } from "../../hooks/useCompany"
 import UserEditor from "./UserEditor"
+import AccessHistory from "./AccessHistory"
+import { actorOf, loadDirectory } from "../../hooks/useRecordHistory"
 import { friendlyError } from "../../lib/friendlyError"
 
 // One console account, end to end: who they are, what they can reach, and
@@ -77,7 +79,12 @@ export default function UserDetail() {
   const [visible, setVisible] = useState(PAGE)
   // The companies they work in (0075), default first; "" before companies exist.
   const { all: companyRows } = useCompany()
-  const companyNames = !companyRows.length || !user ? "" : isSuperAdmin(user) ? "All companies" : (user.companies || []).map((c) => companyRows.find((r) => r.id === c)?.name || c).join(", ")
+  const companyName = (c) => companyRows.find((r) => r.id === c)?.name || c
+  const companyNames = !companyRows.length || !user ? "" : isSuperAdmin(user) ? "All companies" : (user.companies || []).map(companyName).join(", ")
+  const [directory, setDirectory] = useState({})
+  useEffect(() => {
+    loadDirectory().then(setDirectory)
+  }, [])
   const { entries, loading: loadingActivity, error: activityError } = useActorHistory(id)
 
   const load = useCallback(async () => {
@@ -153,7 +160,8 @@ export default function UserDetail() {
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <Section title="Account" description="Who this is and what they can reach." className="lg:col-span-1">
+        <div className="space-y-5 lg:col-span-1">
+        <Section title="Account" description="Who this is and what they can reach.">
           <div className="flex items-center gap-3">
             <Avatar name={user.name || user.email} src={user.avatar_url} className="h-14 w-14 text-base" />
             <div className="min-w-0">
@@ -183,6 +191,10 @@ export default function UserDetail() {
                 {user.created_at ? formatDateTime(user.created_at) : "Not recorded"}
               </dd>
             </div>
+            <div className="flex items-center justify-between gap-3">
+              <dt className="text-muted-foreground">Added by</dt>
+              <dd className="text-right text-foreground">{actorOf(user.created_by, directory, "Not recorded").name}</dd>
+            </div>
           </dl>
 
           <div className="mt-5">
@@ -207,6 +219,12 @@ export default function UserDetail() {
             )}
           </div>
         </Section>
+
+        <Section title="Access history" description="Who added this account, and each change to its role, access or sign-in.">
+          {/* Not a store collection, so a save here remounts it: every write moves updated_at. */}
+          <AccessHistory key={user.updated_at} userId={user.id} companyName={companyName} />
+        </Section>
+        </div>
 
         <Section
           title="Activity"

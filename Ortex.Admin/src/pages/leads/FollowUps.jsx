@@ -12,9 +12,9 @@ import { buildFollowUps, summarize, nextDate, GROUPS, KIND_LABEL, STALE_DAYS } f
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { friendlyError } from "../../lib/friendlyError"
 import { cn } from "../../lib/cn"
-import { Button, Drawer, EmptyState, LinkButton, PageLoader, RoundButton, RowButton, SearchInput } from "../../components/ui/Ui"
+import { Button, Drawer, EmptyState, LinkButton, PageLoader, RoundButton, RowButton, SearchInput, Badge } from "../../components/ui/Ui"
 import { ListHeader, ActionMenu, Initials } from "../../components/sales/ListParts"
-import { MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
+import { Pills, StatStrip } from "../../components/sales/CrmParts"
 import { formatCurrency } from "../../lib/format"
 import { callContact } from "../../components/sales/ContactCard"
 import { useLeadActions } from "./actions"
@@ -200,9 +200,9 @@ export default function FollowUps({ onList }) {
                         </span>
                       </RowButton>
                       <span className="flex w-36 flex-none flex-col items-start gap-1">
-                        <MovePill tone={x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"}>
+                        <Badge tone={x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"}>
                           {dueShort(x, now)}
-                        </MovePill>
+                        </Badge>
                         <span className="text-[12px] text-subtle-foreground">{KIND_LABEL[x.kind]}</span>
                       </span>
                       <span className="hidden w-24 flex-none text-right text-[14px] font-semibold tabular text-foreground lg:block">{x.amount ? formatCurrency(x.amount, { compact: true }) : ""}</span>
@@ -244,7 +244,7 @@ export default function FollowUps({ onList }) {
                 {x.name}
                 {x.starred && <Star className="ml-1 inline h-4 w-4 text-warning [&_path]:fill-current" aria-label="Starred" />}
               </span>
-              <MovePill tone={chipTone} className="flex-none">{dueShort(x, now)}</MovePill>
+              <Badge tone={chipTone} className="flex-none">{dueShort(x, now)}</Badge>
             </span>
             {x.company && <span className="block truncate text-[14px] text-muted-foreground">{x.company}</span>}
             <span className="mt-1 block text-[14px] text-foreground">

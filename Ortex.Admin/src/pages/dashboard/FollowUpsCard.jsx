@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { EmptyNote, RoundButton } from "../../components/ui/Ui"
+import { EmptyNote, RoundButton, Badge } from "../../components/ui/Ui"
 import { useNavigate } from "react-router-dom"
 import { Inbox, FileText, Wallet, Users, MessageCircle, PhoneOutgoing, Star } from "../../components/ui/Icons"
 import { summarize } from "../../lib/followUps"
@@ -8,7 +8,7 @@ import { whatsappLink, hasPhone } from "../../lib/quotationShare"
 import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { callContact } from "../../components/sales/ContactCard"
-import { Pills, MovePill } from "../../components/sales/CrmParts"
+import { Pills } from "../../components/sales/CrmParts"
 import Tooltip from "../../components/ui/Tooltip"
 import { Panel, PanelLink } from "../../components/ui/Display"
 
@@ -75,7 +75,7 @@ export default function FollowUpsCard({ items, now, limit = 8, billing = false }
                     <div className="truncate text-[12px] text-muted-foreground">{x.action} · {x.detail}</div>
                   </div>
                   <div className="hidden flex-none text-right sm:block">
-                    <MovePill tone={tone}>{when(x, now)}</MovePill>
+                    <Badge tone={tone}>{when(x, now)}</Badge>
                     {x.amount > 0 && <div className="mt-0.5 text-[12px] font-semibold tabular text-foreground">{formatCurrency(x.amount, { compact: true })}</div>}
                   </div>
                   <div className="flex flex-none items-center gap-2" onClick={(e) => e.stopPropagation()}>

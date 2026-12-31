@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { ArrowDownLeft, Maximize, QrCode, RefreshCw } from "../../components/ui/Icons"
 import { useGateCode } from "../../hooks/useGateCode"
 import { Countdown, QrImage, scanTime } from "../attendance/gate"
-import { Avatar, BareSelect, Button, LinkButton, LiveDot, RoundButton } from "../../components/ui/Ui"
-import { MovePill } from "../../components/sales/CrmParts"
+import { Avatar, BareSelect, Button, LinkButton, LiveDot, RoundButton, Badge } from "../../components/ui/Ui"
 
 // The gate code on the Dashboard, for the people who issue it (see
 // canShowGateCode). Opening the Dashboard does NOT fetch the code: every
@@ -53,10 +52,10 @@ export default function GateCard({ inToday, total, punches = [], names = {} }) {
           {station}
         </div>
         {showing ? (
-          <MovePill tone={live ? "ok" : "warning"}>
+          <Badge tone={live ? "ok" : "warning"}>
             <LiveDot tone={live ? "success" : "warning"} pulse={false} size="sm" />
             {live ? "Live" : gate.state === "loading" ? "Starting" : "Reconnecting"}
-          </MovePill>
+          </Badge>
         ) : (
           <Button variant="primaryTonal" size="sm" onClick={() => setShowing(true)} disabled={!gate.siteId} className="rounded-full">
             Show code

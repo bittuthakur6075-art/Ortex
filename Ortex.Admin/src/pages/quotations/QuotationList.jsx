@@ -9,12 +9,10 @@ import { cn } from "../../lib/cn"
 import { compareValues, dateValue } from "../../lib/listSort"
 import { useStoredChoice } from "../../hooks/useCollection"
 import { QUOTE_GROUPS, QUOTE_TONE, rupees } from "../../lib/salesWork"
-import { Button, Chip, EmptyState, Modal, PageLoader } from "../../components/ui/Ui"
+import { Button, Chip, EmptyState, Modal, PageLoader, Badge } from "../../components/ui/Ui"
 import { CompanyChip } from "../../components/ui/CompanyChip"
-import {
-  ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
-} from "../../components/sales/ListParts"
-import { DealDots, MovePill, Pills, StatStrip } from "../../components/sales/CrmParts"
+import { ListHeader, ListSearch, ToolButton, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys } from "../../components/sales/ListParts"
+import { DealDots, Pills, StatStrip } from "../../components/sales/CrmParts"
 import LogFollowUp from "../../components/sales/LogFollowUp"
 import { useProfile } from "../../hooks/useProfile"
 import { buildQuoteRow } from "./model"
@@ -550,9 +548,9 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
       </td>
       <td>
         {r.fu.label ? (
-          <MovePill tone={r.fu.overdue ? "destructive" : r.fu.group === "needs" ? "warning" : "primary"}>{r.fu.label}</MovePill>
+          <Badge tone={r.fu.overdue ? "destructive" : r.fu.group === "needs" ? "warning" : "primary"}>{r.fu.label}</Badge>
         ) : (
-          <MovePill tone={r.st === "invoiced" ? "ok" : "muted"}>{r.st === "invoiced" ? "Invoiced" : r.st === "rejected" ? "Closed" : "Waiting"}</MovePill>
+          <Badge tone={r.st === "invoiced" ? "ok" : "muted"}>{r.st === "invoiced" ? "Invoiced" : r.st === "rejected" ? "Closed" : "Waiting"}</Badge>
         )}
         <div className="mt-0.5 truncate text-[12px] text-muted-foreground">{q.sellerName || "No owner"}</div>
       </td>

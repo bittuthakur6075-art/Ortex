@@ -85,6 +85,7 @@ const COLLECTION: Record<string, { label: string; icon: IconName }> = {
   automation_rules: { label: "automation rule", icon: "settings" },
   message_templates: { label: "message template", icon: "send" },
   telecaller_jobs: { label: "telecaller job", icon: "call" },
+  profiles: { label: "user", icon: "team" },
 }
 
 const ACTION_VERB: Record<HistoryEntry["action"], string> = {

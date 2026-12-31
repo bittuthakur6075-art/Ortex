@@ -12,7 +12,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
-import { checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
+import { actingClient, checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, nameUserLog, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
 import { withinUserQuota, QUOTA_MESSAGE } from "../_shared/guard.ts"
 
 // What a new login can be given, and by whom (migrations 0032, 0067): any
@@ -75,7 +75,7 @@ Deno.serve(async (req) => {
     // 3) Create the user with the service-role key. The signup trigger seeds a
     //    least-privileged profile (sales / no modules) — it deliberately ignores
     //    user_metadata, since that is attacker-controlled on a public signup.
-    const admin = createClient(url, service)
+    const admin = actingClient(url, service, staff.userId)
     const { data, error } = await admin.auth.admin.createUser({
       email,
       password,
@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     //    error rather than a silently inactive login.
     const { data: granted, error: grantErr } = await admin
       .from("profiles")
-      .update({ role, modules: Array.isArray(modules) ? modules : [], companies: companyList, active: true, must_change_password: true })
+      .update({ role, modules: Array.isArray(modules) ? modules : [], companies: companyList, active: true, must_change_password: true, created_by: staff.userId })
       .eq("id", id)
       .select("id")
     if (grantErr || !granted?.length) {
@@ -107,6 +107,8 @@ Deno.serve(async (req) => {
         : "profile row was not created (is the on_auth_user_created trigger installed?)"
       return json({ error: `Could not apply role: ${reason}` }, 500)
     }
+
+    await nameUserLog(admin, id, "insert", staff.userId)
 
     // 5) Tell the new user they have an account, and how to get in.
     //

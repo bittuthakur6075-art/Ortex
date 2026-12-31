@@ -1,11 +1,10 @@
 import RecordLink from "../../components/ui/RecordLink"
 import { Package, Pencil, EyeOff } from "../../components/ui/Icons"
-import { MovePill } from "../../components/sales/CrmParts"
 import { PhoneCard } from "../../components/sales/ListParts"
 import { PRODUCT_STATUS } from "../../data/domain/schema"
 import { round2 } from "../../lib/format"
 
-import { RoundButton, Card, CardHeader, Money, SortTh } from "../../components/ui/Ui"
+import { RoundButton, Card, CardHeader, Money, SortTh, Badge } from "../../components/ui/Ui"
 
 export default function ProductTable({
   rows,
@@ -30,7 +29,7 @@ export default function ProductTable({
     sub={[p.category, p.sku].filter(Boolean).join(" · ")}
     amount={<Money value={p.basePrice} />}
     amountSub={`GST ${p.gstRate}%`}
-    status={<MovePill tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</MovePill>}
+    status={<Badge tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</Badge>}
     next={p.showOnWebsite === false ? "Off website" : null}
     actions={
       <RoundButton tone="primary" aria-label={"Edit " + p.name} onClick={() => onEdit(p)}>
@@ -104,7 +103,7 @@ export default function ProductTable({
                 </td>
                 <td className="text-right tabular text-muted-foreground">{p.gstRate}%</td>
                 <td>
-                  <MovePill tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</MovePill>
+                  <Badge tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</Badge>
                 </td>
                 <td>
                   <div className="flex justify-end">

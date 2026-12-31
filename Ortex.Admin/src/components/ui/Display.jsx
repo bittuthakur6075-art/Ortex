@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom"
-import { formatCurrency, initials } from "../../lib/format"
+import { formatCurrency } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Card, EmptyNote } from "./Ui"
 
@@ -14,7 +14,7 @@ export const money = (v) => formatCurrency(v, { compact: true })
 
 // Tone → the semantic classes a tinted well or pill needs.
 export const TONE = {
-  blue: { soft: "bg-primary/10", text: "text-primary", fill: "bg-primary" },
+  blue: { soft: "bg-primary/10", text: "text-primary-text", fill: "bg-primary" },
   violet: { soft: "bg-info/10", text: "text-info-text", fill: "bg-info" },
   emerald: { soft: "bg-success/12", text: "text-success-text", fill: "bg-success" },
   amber: { soft: "bg-warning/12", text: "text-warning-text", fill: "bg-warning" },
@@ -52,24 +52,6 @@ export function PanelLink({ to, children }) {
 export const Kicker = ({ children, className }) => (
   <p className={cn("text-[12px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-subtle-foreground", className)}>{children}</p>
 )
-
-/** Figma pill: 3px × 9px padding, radius 10, 11.5px medium. `size="md"` is the 12.5px header pill. */
-export function Pill({ tone = "slate", size = "sm", className, children }) {
-  const t = TONE[tone] || TONE.slate
-  return (
-    <span
-      className={cn(
-        "squircle inline-flex items-center gap-1 whitespace-nowrap rounded-[10px] px-[9px] py-[3px] font-medium",
-        size === "md" ? "text-[12px] leading-[15px]" : "text-[12px] leading-[14px]",
-        t.soft,
-        t.text,
-        className,
-      )}
-    >
-      {children}
-    </span>
-  )
-}
 
 export const Dot = ({ tone = "slate", size = 8, className }) => (
   <span className={cn("flex-none rounded-full", (TONE[tone] || TONE.slate).fill, className)} style={{ width: size, height: size }} aria-hidden="true" />
@@ -146,35 +128,6 @@ export function Change({ d, unit = "%" }) {
   return <span className={cn(base, up ? "bg-success/12 text-success-text" : "bg-destructive/10 text-destructive-text")}>{up ? "↑" : "↓"} {d.pct == null ? "New" : `${Math.abs(d.pct)}${unit}`}</span>
 }
 
-/**
- * Figma's segmented switch: a chip-grey track (4px padding, radius 12) with
- * 6px × 12px options (radius 9); the active one sits on white.
- */
-export function Seg({ items, value, onChange, className }) {
-  return (
-    <div className={cn("squircle inline-flex items-center gap-0.5 rounded-xl bg-table-head p-1", className)} role="group">
-      {items.map((it) => {
-        const active = it.value === value
-        return (
-          <button
-            key={it.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(it.value)}
-            className={cn(
-              "squircle whitespace-nowrap rounded-[9px] px-3 py-1.5 text-[12px] leading-[15px] transition-colors",
-              active ? "bg-card font-semibold text-foreground" : "font-medium text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {it.label}
-            {it.count != null && ` ${it.count}`}
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 /** A bar split into weighted parts: 10px tall, 3px gaps, each part fully rounded. */
 export function SplitBar({ parts, className }) {
   const shown = parts.filter((p) => p.value > 0)
@@ -204,11 +157,6 @@ export function Rows({ children, className }) {
 }
 export function Row({ children, className }) {
   return <li className={cn("flex items-center gap-2.5 py-2.5 text-[14px] leading-4", className)}>{children}</li>
-}
-
-export const Initials = ({ name, tone = "slate", className }) => {
-  const t = TONE[tone] || TONE.slate
-  return <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-full text-[12px] font-semibold", t.soft, t.text, className)}>{initials(name)}</span>
 }
 
 /** 14 thin bars, the last one solid: 6px wide, 3px apart, 28px tall. */

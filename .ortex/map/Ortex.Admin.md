@@ -6,7 +6,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
 
 **Runs at:** Vercel project ortex-admin; deploys on push to Development
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.21.0
-**Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, backup:schedule, build:emails, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
+**Scripts:** dev, dev:staging, build, build:staging, build:production, lint, test, preview, check:functions, check:env, provision, backup, restore, restore:check, backup:schedule, build:emails, push:emails, sb, sb:status, sb:fn:list, sb:fn:deploy, sb:db:push, sb:db:diff, sb:secrets, sb:provision, icons, test:db
 **Routes (39):** /login / profile whats-new components chat crm/:tab?/:id? leads voice-leads enquiries enquiries/:id customers customers/:id catalog/:tab?/:id? products categories work marketing social telecaller quotations/:id? billing/:tab?/:id? invoices payments attendance my-records payroll payroll/runs/:id payroll/employees/:id payslips users users/:id control settings modules insights growth automation *
 
 ## Folders
@@ -24,9 +24,9 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
   - `src/data/seed` (2): Demo data for the no-database mode
   - `src/data/store` (11): repository.js picks apiStore (Supabase) or localStore (browser demo); list cache and auto-refresh
 - `src/hooks` (15): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
-- `src/lib` (128): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
+- `src/lib` (129): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
   - `src/lib/analytics` (14): Dashboard, sales, growth, attendance and messaging statistics
-- `src/pages` (175): One page per module (top-level files) plus feature folders below
+- `src/pages` (176): One page per module (top-level files) plus feature folders below
   - `src/pages/attendance` (23): Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings
   - `src/pages/automation` (18): Website visitors, automation rules and message logs (Insights module)
   - `src/pages/billing` (1): Import from Tally (XML upload): the only way Tally data comes in
@@ -41,7 +41,7 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
   - `src/pages/profile` (3): Own profile and password
   - `src/pages/quotations` (7): Quotations list, editor, Proforma print
   - `src/pages/telecaller` (12): AI telecaller jobs, calls and live test call
-  - `src/pages/users` (4): Users: list actions, detail, editor
+  - `src/pages/users` (5): Users: list actions, detail, editor
   - `src/pages/voice-leads` (13): Voice calls from website Anu: list, detail, recordings
 - `src/services` (12): Outbound calls: edge functions (AI, users, telecaller), notifications, attendance, payroll, storage
 

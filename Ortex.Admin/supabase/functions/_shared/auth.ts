@@ -36,6 +36,26 @@ export const OWNER_ONLY = "Only the Owner (Louis Sharma) can make or remove a Su
 export const COMPANIES_SUPER_ADMIN_ONLY = "Only the Super Admin can choose which companies someone works in."
 
 /**
+ * A service-role client that writes on behalf of `userId`. The service role has no
+ * auth.uid(), so the header is how the database knows whose change it is
+ * (acting_user(), migration 0099). Only after the caller has been checked.
+ */
+export function actingClient(url: string, serviceKey: string, userId: string): Db {
+  return createClient(url, serviceKey, { global: { headers: { "x-ortex-actor": userId } } })
+}
+
+/**
+ * Put the actor on the log entry of an account just created or deleted. Auth writes
+ * that row itself, without the header above, so the entry starts with no name.
+ * Never fatal: the account change has already happened.
+ */
+export async function nameUserLog(db: Db, id: string, action: "insert" | "delete", actor: string) {
+  const { error } = await db.from("audit_log").update({ actor })
+    .eq("table_name", "profiles").eq("row_id", id).eq("action", action).is("actor", null)
+  if (error) console.error(`audit_log: could not name who did the ${action} of user ${id}:`, error.message)
+}
+
+/**
  * A profile's `companies` (migration 0075): a non-empty list of ids that exist
  * in `companies`, de-duplicated, in the order given (the first is where their
  * new records go). Returns the list, or the error text to send back.

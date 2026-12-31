@@ -5,6 +5,11 @@
     {
       "date": "2026-12-31",
       "area": "database",
+      "what": "Migrations 0099 (user access history) and 0100 (row rules ask the access functions once per query) applied in one transaction with db query -f after a full backup (63 tables, 29,680 rows, checked with restore:check). Row counts and the number of policies unchanged; the live policies equal the tested ones. 0093 left unapplied. Console 1.69.0 pushed the same evening (42e6afa)."
+    },
+    {
+      "date": "2026-12-31",
+      "area": "database",
       "what": "Migrations 0097 (payroll settlement) and 0098 (attendance and pay rules) applied in one transaction with db query -f and recorded with migration repair, after a full backup (62 tables, 29,658 rows); 0093 left unapplied. 0098 granted the missing 2026 casual and sick leave to 4 people (8 ledger rows) and carried the 6 always-present people into auto_present_spans; no attendance day changed count. Functions redeployed, JWT on: send-email (v3), telecaller-dial (v33), telecaller-engine (v33), telecaller-webhook (v31). Console 1.67.2 pushed with them. Draft pay runs 2026-07, 2026-08 and 2026-11 need Calculate again."
     },
     {

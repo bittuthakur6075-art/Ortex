@@ -29,7 +29,7 @@ import { selectableStates, stateLabel } from "../lib/gstStates"
 import AttendanceSettings from "./attendance/Settings"
 import PayrollSettings from "./payroll/PayrollSettings"
 import Modules from "./Modules"
-import { askConfirm, Banner, Button, Card, Field, FileInput, Input, MenuItem, MiniButton, PageLoader, Select, Switch, Textarea } from "../components/ui/Ui"
+import { askConfirm, Banner, Button, Card, Field, FileInput, Input, MenuItem, MiniButton, PageLoader, Select, Switch, Textarea, Badge } from "../components/ui/Ui"
 import { DISPATCH_LABEL, addressFromLegacy, hasAddress, isValidPincode, registeredLines } from "../lib/address"
 import { UnsavedContext } from "../hooks/useUnsaved"
 import { cn } from "../lib/cn"
@@ -45,7 +45,6 @@ import { settingsFor } from "../data/domain/settingsDefaults"
 import { friendlyError } from "../lib/friendlyError"
 import { displayNameOf } from "../lib/companyName"
 import LoadErrorBanner from "../components/ui/LoadErrorBanner"
-import { Pill } from "../components/ui/Display"
 
 // Settings (Figma "V3 · Settings"): a section menu on the left, one section at
 // a time, every setting as a row (label and why on the left, control on the
@@ -341,7 +340,7 @@ export default function Settings() {
               >
                 <s.icon className={cn("h-[18px] w-[18px] flex-none", active ? "text-primary" : "text-subtle-foreground")} />
                 <span className="flex-1 whitespace-nowrap text-left">{s.label}</span>
-                {pill && <Pill tone={pill[1]}>{pill[0]}</Pill>}
+                {pill && <Badge tone={pill[1]}>{pill[0]}</Badge>}
               </MenuItem>
             )
             }),
@@ -578,7 +577,7 @@ function CompanySection({ draft, set, picker, perCompany, companyId }) {
 
         <aside className="flex flex-col gap-3 xl:sticky xl:top-20 xl:w-[312px] xl:flex-none">
           <DocumentPreview company={c} companyId={companyId} prefix={draft.numbering.quotationPrefix} />
-          <p className="squircle flex items-start gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium text-primary">
+          <p className="squircle flex items-start gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium text-primary-text">
             <ShieldCheck className="mt-0.5 h-[18px] w-[18px] flex-none" />
             Only the Super Admin can change these. {perCompany ? "Everyone who works in this company can read them." : "Admins can read them."}
           </p>
@@ -677,7 +676,7 @@ function DocumentPreview({ company: c, companyId, prefix }) {
       <div className="flex items-center gap-2">
         <Printer className="h-[18px] w-[18px] text-primary" />
         <span className="flex-1 text-sm font-semibold text-foreground">On a quotation</span>
-        <Pill tone="emerald">Live</Pill>
+        <Badge tone="emerald">Live</Badge>
       </div>
       <div className="squircle flex flex-col gap-2.5 rounded-xl border border-border p-4">
         <div className="flex gap-2.5">
@@ -861,7 +860,7 @@ function CompaniesSection({ companies, onEdit }) {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[14px] font-semibold text-foreground">{displayNameOf(row)}</span>
-                  {row.active === false && <Pill>Off</Pill>}
+                  {row.active === false && <Badge>Off</Badge>}
                 </div>
                 <div className="text-xs text-subtle-foreground">
                   {displayNameOf(row) !== row.name ? `${row.name} · ` : ""}{row.id} · {logo ? "Own logo" : row.id === "ortex" ? "Ortex logo" : isMedinetix(row.id, row.name) ? "Medinetix logo" : isAman(row.id, row.name) ? "Aman logo" : "Initials until a logo is added"}
@@ -1074,7 +1073,7 @@ function IntegrationCard({ icon: Icon, tone, title, description, status, facts, 
           <Icon className="h-5 w-5" />
         </span>
         <span className="flex-1 text-[16px] font-semibold text-foreground">{title}</span>
-        <Pill tone={status[1]}>{status[0]}</Pill>
+        <Badge tone={status[1]}>{status[0]}</Badge>
       </div>
       <p className="text-[14px] text-muted-foreground">{description}</p>
       {facts && (

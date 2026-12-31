@@ -4,8 +4,8 @@ import { formatDate, formatCurrency, daysUntil } from "../../lib/format"
 import { isSettled, SETTLE_TOLERANCE } from "../../lib/invoiceMoney"
 import { messages } from "../../lib/followUps"
 import { whatsappLink, hasPhone } from "../../lib/quotationShare"
-import { Card, CardHeader, Money, SortTh, RoundButton } from "../../components/ui/Ui"
-import { DealDots, MovePill } from "../../components/sales/CrmParts"
+import { Card, CardHeader, Money, SortTh, RoundButton, Badge } from "../../components/ui/Ui"
+import { DealDots } from "../../components/sales/CrmParts"
 import { PhoneCard } from "../../components/sales/ListParts"
 import { callContact } from "../../components/sales/ContactCard"
 import TallyBadge from "./TallyBadge"
@@ -57,7 +57,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
       sub={[iv.number, formatDate(iv.issueDate)].filter(Boolean).join(" · ")}
       amount={formatCurrency(total)}
       amountSub={owes ? `${formatCurrency(iv._balance, { compact: true })} due` : iv._status === "paid" ? "Settled" : null}
-      status={<MovePill tone={due.tone}>{due.text}</MovePill>}
+      status={<Badge tone={due.tone}>{due.text}</Badge>}
       actions={
         owes && (
           <>
@@ -124,7 +124,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                     <div className="truncate text-[12px] text-muted-foreground">{c.company ? c.name : c.phone}</div>
                   </td>
                   <td>
-                    <MovePill tone={due.tone}>{due.text}</MovePill>
+                    <Badge tone={due.tone}>{due.text}</Badge>
                   </td>
                   <td className="text-right">
                     <div className="text-[14px] font-semibold tabular text-foreground"><Money value={total} /></div>
@@ -146,7 +146,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                     <DealDots done={[Boolean(q?.enquiryId), Boolean(i.quotationId), true, i._status === "paid"]} notes={["", q?.number || "", i.number || "", i._status === "paid" ? "Paid" : formatCurrency(i._balance, { compact: true }) + " due"]} />
                   </td>
                   <td>
-                    <MovePill tone={move.tone}>{move.text}</MovePill>
+                    <Badge tone={move.tone}>{move.text}</Badge>
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-2">

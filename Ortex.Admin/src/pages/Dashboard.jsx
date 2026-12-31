@@ -19,11 +19,11 @@ import { decideCorrection } from "../services/attendance"
 import { repo } from "../data/store/repository"
 import { loadDemoData } from "../data/seed/seed"
 import { formatNumber } from "../lib/format"
-import { Button, EmptyState, Skeleton, StatStripSkeleton } from "../components/ui/Ui"
+import { Button, EmptyState, Skeleton, StatStripSkeleton, Badge } from "../components/ui/Ui"
 import PageHeader from "../components/layout/PageHeader"
 import { canShowGateCode } from "./attendance/gate"
 import { INSIGHTS_MODULE_KEYS } from "./Insights"
-import { Pill, MonthNav, money } from "../components/ui/Display"
+import { MonthNav, money } from "../components/ui/Display"
 import NeedsYou from "./dashboard/NeedsYou"
 import { CashFlow, Receivables } from "./dashboard/Money"
 import { LeadSources, Pipeline } from "./dashboard/Sales"
@@ -210,11 +210,11 @@ export default function Dashboard() {
               {greeting()}
               {firstName ? `, ${firstName}` : ""}
             </h1>
-            {admin && <Pill tone="violet">{roleLabel(profile)}</Pill>}
+            {admin && <Badge tone="violet">{roleLabel(profile)}</Badge>}
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             {items.length === 0 && due === 0 ? (
-              <Pill tone="emerald" size="md">Nothing is waiting on you</Pill>
+              <Badge tone="emerald" size="md">Nothing is waiting on you</Badge>
             ) : (
               <p className="text-[14px] text-muted-foreground">
                 {waiting || `${items.length} call${items.length === 1 ? "" : "s"} to act on`}

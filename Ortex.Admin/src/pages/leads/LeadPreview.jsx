@@ -12,7 +12,7 @@ import { rfqToQuotationLines } from "../../lib/quoteRfq"
 import { dueLabel, rupees } from "../../lib/salesWork"
 import { prettyPhone } from "../voice-leads/helpers"
 import { useCollection, useSettingsFor } from "../../hooks/useCollection"
-import { Initials, Tag } from "../../components/sales/ListParts"
+import { Initials } from "../../components/sales/ListParts"
 import { Dot } from "../../components/ui/Display"
 import { cn } from "../../lib/cn"
 import { channelMeta, STATUS_TONE, gstRead, historyWith } from "./model"
@@ -183,17 +183,17 @@ export default function LeadPreview({ lead: l, now, products, quotations, action
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {l.flags.artwork && (
-                <Tag tone={l.flags.artwork === "attached" ? "emerald" : "rose"} className="h-5 gap-1">
+                <Badge tone={l.flags.artwork === "attached" ? "emerald" : "rose"} className="h-5 gap-1">
                   <ImageIcon className="h-3 w-3" /> {l.flags.artwork === "attached" ? "Artwork attached" : "Artwork did not upload"}
-                </Tag>
+                </Badge>
               )}
               {gst && (
-                <Tag tone={gst.ok ? "emerald" : "amber"} className="h-5 gap-1">
+                <Badge tone={gst.ok ? "emerald" : "amber"} className="h-5 gap-1">
                   <ShieldCheck className="h-3 w-3" /> {gst.text}
-                </Tag>
+                </Badge>
               )}
               {(e.tags || []).map((t) => (
-                <Tag key={t} tone="blue" className="h-5">{t}</Tag>
+                <Badge key={t} tone="blue" className="h-5">{t}</Badge>
               ))}
             </div>
             {l.summary.trim() && <p className="mt-2 text-xs leading-[18px] text-muted-foreground">“{l.summary.trim()}”</p>}

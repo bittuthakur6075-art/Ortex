@@ -14,8 +14,8 @@ import { formatDate, formatCurrency, round2 } from "../lib/format"
 import { downloadListWorkbook } from "../lib/excelExport"
 import { byNumberDesc, dateValue, sortRows } from "../lib/listSort"
 import RecordPaymentModal from "./invoices/RecordPaymentModal"
-import { askConfirm, Button, Card, CardHeader, EmptyState, ExportButton, LinkButton, PageLoader, RoundButton, SearchInput, SortTh } from "../components/ui/Ui"
-import { Pills, StatStrip, MovePill } from "../components/sales/CrmParts"
+import { askConfirm, Button, Card, CardHeader, EmptyState, ExportButton, LinkButton, PageLoader, RoundButton, SearchInput, SortTh, Badge } from "../components/ui/Ui"
+import { Pills, StatStrip } from "../components/sales/CrmParts"
 import { SortMenu, PhoneCard } from "../components/sales/ListParts"
 import { cn } from "../lib/cn"
 import { friendlyError } from "../lib/friendlyError"
@@ -240,7 +240,7 @@ export default function Payments() {
       sub={[formatDate(p.date), p.method, p.invoiceNumber].filter(Boolean).join(" · ")}
       amount={`${inflow ? "+" : "−"}${formatCurrency(p.amount)}`}
       amountSub={inflow ? "Received" : "Paid out"}
-      status={p.invoiceId ? <span className="text-[14px] font-semibold tabular text-primary">{p.invoiceNumber}</span> : unlinked(p) ? <MovePill tone="warning">Not matched</MovePill> : <span className="text-[12px] text-muted-foreground">{p.advance ? "Advance" : p.number}</span>}
+      status={p.invoiceId ? <span className="text-[14px] font-semibold tabular text-primary">{p.invoiceNumber}</span> : unlinked(p) ? <Badge tone="warning">Not matched</Badge> : <span className="text-[12px] text-muted-foreground">{p.advance ? "Advance" : p.number}</span>}
       actions={
         <>
           {inflow && (
@@ -315,7 +315,7 @@ export default function Payments() {
                             {p.invoiceNumber}
                           </LinkButton>
                         ) : unlinked(p) ? (
-                          <MovePill tone="warning">Not matched</MovePill>
+                          <Badge tone="warning">Not matched</Badge>
                         ) : (
                           <span className="text-[12px] text-muted-foreground">{p.advance ? "Advance" : "-"}</span>
                         )}

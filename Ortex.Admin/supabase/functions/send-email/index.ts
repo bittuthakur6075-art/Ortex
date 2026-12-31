@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
           gstin: cust.gstin || undefined,
           lines: docLines(d),
           totals: docTotals(d.totals),
-          url: `${consoleUrl()}/billing?tab=invoices`,
+          url: `${consoleUrl()}/billing/invoices/${row.id}`,
           sender,
         }),
       })

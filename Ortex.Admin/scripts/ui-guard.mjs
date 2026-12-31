@@ -43,7 +43,7 @@ const RULES = [
   { name: "<details> drawn by hand (use Disclosure)", re: /<details\b/, skip: notScreen },
   { name: "full-screen layer drawn by hand (use Modal, Drawer or Overlay)", re: /\bfixed inset-0\b/, skip: notScreen },
   // Added 2026-12-31 at zero: six Tiles, five Sections and four Empties had grown on pages.
-  { name: "a page's own copy of a shared piece (use Tile, Block, Pair, Pill, LegendItem, Unset, EmptyNote, Banner, StatStrip, Pager from the kit)", re: /^(?:export )?(?:default )?function (?:Tile|Tiles|Stat|StatStrip|StatCard|Metric|Pill|Pair|Empty|Notice|Pager|TablePager|Check|Toggle|Spinner|Skeleton|Badge|Avatar|Modal|Drawer)\(/, skip: notScreen },
+  { name: "a page's own copy of a shared piece (use Tile, Block, Pair, Badge, LegendItem, Unset, EmptyNote, Banner, StatStrip, Pager from the kit)", re: /^(?:export )?(?:default )?function (?:Tile|Tiles|Stat|StatStrip|StatCard|Metric|Pill|Tag|MovePill|Seg|Initials|Pair|Empty|Notice|Pager|TablePager|Check|Toggle|Spinner|Skeleton|Badge|Avatar|Modal|Drawer)\(/, skip: notScreen },
   { name: "pulse drawn by hand (use Skeleton or LiveDot)", re: /\banimate-pulse\b/, skip: notScreen },
 ]
 

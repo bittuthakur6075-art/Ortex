@@ -19,11 +19,10 @@ import { prettyPhone } from "./voice-leads/helpers"
 import { cn } from "../lib/cn"
 import AiWriter from "../components/ui/AiWriter"
 import { RecordActivity } from "../components/ui/RecordActivity"
-import { BackButton, BareTextarea, Button, EmptyNote, Field, Input, LinkButton, MiniButton, Modal, PageLoader, RoundButton, RowButton, Segmented, Select, Tabs, Textarea } from "../components/ui/Ui"
-import { ActionMenu, Initials, StatusDropdown, Tag } from "../components/sales/ListParts"
+import { BackButton, BareTextarea, Button, EmptyNote, Field, Input, LinkButton, MiniButton, Modal, PageLoader, RoundButton, RowButton, Segmented, Select, Tabs, Textarea, Badge } from "../components/ui/Ui"
+import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
-import { FactTile, MovePill } from "../components/sales/CrmParts"
-import { Pill } from "../components/ui/Display"
+import { FactTile } from "../components/sales/CrmParts"
 import { buildLead, channelMeta, STATUS_TONE, gstRead, historyWith } from "./leads/model"
 import { useLeadActions, useStaffNames, telHref, waHref, mailHref, firstName, contactOf } from "./leads/actions"
 import { callContact } from "../components/sales/ContactCard"
@@ -244,8 +243,8 @@ export default function EnquiryDetail() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
-                <MovePill tone={urgentTone}>{dueLabel(l.step.due, now)}</MovePill>
-                {tries >= 2 && <MovePill tone="warning">{tries} tries, no contact</MovePill>}
+                <Badge tone={urgentTone}>{dueLabel(l.step.due, now)}</Badge>
+                {tries >= 2 && <Badge tone="warning">{tries} tries, no contact</Badge>}
               </div>
               <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
                 {l.step.label}
@@ -259,14 +258,14 @@ export default function EnquiryDetail() {
               {(lastWin || ready || asks.length > 0) && (
                 <div className="mt-3 flex flex-wrap gap-1.5">
                   {lastWin && (
-                    <Tag tone="slate" className="h-5 gap-1">
+                    <Badge tone="slate" className="h-5 gap-1">
                       <FileText className="h-3 w-3" /> {c.company || firstName(c.name)} accepted {lastWin.number}, {rupees(lastWin.totals?.taxable)}, in {new Date(lastWin.issueDate).toLocaleDateString("en-IN", { month: "short" })}
-                    </Tag>
+                    </Badge>
                   )}
                   {ready && (
-                    <Tag tone="emerald" className="h-5 gap-1">
+                    <Badge tone="emerald" className="h-5 gap-1">
                       <CheckCircle2 className="h-3 w-3" /> Ready to quote: {[l.flags.artwork === "attached" && "artwork", gst?.ok && "GSTIN", "all items in the catalogue"].filter(Boolean).join(", ")}
-                    </Tag>
+                    </Badge>
                   )}
                 </div>
               )}
@@ -401,7 +400,7 @@ export default function EnquiryDetail() {
           <RailCard title="Lead details">
             <Rows>
               {e.reference && <Row label="Reference" value={e.reference} />}
-              <Row label="Channel" value={<Tag tone="blue" className="h-5 gap-1"><ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}</Tag>} />
+              <Row label="Channel" value={<Badge tone="blue" className="h-5 gap-1"><ch.icon className="h-3 w-3" /> {l.flags.quote ? "Website RFQ" : ch.label}</Badge>} />
               {(l.units || l.qtyText) && <Row label="Quantity" value={l.units ? `${l.units.toLocaleString("en-IN")} units` : l.qtyText} />}
               {l.timeline && <Row label="Timeline" value={l.timeline} />}
               {e.rate && <Row label="Target rate" value={`₹${e.rate}`} />}
@@ -409,10 +408,10 @@ export default function EnquiryDetail() {
                 label="Tags"
                 value={
                   <span className="flex flex-wrap gap-1">
-                    {history?.invoices.length > 0 && <Tag tone="blue" className="h-5">Repeat buyer</Tag>}
-                    {l.flags.artwork === "attached" && <Tag tone="emerald" className="h-5">Artwork</Tag>}
+                    {history?.invoices.length > 0 && <Badge tone="blue" className="h-5">Repeat buyer</Badge>}
+                    {l.flags.artwork === "attached" && <Badge tone="emerald" className="h-5">Artwork</Badge>}
                     {(e.tags || []).map((t) => (
-                      <Tag key={t} tone="blue" className="h-5">{t}</Tag>
+                      <Badge key={t} tone="blue" className="h-5">{t}</Badge>
                     ))}
                     <MiniButton tone="outline" onClick={(ev) => setMenu(ev.currentTarget)} className="rounded-full font-normal">+ Add</MiniButton>
                   </span>
@@ -560,8 +559,8 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
               <div className="squircle min-w-0 flex-1 rounded-[20px] bg-background px-4 py-3">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                   <p className="text-[14px] font-semibold text-foreground">{TYPE_LABEL[t.type] || "Follow-up"}</p>
-                  {shared && t.source && <MovePill tone="card">{t.source === "quote" ? t.sourceLabel : "Lead"}</MovePill>}
-                  {o && <MovePill tone={o.tone}>{o.label}</MovePill>}
+                  {shared && t.source && <Badge tone="card">{t.source === "quote" ? t.sourceLabel : "Lead"}</Badge>}
+                  {o && <Badge tone={o.tone}>{o.label}</Badge>}
                   <span className="ml-auto text-[12px] font-medium text-muted-foreground">{whenFull(t.at, now)}</span>
                 </div>
                 {(who || t.duration) && (
@@ -572,7 +571,7 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
                 )}
                 {body && <p className="mt-2 whitespace-pre-line border-l-2 border-line pl-3 text-[14px] leading-5 text-foreground">{body}</p>}
                 {t.nextAt && (
-                  <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[12px] font-medium text-primary">
+                  <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 text-[12px] font-medium text-primary-text">
                     <ArrowRight variant="Bold" className="h-3.5 w-3.5" /> Next: {t.nextType ? TYPE_LABEL[t.nextType] : "Follow up"}, {whenFull(t.nextAt, now)}
                   </p>
                 )}
@@ -837,7 +836,7 @@ function QuoteList({ quotes, onOpen, compact }) {
               </span>
               <span className="flex flex-none flex-col items-end gap-1">
                 <span className="text-[14px] font-semibold text-foreground tabular">{rupees(q.totals?.taxable)}</span>
-                {s && <Pill tone={s.tone === "cyan" ? "blue" : s.tone}>{s.label}</Pill>}
+                {s && <Badge tone={s.tone === "cyan" ? "blue" : s.tone}>{s.label}</Badge>}
               </span>
             </RowButton>
           </li>

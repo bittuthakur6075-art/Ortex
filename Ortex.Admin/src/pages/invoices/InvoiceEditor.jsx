@@ -31,7 +31,7 @@ import LivePreview from "../../components/editors/LivePreview"
 import { RecordActivity } from "../../components/ui/RecordActivity"
 import { EditorHeader, Section, EditorFooter } from "../../components/editors/DocumentEditorShell"
 import ReceiptView from "../../components/documents/ReceiptView"
-import { askConfirm, Button, Chip, EmptyNote, Field, Input, RoundButton, RowButton, showNotice, StatusBadge, Textarea } from "../../components/ui/Ui"
+import { askConfirm, Button, Chip, EmptyNote, Field, Input, RoundButton, RowButton, showNotice, StatusBadge, Textarea, Badge } from "../../components/ui/Ui"
 import { CompanyField } from "../../components/ui/CompanyChip"
 import { useCompany } from "../../hooks/useCompany"
 import { cn } from "../../lib/cn"
@@ -43,7 +43,6 @@ import DealChain from "../../components/sales/DealChain"
 import RecordPaymentModal from "./RecordPaymentModal"
 import { friendlyError } from "../../lib/friendlyError"
 import useLeaveGuard from "../../hooks/useLeaveGuard"
-import { MovePill } from "../../components/sales/CrmParts"
 import { companyName } from "../../data/store/company"
 
 // Full-page invoice editor: form on the left in the order people fill it in
@@ -266,8 +265,8 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
-                <MovePill tone={tone}>{dueText}</MovePill>
-                {tally && <MovePill tone="muted">Tally: {tally === "synced" ? "synced" : tally}</MovePill>}
+                <Badge tone={tone}>{dueText}</Badge>
+                {tally && <Badge tone="muted">Tally: {tally === "synced" ? "synced" : tally}</Badge>}
               </div>
               <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">{title}</p>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[14px] text-muted-foreground">

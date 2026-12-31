@@ -5,8 +5,8 @@ import { rangeFor } from "../../lib/analytics/today"
 import { computeVelocity } from "../../lib/analytics/velocity"
 import { VOICE_LABEL, computeSales, durationWords } from "../../lib/analytics/sales"
 import { cn } from "../../lib/cn"
-import { Dot, Kicker, Panel, PanelLink, Pill, Row, Rows, Track, money } from "../../components/ui/Display"
-import { EmptyNote } from "../../components/ui/Ui"
+import { Dot, Kicker, Panel, PanelLink, Row, Rows, Track, money } from "../../components/ui/Display"
+import { EmptyNote, Badge } from "../../components/ui/Ui"
 
 // ---- Pipeline -----------------------------------------------------------------
 
@@ -43,10 +43,10 @@ export function Pipeline({ t, data, access }) {
             >
               <span className="text-xs font-medium leading-[15px] text-muted-foreground">{s.label}</span>
               <span className="text-2xl font-semibold leading-none tracking-[-0.015em] text-foreground tabular">{formatNumber(s.count)}</span>
-              <span className="truncate text-xs leading-[15px] text-subtle-foreground tabular">{s.value != null ? money(s.value) : "All sources"}</span>
-              <Pill tone={i ? "blue" : "slate"} className="self-start text-[12px]">
+              <span className="truncate text-xs leading-[15px] text-foreground tabular">{s.value != null ? money(s.value) : "All sources"}</span>
+              <Badge tone="card" className="self-start">
                 {i === 0 ? "Start" : conv == null ? "–" : `${conv}% of ${prev.label.toLowerCase()}`}
-              </Pill>
+              </Badge>
             </li>
           )
         })}
@@ -87,7 +87,7 @@ function SpeedRow({ label, value, tone = "slate" }) {
   return (
     <Row>
       <span className="flex-1 text-muted-foreground">{label}</span>
-      <Pill tone={tone} className="text-xs">{value}</Pill>
+      <Badge tone={tone} className="text-xs">{value}</Badge>
     </Row>
   )
 }
@@ -123,9 +123,9 @@ export function LeadSources({ data, range, insights }) {
                   <Icon className="h-[18px] w-[18px] flex-none text-primary" />
                   <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-foreground">{r.label === VOICE_LABEL ? "Alisha voice" : r.label}</span>
                   <span className="text-[14px] font-semibold text-foreground tabular">{r.count}</span>
-                  <Pill tone={best && r.label === best.label ? "emerald" : "slate"} className="text-[12px]">
+                  <Badge tone={best && r.label === best.label ? "emerald" : "slate"} className="text-[12px]">
                     {r.conv == null ? "–" : `${r.conv}%`}
-                  </Pill>
+                  </Badge>
                 </div>
                 <Track pct={(r.count / max) * 100} className="mt-2" fillClassName={r.conv == null ? "opacity-30" : ""} />
               </li>
@@ -133,7 +133,7 @@ export function LeadSources({ data, range, insights }) {
           })}
         </ul>
       )}
-      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium leading-4 text-primary">{best.label === VOICE_LABEL ? "Alisha voice" : best.label} leads convert best, at {best.conv}%.</p>}
+      {best && <p className="squircle rounded-xl bg-primary/10 px-3.5 py-3 text-[12px] font-medium leading-4 text-primary-text">{best.label === VOICE_LABEL ? "Alisha voice" : best.label} leads convert best, at {best.conv}%.</p>}
     </Panel>
   )
 }

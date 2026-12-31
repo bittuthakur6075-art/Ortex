@@ -3,7 +3,9 @@ import { TrendingUp } from "../../components/ui/Icons"
 import { formatCurrency } from "../../lib/format"
 import { DAY, monthlyCash, partyName, weeklyCash } from "../../lib/analytics/today"
 import { invoiceBalance, isSettled, resolveInvoiceStatus } from "../../lib/invoiceMoney"
-import { Dot, Initials, Kicker, Panel, PanelLink, PairBars, Pill, Row, Rows, Seg, SplitBar, Tile, money, LegendItem } from "../../components/ui/Display"
+import { Dot, Kicker, Panel, PanelLink, PairBars, Row, Rows, SplitBar, Tile, money, LegendItem } from "../../components/ui/Display"
+import { Badge, Segmented } from "../../components/ui/Ui"
+import { Initials } from "../../components/sales/ListParts"
 
 // ---- Cash flow ----------------------------------------------------------------
 
@@ -24,7 +26,7 @@ export function CashFlow({ data }) {
     <Panel
       title="Cash flow"
       description={by === "week" ? "Invoiced against collected, week by week" : "Invoiced against collected, month by month"}
-      action={<Seg items={[{ value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }]} value={by} onChange={setBy} />}
+      action={<Segmented variant="track" items={[{ value: "week", label: "Weekly" }, { value: "month", label: "Monthly" }]} value={by} onChange={setBy} />}
     >
       <div className="flex gap-2">
         <Tile label={<LegendItem className="bg-primary">Collected</LegendItem>} value={money(collected)} sub={share == null ? "Nothing invoiced yet" : `${share}% of invoiced`} />
@@ -36,7 +38,7 @@ export function CashFlow({ data }) {
       <PairBars series={series} height={220} format={(v) => formatCurrency(v, { compact: true })} />
 
       {invoiced > 0 && (
-        <p className="squircle flex items-center gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] font-medium leading-4 text-primary">
+        <p className="squircle flex items-center gap-2.5 rounded-xl bg-primary/10 px-3.5 py-3 text-[14px] font-medium leading-4 text-primary-text">
           <TrendingUp className="h-[18px] w-[18px] flex-none" />
           {ahead >= 3 && by === "week"
             ? `Collections ran ahead of invoicing in ${ahead} of the last 4 weeks. Money received came to ${share}% of what was invoiced.`
@@ -75,7 +77,7 @@ export function Receivables({ t, invoices, payments }) {
         <div className="text-[12px] font-medium leading-4 text-muted-foreground">Outstanding</div>
         <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
           <span className="text-[28px] font-semibold leading-none tracking-[-0.02em] text-foreground tabular">{formatCurrency(total)}</span>
-          {t.overdue > 0 && <Pill tone="rose">{money(t.overdue)} overdue</Pill>}
+          {t.overdue > 0 && <Badge tone="rose">{money(t.overdue)} overdue</Badge>}
         </div>
       </div>
       {total > 0 ? (

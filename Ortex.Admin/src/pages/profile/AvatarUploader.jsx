@@ -66,7 +66,7 @@ export default function AvatarUploader({ photo, name, size = "h-24 w-24" }) {
         {photo ? (
           <img src={photo} alt={name || "Profile photo"} className={`${size} rounded-full bg-muted object-cover ring-4 ring-card`} />
         ) : (
-          <span className={`${size} flex items-center justify-center rounded-full bg-primary/10 text-3xl font-bold text-primary ring-4 ring-card`}>{initial}</span>
+          <span className={`${size} flex items-center justify-center rounded-full bg-primary/10 text-3xl font-bold text-primary-text ring-4 ring-card`}>{initial}</span>
         )}
         <RoundButton
           tone="solid" size="sm"

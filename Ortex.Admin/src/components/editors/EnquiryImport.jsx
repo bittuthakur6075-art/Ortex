@@ -8,9 +8,8 @@ import { sheetToEnquiries } from "../../lib/enquiryImport"
 import { formatDate, formatNumber } from "../../lib/format"
 import { cn } from "../../lib/cn"
 import { Dot, Tile } from "../ui/Display"
-import { BareInput, Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Field, Input, LinkButton, Overlay, Select } from "../ui/Ui"
+import { BareInput, Button, Checkbox, CloseButton, CountBadge, Disclosure, DropZone, Field, Input, LinkButton, Overlay, Select, Badge } from "../ui/Ui"
 import { friendlyError } from "../../lib/friendlyError"
-import { MovePill } from "../sales/CrmParts"
 
 // Leads -> Import: the sales team's call-log workbook (Date, Name, Mobile No.,
 // Status, Mobile No.2, Type of Product, Quantity, Rate, City, company Name,
@@ -205,10 +204,10 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {FIELDS.map(([key, label, req]) => (
-                    <MovePill key={key} tone={req ? "primary" : "muted"} className="font-medium">
+                    <Badge key={key} tone={req ? "primary" : "muted"} className="font-medium">
                       {label}
                       {req && " *"}
-                    </MovePill>
+                    </Badge>
                   ))}
                 </div>
                 <p className="mt-2 text-xs leading-5 text-muted-foreground">
@@ -293,10 +292,10 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                     const col = result.columns?.[key]
                     const found = col !== undefined
                     return (
-                      <MovePill key={key} title={found ? `Read from "${String(header[col] || `column ${col + 1}`)}"` : "Not in this sheet"} tone={found ? "ok" : "muted"} className={cn("font-medium", !found && "line-through")}>
+                      <Badge key={key} title={found ? `Read from "${String(header[col] || `column ${col + 1}`)}"` : "Not in this sheet"} tone={found ? "ok" : "muted"} className={cn("font-medium", !found && "line-through")}>
                         {found && <CheckCircle2 className="h-3 w-3" />}
                         {label}
-                      </MovePill>
+                      </Badge>
                     )
                   })}
                 </div>
@@ -374,9 +373,9 @@ export default function EnquiryImport({ open, onClose, existing, staff = [], me 
                             <td className="whitespace-nowrap tabular">
                               {e.customer.phone || "-"}
                               {repeatOf.has(e.imported.row) && (
-                                <MovePill title={`Already a lead: ${repeatOf.get(e.imported.row)}`} tone="warning" className="ml-1.5 font-medium">
+                                <Badge title={`Already a lead: ${repeatOf.get(e.imported.row)}`} tone="warning" className="ml-1.5 font-medium">
                                   Already a lead
-                                </MovePill>
+                                </Badge>
                               )}
                             </td>
                             <td className="max-w-[200px] truncate">

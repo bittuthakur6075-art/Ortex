@@ -33,7 +33,7 @@ import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
 import { Avatar, BackButton, Badge, Banner, Button, Chip, EmptyNote, LinkButton, MiniInput, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
-import { FactTile, MovePill } from "../components/sales/CrmParts"
+import { FactTile } from "../components/sales/CrmParts"
 import { StatusTimeline, StickyActionBar } from "../components/sales/StatusTimeline"
 import DealChain from "../components/sales/DealChain"
 import QuotationList from "./quotations/QuotationList"
@@ -825,7 +825,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">Next action</span>
-              <MovePill tone={fu.overdue ? "destructive" : fu.group === "needs" ? "warning" : "primary"}>{fu.label}</MovePill>
+              <Badge tone={fu.overdue ? "destructive" : fu.group === "needs" ? "warning" : "primary"}>{fu.label}</Badge>
             </div>
             <p className="mt-1 text-[18px] font-semibold leading-6 text-foreground">
               {fu.action === "send"

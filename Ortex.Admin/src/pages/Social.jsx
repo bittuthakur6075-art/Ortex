@@ -3,8 +3,8 @@ import { isHttpUrl } from "../lib/safeUrl"
 import { useSearchParams } from "react-router-dom"
 import { ImageIcon, Instagram, Search } from "../components/ui/Icons"
 import { useCollection } from "../hooks/useCollection"
-import { Drawer, EmptyState, PageLoader, PropertyRow, RowButton } from "../components/ui/Ui"
-import { ListHeader, SmartViews, ListSearch, InlineSelect, GroupRow, StatusDot, Tag, Initials, ListFooter, useListKeys } from "../components/sales/ListParts"
+import { Drawer, EmptyState, PageLoader, PropertyRow, RowButton, Badge } from "../components/ui/Ui"
+import { ListHeader, SmartViews, ListSearch, InlineSelect, GroupRow, StatusDot, Initials, ListFooter, useListKeys } from "../components/sales/ListParts"
 import { formatDate, formatDateTime, relativeTime } from "../lib/format"
 import { clock, dayLabel } from "../lib/chat"
 import { cn } from "../lib/cn"
@@ -186,7 +186,7 @@ function PostGrid({ rows, onOpen }) {
               <p className="line-clamp-2 text-xs leading-[17px] text-muted-foreground">{p.text}</p>
               <div className="mt-auto flex items-center justify-between gap-2 pt-1.5 text-[12px] text-muted-foreground">
                 <span className="tabular">{p.at ? formatDateTime(p.at) : "Not dated"}</span>
-                {p.cta && <Tag>{p.cta}</Tag>}
+                {p.cta && <Badge>{p.cta}</Badge>}
               </div>
             </div>
           </RowButton>
@@ -246,7 +246,7 @@ function Outreach({ rows, kind, onOpen, activeId }) {
                           <span className="truncate font-medium text-foreground" title={r.to}>{r.to || "Unknown"}</span>
                         </div>
                       </td>
-                      {dm && <td>{r.keyword ? <Tag tone="blue">{r.keyword}</Tag> : <span className="text-subtle-foreground">-</span>}</td>}
+                      {dm && <td>{r.keyword ? <Badge tone="blue">{r.keyword}</Badge> : <span className="text-subtle-foreground">-</span>}</td>}
                       <td>
                         <StatusDot tone={tone}>{label}</StatusDot>
                       </td>
@@ -312,7 +312,7 @@ function FollowUps({ rows, onOpen, activeId }) {
                 </td>
                 <td>
                   <div className="flex min-w-0 items-center gap-1.5">
-                    {keyword && <Tag tone="blue">{keyword}</Tag>}
+                    {keyword && <Badge tone="blue">{keyword}</Badge>}
                     <span className="truncate text-foreground" title={need}>{need || "-"}</span>
                   </div>
                 </td>

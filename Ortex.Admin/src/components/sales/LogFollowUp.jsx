@@ -76,7 +76,7 @@ function PickChip({ on, onClick, children, dot, icon: Icon, disabled, className 
 
 const Label = ({ children, hint, step }) => (
   <div className="mb-2.5 flex items-center gap-2">
-    {step && <span className="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary">{step}</span>}
+    {step && <span className="grid h-5 w-5 place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary-text">{step}</span>}
     <h3 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted-foreground">{children}</h3>
     {hint && <span className="ml-auto truncate text-[12px] text-subtle-foreground">{hint}</span>}
   </div>
@@ -181,7 +181,7 @@ export default function LogFollowUp({ lead, open, onClose, onSave, initialType =
             </p>
             <p className="truncate text-[12px] text-muted-foreground">{[c.phone, isQuote ? [lead.number, lead.items?.[0]?.name].filter(Boolean).join(" ") : lead.productInterest, c.city].filter(Boolean).join(" · ") || "No details yet"}</p>
           </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-primary">{stageLabel(current)}</span>
+          <span className="rounded-full bg-primary/10 px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.04em] text-primary-text">{stageLabel(current)}</span>
           {phone && (
             <div className="flex gap-1.5">
               <RoundButton tone="primary" aria-label="Call now" title="Call now" onClick={() => (window.location.href = `tel:${phone}`)}>

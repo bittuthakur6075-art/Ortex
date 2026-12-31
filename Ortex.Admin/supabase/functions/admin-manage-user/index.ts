@@ -18,9 +18,8 @@
 //
 // Deploy:  supabase functions deploy admin-manage-user
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
-import { checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
+import { actingClient, checkCompanies, COMPANIES_SUPER_ADMIN_ONLY, nameUserLog, OWNER_ONLY, requireStaff } from "../_shared/auth.ts"
 import { withinUserQuota, QUOTA_MESSAGE } from "../_shared/guard.ts"
 import { consoleUrl, isMailerConfigured, sendMail } from "../_shared/mailer.ts"
 import { passwordResetEmail } from "../_shared/emails.ts"
@@ -46,7 +45,7 @@ Deno.serve(async (req) => {
     const id = String(body?.id ?? "")
     if (!id) return json({ error: "User id is required" }, 400)
 
-    const admin = createClient(url, service)
+    const admin = actingClient(url, service, staff.userId)
     const { data: target } = await admin
       .from("profiles").select("id, email, name, role, active, is_owner").eq("id", id).maybeSingle()
     if (!target) return json({ error: "That user no longer exists" }, 404)
@@ -193,6 +192,7 @@ Deno.serve(async (req) => {
       // 0001), so the profile row goes with it. Delete it explicitly anyway in
       // case a restore or an older environment left the constraint off.
       await admin.from("profiles").delete().eq("id", id)
+      await nameUserLog(admin, id, "delete", staff.userId)
       return json({ ok: true })
     }
 

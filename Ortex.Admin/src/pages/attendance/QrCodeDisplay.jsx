@@ -9,7 +9,6 @@ import { repo } from "../../data/store/repository"
 import { loadExpectations } from "../../services/dashboard"
 import { cn } from "../../lib/cn"
 import { Countdown, QrImage, scanTime } from "./gate"
-import { MovePill } from "../../components/sales/CrmParts"
 
 /**
  * The screen staff scan to mark attendance (migration 0043). A DISPLAY, meant
@@ -177,10 +176,10 @@ function GateTab({ gate, onFull }) {
 
 function LiveChip({ stale }) {
   return (
-    <MovePill tone={stale ? "warning" : "ok"}>
+    <Badge tone={stale ? "warning" : "ok"}>
       <LiveDot tone={stale ? "warning" : "success"} pulse={!stale} />
       {stale ? "Reconnecting" : "Live"}
-    </MovePill>
+    </Badge>
   )
 }
 

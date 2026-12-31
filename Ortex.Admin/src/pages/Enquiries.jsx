@@ -17,12 +17,10 @@ import { downloadListWorkbook } from "../lib/excelExport"
 import { cn } from "../lib/cn"
 import { LEAD_GROUPS, dueLabel, rupees } from "../lib/salesWork"
 import EnquiryImport from "../components/editors/EnquiryImport"
-import { Button, Drawer, EmptyState, Field, Input, LinkButton, PageLoader, RowButton, Select } from "../components/ui/Ui"
+import { Button, Drawer, EmptyState, Field, Input, LinkButton, PageLoader, RowButton, Select, Badge } from "../components/ui/Ui"
 import { CompanyChip, CompanyField } from "../components/ui/CompanyChip"
 import { useCompany } from "../hooks/useCompany"
-import {
-  ListHeader, SmartViews, ListSearch, ToolButton, FilterChip, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Tag, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys,
-} from "../components/sales/ListParts"
+import { ListHeader, SmartViews, ListSearch, ToolButton, FilterChip, InlineSelect, Check, CursorBar, GroupRow, StatusDot, Initials, RowAction, PhoneCard, ActionMenu, Pager, useListKeys } from "../components/sales/ListParts"
 import { prettyPhone } from "./voice-leads/helpers"
 import { CHANNELS, channelMeta, STATUS_TONE, buildLead, leadTags } from "./leads/model"
 import { linkQuotes } from "../lib/followUpThread"
@@ -643,7 +641,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         <div className="mt-px flex min-w-0 items-center gap-1.5">
           <span className="truncate text-xs text-muted-foreground">{l.askedSub}</span>
           {tags.slice(0, 1).map((t) => (
-            <Tag key={t.label} tone={t.tone}>{t.label}</Tag>
+            <Badge key={t.label} tone={t.tone}>{t.label}</Badge>
           ))}
         </div>
       </td>

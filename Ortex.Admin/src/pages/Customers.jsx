@@ -6,7 +6,7 @@ import { repo } from "../data/store/repository"
 import { useCollection, useSorting } from "../hooks/useCollection"
 import { byNameAsc, dateValue, sortRows } from "../lib/listSort"
 import { SortMenu, ListHeader, PhoneCard } from "../components/sales/ListParts"
-import { MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
+import { Pills, StatStrip } from "../components/sales/CrmParts"
 import { callContact } from "../components/sales/ContactCard"
 import { whatsappLink, hasPhone } from "../lib/quotationShare"
 import { sameCustomer, paymentsOrStored } from "../data/domain/domain"
@@ -21,23 +21,7 @@ import { downloadListWorkbook } from "../lib/excelExport"
 import { findDuplicate, normaliseCustomer, validateCustomer, cleanPhoneInput } from "../lib/validateCustomer"
 import { CompanyChip, CompanyField } from "../components/ui/CompanyChip"
 import { useCompany } from "../hooks/useCompany"
-import {
-  Banner,
-  Button,
-  Card,
-  Input,
-  SearchInput,
-  ExportButton,
-  Field,
-  EmptyState,
-  Avatar,
-  Money,
-  Modal,
-  PageLoader,
-  SortTh,
-  StatusBadge,
-  RoundButton,
- } from "../components/ui/Ui"
+import { Banner, Button, Card, Input, SearchInput, ExportButton, Field, EmptyState, Avatar, Money, Modal, PageLoader, SortTh, StatusBadge, RoundButton, Badge } from "../components/ui/Ui"
 import { friendlyError } from "../lib/friendlyError"
 import { sameCompany } from "../lib/sameCompany"
 import { LoadFailed } from "../components/ui/LoadErrorBanner"
@@ -300,7 +284,7 @@ export default function Customers() {
                         <StatusBadge list={CUSTOMER_STATUS} status={c._status} />
                       </td>
                       <td className="px-4 py-3">
-                        <MovePill tone={c._move.tone}>{c._move.text}</MovePill>
+                        <Badge tone={c._move.tone}>{c._move.text}</Badge>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">
                         {c._lastOrderAt ? (

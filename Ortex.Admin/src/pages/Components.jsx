@@ -7,37 +7,16 @@ import { useMemo, useState } from "react"
 import usage, { custom } from "virtual:kit-usage"
 import { toast } from "sonner"
 import PageHeader, { ActionBar } from "../components/layout/PageHeader"
-import { ActionTile, askConfirm, askText, Avatar, BackButton, Badge, Banner, BareInput, BareSelect, BareTextarea, Button, Card, CardFooter, CardHeader, ChatBubble, ChatInput, Checkbox, Chip, ChipGroup, ChoiceCard, CloseButton, CountBadge, DayCell, Delta, Disclosure, Drawer, DropZone, EmptyNote, EmptyState, ExportButton, Field, FileInput, HeaderPill, IconButton, ImageButton, Input, InsetButton, Kbd, LinkButton, LiveDot, MenuItem, MiniButton, MiniInput, Modal, Money, OptionTile, Overlay, OverlaySelect, PageHeadSkeleton, PillTabs, PopoverPanel, PropertyRow, Radio, RoundButton, RowButton, SearchInput, Segmented, Select, showNotice, Skeleton, SortTh, Spinner, StatStripSkeleton, StatusBadge, Switch, TableFooter, TableSkeleton, TableWrap, Tabs, Textarea, ToolbarButton, TypingCaret, TypingDots, CheckField } from "../components/ui/Ui"
+import { ActionTile, askConfirm, askText, Avatar, BackButton, Badge, Banner, BareInput, BareSelect, BareTextarea, Button, Card, CardFooter, CardHeader, ChatBubble, ChatInput, Checkbox, Chip, ChipGroup, ChoiceCard, CloseButton, CountBadge, DayCell, Delta, Disclosure, Drawer, DropZone, EmptyNote, EmptyState, ExportButton, Field, FileInput, HeaderPill, IconButton, ImageButton, Input, InsetButton, Kbd, LinkButton, LiveDot, MenuItem, MiniButton, MiniInput, Modal, Money, OptionTile, Overlay, OverlaySelect, PageHeadSkeleton, PillTabs, PopoverPanel, PropertyRow, Radio, RoundButton, RowButton, SearchInput, Segmented, Select, showNotice, Skeleton, SortTh, Spinner, StatStripSkeleton, StatusBadge, Switch, TableSkeleton, TableWrap, Tabs, Textarea, ToolbarButton, TypingCaret, TypingDots, CheckField } from "../components/ui/Ui"
 import * as Icons from "../components/ui/Icons"
 import SectionCard from "../components/ui/SectionCard"
 import Tooltip from "../components/ui/Tooltip"
 import DateTimePicker from "../components/ui/DateTimePicker"
 import { Advisory } from "../components/ui/Advisories"
 import { AreaChart, BarChart, ColumnChart, DonutChart, PaceChart } from "../components/ui/Chart"
-import {
-  ActionMenu,
-  Check,
-  CursorBar,
-  GroupRow,
-  ListFooter,
-  ListSearch,
-  PhoneCard,
-  RoundTool,
-  SortMenu,
-  FilterChip,
-  InlineSelect,
-  Initials,
-  ListHeader,
-  Pager,
-  RowAction,
-  SmartViews,
-  StatusDot,
-  StatusDropdown,
-  Tag,
-  ToolButton,
-} from "../components/sales/ListParts"
-import { DealDots, FactTile, MovePill, Pills, StatStrip } from "../components/sales/CrmParts"
-import { Change, Dot, Kicker, MonthNav, PairBars, Panel, PanelLink, Pill, Row, Rows, Seg, Spark, SplitBar, Tile, Track, LegendItem, Block, Pair, Unset } from "../components/ui/Display"
+import { ActionMenu, Check, CursorBar, GroupRow, ListFooter, ListSearch, PhoneCard, RoundTool, SortMenu, FilterChip, InlineSelect, Initials, ListHeader, Pager, RowAction, SmartViews, StatusDot, StatusDropdown, ToolButton } from "../components/sales/ListParts"
+import { DealDots, FactTile, Pills, StatStrip } from "../components/sales/CrmParts"
+import { Change, Dot, Kicker, MonthNav, PairBars, Panel, PanelLink, Row, Rows, Spark, SplitBar, Tile, Track, LegendItem, Block, Pair, Unset } from "../components/ui/Display"
 import { StatusTimeline } from "../components/sales/StatusTimeline"
 import { Section } from "../components/editors/DocumentEditorShell"
 import ListTextarea from "../components/ui/ListTextarea"
@@ -311,7 +290,7 @@ function TableDemo() {
           ))}
         </tbody>
       </table>
-      <TableFooter page={page} pageCount={3} total={27} pageSize={10} onPage={setPage} onPageSize={() => {}} />
+      <Pager page={page} pageSize={10} total={27} onPage={setPage} />
     </TableWrap>
   )
 }
@@ -323,11 +302,6 @@ function PagerDemo() {
       <Pager page={page} pageSize={25} total={559} noun="leads" onPage={setPage} onPageSize={() => {}} shortcuts={[["J", "Next row"], ["K", "Previous row"]]} />
     </div>
   )
-}
-
-function SegDemo() {
-  const [v, setV] = useState("month")
-  return <Seg items={[{ value: "week", label: "Week" }, { value: "month", label: "Month" }, { value: "year", label: "Year" }]} value={v} onChange={setV} />
 }
 
 function MonthNavDemo() {
@@ -511,7 +485,7 @@ const CUSTOM = [
   { name: "Checkboxes", pattern: "checkbox", shared: "Checkbox (or Check in a list row)" },
   { name: "Radio buttons", pattern: "radio", shared: "Radio or ChoiceCard" },
   { name: "Line tabs on record pages", pattern: "lineTabs", shared: "Tabs variant=\"record\"" },
-  { name: "Badges and counts", pattern: "badge", shared: "Badge, CountBadge, MovePill or Tag" },
+  { name: "Badges and counts", pattern: "badge", shared: "Badge or CountBadge" },
   { name: "Empty text", pattern: "emptyText", shared: "EmptyNote or EmptyState" },
   { name: "Cards", pattern: "card", shared: "Card, PopoverPanel or ChatBubble" },
   { name: "File drop zones", pattern: "dropZone", shared: "DropZone" },
@@ -740,15 +714,12 @@ const ENTRIES = [
   },
   {
     group: "Display",
-    name: "Tag, MovePill, Pill, StatusDot and Dot",
-    names: ["Tag", "MovePill", "Pill", "StatusDot", "Dot"],
-    file: `${LIST} (Tag, StatusDot), ${CRM} (MovePill), ${DASH} (Pill, Dot)`,
-    note: "Small labels drawn in three files: candidates to merge with Badge.",
+    name: "StatusDot and Dot",
+    names: ["StatusDot", "Dot"],
+    file: `${LIST} (StatusDot), ${DASH} (Dot)`,
+    note: "A coloured dot, alone or before a status. Every tinted label is a Badge.",
     demo: () => (
       <>
-        <Tag tone="rose">Overdue</Tag>
-        <MovePill tone="warning">Due today</MovePill>
-        <Pill tone="emerald">Paid</Pill>
         <StatusDot tone="blue">New</StatusDot>
         <Dot tone="amber" />
       </>
@@ -836,7 +807,7 @@ const ENTRIES = [
   { group: "Overlays", name: "StatusDropdown", file: LIST, demo: () => <StatusDropdownDemo /> },
 
   // Lists
-  { group: "Lists", name: "Table, SortTh and TableFooter", names: ["TableWrap", "SortTh", "TableFooter"], file: `${UI} (header and rows: .mt-head and .mt-body in src/index.css)`, demo: () => <TableDemo /> },
+  { group: "Lists", name: "Table and SortTh", names: ["TableWrap", "SortTh"], file: `${UI} (header and rows: .mt-head and .mt-body in src/index.css)`, demo: () => <TableDemo /> },
   { group: "Lists", name: "Pager", file: LIST, note: "The footer of the V2 lists (Leads, Quotations, Customers...).", demo: () => <PagerDemo /> },
   { group: "Lists", name: "ListHeader and FilterChip", names: ["ListHeader", "FilterChip"], file: LIST, demo: () => (<div className="w-full space-y-3"><ListHeader title="Leads" summary="559 leads, 12 due today" /><FilterChip onClear={() => {}}>City: Delhi</FilterChip></div>) },
 
@@ -892,7 +863,6 @@ const ENTRIES = [
   },
   { group: "Dashboard", name: "Rows and Row", names: ["Rows", "Row"], file: DASH, demo: () => (<Rows className="w-full max-w-md"><Row><Dot tone="emerald" />Collected today<span className="ml-auto tabular"><Money value={42000} /></span></Row><Row><Dot tone="rose" />Overdue<span className="ml-auto tabular"><Money value={128000} /></span></Row></Rows>) },
   { group: "Dashboard", name: "Change", file: DASH, note: "The small up or down change pill.", demo: () => (<><Change d={{ dir: "up", pct: 12 }} /><Change d={{ dir: "down", pct: -6 }} /><Change d={{ dir: "up", pct: null }} /><Change d={{ dir: "flat" }} /></>) },
-  { group: "Dashboard", name: "Seg", file: DASH, note: "The Dashboard's period switch (Segmented elsewhere).", demo: () => <SegDemo /> },
   { group: "Dashboard", name: "MonthNav", file: DASH, demo: () => <MonthNavDemo /> },
   { group: "Dashboard", name: "SplitBar", file: DASH, demo: () => <SplitBar className="w-full max-w-md" parts={[{ key: "p", label: "Paid", value: 62, tone: "emerald" }, { key: "d", label: "Due", value: 28, tone: "amber" }, { key: "o", label: "Overdue", value: 10, tone: "rose" }]} /> },
   { group: "Dashboard", name: "Spark", file: DASH, demo: () => <div className="w-40"><Spark values={[3, 5, 4, 8, 6, 9, 12]} /></div> },
@@ -1147,13 +1117,6 @@ const STATES = {
     <div className="grid w-full gap-3">
       {[["First page", 1, 559], ["Last page", 23, 559], ["One page", 1, 12], ["Empty", 1, 0]].map(([label, page, total]) => (
         <St key={label} label={label}><div className="rounded-card bg-card"><Pager page={page} pageSize={25} total={total} noun="leads" onPage={noop} onPageSize={noop} /></div></St>
-      ))}
-    </div>
-  ),
-  "Table, SortTh and TableFooter": () => (
-    <div className="grid w-full gap-3">
-      {[["First page", 1, 3], ["Last page", 3, 3], ["One page", 1, 1]].map(([label, page, pages]) => (
-        <St key={label} label={label}><TableWrap><TableFooter page={page} pageCount={pages} total={pages * 10 - 3} pageSize={10} onPage={noop} onPageSize={noop} /></TableWrap></St>
       ))}
     </div>
   ),
@@ -1420,7 +1383,7 @@ export default function Components() {
         <PillTabs items={["All", ...GROUPS].map((g) => ({ value: g, label: g }))} value={group} onChange={setGroup} />
         <SearchInput className="w-64" placeholder="Find a component" value={query} onChange={(e) => setQuery(e.target.value)} onClear={() => setQuery("")} />
       </div>
-      <div className="grid gap-4">
+      <div className="grid grid-cols-1 gap-4">
         {shown.map((e) => (
           <Entry key={e.name} name={e.name} names={e.names} file={e.file} note={e.note} states={e.states?.()}>
             {e.demo()}

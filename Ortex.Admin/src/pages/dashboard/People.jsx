@@ -7,7 +7,9 @@ import { ROLES, roleLabel } from "../../lib/roles"
 import { ACTION_VERB, collectionLabel } from "../../lib/auditWords"
 import { relativeTime } from "../../lib/format"
 import { cn } from "../../lib/cn"
-import { Dot, Initials, Kicker, Panel, PanelLink, Pill, Row, Rows, SplitBar, Tile, TONE, Track, money } from "../../components/ui/Display"
+import { Dot, Kicker, Panel, PanelLink, Row, Rows, SplitBar, Tile, TONE, Track, money } from "../../components/ui/Display"
+import { Badge } from "../../components/ui/Ui"
+import { Initials } from "../../components/sales/ListParts"
 
 // ---- Team today ------------------------------------------------------------------
 
@@ -87,7 +89,7 @@ export function TeamToday({ ops, pendingLeave, pendingCorrections }) {
                   <a
                     href={`tel:${p.phone}`}
                     aria-label={`Call ${p.name}`}
-                    className="squircle grid h-8 w-8 place-items-center rounded-xl border border-input text-primary transition-colors hover:bg-primary/10"
+                    className="squircle grid h-8 w-8 place-items-center rounded-xl border border-input text-primary-text transition-colors hover:bg-primary/10"
                   >
                     <Phone className="h-4 w-4" />
                   </a>
@@ -156,7 +158,7 @@ export function PayrollCard({ ops }) {
   const at = run ? STEPS.findIndex((s) => s.key === run.status) : -1
 
   return (
-    <Panel title="Payroll" description={run ? `${monthWords(run.month)} pay run` : "No pay run this month yet"} action={<Pill tone="violet">Payroll access</Pill>}>
+    <Panel title="Payroll" description={run ? `${monthWords(run.month)} pay run` : "No pay run this month yet"} action={<Badge tone="violet">Payroll access</Badge>}>
       <div className="space-y-4">
         <ol className="flex gap-1.5">
           {STEPS.map((s, i) => (
@@ -187,7 +189,7 @@ export function PeopleAccess({ ops, superAdmin }) {
   const lock = ops.locks?.[0]
 
   return (
-    <Panel title="People and access" description={superAdmin ? "Logins, roles and the payroll lock" : "Logins and roles. Permissions are set by the Super Admin"} action={<Pill tone="violet">{superAdmin ? "Super Admin" : "Users"}</Pill>}>
+    <Panel title="People and access" description={superAdmin ? "Logins, roles and the payroll lock" : "Logins and roles. Permissions are set by the Super Admin"} action={<Badge tone="violet">{superAdmin ? "Super Admin" : "Users"}</Badge>}>
       <div className="flex items-baseline gap-2">
         <span className="text-[30px] font-semibold leading-none tracking-[-0.02em] text-foreground tabular">{active.length}</span>
         <span className="text-[14px] font-medium text-muted-foreground">active logins{off ? ` · ${off} deactivated` : ""}</span>
@@ -225,7 +227,7 @@ export function Activity({ entries, names }) {
           const who = e.actor ? names[e.actor]?.name || "Someone" : "Automation"
           return (
             <li key={e.id} className="flex gap-3">
-              <Initials name={e.actor ? who : "Automation"} tone={e.actor ? "slate" : "blue"} />
+              <Initials name={e.actor ? who : "Automation"} />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] leading-4 text-foreground">
                   <span className="font-semibold">{who}</span> {(ACTION_VERB[e.action] || e.action).toLowerCase()} {collectionLabel(e.collection).toLowerCase()}{" "}

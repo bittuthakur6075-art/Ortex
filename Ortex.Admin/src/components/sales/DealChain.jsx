@@ -6,8 +6,7 @@ import { dealChain } from "../../lib/dealChain"
 import { formatCurrency } from "../../lib/format"
 import { QUOTATION_STATUS, INVOICE_STATUS, ENQUIRY_STATUS, statusMeta } from "../../data/domain/schema"
 import { cn } from "../../lib/cn"
-import { MovePill } from "./CrmParts"
-import { RowButton } from "../ui/Ui"
+import { RowButton, Badge } from "../ui/Ui"
 import { recordPath } from "../../lib/recordLinks"
 
 
@@ -79,7 +78,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
             <Icon variant="Bold" className={cn("h-5 w-5 flex-none text-primary", !s.done && "opacity-50")} />
             <span className="flex-none text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</span>
             <span title={text} className={cn("min-w-0 truncate text-[14px]", s.done ? "font-semibold text-foreground" : "text-subtle-foreground")}>{text}</span>
-            {s.title && s.sub && <MovePill tone={s.done ? s.tone || "slate" : "plain"} className="flex-none px-2 font-medium">{s.sub}</MovePill>}
+            {s.title && s.sub && <Badge tone={s.done ? s.tone || "slate" : "plain"} className="flex-none px-2 font-medium">{s.sub}</Badge>}
           </>
         )
         const box = cn("flex h-10 min-w-0 items-center gap-2 rounded-full px-3 text-left", here ? "flex-none" : "flex-none sm:flex-1 sm:basis-0", here ? "bg-primary/10" : "")
@@ -89,7 +88,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
             {s.open && !here ? (
               <RowButton look="pill" onClick={s.open} className={box}>{body}</RowButton>
             ) : s.create ? (
-              <RowButton look="pill" onClick={s.create.run} className={cn(box, "text-[14px] font-semibold text-primary hover:bg-primary/10")}>
+              <RowButton look="pill" onClick={s.create.run} className={cn(box, "text-[14px] font-semibold text-primary-text hover:bg-primary/10")}>
                 <Icon variant="Bold" className="h-5 w-5 flex-none text-primary" /> {s.create.label}
               </RowButton>
             ) : (

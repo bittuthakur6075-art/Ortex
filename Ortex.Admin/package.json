@@ -1,7 +1,7 @@
 {
   "name": "ortex-admin",
   "private": true,
-  "version": "1.69.0",
+  "version": "1.70.0",
   "type": "module",
   "description": "Ortex Industries — business operations admin console (Enquiries, Products, Quotations, Invoicing, Payments).",
   "scripts": {
@@ -17,6 +17,8 @@
     "check:env": "node scripts/check-env.mjs production",
     "provision": "node scripts/provision-supabase.mjs",
     "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "restore:check": "node scripts/restore.mjs --check",
     "backup:schedule": "powershell -ExecutionPolicy Bypass -File scripts/schedule-backup.ps1",
     "build:emails": "node --experimental-strip-types --no-warnings scripts/build-email-templates.mjs",
     "push:emails": "node scripts/push-email-templates.mjs",
@@ -56,6 +58,7 @@
     "@tailwindcss/vite": "^4.3.2",
     "@vitejs/plugin-react": "^6.0.3",
     "oxlint": "^1.71.0",
+    "pg": "^8.23.1",
     "pngjs": "^7.0.0",
     "sharp": "^0.35.5",
     "supabase": "^3.4.0",

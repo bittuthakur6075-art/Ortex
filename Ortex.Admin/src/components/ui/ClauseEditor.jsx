@@ -74,7 +74,7 @@ export default function ClauseEditor({ value = "", onChange, suggestions = [], s
         <ol className="space-y-2">
           {rows.map((r, i) => (
             <li key={r.id} className="squircle flex items-start gap-3 rounded-2xl bg-background p-2.5 pl-3">
-              <span className="mt-1.5 grid h-7 w-7 flex-none place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary tabular">{i + 1}</span>
+              <span className="mt-1.5 grid h-7 w-7 flex-none place-items-center rounded-full bg-primary/10 text-[12px] font-semibold text-primary-text tabular">{i + 1}</span>
               <textarea
                 ref={(el) => {
                   if (el && focus.current === r.id) {

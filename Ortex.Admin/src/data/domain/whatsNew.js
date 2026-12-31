@@ -10,6 +10,17 @@
 
 export const RELEASES = [
   {
+    id: "1.70.0",
+    version: "1.70.0",
+    date: "2026-12-31",
+    title: "See who added a user",
+    items: [
+      { kind: "new", title: "Access history on every user", detail: "Open a person in Users to see who added them, and who changed their role, modules, companies or sign-in, with the date and what changed. It starts now: earlier changes were not recorded." },
+      { kind: "improved", title: "One look for every label", detail: "Status and tag labels are the same shape and size on every page." },
+      { kind: "fixed", title: "The invoice email opens the invoice", detail: "The link in the invoice copy opens that invoice, not the list." },
+    ],
+  },
+  {
     id: "1.69.0",
     version: "1.69.0",
     date: "2026-12-31",

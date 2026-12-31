@@ -25,8 +25,7 @@
 // an ortex-*.json. The file holds salaries, bank details and private chats:
 // keep it somewhere only the owner can open. It does not capture the schema
 // (that lives in supabase/migrations/), auth users, or Storage objects. To
-// restore, provision a project with `npm run provision -- <ref>` and load the
-// JSON back through the app or a small insert script.
+// restore, see docs/RESTORE.md; `npm run restore:check` proves a file can be.
 
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { resolve, dirname } from "node:path"

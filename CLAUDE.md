@@ -84,7 +84,7 @@ Security lives in the database (RLS, security-definer RPCs, triggers). A client-
 Live status is in `.ortex/`, not here: `.ortex/migrations.json` (what is applied, when it was last checked, what the recent migrations hold), `.ortex/log.json` (every change made to production, newest first) and `.ortex/infra/` (deployables, edge functions and their secrets by name, pg_cron and Windows jobs, integrations, environments). When you change production, add a `log.json` entry and correct the infra file in the same change.
 
 * Never trust a recorded migration: check with `npx.cmd supabase migration list`, then query the objects with `npx.cmd supabase db query --remote --read-only "<select>"`. `db push` skips a migration already recorded even if its objects were later deleted (this happened with the `product-images` bucket). One run with `db query -f` must be recorded with `migration repair`, and an older unrecorded one then needs `db push --include-all`.
-* Push after a backup (`npm run backup` in Ortex.Admin), then redeploy any edge function that reads what the migration adds.
+* Push after a backup (`npm run backup`, then `npm run restore:check` in Ortex.Admin: it loads the file into a throwaway database and compares every row; a real restore is `Ortex.Admin/docs/RESTORE.md`), then redeploy any edge function that reads what the migration adds.
 * The CLI is linked to project `pfoeztiakqtemakfgpgs`; on Windows PowerShell call it as `npx.cmd supabase ...` (script execution is disabled).
 
 ## Repo-wide conventions
@@ -112,5 +112,5 @@ Live status is in `.ortex/`, not here: `.ortex/migrations.json` (what is applied
 * `docs/architecture/ARCHITECTURE.md`: narratives, data flows, design system.
 * `docs/pm/`: `PRODUCT_BACKLOG.md`, `GROWTH_ROADMAP.md`, `ATTENDANCE_LEAVE_PLAN.md`, `PAYROLL_PLAN.md`.
 * `docs/guides/`: `GETTING_STARTED`, `TELECALLER_SETUP`, `PUSH_SETUP`, `MOBILE_RELEASE`.
-* `Ortex.Admin/docs/`: PRD, environments, growth tracking, leads & receipts.
+* `Ortex.Admin/docs/`: PRD, environments, restoring a backup, growth tracking, leads & receipts.
 * `Ortex.Web/docs/DEPLOY_HOSTINGER.md`, `Ortex.Mobile/README.md`.

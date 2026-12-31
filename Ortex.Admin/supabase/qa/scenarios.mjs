@@ -1979,6 +1979,62 @@ await scenario("Product HSN from its category (0095)", async () => {
   eq("an invalid category HSN is never copied", await hsnOf(bad), null)
 })
 
+// ---- who added a user, who changed their access (0099) ----------------------------------
+await scenario("User access history (0099)", async () => {
+  const NEW = "00000000-0000-4000-8000-0000000000c9"
+  const log = async () => (await run(null, "select action, actor, changes, label from audit_log where table_name = 'profiles' and row_id = $1 order by id", [NEW])).rows
+  // A write by an edge function: the service role, naming the person it acts for.
+  const as = async (who, role, actor, sql, params) => {
+    await db.query("begin")
+    try {
+      await db.query("select set_config('request.jwt.claims', $1, true), set_config('request.jwt.claim.sub', $2, true), set_config('request.headers', $3, true)",
+        [JSON.stringify({ role, ...(who ? { sub: who } : {}) }), who ?? "", JSON.stringify({ "x-ortex-actor": actor })])
+      await db.query(`set local role ${role}`)
+      await db.query(sql, params)
+      await db.query("commit")
+    } catch (e) { await db.query("rollback"); throw e }
+  }
+  const stamps = () => one(null, "select created_by, updated_by from profiles where id = $1", [NEW])
+
+  // admin-create-user: auth inserts, the function grants, then names the insert.
+  await run(null, "insert into auth.users (id, email, raw_user_meta_data) values ($1, 'new@example.com', '{\"name\":\"New Person\"}')", [NEW])
+  let rows = await log()
+  eq("a new login is logged, with nobody named yet", [rows.length, rows[0]?.action, rows[0]?.actor, rows[0]?.label], [1, "insert", null, "New Person"])
+  await as(null, "service_role", U.SUPER, "update profiles set role = 'sales', modules = '[\"products\"]', active = true, must_change_password = true, created_by = $2 where id = $1", [NEW, U.SUPER])
+  await run("service", "update audit_log set actor = $2 where table_name = 'profiles' and row_id = $1 and action = 'insert' and actor is null", [NEW, U.SUPER])
+  rows = await log()
+  eq("the account says who added it", [(await stamps()).created_by, rows[0].actor], [U.SUPER, U.SUPER])
+  eq("the grant names them, with the fields that moved", [rows[1].actor, Object.keys(rows[1].changes).sort()], [U.SUPER, ["active", "modules"]])
+
+  await as(null, "service_role", U.SUPER, "update profiles set companies = '[\"ortex\",\"aman\"]' where id = $1", [NEW])
+  eq("a second change by the same person keeps updated_by", (await stamps()).updated_by, U.SUPER)
+  eq("companies are logged from and to", [Object.keys((await log()).at(-1).changes), (await log()).at(-1).changes.companies.from, (await log()).at(-1).changes.companies.to], [["companies"], ["ortex"], ["ortex", "aman"]])
+
+  await run(U.ADMIN, "update profiles set modules = '[\"products\",\"work\"]' where id = $1", [NEW])
+  eq("an admin's change from the browser names the admin", (await log()).at(-1).actor, U.ADMIN)
+  await as(U.ADMIN, "authenticated", U.SUPER, "update profiles set modules = '[\"work\"]' where id = $1", [NEW])
+  eq("a browser cannot blame someone else with the header", [(await log()).at(-1).actor, (await stamps()).updated_by], [U.ADMIN, U.ADMIN])
+  await as(null, "service_role", "not-a-uuid", "update profiles set role = 'staff' where id = $1", [NEW])
+  eq("a bad header names nobody and the write still lands", [(await log()).at(-1).actor, (await log()).at(-1).changes.role.to], [null, "staff"])
+
+  const long = Array.from({ length: 60 }, (_, i) => `module-number-${i}`)
+  await run("service", "update profiles set modules = $2 where id = $1", [NEW, JSON.stringify(long)])
+  eq("a long module list is kept whole", (await log()).at(-1).changes.modules.to.length, 60)
+
+  const n = (await log()).length
+  await run(NEW, "update profiles set phone = '9876500000', avatar_url = 'x' where id = $1", [NEW])
+  eq("a phone or photo is not logged", (await log()).length, n)
+  eq("an admin reads it", await val(U.ADMIN, "select count(*)::int from audit_log where table_name = 'profiles' and row_id = $1", [NEW]), n)
+  eq("sales does not", await val(U.SALES, "select count(*)::int from audit_log where table_name = 'profiles'"), 0)
+  like("nobody calls acting_user", await err(U.ADMIN, "select acting_user()"), /permission denied/)
+  eq("an admin cannot rewrite the log",
+    await val(U.SUPER, "with u as (update audit_log set actor = null where table_name = 'profiles' returning 1) select count(*)::int from u"), 0)
+
+  await run(null, "delete from auth.users where id = $1", [NEW])
+  const last = (await log()).at(-1)
+  eq("a deleted account leaves its entry", [last.action, last.label, last.changes.email], ["delete", "New Person", "new@example.com"])
+})
+
 await scenario("Backup: every table is in scripts/backupTables.mjs", async () => {
   const { rows } = await run(null, `
     select c.relname as name, c.relkind as kind, (

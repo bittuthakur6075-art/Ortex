@@ -27,7 +27,7 @@ const BTN_VARIANTS = {
   danger: "bg-destructive-strong text-white hover:bg-destructive-text",
   dangerGhost: "text-destructive-text hover:bg-destructive/10",
   dangerTonal: "bg-destructive/10 text-destructive-text hover:bg-destructive/15 active:bg-destructive/20",
-  success: "bg-success text-white hover:opacity-90",
+  success: "bg-success-text text-white hover:opacity-90",
   dark: "bg-primary text-primary-foreground hover:bg-primary-hover active:bg-primary-pressed", // kept for old callers: the same brand blue
   // a hairline button on the navy kiosk
   onDark: "border border-primary-foreground/25 text-primary-foreground hover:bg-primary-foreground/10",
@@ -137,28 +137,25 @@ export function CardFooter({ className, children }) {
 
 // ---- Badges ----------------------------------------------------------------
 
-// Metronic light badges: 10% tint + solid text of the same hue, 4px corners,
-// 11px medium. Tone names are kept for statusMeta compatibility.
+// The one small label of the console: a tinted round pill, 20px tall, 12px. `tone` takes a
+// colour or a meaning (warning, success, danger...), so a status list and a page read the
+// same; any other prop (title, aria-label) lands on the element.
 const TONE = {
   blue: "bg-primary/10 text-primary-text",
   amber: "bg-warning/12 text-warning-text",
   violet: "bg-info/10 text-info-text",
   emerald: "bg-success/12 text-success-text",
   rose: "bg-destructive/10 text-destructive-text",
-  cyan: "bg-primary/10 text-primary-text",
   slate: "bg-secondary text-secondary-foreground",
+  card: "bg-card text-muted-foreground",
   outline: "border border-border bg-card text-muted-foreground",
+  plain: "",
 }
+Object.assign(TONE, { cyan: TONE.blue, primary: TONE.blue, info: TONE.violet, warning: TONE.amber, orange: TONE.amber, ok: TONE.emerald, success: TONE.emerald, danger: TONE.rose, destructive: TONE.rose, muted: TONE.slate })
 
-export function Badge({ tone = "slate", className, children }) {
+export function Badge({ tone = "slate", className, children, ...props }) {
   return (
-    <span
-      className={cn(
-        "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded px-1.5 text-[12px] font-medium leading-3",
-        TONE[tone] || TONE.slate,
-        className,
-      )}
-    >
+    <span {...props} className={cn("inline-flex h-5 max-w-full flex-none items-center gap-1 truncate whitespace-nowrap rounded-full px-2 text-[12px] font-medium leading-none", TONE[tone] ?? TONE.slate, className)}>
       {children}
     </span>
   )
@@ -478,7 +475,7 @@ export function Select({ className, children, value, onChange, disabled, placeho
             <button
               type="button"
               onClick={create}
-              className="mb-1 flex w-full items-center gap-2 rounded-none px-5 py-2.5 text-left text-[14px] font-medium text-primary transition-colors hover:bg-primary/5"
+              className="mb-1 flex w-full items-center gap-2 rounded-none px-5 py-2.5 text-left text-[14px] font-medium text-primary-text transition-colors hover:bg-primary/5"
             >
               <Pencil variant="Linear" className="h-4 w-4 flex-none" />
               <span className="truncate">{createLabel ? createLabel(typed) : `Use "${typed}"`}</span>
@@ -498,7 +495,7 @@ export function Select({ className, children, value, onChange, disabled, placeho
                 onClick={() => commit(o)}
                 className={cn(
                   "flex min-h-11 w-full items-center justify-between gap-2 rounded-none px-5 py-2.5 text-left text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-                  isSelected ? "bg-primary/10 font-medium text-primary" : "text-foreground",
+                  isSelected ? "bg-primary/10 font-medium text-primary-text" : "text-foreground",
                   highlight === i && !o.disabled && !isSelected && "bg-border",
                 )}
               >
@@ -890,52 +887,6 @@ export function SortTh({ children, sortKey, sort, onSort, className, align = "le
 
 // Metronic table footer: rows-per-page left, "1 - 5 of 15" + pager right.
 // `onPageSize` makes rows-per-page a real choice; without it the size is just stated.
-export function TableFooter({ page = 1, pageCount = 1, total = 0, pageSize = 10, pageSizes = [10, 25, 50, 100], onPage, onPageSize, className }) {
-  if (!total) return null
-  const from = (page - 1) * pageSize + 1
-  const to = Math.min(page * pageSize, total)
-  const pages = Array.from({ length: pageCount }, (_, i) => i + 1).filter((p) => Math.abs(p - page) <= 1 || p === 1 || p === pageCount)
-  return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-3 text-[14px] text-muted-foreground", className)}>
-      {onPageSize ? (
-        <span className="flex items-center gap-2">
-          Rows per page
-          <span className="w-20">
-            <Select aria-label="Rows per page" value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))}>
-              {pageSizes.map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </Select>
-          </span>
-        </span>
-      ) : (
-        <span className="tabular">{pageSize} rows per page</span>
-      )}
-      <div className="flex items-center gap-2.5">
-        <span className="tabular">
-          {from}–{to} of {total}
-        </span>
-        <div className="flex items-center gap-1">
-          <button type="button" disabled={page <= 1} onClick={() => onPage?.(page - 1)} aria-label="Previous page" className="squircle grid h-[30px] w-[30px] place-items-center rounded-btn-sm text-foreground hover:bg-accent disabled:opacity-40">
-            ‹
-          </button>
-          {pages.map((p, i) => (
-            <span key={p} className="contents">
-              {i > 0 && pages[i - 1] !== p - 1 && <span className="px-1" aria-hidden="true">…</span>}
-              <button type="button" onClick={() => onPage?.(p)} aria-label={`Page ${p}`} aria-current={p === page ? "page" : undefined} className={cn("squircle grid h-[30px] min-w-[30px] place-items-center rounded-btn-sm px-2 text-xs tabular hover:bg-accent", p === page && "bg-accent font-medium text-foreground")}>
-                {p}
-              </button>
-            </span>
-          ))}
-          <button type="button" disabled={page >= pageCount} onClick={() => onPage?.(page + 1)} aria-label="Next page" className="squircle grid h-[30px] w-[30px] place-items-center rounded-btn-sm text-foreground hover:bg-accent disabled:opacity-40">
-            ›
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ---- Overlays: Drawer + Modal ----------------------------------------------
 
 // One stack for every open overlay (Drawer, Modal, the command palette, the
@@ -1295,7 +1246,7 @@ export function PillTabs({ items, value, onChange, className }) {
           <Chip key={it.value} active={active} role="tab" aria-selected={active} aria-pressed={undefined} onClick={() => onChange(it.value)}>
             {it.icon && <it.icon className={cn("h-4 w-4 flex-none", active ? "text-primary" : "text-muted-foreground")} />}
             {it.label}
-            {it.count != null && <span className={cn("tabular", active ? "text-primary/70" : "text-muted-foreground")}>({it.count})</span>}
+            {it.count != null && <span className={cn("tabular", active ? "text-primary-text" : "text-muted-foreground")}>({it.count})</span>}
           </Chip>
         )
       })}
@@ -1491,7 +1442,7 @@ export function LinkButton({ tone = "primary", size = "inherit", strong = false,
 
 const MINI_TONE = {
   // a tinted word-button inside a row: "+ Add", "Save to catalogue", "Change"
-  primary: "text-primary hover:bg-primary/10",
+  primary: "text-primary-text hover:bg-primary/10",
   // a hairline tag-button: "+ tag", "Use template"
   outline: "border border-line text-muted-foreground hover:border-primary/40 hover:text-primary",
   // over a photo
@@ -1542,7 +1493,7 @@ const MENU_ITEM = {
   // a section in a side list (Control centre)
   nav: "squircle h-10 gap-2.5 rounded-[10px] px-2.5 text-[14px] font-medium text-muted-foreground hover:bg-card/70",
 }
-const MENU_ACTIVE = { compact: "bg-accent", sheet: "bg-primary/10 font-semibold text-primary", option: "bg-muted", nav: "bg-card font-semibold text-foreground hover:bg-card" }
+const MENU_ACTIVE = { compact: "bg-accent", sheet: "bg-primary/10 font-semibold text-primary-text", option: "bg-muted", nav: "bg-card font-semibold text-foreground hover:bg-card" }
 
 /** One row of a menu or list of choices. `as` renders a link (NavLink) in its place. */
 export function MenuItem({ as: As = "button", variant = "compact", active = false, danger = false, className, children, ...props }) {
@@ -1632,7 +1583,7 @@ export function HeaderPill({ tone = "plain", active = false, className, children
         tone === "primary"
           ? "bg-primary font-semibold text-primary-foreground hover:bg-primary-hover"
           : active
-            ? "bg-primary/10 font-medium text-primary"
+            ? "bg-primary/10 font-medium text-primary-text"
             : "bg-background font-medium text-foreground hover:bg-primary/10 hover:text-primary",
         className,
       )}
