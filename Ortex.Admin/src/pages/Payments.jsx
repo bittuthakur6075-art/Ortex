@@ -258,21 +258,21 @@ export default function Payments() {
 })}
 </div>
 <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[1000px] table-fixed text-left">
+            <table className="stick-actions w-full table-fixed text-left">
               <colgroup>
+                <col className="w-[120px]" />
+                <col className="w-[230px]" />
+                <col className="w-[190px] max-[1240px]:hidden" />
+                <col className="w-[130px] max-[1240px]:hidden" />
+                <col className="w-[140px]" />
                 <col className="w-[150px]" />
-                <col className="w-[250px]" />
-                <col className="w-[200px]" />
-                <col className="w-[170px]" />
-                <col className="w-[150px]" />
-                <col className="w-[130px]" />
               </colgroup>
               <thead className="v2-head">
                 <tr>
                   <SortTh sortKey="date" sort={sort} onSort={onSort}>Payment</SortTh>
                   <SortTh sortKey="party" sort={sort} onSort={onSort}>Party</SortTh>
-                  <SortTh sortKey="method" sort={sort} onSort={onSort}>Method</SortTh>
-                  <SortTh sortKey="invoiceNumber" sort={sort} onSort={onSort}>Invoice</SortTh>
+                  <SortTh sortKey="method" sort={sort} onSort={onSort} className="max-[1240px]:hidden">Method</SortTh>
+                  <SortTh sortKey="invoiceNumber" sort={sort} onSort={onSort} className="max-[1240px]:hidden">Invoice</SortTh>
                   <SortTh sortKey="amount" sort={sort} onSort={onSort} align="right">Amount</SortTh>
                   <th className="text-right">Quick actions</th>
                 </tr>
@@ -300,7 +300,7 @@ export default function Payments() {
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td className="max-[1240px]:hidden">
                         <div className="flex items-center gap-2">
                           <MethodIcon className="h-4 w-4 flex-none text-muted-foreground" />
                           <div className="min-w-0">
@@ -309,7 +309,7 @@ export default function Payments() {
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td className="max-[1240px]:hidden">
                         {p.invoiceId ? (
                           <LinkButton size="md" strong onClick={(e) => { e.stopPropagation(); navigate(recordPath("invoice", p.invoiceId)) }} className="tabular">
                             {p.invoiceNumber}

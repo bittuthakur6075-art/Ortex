@@ -40,15 +40,15 @@ export default function ProductTable({
 ))}
 </div>
 <div className="relative hidden overflow-x-auto sm:block">
-      <table className="w-full min-w-[960px] text-left">
+      <table className="stick-actions w-full text-left">
         <thead className="v2-head">
           <tr>
             <SortTh sortKey="name" sort={sort} onSort={onSort}>Product</SortTh>
             <SortTh sortKey="category" sort={sort} onSort={onSort}>Category</SortTh>
-            <SortTh sortKey="hsn" sort={sort} onSort={onSort}>HSN</SortTh>
+            <SortTh sortKey="hsn" sort={sort} onSort={onSort} className="max-[1240px]:hidden">HSN</SortTh>
             <SortTh sortKey="basePrice" sort={sort} onSort={onSort} align="right">Base price</SortTh>
-            <SortTh sortKey="margin" sort={sort} onSort={onSort} align="right">Margin</SortTh>
-            <SortTh sortKey="gstRate" sort={sort} onSort={onSort} align="right">GST</SortTh>
+            <SortTh sortKey="margin" sort={sort} onSort={onSort} align="right" className="max-[1240px]:hidden">Margin</SortTh>
+            <SortTh sortKey="gstRate" sort={sort} onSort={onSort} align="right" className="max-[1240px]:hidden">GST</SortTh>
             <SortTh sortKey="status" sort={sort} onSort={onSort}>Status</SortTh>
             <th><span className="sr-only">Edit</span></th>
           </tr>
@@ -94,14 +94,14 @@ export default function ProductTable({
                   </div>
                 </td>
                 <td className="text-muted-foreground">{p.category}</td>
-                <td className="tabular text-muted-foreground">{p.hsn || "-"}</td>
+                <td className="tabular text-muted-foreground max-[1240px]:hidden">{p.hsn || "-"}</td>
                 <td className="text-right font-semibold text-foreground">
                   <Money value={p.basePrice} />
                 </td>
-                <td className="text-right">
+                <td className="text-right max-[1240px]:hidden">
                   {costed ? <span className={margin > 0 ? "font-medium text-success-text" : "text-muted-foreground"}>{marginPct}%</span> : <span className="text-subtle-foreground">-</span>}
                 </td>
-                <td className="text-right tabular text-muted-foreground">{p.gstRate}%</td>
+                <td className="text-right tabular text-muted-foreground max-[1240px]:hidden">{p.gstRate}%</td>
                 <td>
                   <Badge tone={p.status === "active" ? "ok" : p.status === "archived" ? "warning" : "muted"}>{PRODUCT_STATUS.find((x) => x.id === p.status)?.label || p.status}</Badge>
                 </td>

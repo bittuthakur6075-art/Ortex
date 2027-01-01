@@ -249,14 +249,14 @@ export default function Customers() {
 })}
 </div>
 <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full text-left text-sm">
+            <table className="stick-actions w-full text-left text-sm">
               <thead className="mt-head">
                 <tr>
                   <SortTh sortKey="name" sort={sort} onSort={onSort}>Customer</SortTh>
                   <SortTh sortKey="_status" sort={sort} onSort={onSort}>Status</SortTh>
-                  <th>Next move</th>
-                  <SortTh sortKey="_lastOrderAt" sort={sort} onSort={onSort}>Last order</SortTh>
-                  <SortTh sortKey="_business" sort={sort} onSort={onSort} align="right">Business</SortTh>
+                  <th className="max-[1240px]:hidden">Next move</th>
+                  <SortTh sortKey="_lastOrderAt" sort={sort} onSort={onSort} className="max-[1400px]:hidden">Last order</SortTh>
+                  <SortTh sortKey="_business" sort={sort} onSort={onSort} align="right" className="max-[1240px]:hidden">Business</SortTh>
                   <SortTh sortKey="_outstanding" sort={sort} onSort={onSort} align="right">Outstanding</SortTh>
                   <th className="w-40 px-4" aria-label="Quick actions" />
                 </tr>
@@ -269,7 +269,7 @@ export default function Customers() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           <Avatar name={c.company || c.name} />
-                          <div className="min-w-0 max-w-[300px]">
+                          <div className="min-w-0 max-w-[300px] max-[1400px]:max-w-[215px]">
                             <Link to={`/customers/${c.id}`} onClick={(e) => e.stopPropagation()} className="block truncate font-semibold text-foreground hover:text-primary">
                               {c.company || c.name || "Unnamed"}
                             </Link>
@@ -283,10 +283,10 @@ export default function Customers() {
                       <td className="px-4 py-3">
                         <StatusBadge list={CUSTOMER_STATUS} status={c._status} />
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 max-[1240px]:hidden">
                         <Badge tone={c._move.tone}>{c._move.text}</Badge>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">
+                      <td className="px-4 py-3 text-muted-foreground max-[1400px]:hidden">
                         {c._lastOrderAt ? (
                           <>
                             <span className="tabular">{formatDate(c._lastOrderAt)}</span>
@@ -296,7 +296,7 @@ export default function Customers() {
                           "-"
                         )}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right max-[1240px]:hidden">
                         <span className="block text-[14px] font-semibold text-foreground"><Money value={c._business} /></span>
                         <span className="block text-[12px] text-muted-foreground">{c._orders} order{c._orders === 1 ? "" : "s"}{c._quotes > 0 ? ` · ${c._quotes} quote${c._quotes === 1 ? "" : "s"}` : ""}</span>
                         {c._business > 0 && <span aria-hidden="true" className="mt-1 ml-auto block h-1 w-24 overflow-hidden rounded-full bg-border"><span className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(4, Math.round((c._business / topBusiness) * 100))}%` }} /></span>}

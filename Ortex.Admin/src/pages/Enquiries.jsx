@@ -375,18 +375,18 @@ export default function Enquiries() {
             {shown.map((l) => <LeadCard key={l.id} l={l} now={now} checked={selected.has(l.id)} onOpen={() => openLead(l.id)} onMenu={(anchor) => (setActiveId(l.id), setMenu({ id: l.id, anchor }))} />)}
           </div>
           <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[1150px] table-fixed text-left">
+            <table className="stick-actions w-full table-fixed text-left">
               <colgroup>
                 <col className="w-[40px]" />
                 <col className="w-[165px]" />
-                <col className="w-[135px]" />
-                <col className="w-[143px]" />
-                <col className="w-[86px]" />
-                <col className="w-[96px]" />
-                <col className="w-[132px]" />
-                <col className="w-[76px]" />
-                <col className="w-[113px]" />
-                <col className="w-[164px]" />
+                <col className="w-[130px] max-[1240px]:hidden" />
+                <col className="w-[137px]" />
+                <col className="w-[112px] max-[1240px]:hidden" />
+                <col className="w-[104px]" />
+                <col className="w-[124px]" />
+                <col className="w-[76px] max-[1400px]:hidden" />
+                <col className="w-[113px] max-[1400px]:hidden" />
+                <col className="w-[150px]" />
               </colgroup>
               <thead className="v2-head">
                 <tr>
@@ -394,13 +394,13 @@ export default function Enquiries() {
                     <Check checked={allOn} label="Select all" onChange={(on) => setSelected(on ? new Set(shown.map((l) => l.id)) : new Set())} />
                   </th>
                   <th>Lead</th>
-                  <th>Phone · Location</th>
+                  <th className="max-[1240px]:hidden">Phone · Location</th>
                   <th>Product · Qty</th>
-                  <th className="text-right">Value</th>
+                  <th className="text-right max-[1240px]:hidden">Value</th>
                   <th>Status</th>
                   <th>Next step</th>
-                  <th>Owner</th>
-                  <th>Received</th>
+                  <th className="max-[1400px]:hidden">Owner</th>
+                  <th className="max-[1400px]:hidden">Received</th>
                   <th className="text-right">Quick actions</th>
                 </tr>
               </thead>
@@ -626,7 +626,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
           </div>
         </div>
       </td>
-      <td>
+      <td className="max-[1240px]:hidden">
         <div className="whitespace-nowrap font-medium text-foreground tabular">
           {c.phone ? (
             <LinkButton tone="inherit" strong onClick={(ev) => callContact(ev, contactOf(e))} className="tabular hover:text-primary">{prettyPhone(c.phone)}</LinkButton>
@@ -637,7 +637,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
         <div className="mt-px truncate text-xs text-muted-foreground">{l.location || "Location not given"}</div>
       </td>
       <td>
-        <div className="truncate font-medium text-foreground" title={l.asked}>{l.asked}</div>
+        <div className="line-clamp-2 font-medium text-foreground" title={l.asked}>{l.asked}</div>
         <div className="mt-px flex min-w-0 items-center gap-1.5">
           <span className="truncate text-xs text-muted-foreground">{l.askedSub}</span>
           {tags.slice(0, 1).map((t) => (
@@ -645,7 +645,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
           ))}
         </div>
       </td>
-      <td className="text-right">
+      <td className="text-right max-[1240px]:hidden">
         {l.value > 0 ? (
           <>
             <div className="font-semibold text-foreground tabular">{rupees(l.value)}</div>
@@ -657,11 +657,14 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
       </td>
       <td>
         <StatusDot tone={STATUS_TONE[e.status || "new"]}>{status?.label || e.status}</StatusDot>
+        {/* Narrower than 1400px the Owner and Received columns are folded in here. */}
+        <div className="mt-px truncate pl-[14px] text-xs text-muted-foreground max-[1240px]:pl-0 min-[1400px]:hidden" title={`Received ${received.toLocaleString("en-IN")}`}>{when.date}</div>
+        <div className="truncate pl-[14px] text-xs text-muted-foreground max-[1240px]:pl-0 min-[1400px]:hidden">{e.owner ? firstName(e.owner) : "No owner"}</div>
       </td>
       <td>
         {l.step ? (
           <>
-            <div className="truncate font-medium text-foreground">{l.step.label}</div>
+            <div className="line-clamp-2 font-medium text-foreground">{l.step.label}</div>
             <div className={cn("mt-px truncate text-xs", l.step.overdue ? "font-semibold text-destructive-text" : l.step.today ? "font-semibold text-warning-text" : "text-muted-foreground")}>
               {dueLabel(l.step.due, now)}
             </div>
@@ -670,7 +673,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
           <span className="text-xs text-muted-foreground">{e.status === "lost" && e.lostReason ? `Lost: ${e.lostReason}` : "Closed"}</span>
         )}
       </td>
-      <td onClick={(ev) => ev.stopPropagation()}>
+      <td className="max-[1400px]:hidden" onClick={(ev) => ev.stopPropagation()}>
         {e.owner ? (
           <RowButton onClick={(ev) => onAssign(ev.currentTarget)} title={`Owner: ${e.owner}`} className="flex w-auto items-center gap-1.5">
             <Initials name={e.owner} size={22} />
@@ -682,7 +685,7 @@ function LeadRow({ l, now, checked, onCheck, active, menuOpen, linkState, onOpen
           </LinkButton>
         )}
       </td>
-      <td className="whitespace-nowrap text-muted-foreground">
+      <td className="whitespace-nowrap text-muted-foreground max-[1400px]:hidden">
         <div className="font-medium text-foreground tabular" title={received.toLocaleString("en-IN")}>{when.date}</div>
         <div className="mt-px text-xs text-muted-foreground tabular">{[when.time, days < 1 ? "today" : days === 1 ? "yesterday" : days < 7 ? `${days}d ago` : ""].filter(Boolean).join(" · ")}</div>
       </td>

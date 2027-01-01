@@ -321,17 +321,17 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
             ))}
           </div>
           <div className="relative hidden overflow-x-auto sm:block">
-            <table className="w-full min-w-[1150px] table-fixed text-left">
+            <table className="w-full stick-actions table-fixed text-left">
               <colgroup>
                 <col className="w-[40px]" />
-                <col className="w-[146px]" />
-                <col className="w-[146px]" />
-                <col className="w-[124px]" />
-                <col className="w-[106px]" />
-                <col className="w-[136px]" />
-                <col className="w-[114px]" />
                 <col className="w-[138px]" />
-                <col className="w-[200px]" />
+                <col className="w-[172px] max-[1240px]:w-[140px]" />
+                <col className="w-[112px] max-[1240px]:hidden" />
+                <col className="w-[94px]" />
+                <col className="w-[118px] max-[1240px]:w-[114px]" />
+                <col className="w-[114px] max-[1400px]:hidden" />
+                <col className="w-[132px] max-[1240px]:hidden" />
+                <col className="w-[194px]" />
               </colgroup>
               <thead className="v2-head">
                 <tr>
@@ -340,11 +340,11 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
                   </th>
                   <th>Quotation</th>
                   <th>Customer</th>
-                  <th>Items</th>
+                  <th className="max-[1240px]:hidden">Items</th>
                   <th className="text-right">Amount</th>
                   <th>Status</th>
-                  <th>Deal</th>
-                  <th>Next move</th>
+                  <th className="max-[1400px]:hidden">Deal</th>
+                  <th className="max-[1240px]:hidden">Next move</th>
                   <th className="text-right">Quick actions</th>
                 </tr>
               </thead>
@@ -523,15 +523,15 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
       </td>
       <td>
         <div className="flex min-w-0 items-center gap-2.5">
-          <Initials name={r.customer} size={28} />
+          <Initials name={r.customer} size={28} className="max-[1600px]:hidden" />
           <div className="min-w-0">
-            <div className={cn("truncate font-semibold", r.customer ? "text-foreground" : "text-muted-foreground")}>{r.customer || "No customer"}</div>
+            <div className={cn("truncate font-semibold", r.customer ? "text-foreground" : "text-muted-foreground")} title={r.customer}>{r.customer || "No customer"}</div>
             <div className="truncate text-xs text-muted-foreground">{[r.contact, r.place].filter(Boolean).join(" · ") || "No contact details"}</div>
           </div>
         </div>
       </td>
-      <td>
-        <div className={cn("truncate font-medium", r.firstItem ? "text-foreground" : "text-muted-foreground")} title={r.firstItem}>{r.firstItem || "No items"}</div>
+      <td className="max-[1240px]:hidden">
+        <div className={cn("line-clamp-2 font-medium", r.firstItem ? "text-foreground" : "text-muted-foreground")} title={r.firstItem}>{r.firstItem || "No items"}</div>
         <div className="mt-px truncate text-xs text-muted-foreground">{r.itemsSub}</div>
       </td>
       <td className="text-right">
@@ -540,13 +540,13 @@ function QuoteRow({ r, checked, onCheck, active, menuOpen, onOpen, onPrimary, on
       </td>
       <td>
         <StatusDot tone={QUOTE_TONE[r.st]}>{label}</StatusDot>
-        <div className="mt-0.5 truncate pl-[14px] text-xs text-muted-foreground" title={statusLine(r)}>{statusLine(r)}</div>
+        <div className="mt-0.5 line-clamp-2 pl-[14px] text-xs leading-4 max-[1400px]:pl-0 text-muted-foreground" title={statusLine(r)}>{statusLine(r)}</div>
       </td>
-      <td>
+      <td className="max-[1400px]:hidden">
         <DealDots done={[Boolean(r.lead), true, Boolean(r.inv), r.inv?.status === "paid"]} notes={[r.lead?.reference || "", q.number || "Draft", r.inv?.number || "", r.inv?.status === "paid" ? "Paid" : ""]} />
         <div className="mt-1 truncate text-[12px] text-muted-foreground">{r.inv ? (r.inv.status === "paid" ? "Paid" : `Invoice ${r.inv.number || ""}`) : r.lead ? "From a lead" : "Direct"}</div>
       </td>
-      <td>
+      <td className="max-[1240px]:hidden">
         {r.fu.label ? (
           <Badge tone={r.fu.overdue ? "destructive" : r.fu.group === "needs" ? "warning" : "primary"}>{r.fu.label}</Badge>
         ) : (

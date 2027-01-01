@@ -727,12 +727,13 @@ export function TableSkeleton({ rows = 6, className }) {
 /** The stat strip as it will look: one white card of figures with a disc, a label, a number and a note. */
 export function StatStripSkeleton({ count = 4, className }) {
   return (
-    <div className={cn("swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent sm:flex", className)}>
+    <div className={cn("@container", className)}>
+    <div className="swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent sm:flex">
       {Array.from({ length: count }, (_, i) => (
         <Fragment key={i}>
           {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
           <div className="flex flex-1 items-center gap-3.5 max-sm:min-w-[132px] max-sm:rounded-2xl max-sm:bg-card max-sm:px-3.5 max-sm:py-3 sm:min-w-0 sm:px-5 sm:py-3.5">
-            <Skeleton className="h-10 w-10 flex-none !rounded-full max-sm:hidden" />
+            <Skeleton className={cn("h-10 w-10 flex-none !rounded-full max-sm:hidden", count > 4 ? "@max-[1100px]:hidden" : "@max-[880px]:hidden")} />
             <div className="min-w-0 flex-1 space-y-1.5">
               <Skeleton soft className="h-3 w-24 max-w-full" />
               <Skeleton className="h-6 w-20 max-w-full" />
@@ -741,6 +742,7 @@ export function StatStripSkeleton({ count = 4, className }) {
           </div>
         </Fragment>
       ))}
+    </div>
     </div>
   )
 }
@@ -1298,7 +1300,7 @@ export function Switch({ checked, onChange, label, disabled }) {
 export function PillTabs({ items, value, onChange, className }) {
   const row = useActiveInView(value)
   return (
-    <ChipGroup ref={row} role="tablist" className={cn("min-w-0 self-start", className)}>
+    <ChipGroup ref={row} role="tablist" className={cn("min-w-0 self-start sm:max-2xl:[&>button]:px-3", className)}>
       {items.map((it) => {
         const active = it.value === value
         return (

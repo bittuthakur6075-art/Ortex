@@ -10,6 +10,18 @@
 
 export const RELEASES = [
   {
+    id: "1.72.0",
+    version: "1.72.0",
+    date: "2027-01-01",
+    title: "Clearer lists and figures on laptops and tablets",
+    items: [
+      { kind: "improved", title: "Quick actions are always in view", detail: "Call, WhatsApp and the other buttons stay at the right of every list. On a smaller screen a list shows the columns that matter most; open a record for the rest." },
+      { kind: "improved", title: "Figures you can read in full", detail: "The figures at the top of each page no longer cut off their amounts or names on a laptop or tablet." },
+      { kind: "improved", title: "Roomier quotation and invoice lines", detail: "Where space is tight, the item's name takes its own row and the quantity, rate, discount and GST sit under it." },
+      { kind: "fixed", title: "Tidier headers and settings", detail: "Customer and lead details show in full, the deal strip fits a laptop, and the company preview in Control centre no longer overlaps." },
+    ],
+  },
+  {
     id: "1.71.0",
     version: "1.71.0",
     date: "2027-01-01",

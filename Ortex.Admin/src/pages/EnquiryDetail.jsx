@@ -153,12 +153,12 @@ export default function EnquiryDetail() {
         {/* Who it is, and the buttons to reach them or move the deal */}
         <div className="flex flex-wrap items-center gap-x-3.5 gap-y-4 sm:gap-x-5">
           <Initials name={l.name} size={64} className="max-sm:size-12!" icon={NavLeads} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 sm:min-w-[300px]">
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="truncate text-[20px] font-semibold leading-7 sm:text-2xl sm:leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
               <StatusDropdown value={status} statuses={ENQUIRY_STATUS} tones={STATUS_TONE} onChange={(s) => actions.setStatus(e, s)} />
             </div>
-            <p className="mt-1.5 truncate text-[14px] text-muted-foreground">
+            <p className="mt-1.5 truncate text-[14px] text-muted-foreground sm:whitespace-normal">
               {[c.designation, [c.company, c.city].filter(Boolean).join(" · "), `via ${l.flags.quote ? "Website RFQ" : ch.label}`, stamp(e.createdAt || now)].filter(Boolean).join(" · ")}
             </p>
           </div>

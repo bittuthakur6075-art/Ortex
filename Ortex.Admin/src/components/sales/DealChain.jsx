@@ -42,7 +42,8 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       icon: FileText,
       done: !!q,
       title: q?.number,
-      sub: q ? `${statusMeta(QUOTATION_STATUS, q.status).label}${q.totals?.grandTotal ? ` · ${formatCurrency(q.totals.grandTotal, { compact: true })}` : ""}` : "Not quoted yet",
+      sub: q ? `${statusMeta(QUOTATION_STATUS, q.status).label}` : "Not quoted yet",
+      amount: q?.totals?.grandTotal,
       tone: statusMeta(QUOTATION_STATUS, q?.status).tone,
       open: q && (() => navigate(recordPath("quotation", q.id))),
       create: !q && onCreateQuote ? { label: "Create quotation", run: onCreateQuote } : null,
@@ -53,7 +54,8 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       icon: ReceiptText,
       done: !!inv,
       title: inv?.number,
-      sub: inv ? `${statusMeta(INVOICE_STATUS, c.invStatus).label}${inv.totals?.grandTotal ? ` · ${formatCurrency(inv.totals.grandTotal, { compact: true })}` : ""}` : q ? "Not invoiced yet" : "After a quotation",
+      sub: inv ? `${statusMeta(INVOICE_STATUS, c.invStatus).label}` : q ? "Not invoiced yet" : "After a quotation",
+      amount: inv?.totals?.grandTotal,
       tone: statusMeta(INVOICE_STATUS, c.invStatus).tone,
       open: inv && (() => navigate(recordPath("invoice", inv.id))),
     },
@@ -62,7 +64,7 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
       label: "Payment",
       icon: MoneyReceived,
       done: !!inv && c.paid > 0,
-      title: inv ? (c.paid > 0 ? `${formatCurrency(c.paid, { compact: true })} received` : "Nothing received") : "",
+      title: inv ? (c.paid > 0 ? `${formatCurrency(c.paid, { compact: true })}` : "Nothing received") : "",
       sub: inv ? (c.balance > 0.5 && c.invStatus !== "draft" && c.invStatus !== "cancelled" ? `${formatCurrency(c.balance, { compact: true })} to collect` : c.paid > 0 ? "Settled" : "") : "After an invoice",
       tone: c.invStatus === "paid" ? "emerald" : c.paid > 0 ? "amber" : "slate",
       open: inv && (() => navigate("/billing?tab=payments")),
@@ -79,9 +81,9 @@ export default function DealChain({ anchor, current, onCreateQuote, className })
         const body = (
           <>
             <Icon variant="Bold" className={cn("h-5 w-5 flex-none text-primary", !s.done && "opacity-50")} />
-            <span className="flex-none text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{s.label}</span>
+            <span className="flex-none text-[12px] font-medium text-muted-foreground">{s.label}</span>
             <span title={text} className={cn("whitespace-nowrap text-[14px]", s.done ? "font-semibold text-foreground" : "text-subtle-foreground")}>{text}</span>
-            {s.title && s.sub && <Badge tone={s.done ? s.tone || "slate" : "plain"} className="flex-none px-2 font-medium">{s.sub}</Badge>}
+            {s.title && s.sub && <Badge tone={s.done ? s.tone || "slate" : "plain"} className="flex-none px-2 font-medium">{s.sub}{s.amount ? <span className="sm:max-2xl:hidden"> · {formatCurrency(s.amount, { compact: true })}</span> : null}</Badge>}
           </>
         )
         const box = cn("flex h-10 w-auto flex-none items-center gap-2 rounded-full px-3 text-left sm:gap-1.5 sm:px-2", here ? "bg-primary/10" : "sm:grow")

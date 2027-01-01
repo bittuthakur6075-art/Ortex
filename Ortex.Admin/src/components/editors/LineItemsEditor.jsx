@@ -148,6 +148,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
           }
         />
       ) : (
+        <div className="line-items-box">
         <Card className="line-items-card relative overflow-x-auto border border-border">
           <table className="line-items w-full min-w-[720px] table-fixed text-left text-sm">
             <thead className="mt-head border-b border-border bg-subtle/50 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -381,6 +382,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
             </Button>
           </div>
         </Card>
+        </div>
       )}
       {(errors.lines || errors.total) && (
         <div

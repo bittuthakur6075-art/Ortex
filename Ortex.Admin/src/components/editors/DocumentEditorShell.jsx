@@ -44,7 +44,7 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
               <h1 className="min-w-0 truncate text-[20px] font-semibold leading-7 sm:text-2xl sm:leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
               {badge}
             </div>
-            {meta && <p className="mt-1.5 truncate text-[14px] text-muted-foreground">{meta}</p>}
+            {meta && <p className="mt-1.5 truncate text-[14px] text-muted-foreground sm:whitespace-normal">{meta}</p>}
           </div>
           {actions && <div className="flex flex-none flex-wrap items-center gap-2 max-sm:w-full">{actions}</div>}
         </div>

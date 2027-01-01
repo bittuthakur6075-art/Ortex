@@ -75,15 +75,15 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
 })}
 </div>
 <div className="relative hidden overflow-x-auto sm:block">
-        <table className="w-full min-w-[1150px] table-fixed text-left">
+        <table className="stick-actions w-full table-fixed text-left">
           <colgroup>
-            <col className="w-[160px]" />
-            <col className="w-[170px]" />
             <col className="w-[136px]" />
-            <col className="w-[122px]" />
-            <col className="w-[122px]" />
-            <col className="w-[100px]" />
-            <col className="w-[190px]" />
+            <col className="w-[156px]" />
+            <col className="w-[132px]" />
+            <col className="w-[116px] max-[1240px]:hidden" />
+            <col className="w-[116px]" />
+            <col className="w-[100px] max-[1400px]:hidden" />
+            <col className="w-[192px] max-[1240px]:hidden" />
             <col className="w-[150px]" />
           </colgroup>
           <thead className="v2-head">
@@ -91,10 +91,10 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
               <SortTh sortKey="number" sort={sort} onSort={onSort}>Invoice</SortTh>
               <SortTh sortKey="customer" sort={sort} onSort={onSort}>Customer</SortTh>
               <SortTh sortKey="dueDate" sort={sort} onSort={onSort}>Due</SortTh>
-              <SortTh sortKey="grandTotal" sort={sort} onSort={onSort} align="right">Total</SortTh>
+              <SortTh sortKey="grandTotal" sort={sort} onSort={onSort} align="right" className="max-[1240px]:hidden">Total</SortTh>
               <SortTh sortKey="_balance" sort={sort} onSort={onSort} align="right">Balance</SortTh>
-              <th>Deal</th>
-              <th>Next move</th>
+              <th className="max-[1400px]:hidden">Deal</th>
+              <th className="max-[1240px]:hidden">Next move</th>
               <th className="text-right">Quick actions</th>
             </tr>
           </thead>
@@ -113,9 +113,10 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                 <tr key={i.id} className="v2-row cursor-pointer" tabIndex={0} onClick={open} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && open()}>
                   <td>
                     <RecordLink kind="invoice" id={i.id} className="text-[14px] font-semibold tabular text-foreground">{i.number}</RecordLink>
-                    <div className="flex items-center gap-1.5 truncate text-[12px] text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-1.5 text-[12px] leading-4 text-muted-foreground">
                       <CompanyChip companyId={i.companyId} />
-                      {formatDate(i.issueDate)}{q?.number ? ` · ${q.number}` : ""}
+                      <span>{formatDate(i.issueDate)}</span>
+                      {q?.number && <span>{q.number}</span>}
                       {i.tally?.status === "synced" && <TallyBadge tally={i.tally} />}
                     </div>
                   </td>
@@ -126,7 +127,7 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                   <td>
                     <Badge tone={due.tone}>{due.text}</Badge>
                   </td>
-                  <td className="text-right">
+                  <td className="text-right max-[1240px]:hidden">
                     <div className="text-[14px] font-semibold tabular text-foreground"><Money value={total} /></div>
                     <span aria-hidden="true" className="mt-1.5 ml-auto block h-1 w-20 overflow-hidden rounded-full bg-border">
                       <span className={cn("block h-full rounded-full", i._status === "paid" ? "bg-success" : "bg-primary")} style={{ width: `${pct}%` }} />
@@ -142,10 +143,10 @@ export default function InvoiceTable({ rows, sort, onSort, onEdit, onPreview, qu
                     )}
                     {i._paid > 0 && owes && <div className="text-[12px] text-muted-foreground">{formatCurrency(i._paid, { compact: true })} paid</div>}
                   </td>
-                  <td>
+                  <td className="max-[1400px]:hidden">
                     <DealDots done={[Boolean(q?.enquiryId), Boolean(i.quotationId), true, i._status === "paid"]} notes={["", q?.number || "", i.number || "", i._status === "paid" ? "Paid" : formatCurrency(i._balance, { compact: true }) + " due"]} />
                   </td>
-                  <td>
+                  <td className="max-[1240px]:hidden">
                     <Badge tone={move.tone}>{move.text}</Badge>
                   </td>
                   <td onClick={(e) => e.stopPropagation()}>

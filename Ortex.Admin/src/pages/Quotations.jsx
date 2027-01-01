@@ -779,7 +779,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </div>
 
         {/* The facts a salesperson needs before calling: the value, the last contact, how long it stays valid */}
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-3 sm:[&>:only-child]:max-w-[280px]">
           <FactTile icon={Wallet} tone="success" label="Value" value={rupees(t.grandTotal)} sub="incl. GST" />
           {stored && touchSummary(stored) && <FactTile icon={Contacted} tone="info" label="Last contact" value={touchSummary(stored)} />}
           {left != null && status === "sent" && <FactTile icon={Clock} tone={left < 0 ? "destructive" : left <= 7 ? "warning" : "primary"} label="Validity" value={left < 0 ? "Lapsed" : `${left} day${left === 1 ? "" : "s"} left`} sub={form.validUntil ? `until ${dm(form.validUntil)}` : ""} alert={left < 0} />}

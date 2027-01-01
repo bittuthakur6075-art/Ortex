@@ -210,7 +210,7 @@ export default function Dashboard() {
               {greeting()}
               {firstName ? `, ${firstName}` : ""}
             </h1>
-            {admin && <Badge tone="violet" className="max-sm:hidden">{roleLabel(profile)}</Badge>}
+            {admin && <Badge tone="violet" className="max-2xl:hidden">{roleLabel(profile)}</Badge>}
           </div>
           <div className="mt-0.5 flex flex-wrap items-center gap-2 sm:mt-2">
             {items.length === 0 && due === 0 ? (

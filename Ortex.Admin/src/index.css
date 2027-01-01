@@ -847,6 +847,42 @@ input[type="search"]::-webkit-search-decoration {
 .v2-body tr.v2-row[data-selected="true"]:hover td { background: hsl(var(--list-select) / 0.07); }
 /* A group heading row inside a v2 list (ListParts GroupRow): 31px, not a 56px row. */
 .v2-body tr.v2-group td { height: 31px; padding: 8px 16px; }
+/* What follows a card's heading line never touches it. */
+.card-head + .px-5:is(.pb-3, .pb-4, .pb-5, .pb-6):not([class*="pt-"]) { padding-top: 16px; }
+
+/* A list wider than its page keeps its quick actions in view; the rest scrolls under them. */
+@media (min-width: 640px) {
+  .stick-actions tr > :last-child:not([colspan]) { position: sticky; right: 0; z-index: 1; }
+  .stick-actions tbody tr > :last-child:not([colspan]) { background: hsl(var(--card)); }
+  .stick-actions tbody tr.v2-row:hover > :last-child { background: hsl(var(--subtle)); }
+  .stick-actions tbody tr.v2-row[data-selected="true"] > :last-child { background: linear-gradient(hsl(var(--list-select) / 0.05), hsl(var(--list-select) / 0.05)), hsl(var(--card)); }
+}
+
+/* Quotation and invoice lines where the table would squeeze the item's name (a laptop, or
+   beside the preview): the item takes a full row, its numbers sit under it. */
+.line-items-box { container: lines / inline-size; }
+@media (min-width: 640px) {
+  @container lines (max-width: 900px) {
+    .line-items, .line-items tbody { display: block; min-width: 0; width: 100%; }
+    .line-items thead { display: none; }
+    .line-items tbody tr { display: grid; grid-template-columns: 24px minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.75fr) minmax(84px, 0.9fr) minmax(0, 1fr) 36px; gap: 10px 12px; padding: 14px; }
+    .line-items tbody tr.line-notes { padding-top: 0; border-top: 0; }
+    .line-items tbody td { display: block; width: auto; height: auto; padding: 0; border: 0; }
+    .line-items .line-no { padding-top: 10px; }
+    .line-items .line-item { grid-column: 2 / 7; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; }
+    .line-items :is(.line-qty, .line-item) input:not(.w-20), .line-items [role="combobox"] { height: 40px; }
+    .line-items .line-item > div { margin-top: 0; }
+    .line-items .line-item > div:last-child { grid-column: 1 / -1; }
+    .line-items .line-remove { grid-column: 7; grid-row: 1; }
+    .line-items .line-qty { grid-column: 2; display: grid; grid-template-columns: minmax(0, 1fr) 56px; column-gap: 6px; }
+    .line-items .line-qty > div { margin-top: 0; }
+    .line-items .line-qty::before { grid-column: 1 / -1; }
+    .line-items td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 12px; font-weight: 500; text-align: left; color: hsl(var(--muted-foreground)); }
+    .line-items .line-amount { grid-column: 6 / 8; align-self: end; padding-bottom: 2px; }
+    .line-items .line-notes td { grid-column: 2 / -1; }
+  }
+}
+
 /* A row that continues the one above it (a line item's notes): no rule between them. */
 .mt-body td.td-joined, .v2-body td.td-joined { border-top: 0; }
 /* Loading skeletons fade in only after 150ms, so a fast load shows no flicker.
@@ -941,9 +977,6 @@ html:has([data-fill-page]) .site-footer { display: none; }
 
   /* One side margin for every card, whatever it has on a desktop, so text lines up down the page. */
   .app-main :is(div, section, header, footer, form, ul, li, article):is(.p-5, .p-6, .px-5, .px-6, .sm\:px-6) { padding-inline: 16px; }
-
-  /* What follows a card's heading line never touches it. */
-  .card-head + .px-5:is(.pb-3, .pb-4, .pb-5, .pb-6):not([class*="pt-"]) { padding-top: 16px; }
 
   /* A form's buttons share the row. */
   .drawer-footer > div { gap: 8px; }

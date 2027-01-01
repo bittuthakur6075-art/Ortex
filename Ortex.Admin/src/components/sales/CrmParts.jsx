@@ -34,28 +34,33 @@ export function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
 export function StatStrip({ stats: given, className }) {
   const stats = given.filter(Boolean)
   const wraps = stats.length > 5
+  // Measured by its own width, not the window's: when the row is tight the icons go and the
+  // words wrap, so a label or an amount is never cut.
+  const tight = stats.length > 4 ? "@max-[1100px]:hidden" : "@max-[880px]:hidden"
   return (
-    <div className={cn("swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent", wraps ? "sm:grid sm:grid-cols-3 lg:grid-cols-4" : "sm:flex", className)}>
+    <div className={cn("@container", className)}>
+    <div className={cn("swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent", wraps ? "sm:grid sm:grid-cols-3 lg:grid-cols-4" : "sm:flex")}>
       {stats.map((s, i) => (
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
           {i > 0 && !wraps && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
-        <div role="group" aria-label={s.label} className={cn("flex flex-1 items-center gap-3.5 max-sm:items-start max-sm:rounded-2xl max-sm:bg-card max-sm:px-3.5 max-sm:py-3 sm:min-w-0 sm:px-5 sm:py-3.5")}>
+        <div role="group" aria-label={s.label} className={cn("flex flex-1 items-start gap-3.5 max-sm:rounded-2xl max-sm:bg-card max-sm:px-3.5 max-sm:py-3 sm:min-w-0 sm:px-5 sm:py-3.5")}>
           {s.icon && (
-            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full max-sm:hidden", CHIP[s.tone] || CHIP.primary)}>
+            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full max-sm:hidden", tight, CHIP[s.tone] || CHIP.primary)}>
               <s.icon className="h-5 w-5" />
             </span>
           )}
           <div className="min-w-0">
-            <div className="whitespace-nowrap text-[12px] font-medium leading-4 text-muted-foreground sm:truncate sm:uppercase sm:tracking-[0.04em]" title={s.label}>{s.label}</div>
+            <div className="whitespace-nowrap text-[12px] font-medium leading-4 text-muted-foreground sm:whitespace-normal">{s.label}</div>
             <div>
-              <span className={cn("block whitespace-nowrap text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
-              {s.sub && <span className="block max-w-[168px] truncate text-[12px] leading-4 text-muted-foreground sm:max-w-none">{s.sub}</span>}
+              <span className={cn("block whitespace-nowrap text-[20px] font-semibold leading-7 tabular sm:text-[20px] sm:leading-7 @min-[880px]:text-[24px] @min-[880px]:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
+              {s.sub && <span className="block max-w-[168px] truncate text-[12px] leading-4 text-muted-foreground sm:max-w-none sm:whitespace-normal">{s.sub}</span>}
             </div>
           </div>
         </div>
         </Fragment>
       ))}
+    </div>
     </div>
   )
 }

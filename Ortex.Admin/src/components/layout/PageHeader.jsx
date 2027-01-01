@@ -18,7 +18,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
 // cancel the <main> padding (px-4 pt-4 on a phone, px-6 pt-5 above). On a phone
 // the top header carries the page title, so the one in the page is for screen readers only.
 export function HeaderBand({ children, className }) {
-  return <div className={["-mx-4 -mt-4 mb-4 border-b border-border bg-card px-4 pt-2 max-sm:not-has-[button]:hidden sm:-mx-6 sm:-mt-5 sm:mb-5 sm:border-l sm:border-t sm:px-6 sm:pt-5", className].filter(Boolean).join(" ")}>{children}</div>
+  return <div className={["-mx-4 -mt-4 mb-4 border-b border-border bg-card px-4 pt-2 max-sm:not-has-[button]:hidden sm:-mx-6 sm:-mt-5 sm:mb-5 sm:border-l sm:border-t sm:px-6 sm:pt-5 sm:[&>*:first-child]:mb-4", className].filter(Boolean).join(" ")}>{children}</div>
 }
 
 // Drop-in replacement for PageHeader when a page is embedded as a tab inside a

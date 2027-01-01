@@ -52,7 +52,7 @@ export default function Catalog() {
   return (
     <div>
       <HeaderBand>
-        <PageHeader title="Catalogue" subtitle="Products, website categories and work photos" />
+        <PageHeader title="Products & work" subtitle="Products, website categories and work photos" />
         <Tabs
           items={items}
           value={current.value}

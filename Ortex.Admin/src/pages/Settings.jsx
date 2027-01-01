@@ -680,18 +680,18 @@ function DocumentPreview({ company: c, companyId, prefix }) {
         <Badge tone="emerald">Live</Badge>
       </div>
       <div className="squircle flex flex-col gap-2.5 rounded-xl border border-border p-4">
-        <div className="flex gap-2.5">
+        <div className="flex items-start justify-between gap-2.5">
           <CompanyMark companyId={companyId} company={c} className="h-[34px] w-auto max-w-[96px] flex-none object-contain" />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-[14px] font-bold text-foreground">{c.name || "Company name"}</div>
-            {c.tagline && <div className="text-[12px] leading-snug text-subtle-foreground">{c.tagline}</div>}
-          </div>
           <div className="flex-none text-right">
             <div className="text-[12px] font-bold tracking-[0.06em] text-primary">QUOTATION</div>
             <div className="text-[12px] font-medium text-muted-foreground">
               {prefix || "QTN"}-{fyCode()}-0001
             </div>
           </div>
+        </div>
+        <div className="min-w-0">
+            <div className="text-[14px] font-bold text-foreground">{c.name || "Company name"}</div>
+            {c.tagline && <div className="text-[12px] leading-snug text-subtle-foreground">{c.tagline}</div>}
         </div>
         {lines.length > 0 && <div className="whitespace-pre-line text-[12px] leading-relaxed text-muted-foreground">{lines.join("\n")}</div>}
         <div className="h-px bg-border" />
@@ -856,9 +856,9 @@ function CompaniesSection({ companies, onEdit }) {
         {sorted.map((row, i) => {
           const logo = row.doc?.company?.logoUrl
           return (
-            <div key={row.id} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
+            <div key={row.id} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:flex-wrap sm:items-center">
               <CompanyMark companyId={row.id} company={{ ...row.doc?.company, name: row.name }} className="h-11 w-auto max-w-[120px] flex-none object-contain max-sm:object-left" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 sm:min-w-[180px]">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[14px] font-semibold text-foreground">{displayNameOf(row)}</span>
                   {row.active === false && <Badge>Off</Badge>}
@@ -1117,7 +1117,7 @@ function IntegrationsSection({ settings }) {
 
   return (
     <SectionHead title="Integrations" description="What the console is connected to, and whether each connection is working.">
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">
         <IntegrationCard
           icon={Sparkles}
           tone="violet"

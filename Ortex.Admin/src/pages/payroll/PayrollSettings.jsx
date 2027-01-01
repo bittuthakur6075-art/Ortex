@@ -126,7 +126,7 @@ function Schedule({ settings, onSave }) {
   return (
     <Card>
       <CardHeader title="Pay schedule" action={<SaveButton dirty={dirty} busy={busy} onClick={submit} />} />
-      <div className="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 px-5 pb-5 md:grid-cols-2 xl:grid-cols-3">
         <Field label="Calculate salary on">
           <Select value={d.basis} onChange={(e) => set("basis", e.target.value)}>
             <option value="actual">Actual days in the month</option>
