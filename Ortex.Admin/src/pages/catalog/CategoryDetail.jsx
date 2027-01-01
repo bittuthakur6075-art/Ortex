@@ -48,7 +48,7 @@ export default function CategoryDetail({ open, category, products = [], onClose,
     <Drawer
       open={open}
       onClose={onClose}
-      width="w-[40vw] min-w-[460px] max-w-none"
+      width="w-full sm:w-[40vw] sm:min-w-[460px] max-w-none"
       title={category.displayName || category.name}
       subtitle={[category.displayName && category.displayName !== category.name ? category.name : null, `/${slug}`].filter(Boolean).join(" · ")}
       footer={

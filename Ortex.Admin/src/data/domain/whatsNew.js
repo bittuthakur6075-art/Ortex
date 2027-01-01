@@ -10,6 +10,20 @@
 
 export const RELEASES = [
   {
+    id: "1.71.0",
+    version: "1.71.0",
+    date: "2027-01-01",
+    title: "The console, redrawn for your phone",
+    items: [
+      { kind: "new", title: "A bottom bar on the phone", detail: "Your everyday pages sit at the bottom of the screen, with New in the middle. Menu opens every other page, your profile and Sign out." },
+      { kind: "new", title: "Back works like an app", detail: "The header shows the page and a Back button. Your phone's own Back closes an open menu or form first, and asks before unsaved work is lost." },
+      { kind: "improved", title: "Menus, pickers and forms slide up", detail: "On a phone they open from the bottom of the screen at full width. Pull a form down by its title to close it." },
+      { kind: "improved", title: "Quotation and invoice lines fit the screen", detail: "Each item is a card with its quantity, rate, discount, GST and amount, so nothing is hidden to the side. Other lists show cards too." },
+      { kind: "fixed", title: "Tabs and switches on touch screens", detail: "Tab names no longer print over each other, and on/off switches have their proper shape." },
+      { kind: "fixed", title: "Deal strip and product panels", detail: "The lead, quotation, invoice and payment strip always shows every number. Product, category and work photo panels fit a phone screen." },
+    ],
+  },
+  {
     id: "1.70.1",
     version: "1.70.1",
     date: "2026-12-31",

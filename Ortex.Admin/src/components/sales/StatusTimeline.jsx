@@ -39,7 +39,7 @@ export function StatusTimeline({ steps, reached, end, onPick, canPick = () => tr
               type="button"
               disabled={!pickable}
               onClick={() => pickable && onPick(n.id)}
-              className="group relative flex min-w-0 max-w-full flex-col items-start gap-1 pr-3 text-left disabled:cursor-default"
+              className="group relative flex min-w-0 max-w-full flex-col items-start gap-1 pr-3 text-left max-sm:pr-0.5 disabled:cursor-default"
               title={[pickable && !current ? `Move to ${n.label}` : n.label, n.when && time(n.when)].filter(Boolean).join(" · ")}
             >
               <span className="relative grid h-4 w-4 place-items-center rounded-full bg-card">
@@ -55,7 +55,7 @@ export function StatusTimeline({ steps, reached, end, onPick, canPick = () => tr
               </span>
               <span className="flex min-w-0 max-w-full items-baseline gap-1.5 text-xs">
                 <span className={cn("truncate font-semibold", n.end ? endTone : current ? "text-primary" : done ? "text-foreground" : "text-muted-foreground")}>{n.label}</span>
-                {n.when && (done || current) && <span className="flex-none text-[12px] text-muted-foreground">{day(n.when)}</span>}
+                {n.when && (done || current) && <span className="flex-none text-[12px] text-muted-foreground max-sm:hidden">{day(n.when)}</span>}
               </span>
             </button>
           </li>
@@ -68,15 +68,15 @@ export function StatusTimeline({ steps, reached, end, onPick, canPick = () => tr
 // A white action bar pinned to the bottom of the window (Delete on the left,
 // save state and actions on the right). While it is on screen the console's
 // own site footer is hidden, so a page never ends in two footers.
-export function StickyActionBar({ left, children }) {
+export function StickyActionBar({ left, children, pinned = true, className }) {
   useEffect(() => {
     document.documentElement.classList.add("own-footer")
     return () => document.documentElement.classList.remove("own-footer")
   }, [])
   return (
-    <div className="sticky bottom-0 z-20 -mx-6 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/95 px-6 py-3 text-xs backdrop-blur">
-      <div className="flex items-center gap-2">{left}</div>
-      <div className="flex flex-wrap items-center gap-2">{children}</div>
+    <div className={cn("sticky bottom-0 z-20 -mx-4 mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-6 sm:px-6 text-xs backdrop-blur", !pinned && "max-sm:static", className)}>
+      <div className="flex items-center gap-2 max-sm:empty:hidden">{left}</div>
+      <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:[&>button]:flex-1">{children}</div>
     </div>
   )
 }

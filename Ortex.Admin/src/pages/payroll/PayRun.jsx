@@ -224,10 +224,10 @@ export default function PayRun() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <BackButton label="Back to pay runs" to="/payroll?tab=runs" className="mt-1" />
+          <BackButton page label="Back to pay runs" to="/payroll?tab=runs" className="mt-1" />
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">{runName(run)}</h1>
+              <h1 className="text-[20px] sm:text-2xl font-semibold tracking-tight text-foreground">{runName(run)}</h1>
               <Badge tone={meta.tone}>{meta.label}</Badge>
               {run.kind !== "regular" && <Badge tone="violet">{KIND_LABEL[run.kind]}</Badge>}
             </div>

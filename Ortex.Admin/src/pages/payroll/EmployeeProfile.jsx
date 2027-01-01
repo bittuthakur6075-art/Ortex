@@ -387,7 +387,7 @@ function SalarySection({ person, current, upcoming, onRevise, onChanged }) {
       {person.revisions.length > 0 && (
         <div className="border-t border-border">
           <div className="px-5 pb-1 pt-4 text-[14px] font-semibold text-foreground">History</div>
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full min-w-[560px] text-sm">
               <thead className="mt-head">
                 <tr className="text-left">

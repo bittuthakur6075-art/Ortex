@@ -111,7 +111,7 @@ export default function PayRuns() {
             />
           </div>
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full min-w-[880px] text-sm">
               <thead className="mt-head">
                 <tr className="text-left">

@@ -177,7 +177,7 @@ export default function CustomerDetail() {
         title={title}
         badge={<StatusBadge list={CUSTOMER_STATUS} status={stats.status} />}
         meta={metaBits.join(" · ") || "No contact details yet"}
-        avatar={<Initials name={form.company || form.name} size={64} icon={Users} />}
+        avatar={<Initials name={form.company || form.name} size={64} className="max-sm:size-12!" icon={Users} />}
         actions={
           <>
           {wa && (
@@ -324,7 +324,7 @@ export default function CustomerDetail() {
             {buys.length === 0 ? (
               <EmptyNote>No line items yet. Raise a quotation to start the history.</EmptyNote>
             ) : (
-              <div className="relative overflow-x-auto">
+              <div className="phone-cards relative overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead className="mt-head">
                     <tr>

@@ -262,10 +262,10 @@ export default function QuotationList({ items, loading, settingsOf, enquiries = 
   return (
     <div className="space-y-4 pb-8">
       <ListHeader title="Quotations" summary={summary}>
-        <Button variant="outline" onClick={handleExport} disabled={!filtered.length}>
-          <ExportFile className="h-4 w-4" /> Export
+        <Button variant="outline" onClick={handleExport} disabled={!filtered.length} aria-label="Export" className="max-sm:w-11 max-sm:px-0">
+          <ExportFile className="h-4 w-4" /> <span className="max-sm:hidden">Export</span>
         </Button>
-        <Button variant="outline" onClick={() => navigate("/crm")} title="Start a quotation from a lead">
+        <Button variant="outline" className="max-sm:hidden" onClick={() => navigate("/crm")} title="Start a quotation from a lead">
           <Inbox className="h-4 w-4" /> From a lead
         </Button>
         <Button onClick={onNew}>

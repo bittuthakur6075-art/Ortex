@@ -1,7 +1,10 @@
 import { Children, Fragment, cloneElement, isValidElement, useCallback, useId, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { X, Cross, ArrowUpDown, ArrowDownLeft, Tick, Loader2, Search, Download, Pencil, BackArrow } from "./Icons"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
+import useIsPhone from "../../hooks/useIsPhone"
+import useBackClose from "../../hooks/useBackClose"
+import { useActiveInView, useRegisterPageBack } from "../../hooks/usePageBack"
 import { cn } from "../../lib/cn"
 import { statusMeta } from "../../data/domain/schema"
 import { initials, formatCurrency } from "../../lib/format"
@@ -120,12 +123,12 @@ export function Card({ className, children, ...props }) {
 // bottom hairline; 18px semibold tight-tracked title.
 export function CardHeader({ title, description, action, className }) {
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-2.5 border-b border-border p-5", className)}>
+    <div className={cn("card-head flex flex-wrap items-center justify-between gap-2.5 border-b border-border p-5 max-sm:px-4 max-sm:py-3.5", className)}>
       <div className="min-w-0">
-        <h2 className="text-lg font-semibold leading-none tracking-tight text-foreground">{title}</h2>
+        <h2 className="text-[16px] font-semibold leading-5 tracking-tight text-foreground sm:text-lg sm:leading-none">{title}</h2>
         {description && <p className="mt-1.5 text-[14px] leading-4 text-muted-foreground">{description}</p>}
       </div>
-      {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5">{action}</div>}
+      {action && <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2.5 max-sm:has-[[data-wide]]:w-full">{action}</div>}
     </div>
   )
 }
@@ -318,6 +321,8 @@ export function Select({ className, children, value, onChange, disabled, placeho
   const triggerRef = useRef(null)
   const menuRef = useRef(null)
   const [rect, setRect] = useState(null)
+  const phone = useIsPhone()
+  useBackClose(open, () => setOpen(false))
 
   const q = searchable ? query.trim().toLowerCase() : ""
   const options = useMemo(() => (q ? all.filter((o) => `${o.label} ${o.search}`.toLowerCase().includes(q)) : all), [all, q])
@@ -434,19 +439,28 @@ export function Select({ className, children, value, onChange, disabled, placeho
       </button>
 
       {open && rect && createPortal(
+        <>
+        {phone && <SheetScrim className="z-[60]" />}
         <div
           ref={menuRef}
           role="listbox"
-          style={{
+          style={phone ? undefined : {
             left: rect.left,
             width: rect.width,
             ...(rect.flip ? { bottom: rect.bottom } : { top: rect.top }),
           }}
-          className={cn("squircle fixed z-[60] overflow-y-auto rounded-2xl bg-card py-2 shadow-menu scroll-thin animate-pop-in", searchable ? "max-h-80" : "max-h-64")}
+          className={cn(
+            "fixed z-[60] overflow-y-auto bg-card py-2 shadow-menu scroll-thin",
+            // On a phone the list is a sheet; one with a search box is tall, so the box stays above the keyboard.
+            phone ? cn(SHEET, searchable ? "top-[10dvh]" : "max-h-[75dvh]") : cn("squircle rounded-2xl animate-pop-in", searchable ? "max-h-80" : "max-h-64"),
+          )}
         >
+          {/* On a phone the list covers its field, so it says which one it is for. */}
+          {phone && !searchable && <p aria-hidden="true" className="px-5 pb-2 pt-3 text-[16px] font-semibold text-foreground empty:hidden">{(triggerRef.current?.labels?.[0]?.textContent || props["aria-label"] || "").replace("*", "").trim()}</p>}
+          {phone && <SheetGrip />}
           {searchable && (
-            <div className="sticky top-0 z-10 -mt-2 mb-1 border-b border-border bg-card px-3 py-2">
-              <label className="flex h-9 items-center gap-2 rounded-[10px] bg-muted px-2.5">
+            <div className="sticky top-0 z-10 -mt-2 mb-1 max-sm:pt-5 border-b border-border bg-card px-3 py-2">
+              <label className="flex h-9 items-center gap-2 rounded-[10px] bg-muted px-2.5 max-sm:h-11 max-sm:rounded-xl">
                 <Search variant="Linear" className="h-4 w-4 flex-none text-subtle-foreground" />
                 <input
                   autoFocus
@@ -494,7 +508,7 @@ export function Select({ className, children, value, onChange, disabled, placeho
                 onMouseEnter={() => setHighlight(i)}
                 onClick={() => commit(o)}
                 className={cn(
-                  "flex min-h-11 w-full items-center justify-between gap-2 rounded-none px-5 py-2.5 text-left text-[14px] transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+                  "flex min-h-11 w-full items-center justify-between gap-2 rounded-none px-5 py-2.5 text-left text-[14px] transition-colors max-sm:min-h-12 max-sm:text-[16px] disabled:cursor-not-allowed disabled:opacity-40",
                   isSelected ? "bg-primary/10 font-medium text-primary-text" : "text-foreground",
                   highlight === i && !o.disabled && !isSelected && "bg-border",
                 )}
@@ -504,7 +518,8 @@ export function Select({ className, children, value, onChange, disabled, placeho
               </button>
             )
           })}
-        </div>,
+        </div>
+        </>,
         document.body,
       )}
     </>
@@ -712,16 +727,16 @@ export function TableSkeleton({ rows = 6, className }) {
 /** The stat strip as it will look: one white card of figures with a disc, a label, a number and a note. */
 export function StatStripSkeleton({ count = 4, className }) {
   return (
-    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card sm:flex", className)}>
+    <div className={cn("swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent sm:flex", className)}>
       {Array.from({ length: count }, (_, i) => (
         <Fragment key={i}>
           {i > 0 && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
-          <div className="flex min-w-0 flex-1 items-center gap-3.5 px-5 py-3.5">
-            <Skeleton className="h-10 w-10 flex-none !rounded-full" />
+          <div className="flex flex-1 items-center gap-3.5 max-sm:min-w-[132px] max-sm:rounded-2xl max-sm:bg-card max-sm:px-3.5 max-sm:py-3 sm:min-w-0 sm:px-5 sm:py-3.5">
+            <Skeleton className="h-10 w-10 flex-none !rounded-full max-sm:hidden" />
             <div className="min-w-0 flex-1 space-y-1.5">
-              <Skeleton soft className="h-3 w-24" />
-              <Skeleton className="h-6 w-20" />
-              <Skeleton soft className="h-3 w-28" />
+              <Skeleton soft className="h-3 w-24 max-w-full" />
+              <Skeleton className="h-6 w-20 max-w-full" />
+              <Skeleton soft className="h-3 w-28 max-w-full" />
             </div>
           </div>
         </Fragment>
@@ -761,10 +776,10 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
     return (
       <div role="status" aria-busy="true" aria-live="polite" className="loader-delay animate-fade-in">
         <span className="sr-only">Loading</span>
-        <div className="-mx-6 -mt-5 flex items-center gap-2 bg-card px-6 py-3">
+        <div className="-mx-4 -mt-4 sm:-mx-6 sm:-mt-5 flex items-center gap-2 bg-card px-4 py-3 max-sm:hidden sm:px-6">
           <Skeleton className="h-8 w-8 !rounded-full" /><Skeleton soft className="h-3 w-24" />
         </div>
-        <div className="-mx-6 bg-card px-6 pb-4 pt-2">
+        <div className="-mx-4 bg-card px-4 pb-4 pt-2 max-sm:-mt-4 sm:-mx-6 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
             <Skeleton className="h-16 w-16 flex-none !rounded-full" />
             <div className="min-w-0 flex-1 space-y-2.5"><Skeleton className="h-7 w-56 max-w-full" /><Skeleton soft className="h-3.5 w-80 max-w-full" /></div>
@@ -782,7 +797,7 @@ export function PageLoader({ variant = "card", facts = true, tabs = true }) {
           )}
         </div>
         {tabs && (
-          <div className="-mx-6 flex items-center gap-6 border-y border-border bg-card px-6">
+          <div className="-mx-4 flex items-center gap-6 border-y border-border bg-card px-4 sm:-mx-6 sm:px-6">
             {[72, 88, 64, 80].map((w, i) => <div key={i} className="flex h-12 items-center"><Skeleton className="h-3.5" style={{ width: w }} /></div>)}
           </div>
         )}
@@ -953,6 +968,38 @@ export function useDialog(open, onEscape) {
 
 // `dirty` overlays ask before throwing work away from Escape, the scrim or the
 // close button. Saving goes through the caller, never through this.
+/** A bottom sheet's own look, for the lists and menus that become one on a phone. */
+export const SHEET = "inset-x-0 bottom-0 overscroll-contain rounded-t-[20px] pb-[max(0.75rem,env(safe-area-inset-bottom))] animate-sheet-in"
+
+/** The dimmed page behind a menu or list drawn as a sheet; the menu's own outside-tap rule closes it. */
+export const SheetScrim = ({ className }) => <div aria-hidden="true" className={cn("fixed inset-0 bg-black/50 animate-fade-in", className)} />
+
+/** The small bar at the top of a sheet. */
+export const SheetGrip = () => <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-2 z-20 h-1 w-9 -translate-x-1/2 rounded-full bg-border-strong sm:hidden" />
+
+// Pulling a sheet down by its title bar closes it, as on any phone app.
+function useSwipeClose(panelRef, onClose) {
+  const from = useRef(null)
+  const move = (y) => {
+    if (panelRef.current) panelRef.current.style.translate = y ? `0 ${y}px` : ""
+  }
+  const end = (e) => {
+    if (from.current == null) return
+    const y = e.changedTouches[0].clientY - from.current
+    from.current = null
+    move(0)
+    if (e.type === "touchend" && y > 90) onClose()
+  }
+  return {
+    onTouchStart: (e) => {
+      from.current = e.touches.length === 1 && window.innerWidth < 640 ? e.touches[0].clientY : null
+    },
+    onTouchMove: (e) => from.current != null && move(Math.max(0, e.touches[0].clientY - from.current)),
+    onTouchEnd: end,
+    onTouchCancel: end,
+  }
+}
+
 async function confirmDiscard(dirty) {
   return !dirty || askConfirm({ title: "Discard your changes?", message: "What you typed here is not saved.", confirmLabel: "Discard", tone: "danger" })
 }
@@ -1005,6 +1052,7 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
     if (!leaving && (await confirmDiscard(dirty))) close()
   }
   const panelRef = useDialog(open, ask)
+  useBackClose(open, ask)
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex justify-end">
@@ -1017,15 +1065,15 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
         tabIndex={-1}
         className={cn("relative flex h-full w-full flex-col border-l border-border bg-card shadow-xl outline-none", leaving ? "animate-drawer-out" : "animate-drawer-in", width)}
       >
-        <div className="flex min-h-14 items-start justify-between gap-3 border-b border-border px-5 py-3.5">
+        <div className="flex min-h-14 items-start justify-between gap-3 border-b border-border px-5 py-3.5 max-sm:px-4">
           <div className="min-w-0">
             {typeof title === "string" ? <h2 id={titleId} className="truncate text-base font-semibold tracking-tight text-foreground">{title}</h2> : <div id={titleId}>{title}</div>}
             {subtitle && <p className="mt-0.5 text-[14px] text-muted-foreground">{subtitle}</p>}
           </div>
           <CloseButton onClick={ask} />
         </div>
-        <div className={cn("scroll-thin flex-1 overflow-y-auto p-5", bodyClassName)}>{children}</div>
-        {footer && <div className="border-t border-border px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))]">{typeof footer === "function" ? footer(close) : footer}</div>}
+        <div className={cn("scroll-thin flex-1 overflow-y-auto p-5", !bodyClassName && "max-sm:px-4", bodyClassName)}>{children}</div>
+        {footer && <div className="drawer-footer border-t border-border px-5 py-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] max-sm:px-4">{typeof footer === "function" ? footer(close) : footer}</div>}
       </div>
     </div>,
     document.body,
@@ -1035,15 +1083,19 @@ export function Drawer({ open, onClose, title, subtitle, children, footer, width
 // `layer`: the stacking class; the confirm host sits above every overlay.
 // `placement` "top" sits under the header (the search palette); `bare` drops the
 // padded body so the content draws edge to edge; `label` names a dialog with no title.
-export function Modal({ open, onClose, title, label, children, footer, width = "max-w-lg", dirty = false, layer = "z-50", placement = "center", bare = false }) {
+export function Modal({ open, onClose, title, label, children, footer, width = "max-w-lg", dirty = false, layer = "z-50", placement = "center", bare = false, back = true }) {
   const titleId = useId()
   const ask = async () => {
     if (await confirmDiscard(dirty)) onClose?.()
   }
   const panelRef = useDialog(open, ask)
+  // A confirmation is answered, not stepped out of: it often decides where Back goes.
+  useBackClose(open && back, ask)
+  const swipe = useSwipeClose(panelRef, ask)
+  const sheet = placement !== "top"
   if (!open) return null
   return createPortal(
-    <div className={cn("fixed inset-0 flex justify-center", placement === "top" ? "items-start px-4 pt-[12vh]" : "items-center p-5", layer)}>
+    <div className={cn("fixed inset-0 flex justify-center", sheet ? "items-end sm:items-center sm:p-5" : "items-start px-3 pt-3 sm:px-4 sm:pt-[12vh]", layer)}>
       <Scrim onClick={ask} />
       <div
         ref={panelRef}
@@ -1054,12 +1106,16 @@ export function Modal({ open, onClose, title, label, children, footer, width = "
         tabIndex={-1}
         className={cn(
           "relative flex max-h-[calc(100dvh-40px)] w-full flex-col overflow-hidden rounded-card border border-border bg-card shadow-overlay-lg outline-none animate-pop-in",
+          // On a phone a dialog is a sheet: full width, from the bottom edge, pulled down to close.
+          sheet && "max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[20px] max-sm:border-0 max-sm:pb-[env(safe-area-inset-bottom)] max-sm:transition-[translate] max-sm:animate-sheet-in",
           placement === "top" && "max-h-[calc(88dvh-20px)]",
           width,
+          sheet && "max-sm:max-w-none",
         )}
       >
+        {sheet && title && <SheetGrip />}
         {title && (
-          <div className="flex min-h-14 items-center justify-between gap-3 border-b border-border px-5 py-3">
+          <div {...(sheet ? swipe : null)} className="flex min-h-14 items-center justify-between gap-3 border-b border-border px-5 py-3 max-sm:touch-none max-sm:pt-5">
             <h2 id={titleId} className="text-base font-semibold tracking-tight text-foreground">{title}</h2>
             <CloseButton onClick={ask} />
           </div>
@@ -1105,8 +1161,8 @@ export function Chip({ active, onClick, size = "lg", variant = "soft", children,
 }
 
 // Track for a row of Chips: one white 45px pill holding the 40px options.
-export function ChipGroup({ className, children, ...props }) {
-  return <div {...props} className={cn("inline-flex h-[45px] max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card px-[5px]", className)}>{children}</div>
+export function ChipGroup({ className, children, ref, ...props }) {
+  return <div ref={ref} {...props} className={cn("no-scrollbar inline-flex h-[45px] max-w-full items-center gap-1 overflow-x-auto rounded-full bg-card px-[5px] [&>*]:flex-none", className)}>{children}</div>
 }
 
 // Segmented control (Metronic tab-toggle): options in one bordered pill.
@@ -1119,6 +1175,7 @@ export function Segmented({ items, value, onChange, size = "sm", variant = "outl
       role="group"
       className={cn(
         track ? "squircle inline-flex items-center gap-0.5 rounded-[10px] bg-muted p-0.5" : "inline-flex items-center gap-0.5 rounded-btn border border-input bg-card p-0.5 shadow-sm",
+        "no-scrollbar max-w-full overflow-x-auto",
         fill && "flex w-full",
         className,
       )}
@@ -1158,10 +1215,11 @@ export function Segmented({ items, value, onChange, size = "sm", variant = "outl
 // record page (taller, ink when active, a quiet count); "compact" a small row
 // inside a card (the lead page's composer).
 export function Tabs({ items, value, onChange, variant = "hub", className }) {
+  const row = useActiveInView(value)
   if (variant !== "hub") {
     const record = variant === "record"
     return (
-      <div role="tablist" className={cn("flex items-center overflow-x-auto", record ? "gap-6" : "gap-4", className)}>
+      <div ref={row} role="tablist" className={cn("no-scrollbar flex items-center overflow-x-auto [&>*]:flex-none", record ? "gap-6" : "gap-4", className)}>
         {items.map((it) => {
           const active = it.value === value
           return (
@@ -1186,7 +1244,7 @@ export function Tabs({ items, value, onChange, variant = "hub", className }) {
     )
   }
   return (
-    <div role="tablist" className={cn("flex items-center gap-6 overflow-x-auto border-b border-border", className)}>
+    <div ref={row} role="tablist" className={cn("no-scrollbar flex items-center gap-6 overflow-x-auto border-b border-border [&>*]:flex-none", className)}>
       {items.map((it) => {
         const active = it.value === value
         return (
@@ -1224,7 +1282,7 @@ export function Switch({ checked, onChange, label, disabled }) {
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-6 w-10 flex-none rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "relative h-6 w-10 flex-none rounded-full transition-colors after:absolute after:-inset-2.5 disabled:cursor-not-allowed disabled:opacity-50",
         checked ? "bg-primary" : "bg-subtle-foreground/40",
       )}
     >
@@ -1238,8 +1296,9 @@ export function Switch({ checked, onChange, label, disabled }) {
 // row sits on the canvas rather than over a table; `Tabs` (underline) stays
 // the hub-level switch.
 export function PillTabs({ items, value, onChange, className }) {
+  const row = useActiveInView(value)
   return (
-    <ChipGroup role="tablist" className={cn("min-w-0 self-start", className)}>
+    <ChipGroup ref={row} role="tablist" className={cn("min-w-0 self-start", className)}>
       {items.map((it) => {
         const active = it.value === value
         return (
@@ -1287,8 +1346,9 @@ const KBD_TONE = {
   dark: "kbd border-0 bg-primary-foreground/15 text-primary-foreground",
   plain: "text-[14px] text-subtle-foreground",
 }
+// A finger has no keys: key hints are not drawn on a touch screen.
 export function Kbd({ tone = "box", children, className }) {
-  return <kbd className={cn(KBD_TONE[tone] ?? KBD_TONE.box, className)}>{children}</kbd>
+  return <kbd className={cn("pointer-coarse:hidden", KBD_TONE[tone] ?? KBD_TONE.box, className)}>{children}</kbd>
 }
 
 // Key/value property row for detail panels: label column like Metronic forms.
@@ -1302,9 +1362,12 @@ export function PropertyRow({ label, children, className }) {
 }
 
 /** The round back button every detail page opens with (the lead page's). One shape:
- *  32px grey disc, a linear arrow, primary tint on hover. `to` renders a link. */
-export function BackButton({ label = "Back", onClick, to, className }) {
-  const cls = cn("grid h-8 w-8 flex-none place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary", className)
+ *  32px grey disc, a linear arrow, primary tint on hover. `to` renders a link. `page` marks the
+ *  page's own way back: on a phone the header draws it instead. */
+export function BackButton({ label = "Back", onClick, to, page = false, className }) {
+  const navigate = useNavigate()
+  useRegisterPageBack(page, () => (to ? navigate(to) : onClick?.()))
+  const cls = cn(page && "max-sm:hidden", "grid h-8 w-8 flex-none place-items-center rounded-full bg-border text-foreground transition-colors hover:bg-primary/10 hover:text-primary", className)
   const icon = <BackArrow variant="Linear" className="h-4 w-4" />
   return to ? (
     <Link to={to} aria-label={label} title={label} className={cls}>{icon}</Link>
@@ -1945,6 +2008,7 @@ export function PopoverPanel({ className, children, ...props }) {
 export function Overlay({ open = true, onClose, label, modal = true, className, children }) {
   const dialogRef = useDialog(open && modal, onClose)
   useEscapeLayer(open && !modal, onClose)
+  useBackClose(open, onClose)
   if (!open) return null
   return (
     <div ref={modal ? dialogRef : undefined} role="dialog" aria-modal={modal || undefined} aria-label={label} tabIndex={modal ? -1 : undefined} className={cn("fixed inset-0 outline-none", className)}>
@@ -2030,6 +2094,7 @@ function ConfirmDialog({ item, onDone }) {
     <Modal
       open
       layer="z-[400]"
+      back={false}
       width="max-w-md"
       title={item.title || fallbackTitle}
       onClose={() => onDone(cancelValue)}

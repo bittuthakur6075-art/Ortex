@@ -199,7 +199,7 @@ export default function FollowUps({ onList }) {
                           <span className="block truncate text-[12px] text-subtle-foreground">{x.touch || (x.kind === "lead" ? "Not contacted yet" : "")}</span>
                         </span>
                       </RowButton>
-                      <span className="flex w-36 flex-none flex-col items-start gap-1">
+                      <span className="flex flex-none items-center gap-2 max-sm:w-full sm:w-36 sm:flex-col sm:items-start sm:gap-1">
                         <Badge tone={x.group === "overdue" ? "destructive" : x.group === "today" ? "warning" : x.group === "upcoming" ? "primary" : "muted"}>
                           {dueShort(x, now)}
                         </Badge>
@@ -207,7 +207,7 @@ export default function FollowUps({ onList }) {
                       </span>
                       <span className="hidden w-24 flex-none text-right text-[14px] font-semibold tabular text-foreground lg:block">{x.amount ? formatCurrency(x.amount, { compact: true }) : ""}</span>
                       <span className="hidden w-9 flex-none lg:block">{x.owner ? <Initials name={x.owner} size={32} /> : null}</span>
-                      <div className="flex flex-none items-center gap-2">
+                      <div className="flex flex-none items-center gap-2 max-sm:w-full">
                         <RoundButton size="lg" disabled={!phone} aria-label={`Call ${x.name}`} title="Call" onClick={(ev) => callContact(ev, { name: x.name, company: x.company, phone: x.phone, email: x.email })}>
                           <PhoneOutgoing variant="Bold" className="h-5 w-5" />
                         </RoundButton>
@@ -215,7 +215,7 @@ export default function FollowUps({ onList }) {
                           <MessageCircle variant="Bold" className="h-5 w-5" />
                         </RoundButton>
                         {/* One width for "Follow up" and "Done", so every row's columns line up. */}
-                        <Button className="w-32" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
+                        <Button className="w-32 max-sm:flex-1" onClick={() => done(x)} title={x.kind === "lead" || x.kind === "quote" ? "Log how it went and set the next follow-up" : "I followed up. Schedule the next one."}>
                           {x.kind === "lead" || x.kind === "quote" ? <ClipboardCheck className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />} {x.kind === "lead" || x.kind === "quote" ? "Follow up" : "Done"}
                         </Button>
                         <Button variant="outline" icon aria-label="Snooze" title="Move the follow-up" onClick={(ev) => snoozeMenu(x, ev.currentTarget)}>
@@ -290,7 +290,7 @@ export default function FollowUps({ onList }) {
   return (
     <div className="space-y-5 pb-8">
       <ListHeader title="Follow-ups" summary={counts.all ? "Everyone the team owes a call, a decision or a payment. Work from the top." : "Nothing is waiting on you."}>
-        <Button variant="outline" onClick={onList}>
+        <Button variant="outline" className="max-sm:hidden" onClick={onList}>
           Back to leads
         </Button>
       </ListHeader>
@@ -310,7 +310,7 @@ export default function FollowUps({ onList }) {
         <Button variant={mine ? "primaryTonal" : "outline"} aria-pressed={mine} onClick={() => setMine(!mine)} title="Show only the follow-ups you own">
           <Users className="h-4 w-4" /> Mine
         </Button>
-        <div role="group" aria-label="View" className="squircle flex items-center gap-0.5 rounded-btn-md border border-input bg-card p-[3px]">
+        <div role="group" aria-label="View" className="squircle flex max-sm:flex-1 max-sm:[&>button]:flex-1 items-center gap-0.5 rounded-btn-md border border-input bg-card p-[3px]">
           <Button variant={view === "list" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "list"} onClick={() => setView("list")}><List className="h-4 w-4" /> List</Button>
           <Button variant={view === "calendar" ? "primaryTonal" : "ghost"} size="sm" aria-pressed={view === "calendar"} onClick={() => setView("calendar")}><Calendar className="h-4 w-4" /> Calendar</Button>
         </div>

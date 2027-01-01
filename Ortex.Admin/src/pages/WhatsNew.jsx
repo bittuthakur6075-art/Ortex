@@ -55,7 +55,7 @@ export default function WhatsNew() {
                   {r.summary && <p className="mb-4 text-sm text-secondary-foreground">{r.summary}</p>}
                   <ul className="flex flex-col divide-y divide-border">
                     {r.items.map((it) => (
-                      <li key={it.title} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                      <li key={it.title} className="flex gap-3 py-3 first:pt-0 last:pb-0 max-sm:flex-col max-sm:gap-1.5">
                         <div className="w-[76px] flex-none pt-0.5">
                           <Badge tone={KIND_TONE[it.kind]}>{KIND_LABEL[it.kind]}</Badge>
                         </div>

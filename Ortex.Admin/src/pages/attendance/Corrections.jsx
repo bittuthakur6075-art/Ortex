@@ -108,7 +108,7 @@ export default function Corrections() {
             description={view === "pending" ? "New requests from the phone app appear here." : "Approved and declined requests appear here."}
           />
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full min-w-[900px] text-sm">
               <thead className="mt-head">
                 <tr className="text-left">

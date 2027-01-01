@@ -32,6 +32,8 @@ const AnuPanel = lazy(() => import("../anu/AnuPanel"))
 import { AnuHeaderButton, AnuMiniCall } from "../anu/AnuLauncher"
 import ChatNotifier from "../chat/ChatNotifier"
 import RouteErrorBoundary from "./RouteErrorBoundary"
+import { PhoneTabs, PhoneTitle } from "./PhoneNav"
+import usePhoneTables from "../../hooks/usePhoneTables"
 import { useChatInbox } from "../../hooks/useChat"
 import { canAccess } from "../../data/domain/modules"
 import { isOwner, roleLabel } from "../../lib/roles"
@@ -451,7 +453,7 @@ function ChatHeaderButton() {
       aria-label={`Team chat${unread ? ` (${unread} unread)` : ""}`}
       title="Team chat"
       className={cn(
-        "relative grid h-11 w-11 flex-none place-items-center rounded-full transition-colors [&>svg]:block",
+        "relative grid h-11 w-11 flex-none place-items-center rounded-full max-sm:hidden transition-colors [&>svg]:block",
         on ? "bg-primary/10 text-primary-text" : "bg-background text-muted-foreground hover:bg-primary/10 hover:text-primary",
       )}
     >
@@ -476,6 +478,9 @@ export default function AdminLayout() {
   const ready = useAuthReady()
   // Anu lives in the shell, so a conversation survives every route change.
   const anu = useAnuController()
+  const mainRef = useRef(null)
+  usePhoneTables(mainRef)
+  const newItems = useMemo(() => NEW_ITEMS.filter((it) => canAccess(profile, it.key)), [profile])
 
   // Search reaches every page this person can open, including those under More.
   const pages = useMemo(
@@ -579,12 +584,13 @@ export default function AdminLayout() {
         {/* Main column */}
         {/* On a wide screen the page makes room for Anu instead of hiding under her. */}
         <div className={cn("flex min-h-screen w-full flex-col transition-[padding] duration-200", SIDEBAR_PAD, anu.open && "xl:pr-[400px]")}>
-          <header className="no-print sticky top-0 z-30 flex h-17.5 flex-none items-center gap-3 border-b border-line bg-card px-4 lg:px-6">
+          <header className="no-print sticky top-0 z-30 flex h-[calc(56px+env(safe-area-inset-top))] flex-none items-center gap-2 border-b border-line bg-card px-4 pt-[env(safe-area-inset-top)] sm:h-17.5 sm:gap-3 sm:pt-0 lg:px-6">
+            <PhoneTitle pages={pages} />
             <RoundButton
               tone="plain" size="xl"
               onClick={() => setMobileOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden [&>svg]:block"
+              className="max-sm:hidden lg:hidden [&>svg]:block"
             >
               <Menu variant="Linear" className="h-5 w-5" />
             </RoundButton>
@@ -594,7 +600,7 @@ export default function AdminLayout() {
             <HeaderPill
               onClick={() => setPaletteOpen(true)}
               aria-label={`Search (${SEARCH_SHORTCUT})`}
-              className="group min-w-0 flex-none justify-center gap-3 text-left text-muted-foreground max-sm:w-11 sm:max-w-[520px] sm:flex-1 sm:justify-start sm:px-4"
+              className="group min-w-0 flex-none justify-center gap-3 text-left text-muted-foreground max-sm:h-10 max-sm:w-10 max-sm:bg-transparent sm:max-w-[520px] sm:flex-1 sm:justify-start sm:px-4"
             >
               <Search variant="Linear" className="h-5 w-5 flex-none text-foreground transition-colors group-hover:text-primary" />
               <span className="hidden flex-1 items-center gap-1.5 truncate sm:flex">
@@ -609,16 +615,18 @@ export default function AdminLayout() {
               <Kbd tone="pill" className="hidden sm:inline-flex">{SEARCH_SHORTCUT}</Kbd>
             </HeaderPill>
 
-            <div className="ml-auto flex items-center gap-2">
-              <CompanySwitcher />
-              <NewMenu />
+            <div className="ml-auto flex flex-none items-center gap-1 sm:gap-2">
+              <div className="contents max-sm:hidden">
+                <CompanySwitcher />
+                <NewMenu />
+              </div>
               <AnuHeaderButton />
               <ChatHeaderButton />
               <NotificationsDrawer />
             </div>
           </header>
 
-          <main className={cn("w-full grow", fullBleed ? "px-0 pt-0" : "px-6 pt-5")}>
+          <main ref={mainRef} className={cn("w-full grow", fullBleed ? "px-0 pt-0" : "app-main px-4 pt-4 sm:px-6 sm:pt-5")}>
             {/* Pages are lazy chunks (App.jsx): the shell stays while one loads,
                 and a page that fails to load or crashes shows a Reload screen
                 instead of blanking the console (cleared by changing page). */}
@@ -638,7 +646,7 @@ export default function AdminLayout() {
           </main>
 
           {/* Hidden (html.own-footer) while a page shows its own StickyActionBar. */}
-          <footer className={cn("site-footer mt-10 flex flex-wrap items-center justify-between gap-3 px-6 py-5 text-[14px] text-muted-foreground", fullBleed && "hidden")}>
+          <footer className={cn("site-footer mt-10 flex flex-wrap max-sm:hidden items-center justify-between gap-3 px-6 py-5 text-[14px] text-muted-foreground", fullBleed && "hidden")}>
             <span>
               {new Date().getFullYear()} © <span className="text-foreground">Ortex Industries</span>
             </span>
@@ -648,6 +656,7 @@ export default function AdminLayout() {
           </footer>
         </div>
 
+        <PhoneTabs nav={nav} pages={pages} newItems={newItems} profile={profile} onSignOut={handleLogout} />
         <GlobalTooltips />
         <ProductTour />
         <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} pages={pages} />

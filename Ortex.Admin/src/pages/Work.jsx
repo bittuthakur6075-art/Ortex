@@ -256,7 +256,7 @@ function WorkForm({ open, work, onClose }) {
           ? [form.category || "Uncategorised", form.active === false ? "Hidden" : "Live on /work"].join(" · ")
           : "A photo for the public /work gallery"
       }
-      width="w-[40vw] min-w-[460px] max-w-none"
+      width="w-full sm:w-[40vw] sm:min-w-[460px] max-w-none"
       footer={
         <div className="flex w-full items-center justify-between">
           {isEdit ? (

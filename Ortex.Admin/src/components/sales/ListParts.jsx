@@ -1,9 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
-import { BareInput, Kbd, OverlaySelect, ROUND_TONE } from "../ui/Ui"
+import { BareInput, Kbd, OverlaySelect, ROUND_TONE, SHEET, SheetGrip, SheetScrim } from "../ui/Ui"
+import useIsPhone from "../../hooks/useIsPhone"
+import useBackClose from "../../hooks/useBackClose"
 import { createPortal } from "react-dom"
 import { ArrowDownLeft as Chevron, Search, LayoutGrid, Tick } from "../ui/Icons"
 import { Dot, TONE } from "../ui/Display"
 import { initials } from "../../lib/format"
+import { useActiveInView } from "../../hooks/usePageBack"
 import { cn } from "../../lib/cn"
 
 // The V2 list building blocks shared by Leads and Quotations, measured off the
@@ -14,10 +17,10 @@ import { cn } from "../../lib/cn"
 /** Page title row: 24px semibold title, 13px summary, actions on the right. */
 export function ListHeader({ title, summary, children }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-sm:gap-y-0">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground">{title}</h1>
-        {summary && <p className="mt-1 text-[14px] leading-4 text-muted-foreground">{summary}</p>}
+        <h1 className="text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground max-sm:sr-only">{title}</h1>
+        {summary && <p className="mt-1 max-sm:hidden text-[14px] leading-4 text-muted-foreground">{summary}</p>}
       </div>
       {children && <div className="phone-actions flex flex-wrap items-center gap-2.5">{children}</div>}
     </header>
@@ -44,8 +47,9 @@ export function RoundTool({ icon: Icon, label, onClick, className }) {
  * saved filters. The active one is outlined in brand blue.
  */
 export function SmartViews({ views, value, onChange, className = "md:grid-cols-3 xl:grid-cols-6" }) {
+  const row = useActiveInView(value)
   return (
-    <div className={cn("grid grid-cols-2 gap-2.5", className)}>
+    <div ref={row} className={cn("swipe-row gap-2.5 sm:grid sm:grid-cols-2", className)}>
       {views.map((v) => {
         const active = v.key === value
         return (
@@ -55,7 +59,7 @@ export function SmartViews({ views, value, onChange, className = "md:grid-cols-3
             onClick={() => onChange(v.key)}
             aria-pressed={active}
             className={cn(
-              "squircle flex min-w-0 flex-col gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors",
+              "squircle flex flex-col gap-0.5 rounded-xl border px-3.5 py-2.5 text-left transition-colors max-sm:min-w-[132px] sm:min-w-0",
               active ? "border-primary bg-primary/[0.05]" : "border-transparent bg-card hover:border-line",
             )}
           >
@@ -76,7 +80,7 @@ export function SmartViews({ views, value, onChange, className = "md:grid-cols-3
 
 /** The table card's search box: 34px, well fill, "/" hint. */
 export const ListSearch = ({ inputRef, className, ...props }) => (
-  <label className={cn("squircle flex h-[34px] w-full items-center gap-2 rounded-[10px] border border-line bg-muted px-3 md:w-[280px]", className)}>
+  <label className={cn("squircle flex h-[34px] w-full items-center gap-2 rounded-[10px] border border-line bg-muted px-3 max-sm:h-11 max-sm:rounded-xl md:w-[280px]", className)}>
     <Search className="h-[15px] w-[15px] flex-none text-subtle-foreground" />
     <BareInput ref={inputRef} {...props} />
     <Kbd tone="plain" className="flex-none">/</Kbd>
@@ -237,7 +241,7 @@ export function RowAction({ icon: Icon, label, href, external, onClick, tone, ac
 
 /**
  * The "···" menu: sections of actions, each with its keyboard shortcut, in a
- * 248px portal popover anchored under the button (a table's overflow would
+ * 248px portal popover anchored under the button (a bottom sheet on a phone) (a table's overflow would
  * clip it otherwise). `sections`: [{ title, items: [{ icon, label, hint, key,
  * danger, checked, keepOpen, onSelect }] }]. `keepOpen` leaves the menu up
  * after a pick, for multi-select filters.
@@ -245,14 +249,16 @@ export function RowAction({ icon: Icon, label, href, external, onClick, tone, ac
 export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
   const ref = useRef(null)
   const [pos, setPos] = useState(null)
+  const phone = useIsPhone()
+  useBackClose(open, onClose)
 
   useLayoutEffect(() => {
-    if (!open || !anchor) return
+    if (!open || !anchor || phone) return
     const r = anchor.getBoundingClientRect()
     const h = ref.current?.offsetHeight || 380
     const top = r.bottom + 6 + h > window.innerHeight ? Math.max(8, r.top - 6 - h) : r.bottom + 6
     setPos({ top, left: Math.max(8, Math.min(r.right - width, window.innerWidth - width - 8)) })
-  }, [open, anchor, width])
+  }, [open, anchor, width, phone])
 
   useEffect(() => {
     if (!open) return
@@ -280,22 +286,26 @@ export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
     const away = () => onClose()
     document.addEventListener("mousedown", down)
     window.addEventListener("keydown", key, true)
-    window.addEventListener("scroll", away, true)
+    // A sheet stays put while the page or its own list scrolls.
+    if (!phone) window.addEventListener("scroll", away, true)
     return () => {
       document.removeEventListener("mousedown", down)
       window.removeEventListener("keydown", key, true)
       window.removeEventListener("scroll", away, true)
     }
-  }, [open, onClose, anchor, sections])
+  }, [open, onClose, anchor, sections, phone])
 
   if (!open) return null
   return createPortal(
+    <>
+    {phone && <SheetScrim className="z-50" />}
     <div
       ref={ref}
       role="menu"
-      className="squircle fixed z-50 overflow-hidden rounded-2xl bg-card py-2 shadow-menu animate-pop-in"
-      style={{ width, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
+      className={cn("fixed z-50 bg-card shadow-menu", phone ? cn(SHEET, "max-h-[80dvh] overflow-y-auto pt-4") : "squircle overflow-hidden rounded-2xl py-2 animate-pop-in")}
+      style={phone ? undefined : { width, top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
     >
+      <SheetGrip />
       {sections.map((s, i) => (
         <div key={s.title || i}>
           {i > 0 && <div className="my-1.5 h-px bg-border" />}
@@ -312,7 +322,7 @@ export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
                 it.onSelect()
               }}
               className={cn(
-                "flex min-h-11 w-full items-center gap-3 rounded-none px-5 py-2.5 text-left text-[14px] font-medium transition-colors hover:bg-border disabled:opacity-40",
+                "flex min-h-11 w-full items-center gap-3 rounded-none px-5 py-2.5 text-left text-[14px] font-medium transition-colors hover:bg-border disabled:opacity-40 max-sm:min-h-12 max-sm:gap-4 max-sm:text-[16px] max-sm:font-normal max-sm:active:bg-border",
                 it.danger ? "text-destructive-text" : "text-foreground",
               )}
             >
@@ -322,7 +332,7 @@ export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
                 </span>
               ) : (
                 <>
-                  {it.icon && <it.icon className={cn("h-4 w-4 flex-none", it.danger ? "text-destructive-text" : it.tone === "green" ? "text-success-text" : "text-muted-foreground")} />}
+                  {it.icon && <it.icon className={cn("h-4 w-4 flex-none max-sm:h-5 max-sm:w-5", it.danger ? "text-destructive-text" : it.tone === "green" ? "text-success-text" : "text-muted-foreground")} />}
                   <span className="min-w-0 flex-1 truncate">{it.label}</span>
                 </>
               )}
@@ -333,7 +343,8 @@ export function ActionMenu({ anchor, open, onClose, sections, width = 248 }) {
           ))}
         </div>
       ))}
-    </div>,
+    </div>
+    </>,
     document.body,
   )
 }
@@ -403,7 +414,7 @@ export function Pager({ page, pageSize, total, noun = "rows", onPage, onPageSize
       <span className="tabular">
         Showing <span className="font-semibold text-foreground">{from}–{to}</span> of <span className="font-semibold text-foreground">{total.toLocaleString("en-IN")}</span> {noun}
       </span>
-      {onPageSize && <label className="flex items-center gap-1.5">
+      {onPageSize && <label className="flex items-center gap-1.5 max-sm:hidden">
         Rows
         <select value={pageSize} onChange={(e) => onPageSize(Number(e.target.value))} className="squircle h-8 cursor-pointer rounded-lg border border-line bg-card px-2 text-xs font-medium text-foreground outline-none focus:border-primary">
           {[25, 50, 100].map((n) => (
@@ -413,7 +424,7 @@ export function Pager({ page, pageSize, total, noun = "rows", onPage, onPageSize
       </label>}
       <div className="ml-auto flex flex-wrap items-center justify-end gap-1">
         {shortcuts && (
-          <button type="button" onClick={(e) => setKeysAt(keysAt ? null : e.currentTarget)} className="mr-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 font-medium hover:bg-muted hover:text-foreground">
+          <button type="button" onClick={(e) => setKeysAt(keysAt ? null : e.currentTarget)} className="mr-2 inline-flex h-8 items-center gap-1.5 rounded-lg px-2 font-medium pointer-coarse:hidden hover:bg-muted hover:text-foreground">
             <Kbd>?</Kbd>
             Shortcuts
           </button>
@@ -521,7 +532,7 @@ export function PhoneCard({ avatar, title, sub, amount, amountSub, status, next,
         {avatar}
         <div className="min-w-0 flex-1">
           {/* The name is the control; the rest of the card is a bigger target for the same thing. */}
-          <button type="button" onClick={(e) => { e.stopPropagation(); onOpen() }} className="block max-w-full truncate text-left text-[16px] font-semibold leading-6 text-foreground">{title}</button>
+          <button type="button" data-compact onClick={(e) => { e.stopPropagation(); onOpen() }} className="block max-w-full truncate text-left text-[16px] font-semibold leading-6 text-foreground">{title}</button>
           {sub && <div className="mt-0.5 truncate text-[12px] leading-4 text-muted-foreground">{sub}</div>}
         </div>
         {amount != null && amount !== false && (

@@ -133,7 +133,7 @@ export default function Loans() {
             description={filter === "open" && !query ? "An advance is recovered from pay, in full or a fixed instalment each month." : undefined}
           />
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full min-w-[980px] text-sm">
               <thead className="mt-head">
                 <tr className="text-left">

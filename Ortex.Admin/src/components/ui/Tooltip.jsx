@@ -52,6 +52,8 @@ export function GlobalTooltips() {
       setTip(null)
     }
     const open = (e) => {
+      // A tap is not a hover: on a phone the label would stay up after it.
+      if (window.matchMedia?.("(hover: none)").matches) return
       const t = e.target instanceof Element ? e.target : null
       // A title, else the label of an icon-only button or link (no visible text of its own).
       let el = t?.closest("[title]") || null

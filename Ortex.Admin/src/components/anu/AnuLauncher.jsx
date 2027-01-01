@@ -22,7 +22,7 @@ export function AnuHeaderButton() {
           aria-pressed={open}
           aria-label="Ask Orty (Ctrl J)"
           title="Ask Orty (Ctrl J)"
-          className="gap-2 py-1.5 pl-1.5 pr-2 font-semibold sm:pr-4"
+          className="gap-2 font-semibold max-sm:h-10 max-sm:p-1 sm:py-1.5 sm:pl-1.5 sm:pr-4"
         >
           <span className="relative grid place-items-center">
             <OrtyDisc size={32} />
@@ -47,7 +47,7 @@ export function AnuMiniCall() {
   if (open || !live) return null
   const mood = moodOf(session)
   return (
-    <div className="no-print fixed bottom-6 right-6 z-30 flex items-center gap-1 rounded-full border border-border bg-card p-1.5 pr-2 shadow-overlay-lg animate-pop-in">
+    <div className="no-print fixed bottom-[calc(var(--tabbar,0px)+24px)] right-4 sm:right-6 z-30 flex items-center gap-1 rounded-full border border-border bg-card p-1.5 pr-2 shadow-overlay-lg animate-pop-in">
       <RowButton
         look="pill"
         onClick={() => setOpen(true)}

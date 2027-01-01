@@ -88,7 +88,7 @@ export default function Categories() {
             title="Product categories"
             action={<Button onClick={() => setEditing("new")}>New category</Button>}
           />
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="mt-head">
                 <tr>

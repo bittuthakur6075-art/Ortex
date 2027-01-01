@@ -22,7 +22,7 @@ export default function WorkDetail({ open, work, position, total, onClose, onEdi
     <Drawer
       open={open}
       onClose={onClose}
-      width="w-[40vw] min-w-[460px] max-w-none"
+      width="w-full sm:w-[40vw] sm:min-w-[460px] max-w-none"
       title={title}
       subtitle={[work.category || "Uncategorised", live ? "Live on /work" : "Hidden"].join(" · ")}
       footer={

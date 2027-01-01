@@ -310,14 +310,14 @@ export default function Settings() {
 
   return (
     <div className="pb-24">
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold leading-9 tracking-[-0.02em] text-foreground">Control centre</h1>
-        <p className="mt-1.5 text-[14px] text-subtle-foreground">Everything you configure, in one place. Only you can change these, and a change applies from the moment you save.</p>
+      <header className="mb-6 max-sm:mb-0">
+        <h1 className="max-sm:sr-only text-2xl font-semibold leading-9 tracking-[-0.02em] text-foreground">Control centre</h1>
+        <p className="mt-1.5 text-[14px] text-subtle-foreground max-sm:hidden">Everything you configure, in one place. Only you can change these, and a change applies from the moment you save.</p>
       </header>
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         {/* ---- section menu ---- */}
-        <nav ref={showActive} className="flex flex-none gap-1 overflow-x-auto lg:sticky lg:top-20 lg:w-[212px] lg:flex-col lg:gap-0.5 lg:overflow-visible" aria-label="Control centre sections">
+        <nav ref={showActive} className="no-scrollbar flex flex-none gap-1 overflow-x-auto max-sm:-mx-4 max-sm:px-4 lg:sticky lg:top-20 lg:w-[212px] lg:flex-col lg:gap-0.5 lg:overflow-visible" aria-label="Control centre sections">
           {GROUPS.flatMap((group) => [
             // The heading is desktop only: the mobile nav is one scrolling row,
             // where a heading between items reads as another item.
@@ -386,7 +386,7 @@ export default function Settings() {
 
       {/* ---- unsaved changes: only where this bar is what saves them ---- */}
       {allChanges.length > 0 && DRAFT_SECTIONS.includes(section) && (
-        <div className="squircle fixed bottom-5 left-1/2 z-30 flex w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-foreground py-2.5 pl-[18px] pr-2.5 text-primary-foreground animate-pop-in lg:left-[calc(50%+116px)]">
+        <div className="squircle fixed bottom-[calc(var(--tabbar,0px)+20px)] left-1/2 z-30 flex w-[min(640px,calc(100vw-2rem))] -translate-x-1/2 items-center gap-3 rounded-2xl bg-foreground py-2.5 pl-[18px] pr-2.5 text-primary-foreground animate-pop-in lg:left-[calc(50%+116px)]">
           <span className="h-2 w-2 flex-none rounded-full bg-warning" />
           <span className="min-w-0 flex-1 truncate text-[14px] font-medium">
             {allChanges.length === 1 ? "1 unsaved change" : `${allChanges.length} unsaved changes`}
@@ -436,8 +436,9 @@ function Group({ title, description, children, className }) {
 function Row({ label, hint, error, children }) {
   const named = isValidElement(children) && [Input, Select, Textarea].includes(children.type) && !children.props["aria-label"] && typeof label === "string"
   return (
-    <div className="flex flex-col gap-2 py-3 sm:flex-row sm:gap-5">
-      <div className="sm:w-[170px] sm:flex-none">
+    // A switch sits beside its label; a field goes under it on a phone.
+    <div className={cn("flex gap-2 py-3 sm:flex-row sm:gap-5", isValidElement(children) && children.type === Switch ? "max-sm:items-center max-sm:justify-between max-sm:[&>div:last-child]:flex-none" : "flex-col")}>
+      <div className="min-w-0 sm:w-[170px] sm:flex-none">
         <div className="text-[14px] font-medium text-foreground">{label}</div>
         {hint && <div className="mt-0.5 text-xs text-subtle-foreground">{hint}</div>}
       </div>
@@ -856,7 +857,7 @@ function CompaniesSection({ companies, onEdit }) {
           const logo = row.doc?.company?.logoUrl
           return (
             <div key={row.id} className="flex flex-col gap-3 py-3.5 sm:flex-row sm:items-center">
-              <CompanyMark companyId={row.id} company={{ ...row.doc?.company, name: row.name }} className="h-11 w-auto max-w-[120px] flex-none object-contain" />
+              <CompanyMark companyId={row.id} company={{ ...row.doc?.company, name: row.name }} className="h-11 w-auto max-w-[120px] flex-none object-contain max-sm:object-left" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="truncate text-[14px] font-semibold text-foreground">{displayNameOf(row)}</span>
@@ -942,7 +943,7 @@ function DocumentsSection({ draft, set, picker, perCompany, problems = [] }) {
             <div className="flex items-center gap-3">
               <Input aria-label={`${label} prefix`} value={n[key]} onChange={(e) => set("numbering", key, e.target.value.toUpperCase())} className="max-w-[160px]" />
               <span className="text-[14px] text-subtle-foreground">
-                Next looks like <span className="font-medium text-foreground tabular">{(n[key] || "?") + `-${fy}-0001`}</span>
+                Next looks like <span className="whitespace-nowrap font-medium text-foreground tabular">{(n[key] || "?") + `-${fy}-0001`}</span>
               </span>
             </div>
           </Row>

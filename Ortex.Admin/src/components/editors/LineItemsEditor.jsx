@@ -148,8 +148,8 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
           }
         />
       ) : (
-        <Card className="relative overflow-x-auto border border-border">
-          <table className="w-full min-w-[720px] table-fixed text-left text-sm">
+        <Card className="line-items-card relative overflow-x-auto border border-border">
+          <table className="line-items w-full min-w-[720px] table-fixed text-left text-sm">
             <thead className="mt-head border-b border-border bg-subtle/50 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-10 text-center py-2.5">#</th>
@@ -179,8 +179,8 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                 return (
                   <Fragment key={i}>
                     <tr className="group align-top hover:bg-subtle/20 transition-colors">
-                      <td rowSpan={notes.length ? 2 : 1} className="py-3 text-center text-xs font-semibold text-muted-foreground tabular">{i + 1}</td>
-                      <td className="px-2 py-2.5" style={notes.length ? { borderBottom: 0 } : undefined}>
+                      <td rowSpan={notes.length ? 2 : 1} className="line-no py-3 text-center text-xs font-semibold text-muted-foreground tabular">{i + 1}</td>
+                      <td className="line-item px-2 py-2.5" style={notes.length ? { borderBottom: 0 } : undefined}>
                         <Select
                           searchable
                           searchPlaceholder="Search the catalogue, or type a new item name"
@@ -236,7 +236,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           )}
                         </div>
                       </td>
-                      <td className="px-1.5 py-2.5">
+                      <td data-label="Quantity and unit" className="line-qty px-1.5 py-2.5">
                         <Input
                           {...v("quantity")}
                           type="number"
@@ -246,17 +246,17 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           aria-label={`Quantity, line ${i + 1}`}
                           className={numInput}
                         />
-                        <div className="mt-1.5">
+                        <div className="mt-1.5 max-sm:mt-0">
                           <Input
                             value={line.unit ?? "pcs"}
                             onChange={(e) => update(i, { unit: e.target.value })}
                             placeholder="pcs"
                             aria-label={`Unit, line ${i + 1}`}
-                            className={cn(subInput, "text-right")}
+                            className={cn(subInput, "text-right max-sm:text-left")}
                           />
                         </div>
                       </td>
-                      <td className="px-1.5 py-2.5">
+                      <td data-label="Rate (₹)" className="px-1.5 py-2.5">
                         <Input
                           {...v("rate")}
                           type="number"
@@ -275,7 +275,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           </span>
                         )}
                       </td>
-                      <td className="px-1.5 py-2.5">
+                      <td data-label="Discount %" className="px-1.5 py-2.5">
                         <Input
                           {...v("discountPercent")}
                           type="number"
@@ -288,7 +288,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           placeholder="0"
                         />
                       </td>
-                      <td className="px-1.5 py-2.5">
+                      <td data-label="GST" className="px-1.5 py-2.5">
                         <Select
                           {...v("gstRate")}
                           value={line.gstRate}
@@ -303,11 +303,11 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                           ))}
                         </Select>
                       </td>
-                      <td className="px-2.5 py-3.5 text-right">
+                      <td className="line-amount px-2.5 py-3.5 text-right max-sm:flex-row-reverse">
                         <span className="block text-[14px] font-semibold text-foreground tabular">{formatCurrency(computed.total)}</span>
                         <span className="block text-[12px] text-muted-foreground">incl. GST</span>
                       </td>
-                      <td className="px-1 py-3 text-center">
+                      <td className="line-remove px-1 py-3 text-center">
                         <Button
                           type="button"
                           variant="dangerGhost"
@@ -322,7 +322,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
                       </td>
                     </tr>
                     {notes.length > 0 && (
-                      <tr>
+                      <tr className="line-notes">
                         <td colSpan={8} className="td-joined px-3 pb-2.5 pt-0">
                           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-destructive/10 px-3 py-1.5 text-xs">
                             <AlertTriangle className="h-3.5 w-3.5 text-destructive-text shrink-0" />
@@ -344,11 +344,11 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
           </table>
           {/* One way in for every item: pick a product, or type a name nothing
               matches for a custom item. "/" anywhere on the page opens it. */}
-          <div data-path="lines" data-add-item className="flex items-center gap-2 border-t border-border bg-subtle/30 px-3 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary-text shrink-0">
+          <div data-path="lines" data-add-item className="flex items-center gap-2 border-t border-border bg-subtle/30 px-3 py-2.5 max-sm:flex-wrap">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg max-sm:hidden bg-primary/10 text-primary-text shrink-0">
               <Plus className="h-4 w-4" />
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 max-sm:basis-full">
               <Select
                 searchable
                 value=""
@@ -375,7 +375,7 @@ export default function LineItemsEditor({ lines, onChange, products, extraDiscou
               variant="outline"
               size="sm"
               onClick={() => onChange([...lines, newLine()])}
-              className="h-9 px-3 text-xs font-medium shrink-0"
+              className="h-9 px-3 text-xs font-medium shrink-0 max-sm:flex-1"
             >
               <Plus className="mr-1 h-3.5 w-3.5" /> Blank line
             </Button>

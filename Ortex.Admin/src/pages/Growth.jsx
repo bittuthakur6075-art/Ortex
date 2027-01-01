@@ -333,6 +333,7 @@ function CohortTable({ rows }) {
       {!hasData ? (
         <p className="py-4 text-sm text-muted-foreground">No enquiries in the last six months.</p>
       ) : (
+        <div className="phone-cards relative overflow-x-auto max-sm:-mx-4">
         <table className="w-full text-sm">
           <thead className="mt-head">
             <tr>
@@ -357,6 +358,7 @@ function CohortTable({ rows }) {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </SectionCard>
   )

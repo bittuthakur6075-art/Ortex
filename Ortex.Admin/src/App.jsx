@@ -183,7 +183,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-      <Toaster position="top-right" richColors />
+      <Toaster position="top-right" mobileOffset={{ top: "calc(env(safe-area-inset-top) + 64px)", left: 16, right: 16 }} richColors />
       <ConfirmHost />
     </BrowserRouter>
   )

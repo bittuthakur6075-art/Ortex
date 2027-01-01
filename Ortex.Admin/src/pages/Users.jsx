@@ -85,7 +85,7 @@ function People() {
       ) : (
         <Card className="overflow-hidden">
           <CardHeader title="Users" action={isAdmin(viewer) ? <Button onClick={() => setEditing("new")}>Add user</Button> : null} />
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="mt-head">
                 <tr className="text-left">

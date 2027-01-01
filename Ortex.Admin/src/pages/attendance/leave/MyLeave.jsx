@@ -92,7 +92,7 @@ export default function MyLeave({ ctx }) {
           {(state.requests || []).length === 0 ? (
             <EmptyState icon={Calendar} title="No leave requests yet" description="Apply for leave and it appears here with its status." />
           ) : (
-            <div className="relative overflow-x-auto">
+            <div className="phone-cards relative overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
                 <thead className="mt-head">
                   <tr className="text-left">

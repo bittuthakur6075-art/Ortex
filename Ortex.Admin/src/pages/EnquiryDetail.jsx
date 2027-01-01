@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { stepsBack } from "../hooks/useBackClose"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { toast } from "sonner"
 import { formatReceived, formatCurrency } from "../lib/format"
@@ -93,7 +94,7 @@ export default function EnquiryDetail() {
   }, [items, now, listIds])
   // Back returns to the list as it was left (its view and filters are in the
   // URL); a lead opened from a link with no history goes to the Leads list.
-  const back = () => (location.key !== "default" ? navigate(-1) : navigate("/crm"))
+  const back = () => (location.key !== "default" ? navigate(stepsBack()) : navigate("/crm"))
 
   if (loading) return <PageLoader variant="detail" />
   if (!enquiry || !l) {
@@ -130,9 +131,9 @@ export default function EnquiryDetail() {
     // edge even when the lead is short (56px header + 20px top padding).
     <div className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
       {/* Breadcrumb */}
-      <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <BackButton label="Back to leads" onClick={back} />
+      <div className={cn("-mx-4 -mt-4 flex items-center justify-between bg-card px-4 py-3 text-xs max-sm:justify-end max-sm:pb-0 sm:-mx-6 sm:-mt-5 sm:px-6", !(pos >= 0 && siblings.length > 1) && "max-sm:hidden")}>
+        <div className="flex items-center gap-2 text-muted-foreground max-sm:hidden">
+          <BackButton page label="Back to leads" onClick={back} />
           <LinkButton tone="muted" underline="none" onClick={back} className="font-normal">Leads</LinkButton>
           <span>/</span>
           <span className="font-medium text-foreground">{e.reference || l.name || "Lead"}</span>
@@ -148,20 +149,20 @@ export default function EnquiryDetail() {
       </div>
 
       {/* Header */}
-      <section className="-mx-6 -mt-4 bg-card px-6 pb-4 pt-2">
+      <section className="-mx-4 -mt-4 bg-card px-4 pb-4 pt-4 sm:-mx-6 sm:px-6 sm:pt-2">
         {/* Who it is, and the buttons to reach them or move the deal */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Initials name={l.name} size={64} icon={NavLeads} />
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-4 sm:gap-x-5">
+          <Initials name={l.name} size={64} className="max-sm:size-12!" icon={NavLeads} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
+              <h1 className="truncate text-[20px] font-semibold leading-7 sm:text-2xl sm:leading-8 tracking-[-0.01em] text-foreground">{l.name || "Unnamed caller"}</h1>
               <StatusDropdown value={status} statuses={ENQUIRY_STATUS} tones={STATUS_TONE} onChange={(s) => actions.setStatus(e, s)} />
             </div>
             <p className="mt-1.5 truncate text-[14px] text-muted-foreground">
               {[c.designation, [c.company, c.city].filter(Boolean).join(" · "), `via ${l.flags.quote ? "Website RFQ" : ch.label}`, stamp(e.createdAt || now)].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="record-actions flex flex-wrap items-center gap-2">
             <RoundButton
               tone="neutral"
               title={e.starred ? "Starred. The Call agent may follow this lead up. Click to remove." : "Star this lead so the Call agent may follow it up"}
@@ -195,7 +196,7 @@ export default function EnquiryDetail() {
         </div>
 
         {/* The facts a caller needs before dialling: what they want, how much, what is due, what happened last. */}
-        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-3">
           {l.asked && l.asked !== "Not given" && <FactTile icon={Package} tone="info" label="Wants" value={l.asked} sub={l.askedSub && !/not given/i.test(l.askedSub) ? l.askedSub : ""} />}
           {l.value > 0 && <FactTile icon={Wallet} tone="success" label="Value" value={formatCurrency(l.value, { compact: true })} sub={l.valueNote} />}
           {touchSummary(e, now) && <FactTile icon={Contacted} tone="info" label="Last contact" value={touchSummary(e, now)} />}
@@ -214,7 +215,7 @@ export default function EnquiryDetail() {
             onPick={(s) => s !== status && actions.setStatus(e, s)}
           />
           {status !== "lost" && (
-            <Button variant="dangerTonal" size="sm" className="flex-none self-start sm:self-auto" onClick={() => actions.setStatus(e, "lost")}>
+            <Button variant="dangerTonal" size="sm" className="flex-none self-start max-sm:hidden sm:self-auto" onClick={() => actions.setStatus(e, "lost")}>
               Close as lost
             </Button>
           )}
@@ -222,7 +223,7 @@ export default function EnquiryDetail() {
       </section>
 
       {/* Tabs: a full-width band joined to the header above it */}
-      <Tabs variant="record" className="-mx-6 -mt-4 border-t border-b border-border bg-card px-6" items={tabs.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tab} onChange={setTab} />
+      <Tabs variant="record" className="-mx-4 -mt-4 border-t border-b border-border bg-card px-4 sm:-mx-6 sm:px-6" items={tabs.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tab} onChange={setTab} />
 
       <DealChain anchor={{ lead: enquiry }} current="lead" onCreateQuote={status === "won" || status === "lost" ? undefined : quote} />
 
@@ -283,7 +284,7 @@ export default function EnquiryDetail() {
                 </div>
               )}
             </div>
-            <div className="flex flex-none flex-wrap items-center gap-2">
+            <div className="flex flex-none flex-wrap items-center gap-2 max-sm:w-full">
               <Button variant="primaryTonal" onClick={(ev) => actions.pickFollowUp(e, ev.currentTarget)}>
                 <Timer className="h-4 w-4" /> Snooze
               </Button>
@@ -461,6 +462,7 @@ export default function EnquiryDetail() {
       </div>
 
       <StickyActionBar
+        pinned={false}
         left={
           canDelete && (
             <Button variant="dangerGhost" size="sm" onClick={remove}>
@@ -595,7 +597,7 @@ function FollowUpTimeline({ e, thread, now, actions, limit, onAll }) {
 
 function Box({ title, sub, action, children }) {
   return (
-    <section className="squircle rounded-card bg-card p-[18px]">
+    <section className="squircle rounded-card bg-card p-[18px] max-sm:p-4">
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
@@ -612,7 +614,7 @@ function AskedTable({ l, lines, gst }) {
   const e = l.e
   if (!l.items.length) {
     return (
-      <div className="squircle relative overflow-x-auto rounded-xl border border-line">
+      <div className="phone-cards squircle relative overflow-x-auto rounded-xl border border-line">
         <table className="w-full min-w-[480px] text-left text-[14px]">
           <thead className="v2-head">
             <tr>
@@ -641,7 +643,7 @@ function AskedTable({ l, lines, gst }) {
   }
   const total = lines.reduce((s, ln) => s + (ln.rate || 0) * (Number(ln.quantity) || 0), 0)
   return (
-    <div className="squircle relative overflow-x-auto rounded-xl border border-line">
+    <div className="phone-cards squircle relative overflow-x-auto rounded-xl border border-line">
       <table className="w-full min-w-[480px] text-left text-[14px]">
         <thead className="v2-head">
           <tr>
@@ -850,7 +852,7 @@ function QuoteList({ quotes, onOpen, compact }) {
 
 function RailCard({ title, action, children }) {
   return (
-    <section className="squircle rounded-card bg-card p-[18px]">
+    <section className="squircle rounded-card bg-card p-[18px] max-sm:p-4">
       <header className="mb-3 flex items-center justify-between gap-2">
         <h2 className="text-[16px] font-semibold text-foreground">{title}</h2>
         {action}

@@ -31,6 +31,8 @@ import DocumentView from "../components/documents/DocumentView"
 import { callContact } from "../components/sales/ContactCard"
 import { RecordActivity } from "../components/ui/RecordActivity"
 import { isAdmin as isAdminRole } from "../lib/roles"
+import useIsPhone from "../hooks/useIsPhone"
+import useLeaveGuard from "../hooks/useLeaveGuard"
 import { Avatar, BackButton, Badge, Banner, Button, Chip, EmptyNote, LinkButton, MiniInput, Modal, PageLoader, RoundButton, Tabs } from "../components/ui/Ui"
 import { ActionMenu, Initials, StatusDropdown } from "../components/sales/ListParts"
 import { FactTile } from "../components/sales/CrmParts"
@@ -347,6 +349,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     clearDraft(storageKey)
   }
 
+  // A link, and Back or Forward, ask too. The draft is kept either way.
+  useLeaveGuard(dirty && !saving, "Your changes are not saved. They stay in this browser as a draft and are offered back when you open it again.")
+  const phone = useIsPhone()
   const requestClose = () => {
     if (dirty && !saving) setConfirmLeave(true)
     else onClose()
@@ -670,6 +675,8 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         ...(isEdit && status === "accepted" ? [{ icon: FileCheck2, label: "Convert to invoice", onSelect: convert }] : []),
       ],
     },
+    // On a phone the bar at the foot has room for saving only.
+    ...(phone && isEdit && isAdmin ? [{ items: [{ icon: Trash2, label: "Delete quotation", danger: true, onSelect: () => setConfirmDelete(true) }] }] : []),
   ]
 
   return (
@@ -677,9 +684,9 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture} className="flex min-h-[calc(100dvh-76px)] flex-col gap-4">
       {logging && stored && <LogFollowUp kind="quote" lead={stored} thread={thread?.touches} open onClose={() => setLogging(false)} onSave={(input) => saveQuoteFollowUp(stored, input, profile?.name || "", linkedLead, linkedLead ? links.quotesOf.get(linkedLead.id) : [])} />}
       {/* Breadcrumb */}
-      <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <BackButton label="Back to quotations" onClick={requestClose} />
+      <div className="-mx-6 -mt-5 flex items-center justify-between bg-card px-6 py-3 text-xs max-sm:hidden">
+        <div className="flex items-center gap-2 text-muted-foreground max-sm:hidden">
+          <BackButton page label="Back to quotations" onClick={requestClose} />
           <LinkButton tone="muted" underline="none" onClick={requestClose} className="font-normal">Quotations</LinkButton>
           <span>/</span>
           <span className="font-medium text-foreground">{isEdit ? draft.number : "New quotation"}</span>
@@ -701,7 +708,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       {!isEdit ? (
         <header className="flex flex-wrap items-end gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">New quotation</h1>
+            <h1 className="text-[20px] font-semibold leading-8 tracking-[-0.01em] text-foreground sm:text-2xl">New quotation</h1>
             <p className="mt-1 flex flex-wrap items-center gap-x-2 text-[12px] text-muted-foreground">
               <span>The number is assigned when you create it</span>
               {lead && (
@@ -722,19 +729,19 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               )}
             </p>
           </div>
-          <CompanyField value={form.companyId} onChange={pickCompany} className="w-64" />
-          <Button variant="outline" onClick={() => onPreview(liveDoc)}>
+          <CompanyField value={form.companyId} onChange={pickCompany} className="w-64 max-sm:w-full" />
+          <Button variant="outline" className="max-sm:hidden" onClick={() => onPreview(liveDoc)}>
             <Eye className="h-4 w-4" /> Preview
           </Button>
         </header>
       ) : (
-      <section className="-mx-6 -mt-4 bg-card px-6 pb-4 pt-2">
+      <section className="-mx-4 -mt-4 bg-card px-4 pb-4 pt-4 sm:-mx-6 sm:px-6 sm:pt-2">
         {/* Who it is for, and the buttons to reach them or move the deal */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-          <Initials name={partyLabel || draft.number} size={64} icon={NavQuotations} />
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-4 sm:gap-x-5">
+          <Initials name={partyLabel || draft.number} size={64} className="max-sm:size-12!" icon={NavQuotations} />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground tabular">{draft.number}</h1>
+              <h1 className="truncate text-[20px] font-semibold leading-7 sm:text-2xl sm:leading-8 tracking-[-0.01em] text-foreground tabular">{draft.number}</h1>
               {["expired", "invoiced"].includes(status) ? (
                 <StatusDropdown value={status} statuses={QUOTATION_STATUS} tones={QUOTE_TONE} onChange={changeStatus} />
               ) : (
@@ -745,7 +752,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               {[partyLabel || "No customer yet", c.company && c.name, lead?.reference && `from ${lead.reference}`, form.issueDate && `issued ${dm(form.issueDate)}`].filter(Boolean).join(" · ")}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="record-actions flex flex-wrap items-center gap-2">
             <RoundButton tone="primary" title={c.phone ? "Call" : "No phone number"} aria-label="Call" disabled={!c.phone} onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
               <PhoneOutgoing variant="Bold" className="h-5 w-5" />
             </RoundButton>
@@ -772,7 +779,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </div>
 
         {/* The facts a salesperson needs before calling: the value, the last contact, how long it stays valid */}
-        <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-3">
           <FactTile icon={Wallet} tone="success" label="Value" value={rupees(t.grandTotal)} sub="incl. GST" />
           {stored && touchSummary(stored) && <FactTile icon={Contacted} tone="info" label="Last contact" value={touchSummary(stored)} />}
           {left != null && status === "sent" && <FactTile icon={Clock} tone={left < 0 ? "destructive" : left <= 7 ? "warning" : "primary"} label="Validity" value={left < 0 ? "Lapsed" : `${left} day${left === 1 ? "" : "s"} left`} sub={form.validUntil ? `until ${dm(form.validUntil)}` : ""} alert={left < 0} />}
@@ -781,7 +788,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
         </div>
 
         {/* Status timeline, with Close as lost beside it */}
-        <div className="mt-4 flex items-center gap-4 border-t border-border pt-3.5">
+        <div className="mt-4 flex flex-col gap-3 border-t sm:flex-row sm:items-center sm:gap-4 border-border pt-3.5">
           <StatusTimeline
             label="Quotation status timeline"
             steps={track}
@@ -792,7 +799,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
             onPick={(id) => id !== status && changeStatus(id)}
           />
           {!["rejected", "invoiced"].includes(status) && (
-            <Button variant="dangerTonal" size="sm" className="flex-none" onClick={() => changeStatus("rejected")}>
+            <Button variant="dangerTonal" size="sm" className="flex-none self-start max-sm:hidden sm:self-auto" onClick={() => changeStatus("rejected")}>
               Close as lost
             </Button>
           )}
@@ -803,7 +810,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       {isEdit && (
         <Tabs
           variant="record"
-          className="-mx-6 -mt-4 border-t border-b border-border bg-card px-6"
+          className="-mx-4 -mt-4 border-t border-b border-border bg-card px-4 sm:-mx-6 sm:px-6"
           items={[
             { value: "details", label: "Overview" },
             { value: "followups", label: "Follow-ups", count: (thread?.touches.length || 0) + (thread?.next?.record.followUpAt ? 1 : 0) },
@@ -856,7 +863,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
               </div>
             )}
           </div>
-          <div className="flex flex-none flex-wrap items-center gap-2">
+          <div className="flex flex-none flex-wrap items-center gap-2 max-sm:w-full">
             {fu.action === "remind" && (
               <Button variant="primaryTonal" onClick={snooze}>
                 <Timer className="h-4 w-4" /> Snooze
@@ -886,7 +893,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
       )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="min-w-0 space-y-4 [&>*:first-child]:!mb-0">
+        <div className="min-w-0 space-y-4 sm:[&>*:first-child]:!mb-0">
           {tab === "followups" && isEdit ? (
             <QuoteFollowUps q={stored} thread={thread} lead={linkedLead} onLog={() => setLogging(true)} />
           ) : tab === "activity" && isEdit ? (
@@ -1073,7 +1080,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
           {/* On a phone the Totals card sits far below the lines, so a new
               quotation keeps its Create action pinned to the bottom. */}
           {!isEdit && (
-            <div className="fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-border bg-card px-4 py-3 lg:hidden">
+            <div className="fixed inset-x-0 bottom-0 z-30 !mb-0 flex items-center gap-2 border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:hidden">
               <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
                 {v.count && dirty ? `${v.count} thing${v.count === 1 ? "" : "s"} to fix` : dirty ? "Not created yet" : "Nothing entered yet"}
               </span>
@@ -1149,15 +1156,17 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
       {isEdit && (
       <StickyActionBar
+        // Nothing to save: on a phone the space goes to the quotation (Preview is in More).
+        className={!dirty && !saveError ? "max-sm:hidden" : undefined}
         left={
           isAdmin && (
-            <Button variant="dangerGhost" size="sm" onClick={() => setConfirmDelete(true)}>
+            <Button variant="dangerGhost" size="sm" className="max-sm:hidden" onClick={() => setConfirmDelete(true)}>
               <Trash2 className="h-3.5 w-3.5" /> Delete quotation
             </Button>
           )
         }
       >
-        <span className="mr-1 inline-flex min-w-0 items-center gap-1.5">
+        <span className="mr-1 inline-flex min-w-0 items-center gap-1.5 max-sm:w-full">
           {saveError ? (
             <span className="font-medium text-destructive-text" role="alert">Not saved: {saveError}</span>
           ) : v.count && dirty ? (
@@ -1173,7 +1182,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
             Discard
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={requestClose}>
+        <Button variant="outline" size="sm" className="max-sm:hidden" onClick={requestClose}>
           Close
         </Button>
         {dirty && (
@@ -1301,8 +1310,8 @@ function compactRs(v) {
 // `attached` is kept for the callers that still pass it; tabs are now a band above the page.
 function Box({ title, sub, action, children }) {
   return (
-    <section className="squircle rounded-card bg-card p-[18px]">
-      <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+    <section className="squircle rounded-card bg-card p-[18px] max-sm:p-4">
+      <header className="mb-4 flex items-start justify-between gap-3 sm:flex-wrap">
         <div className="min-w-0">
           <h2 className="text-[16px] font-semibold leading-5 text-foreground">{title}</h2>
           {sub && <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>}
@@ -1316,7 +1325,7 @@ function Box({ title, sub, action, children }) {
 
 function RailCard({ title, action, children }) {
   return (
-    <section className="squircle rounded-card bg-card p-[18px]">
+    <section className="squircle rounded-card bg-card p-[18px] max-sm:p-4">
       <header className="mb-3 flex items-center justify-between gap-2">
         <h2 className="truncate text-[14px] font-semibold text-foreground">{title}</h2>
         {action}

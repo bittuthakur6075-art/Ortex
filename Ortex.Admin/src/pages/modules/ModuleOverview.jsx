@@ -71,7 +71,7 @@ export default function ModuleOverview({ people, peopleError }) {
               : "Every module is on. Switch one off to close it to everyone but you."
           }
         />
-        <div className="relative overflow-x-auto">
+        <div className="phone-cards relative overflow-x-auto">
           <table className="w-full min-w-[720px] text-sm">
             <thead className="mt-head">
               <tr className="text-left">

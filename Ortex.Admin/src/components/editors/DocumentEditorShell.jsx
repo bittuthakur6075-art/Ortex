@@ -20,9 +20,9 @@ import { cn } from "../../lib/cn"
 export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], badge, meta, actions, avatar, chain, status, facts, below, tabs }) {
   return (
     <>
-      <div className="-mx-6 -mt-5 mb-4 flex items-center justify-between bg-card px-6 py-3 text-xs">
+      <div className="-mx-6 -mt-5 mb-4 flex items-center justify-between bg-card px-6 py-3 text-xs max-sm:hidden">
         <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
-          <BackButton label={backLabel} onClick={onBack} />
+          <BackButton page label={backLabel} onClick={onBack} />
           {trail.map((t, i) => (
             <span key={i} className={cn("flex min-w-0 items-center gap-2", i === trail.length - 1 && "font-medium text-foreground")}>
               {i > 0 && <span aria-hidden="true">/</span>}
@@ -36,27 +36,27 @@ export function EditorHeader({ onBack, backLabel = "Back", title, trail = [], ba
         </div>
         {status}
       </div>
-      <header className={cn("-mx-6 -mt-4 bg-card px-6 pb-4 pt-2", tabs ? "mb-0" : "mb-4")}>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+      <header className={cn("-mx-4 -mt-4 bg-card px-4 pb-4 pt-4 sm:-mx-6 sm:px-6 sm:pt-2", tabs ? "mb-0" : "mb-4")}>
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-4 sm:gap-x-5">
           {avatar}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="min-w-0 truncate text-2xl font-semibold leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
+              <h1 className="min-w-0 truncate text-[20px] font-semibold leading-7 sm:text-2xl sm:leading-8 tracking-[-0.01em] text-foreground">{title}</h1>
               {badge}
             </div>
             {meta && <p className="mt-1.5 truncate text-[14px] text-muted-foreground">{meta}</p>}
           </div>
-          {actions && <div className="flex flex-none flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div className="flex flex-none flex-wrap items-center gap-2 max-sm:w-full">{actions}</div>}
         </div>
         {facts?.length > 0 && (
-          <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:grid-cols-[repeat(auto-fit,minmax(170px,1fr))] sm:gap-3">
             {facts.map((f) => <FactTile key={f.label} {...f} />)}
           </div>
         )}
         {below && <div className="mt-4 border-t border-border pt-3.5">{below}</div>}
       </header>
       {tabs && (
-        <Tabs variant="record" className="-mx-6 mb-4 border-t border-b border-border bg-card px-6" items={tabs.items.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tabs.value} onChange={tabs.onChange} />
+        <Tabs variant="record" className="-mx-4 mb-4 border-t border-b border-border bg-card px-4 sm:-mx-6 sm:px-6" items={tabs.items.map((t) => ({ value: t.key, label: t.label, count: t.count }))} value={tabs.value} onChange={tabs.onChange} />
       )}
       {chain}
     </>
@@ -92,7 +92,7 @@ export function EditorFooter({ left, right }) {
   return (
     <>
       <div className="h-[76px]" aria-hidden="true" />
-      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur lg:left-[260px]">
+      <div className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)] lg:left-[260px]">
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center gap-2">{left}</div>
           <div className="flex flex-wrap items-center gap-2">{right}</div>

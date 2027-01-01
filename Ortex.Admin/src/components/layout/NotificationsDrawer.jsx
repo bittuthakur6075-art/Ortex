@@ -202,7 +202,7 @@ export function NotificationsDrawer() {
         onClick={() => setOpen(true)}
         aria-label={`Notifications${count ? ` (${count} unread)` : ""}`}
         aria-expanded={open}
-        className="relative text-muted-foreground [&>svg]:block"
+        className="relative text-muted-foreground max-sm:h-10 max-sm:w-10 max-sm:bg-transparent [&>svg]:block"
       >
         <Bell variant="Bulk" className="h-5 w-5" />
         {count > 0 && (

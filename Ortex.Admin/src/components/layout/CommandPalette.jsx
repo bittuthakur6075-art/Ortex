@@ -114,7 +114,7 @@ export function CommandPalette({ open, onClose, pages }) {
           />
           <Kbd>Esc</Kbd>
         </div>
-        <div ref={listRef} className="scroll-thin max-h-[52vh] overflow-y-auto py-2">
+        <div ref={listRef} className="scroll-thin max-h-[calc(88dvh-90px)] sm:max-h-[52vh] overflow-y-auto py-2">
           {flat.length === 0 ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">{loading ? "Loading…" : `No matches for “${q}”.`}</p>
           ) : (
@@ -150,7 +150,7 @@ export function CommandPalette({ open, onClose, pages }) {
             ))
           )}
         </div>
-        <div className="flex items-center gap-3 border-t border-border bg-subtle/60 px-4 py-2 text-[12px] text-subtle-foreground">
+        <div className="flex items-center gap-3 border-t border-border bg-subtle/60 px-4 py-2 pointer-coarse:hidden text-[12px] text-subtle-foreground">
           <span className="flex items-center gap-1"><Kbd>↑</Kbd><Kbd>↓</Kbd> navigate</span>
           <span className="flex items-center gap-1"><Kbd>↵</Kbd> open</span>
         </div>

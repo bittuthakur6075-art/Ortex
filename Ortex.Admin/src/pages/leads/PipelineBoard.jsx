@@ -116,23 +116,24 @@ export default function PipelineBoard({ onList }) {
   }
 
   return (
-    <div data-white-page data-fill-page className="flex h-[calc(100dvh-110px)] min-h-[420px] flex-col gap-4">
-      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+    <div data-white-page data-fill-page className="flex h-[calc(100dvh-110px)] min-h-[420px] flex-col gap-4 max-sm:h-[calc(100dvh-88px-var(--tabbar,0px))] max-sm:min-h-0">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 max-sm:gap-y-0">
         <div className="min-w-0">
-          <h1 className="text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground">Pipeline</h1>
-          <p className="mt-1 text-[14px] leading-4 text-muted-foreground">Every lead by stage. Drag a card to the next stage, or use its menu.</p>
+          <h1 className="max-sm:sr-only text-2xl font-semibold leading-[29px] tracking-[-0.01em] text-foreground">Pipeline</h1>
+          <p className="mt-1 text-[14px] leading-4 text-muted-foreground max-sm:hidden">Every lead by stage. Drag a card to the next stage, or use its menu.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-60">
+        <div className="flex flex-wrap items-center gap-2.5 max-sm:w-full">
+          <div className="w-full sm:w-60">
             <ListSearch className="md:w-full" value={params.get("q") || ""} onChange={(e) => setParam("q", e.target.value)} placeholder="Search the board" aria-label="Search the board" />
           </div>
-          <Button variant="outline" onClick={onList}>
+          <Button variant="outline" className="max-sm:hidden" onClick={onList}>
             Back to leads
           </Button>
         </div>
       </header>
 
       <StatStrip
+        className="max-sm:hidden"
         stats={[
           { icon: Calendar, tone: "warning", label: "Due today", value: dueToday, sub: dueToday ? "call these first" : "all clear" },
           { icon: AlertTriangle, tone: "destructive", label: "Overdue, last 14 days", value: recent, alert: recent > 0, sub: stale ? `${stale.toLocaleString("en-IN")} older than 30 days` : "none older" },
@@ -144,7 +145,7 @@ export default function PipelineBoard({ onList }) {
       {!leads.length ? (
         <EmptyState icon={Inbox} title="No leads yet" description="Website enquiries, Alisha's calls and imported sheets appear here." />
       ) : (
-        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
+        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1 max-sm:-mx-4 max-sm:snap-x max-sm:snap-mandatory max-sm:scroll-px-4 max-sm:px-4 max-sm:[&>*]:snap-start">
           {COLUMNS.map((col) => {
             const meta = ENQUIRY_STATUS.find((s) => s.id === col)
             const rows = columns[col]

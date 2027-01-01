@@ -21,6 +21,7 @@ export const TOUR_STEPS = [
     title: "Welcome to the Ortex console",
     body: "A two-minute look at where things are and what is new: the lead board, quote-to-cash on one page, Team chat, Orty and more. You can leave at any time and replay it from your account menu.",
   },
+  { id: "phone", target: '[data-tour="tabs"]', title: "Made for your phone", body: "Your everyday pages sit at the bottom, with New in the middle. Menu opens every other page, your profile and Sign out. Back at the top, or your phone's own Back, closes what is open first, then goes back a page.", place: "top" },
   { id: "search", target: 'header button[aria-label^="Search"]', title: "Find anything in one keystroke", body: "Press Ctrl K and type a name, phone number or document number. Leads, customers, quotations, invoices and every page open from here, each at its own link you can copy or open in a new tab.", place: "bottom" },
   { id: "new", target: '[data-tour="new"]', title: "Create from anywhere", body: "The New button starts a quotation, invoice, payment or customer without leaving the page you are on. Single-key shortcuts are shown in the menu.", place: "bottom" },
   { id: "orty", target: 'header button[aria-label^="Ask Orty"]', title: "Ask Orty", body: "Orty answers from your own data (\"who owes us money?\", \"leads due today\") and can start a quotation or change a lead's status after you confirm. Press Ctrl J, or talk to Orty.", place: "bottom" },
@@ -63,7 +64,7 @@ export function ProductTour() {
 
   const begin = useCallback(() => {
     // Keep a step only if its control is on screen right now.
-    const live = TOUR_STEPS.filter((s) => !s.target || document.querySelector(s.target)?.offsetParent !== null)
+    const live = TOUR_STEPS.filter((s) => !s.target || document.querySelector(s.target)?.offsetParent != null)
     setI(0)
     setSteps(live)
   }, [])
@@ -117,7 +118,7 @@ export function ProductTour() {
   const last = i === steps.length - 1
   const pad = 6
   const W = 340
-  let card = { top: "50%", left: "50%", transform: "translate(-50%, -50%)" }
+  let card = { top: "50%", left: "50%", translate: "-50% -50%" } // not transform: the entry animation owns that
   if (rect) {
     const vw = window.innerWidth
     const vh = window.innerHeight

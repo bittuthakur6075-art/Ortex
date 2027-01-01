@@ -1,4 +1,5 @@
 import { Fragment } from "react"
+import { useActiveInView } from "../../hooks/usePageBack"
 import { cn } from "../../lib/cn"
 import { Tick } from "../ui/Icons"
 import Tooltip from "../ui/Tooltip"
@@ -15,12 +16,12 @@ const FACT_TONE = { primary: "bg-primary/10 text-primary-text", info: "bg-info/1
 // disc, a small caps label, the value and an optional second line.
 export function FactTile({ icon: Icon, tone, label, value, sub, alert }) {
   return (
-    <div className="squircle flex min-w-0 items-center gap-3 rounded-[30px] bg-background px-4 py-3">
-      <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full", FACT_TONE[tone] || FACT_TONE.primary)}>
+    <div className="squircle flex min-w-0 items-center gap-2.5 rounded-2xl bg-background px-3 py-2.5 max-sm:[&:nth-child(odd):last-child]:col-span-2 sm:gap-3 sm:rounded-[30px] sm:px-4 sm:py-3">
+      <span className={cn("grid h-8 w-8 flex-none place-items-center rounded-full sm:h-10 sm:w-10", FACT_TONE[tone] || FACT_TONE.primary)}>
         <Icon className="h-5 w-5" />
       </span>
       <div className="min-w-0">
-        <p className="text-[12px] font-medium uppercase tracking-[0.04em] text-muted-foreground">{label}</p>
+        <p className="text-[12px] font-medium text-muted-foreground sm:uppercase sm:tracking-[0.04em]">{label}</p>
         <p className={cn("truncate text-[14px] font-semibold", alert ? (FACT_TONE[tone] || FACT_TONE.primary).split(" ")[1] : "text-foreground")}>{value}</p>
         {sub && <p className="truncate text-[12px] text-muted-foreground">{sub}</p>}
       </div>
@@ -34,22 +35,22 @@ export function StatStrip({ stats: given, className }) {
   const stats = given.filter(Boolean)
   const wraps = stats.length > 5
   return (
-    <div className={cn("squircle grid grid-cols-2 rounded-card bg-card", wraps ? "sm:grid-cols-3 lg:grid-cols-4" : "sm:flex", className)}>
+    <div className={cn("swipe-row squircle rounded-card bg-card max-sm:rounded-none max-sm:bg-transparent", wraps ? "sm:grid sm:grid-cols-3 lg:grid-cols-4" : "sm:flex", className)}>
       {stats.map((s, i) => (
         <Fragment key={s.label}>
           {/* The separator is 80% of the 40px icon disc, centred. */}
           {i > 0 && !wraps && <span aria-hidden="true" className="hidden h-8 w-px flex-none self-center bg-line sm:block" />}
-        <div role="group" aria-label={s.label} className="flex min-w-0 flex-1 items-center gap-3 px-3.5 py-3 sm:gap-3.5 sm:px-5 sm:py-3.5">
+        <div role="group" aria-label={s.label} className={cn("flex flex-1 items-center gap-3.5 max-sm:items-start max-sm:rounded-2xl max-sm:bg-card max-sm:px-3.5 max-sm:py-3 sm:min-w-0 sm:px-5 sm:py-3.5")}>
           {s.icon && (
-            <span className={cn("grid h-9 w-9 flex-none place-items-center rounded-full sm:h-10 sm:w-10", CHIP[s.tone] || CHIP.primary)}>
+            <span className={cn("grid h-10 w-10 flex-none place-items-center rounded-full max-sm:hidden", CHIP[s.tone] || CHIP.primary)}>
               <s.icon className="h-5 w-5" />
             </span>
           )}
           <div className="min-w-0">
-            <div className="text-[12px] font-medium uppercase leading-4 tracking-[0.04em] text-muted-foreground sm:truncate" title={s.label}>{s.label}</div>
+            <div className="whitespace-nowrap text-[12px] font-medium leading-4 text-muted-foreground sm:truncate sm:uppercase sm:tracking-[0.04em]" title={s.label}>{s.label}</div>
             <div>
-              <span className={cn("block text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
-              {s.sub && <span className="block text-[12px] leading-4 text-muted-foreground sm:truncate">{s.sub}</span>}
+              <span className={cn("block whitespace-nowrap text-[20px] font-semibold leading-7 tabular sm:truncate sm:text-[24px] sm:leading-8", s.alert ? "text-destructive-text" : "text-foreground")}>{s.value}</span>
+              {s.sub && <span className="block max-w-[168px] truncate text-[12px] leading-4 text-muted-foreground sm:max-w-none">{s.sub}</span>}
             </div>
           </div>
         </div>
@@ -61,8 +62,10 @@ export function StatStrip({ stats: given, className }) {
 
 /** Filter pills with counts. `items`: [{ key, label, count, dot }]. */
 export function Pills({ items, value, onChange, className }) {
+  const row = useActiveInView(value)
   return (
-    <div role="tablist" className={cn("flex flex-wrap items-center gap-2", className)}>
+    // On a phone: one row that scrolls sideways, out to the edges of its card or page.
+    <div ref={row} role="tablist" className={cn("no-scrollbar flex items-center gap-2 max-sm:-mx-4 max-sm:overflow-x-auto max-sm:px-4 sm:flex-wrap", className)}>
       {items.map((p) => {
         const on = p.key === value
         return (
@@ -73,7 +76,7 @@ export function Pills({ items, value, onChange, className }) {
             aria-selected={on}
             onClick={() => onChange(p.key)}
             className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors",
+              "inline-flex h-9 flex-none items-center gap-2 whitespace-nowrap rounded-full px-4 text-[14px] font-medium transition-colors",
               on ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-primary/10 hover:text-primary",
             )}
           >

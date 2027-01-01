@@ -193,7 +193,7 @@ export default function Requests({ ctx, canDecide }) {
             description={status === "pending" ? "New leave requests appear here the moment they are sent." : "Try another status."}
           />
         ) : (
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className={canDecide ? "w-full min-w-[1040px] text-sm" : "w-full min-w-[980px] text-sm"}>
               <thead className="mt-head">
                 <tr className="text-left">

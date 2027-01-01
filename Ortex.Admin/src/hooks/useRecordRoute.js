@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react"
 import { useLocation, useNavigate, useParams } from "react-router-dom"
 import { listPath, recordPath } from "../lib/recordLinks"
 import { allowNextLeave } from "./useLeaveGuard"
+import { stepsBack } from "./useBackClose"
 
 /**
  * The record a list page has open, held in the address so a refresh, Back, a
@@ -20,7 +21,7 @@ export default function useRecordRoute(kind) {
   const close = useCallback(() => {
     if (window.history.state?.idx > 0) {
       allowNextLeave()
-      navigate(-1)
+      navigate(stepsBack())
     } else navigate(listPath(kind), { replace: true })
   }, [kind, navigate])
 

@@ -82,7 +82,7 @@ export default function Chat() {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-70px)] min-h-[520px] overflow-hidden bg-card">
+    <div className="flex h-[calc(100dvh-56px)] sm:h-[calc(100dvh-70px)] sm:min-h-[520px] overflow-hidden bg-card">
       <h1 className="sr-only">Team chat</h1>
       <div className={cn("h-full w-full min-w-0 border-r border-line lg:w-[380px] lg:flex-none", active ? "hidden lg:block" : "block")}>
         <ChatList

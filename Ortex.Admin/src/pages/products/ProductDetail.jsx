@@ -54,13 +54,13 @@ export default function ProductDetail({ open, product, quotations = [], invoices
     <Drawer
       open={open}
       onClose={onClose}
-      width="w-[40vw] min-w-[460px] max-w-none"
+      width="w-full sm:w-[40vw] sm:min-w-[460px] max-w-none"
       title={product.name}
       subtitle={[product.sku || "No SKU", product.category].filter(Boolean).join(" · ")}
       footer={
         <div className="flex items-center justify-between">
-          <Button variant="outline" onClick={onClose}>Close</Button>
-          <div className="flex gap-2">
+          <Button variant="outline" className="max-sm:hidden" onClick={onClose}>Close</Button>
+          <div className="flex gap-2 max-sm:w-full max-sm:[&>button]:flex-1">
             {canQuote && product.status !== "archived" && (
               <Button variant="outline" onClick={addToQuote}>
                 <FileText className="h-4 w-4" /> Add to quote
@@ -173,7 +173,7 @@ export default function ProductDetail({ open, product, quotations = [], invoices
 
         {/* Quoted vs won: where this product loses. */}
         <Block title="Demand">
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-2 gap-2.5 max-sm:[&>:last-child]:col-span-2 sm:grid-cols-3">
             <Tile label="Quoted on" value={`${a.quotes} quote${a.quotes === 1 ? "" : "s"}`} />
             <Tile label="Ordered on" value={`${a.orders} invoice${a.orders === 1 ? "" : "s"}`} />
             <Tile

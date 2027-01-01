@@ -175,13 +175,14 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
       <div className="flex flex-wrap items-center gap-[10px]">
         <Segmented
           size="md"
+          className="max-sm:w-full max-sm:[&>*]:flex-1"
           items={PERIODS.map((p) => ({ value: p.value, label: p.label }))}
           value={period}
           onChange={reset(setPeriod)}
         />
         <Segmented
           size="md"
-          className="ml-auto"
+          className="ml-auto max-sm:w-full max-sm:[&>*]:flex-1"
           items={[
             { value: "visitors", label: "Visitors" },
             { value: "raw", label: "Raw log" },
@@ -213,7 +214,7 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
               title="Website visitors"
               description={`${plural(visitors.length, "visitor")} ${periodWords}, most recent first. Each is one browser on one device. Click a row to see everything they did.`}
             />
-            <div className="relative overflow-x-auto">
+            <div className="phone-cards relative overflow-x-auto">
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="mt-head">
                   <tr>
@@ -288,7 +289,7 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
             title="Raw activity log"
             description={`${plural(rawRows.length, "tracked action")} ${periodWords}, exactly as the website recorded them.`}
           />
-          <div className="relative overflow-x-auto">
+          <div className="phone-cards relative overflow-x-auto">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="mt-head">
                 <tr>

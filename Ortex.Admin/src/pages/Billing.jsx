@@ -59,13 +59,13 @@ export default function Billing() {
   return (
     <div>
       {!focused && (
-      <HeaderBand>
+      <HeaderBand className="billing-band relative">
         <PageHeader title="Billing" subtitle="Invoices, receipts and payouts">
           {/* Admins only: the database keeps an import's "already in Tally" stamp
               for an admin alone (0070); anyone else's would be posted to Tally again. */}
           {isAdmin(profile) && (
-            <Button variant="outline" size="sm" onClick={() => setImporting(true)}>
-              <ImportFile className="h-4 w-4" /> Import from Tally
+            <Button variant="outline" size="sm" onClick={() => setImporting(true)} aria-label="Import from Tally">
+              <ImportFile className="h-4 w-4" /> <span className="max-sm:hidden">Import from Tally</span>
             </Button>
           )}
         </PageHeader>

@@ -202,7 +202,7 @@ export default function Payments() {
         <CardHeader
           title="Payments"
           action={
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div data-wide className="flex flex-wrap items-center gap-2.5 max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:gap-2 max-sm:[&>button]:px-2">
               <Button variant="dangerTonal" onClick={() => setNewPayment("payout")}>
                 <MoneyOut className="h-4 w-4" /> Record payout
               </Button>

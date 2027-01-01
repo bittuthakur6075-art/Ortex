@@ -204,7 +204,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
   return (
     <div ref={v.rootRef} onBlurCapture={v.onBlurCapture}>
       <EditorHeader
-        avatar={<Initials name={partyLabel || "Invoice"} size={64} icon={ReceiptText} />}
+        avatar={<Initials name={partyLabel || "Invoice"} size={64} className="max-sm:size-12!" icon={ReceiptText} />}
         chain={isEdit && <DealChain anchor={{ invoice: draft }} current="invoice" className="mb-4" />}
         onBack={leave}
         backLabel="Back to invoices"
@@ -279,7 +279,7 @@ export default function InvoiceEditor({ draft, products, customers: allCustomers
                 <span className={cn("block h-full rounded-full", settled ? "bg-success" : "bg-primary")} style={{ width: `${pct}%` }} />
               </span>
             </div>
-            <div className="flex flex-none flex-wrap items-center gap-2">
+            <div className="flex flex-none flex-wrap items-center gap-2 max-sm:w-full">
               {!settled && !draftOrCancelled && c.phone && (
                 <Button variant="primaryTonal" onClick={(ev) => callContact(ev, { name: c.name, company: c.company, phone: c.phone, email: c.email })}>
                   <PhoneOutgoing className="h-4 w-4" /> Call {c.name?.split(" ")[0] || ""}

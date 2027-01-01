@@ -205,14 +205,14 @@ export default function Dashboard() {
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <p className="text-[12px] font-semibold uppercase leading-[14px] tracking-[0.06em] text-subtle-foreground">{today}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold leading-9 tracking-[-0.02em] text-foreground">
+          <div className="mt-1 flex flex-wrap items-center gap-3 sm:mt-2">
+            <h1 className="text-[20px] font-semibold leading-7 tracking-[-0.02em] text-foreground sm:text-2xl sm:leading-9">
               {greeting()}
               {firstName ? `, ${firstName}` : ""}
             </h1>
-            {admin && <Badge tone="violet">{roleLabel(profile)}</Badge>}
+            {admin && <Badge tone="violet" className="max-sm:hidden">{roleLabel(profile)}</Badge>}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 sm:mt-2">
             {items.length === 0 && due === 0 ? (
               <Badge tone="emerald" size="md">Nothing is waiting on you</Badge>
             ) : (
@@ -225,7 +225,8 @@ export default function Dashboard() {
         <div className="phone-actions flex flex-wrap items-center gap-2.5">
           {(showPipeline || access.payments) && <MonthNav label={rangeFor(range).label} onPrev={() => setRange(shiftMonthValue(range, -1))} onNext={() => setRange(shiftMonthValue(range, 1))} canNext={range !== monthValue()} isCurrent={range === monthValue()} onToday={() => setRange(monthValue())} />}
           {actions.map((a) => (
-            <Button key={a.to} variant={a.primary ? "primary" : "outline"} onClick={() => navigate(a.to, a.create ? { state: { create: true } } : undefined)}>
+            // On a phone New, in the bottom bar, makes these.
+            <Button key={a.to} className={a.create ? "max-sm:hidden" : undefined} variant={a.primary ? "primary" : "outline"} onClick={() => navigate(a.to, a.create ? { state: { create: true } } : undefined)}>
               <a.icon className="h-4 w-4" /> {a.label}
             </Button>
           ))}
