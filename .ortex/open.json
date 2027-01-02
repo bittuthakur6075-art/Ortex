@@ -16,7 +16,7 @@
     },
     {
       "since": "2026-10-24",
-      "what": "The phone called read-payment-screenshot while it was not deployed (2026-10-24 audit). Confirm it is deployed now"
+      "what": "read-payment-screenshot is NOT deployed (checked 2027-01-02), so the phone cannot read a payment screenshot. Deploy it with JWT verification on"
     },
     {
       "since": "2026-10-24",
@@ -41,6 +41,38 @@
     {
       "since": "2026-12-15",
       "what": "The emails' accent colour (#2567E8) needs admin-create-user and admin-manage-user redeployed and npm run push:emails for the magic-link template. push-notify keeps the logo blue (#2F50E4) to match the phone's own notifications; redeploy it only for another reason"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Apply migration 0101, then redeploy the edge functions changed with it (Call agent, admin-create-user, send-email and every function using _shared/gemini.ts), each with its own JWT flag. Deploy ai-writer first and try it: the Gemini key now travels in a header, which is untested live"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Call agent, owner to decide: a manual real call ignores the off switch, calling hours and daily cap; a real call queues calls to numbers the customer names; two sweeps at once can dial the same person twice"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Website enquiries copy the name, phone, email and message into user_activities and event_logs; Insights and the automation engine read them there, so moving to the reference needs all three changed together"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Phone packages: 28 npm audit warnings, one critical (cross-spawn, a build tool). The rest need Expo 58, so a new native build and a device test"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Phone sign-in changed (AuthContext, domain/deviceOwner.ts): before the next phone build, test on a device a cold start with no signal, a sign-out from another device, and a second person signing in. An unsaved quotation draft from an older version is discarded on update"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Security, smaller: admin-manage-user passes a user id to auth.admin.signOut, which wants a token, so sessions are not ended there after a reset; TELECALLER_WEBHOOK_SECRET also opens the scheduler (use two secrets); lead emails have no cap of their own; automation-engine puts a visitor's own words in a WhatsApp draft; 0101 does not cover a hidden module that arrives through a role"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Console CSP allows all of cdn.jsdelivr.net for the payment screenshot reader: serve the Tesseract files from public/ and drop it"
+    },
+    {
+      "since": "2027-01-02",
+      "what": "Speed, larger: the phone downloads a whole table on every change (port the console's listCache.js); Insights, Growth loads the whole visit log; Automation reloads seven tables on each visit; Payments, Invoices and Customers draw every row"
     }
   ]
 }
