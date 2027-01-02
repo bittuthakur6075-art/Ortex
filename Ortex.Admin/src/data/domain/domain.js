@@ -4,6 +4,7 @@
 // in one place.
 
 import { repo } from "../store/repository"
+import { syncList } from "../store/listCache"
 import { computeDocument } from "../../lib/pricing"
 import { documentNumber, uid } from "../../lib/id"
 import { round2 } from "../../lib/format"
@@ -59,8 +60,9 @@ function numberTaken(key, label) {
 // counter. Prefix comes from settings so the business can rebrand references.
 // `date` is the document's own date: its number carries that financial year, so
 // an invoice dated 31 March but entered on 1 April still reads as the old year.
-async function generateNumber(series, companyId, date) {
-  const settings = await repo.getSettings(companyId)
+// `settings` is the company's, already read by the caller: every read is a round
+// trip to Sydney, and a save waits for each one.
+async function generateNumber(series, settings, companyId, date) {
   const seq = await repo.nextSequence(series, companyId)
   // A blank prefix falls back to the phone's (Ortex.Mobile/src/lib/payments.ts).
   const prefix = String(settings.numbering?.[`${series}Prefix`] ?? "").trim() || FALLBACK_PREFIX[series] || series.toUpperCase()
@@ -86,12 +88,11 @@ export async function createQuotation(draft) {
   const companyId = companyForNew(draft.companyId)
   const settings = await repo.getSettings(companyId)
   const issueDate = draft.issueDate || new Date().toISOString()
-  const number = await generateNumber("quotation", companyId, issueDate)
   const validityDays = draft.validityDays ?? settings.quotation.validityDays
   const validUntil = new Date(new Date(issueDate).getTime() + validityDays * 86400000).toISOString()
   const totals = totalsFor(draft.lines || [], settings, draft.customer, draft.extraDiscountPercent, draft.shipTo)
 
-  await upsertCustomer(draft.customer, companyId)
+  const [number] = await Promise.all([generateNumber("quotation", settings, companyId, issueDate), upsertCustomer(draft.customer, companyId)])
   return repo.create("quotations", {
     ...withCompany(companyId),
     number,
@@ -181,7 +182,7 @@ export async function convertQuotationToInvoice(quotationId) {
   const blocking = Object.entries(errors).find(([k]) => /stateCode$|^total$|^lines/.test(k))
   if (blocking) throw new Error(`Fix the quotation first: ${blocking[1]}.`)
 
-  const number = await generateNumber("invoice", companyId)
+  const number = await generateNumber("invoice", settings, companyId)
   const issueDate = new Date().toISOString()
   const dueDate = new Date(Date.now() + 15 * 86400000).toISOString()
   const totals = totalsFor(q.lines, settings, q.customer, q.extraDiscountPercent, q.shipTo)
@@ -228,10 +229,9 @@ export async function createInvoice(draft) {
   const companyId = companyForNew(draft.companyId)
   const settings = await repo.getSettings(companyId)
   const issueDate = draft.issueDate || new Date().toISOString()
-  const number = draft.number || await generateNumber("invoice", companyId, issueDate)
   const dueDate = draft.dueDate || draft.dueDate === null ? draft.dueDate : new Date(Date.now() + 15 * 86400000).toISOString()
   const totals = draft.totals || totalsFor(draft.lines || [], settings, draft.customer, draft.extraDiscountPercent, draft.shipTo)
-  await upsertCustomer(draft.customer, companyId)
+  const [number] = await Promise.all([draft.number || generateNumber("invoice", settings, companyId, issueDate), upsertCustomer(draft.customer, companyId)])
   const invoice = await repo.create("invoices", {
     ...withCompany(companyId),
     number,
@@ -347,7 +347,7 @@ function sameNameOnly(a, b) {
 // Ortex.Mobile/src/domain/quotations.ts.
 export async function upsertCustomer(customer, companyId) {
   if (!customer || (!customer.name && !customer.company)) return null
-  const all = (await repo.list("customers")).filter((c) => !companyId || c.companyId === companyId)
+  const all = (await syncList(repo, "customers")).filter((c) => !companyId || c.companyId === companyId)
   const match = all.find((c) => sameCustomer(customer, c)) ?? all.find((c) => sameNameOnly(customer, c))
   if (match) {
     // Fill only blanks. Never clobber curated master data with a sparse doc.
@@ -466,7 +466,7 @@ export async function recordPayment(draft) {
   // 0075), so its number comes from that company's series.
   const invoice = type !== "payout" && draft.invoiceId ? await repo.get("invoices", draft.invoiceId) : null
   const companyId = invoice?.companyId || companyForNew(draft.companyId)
-  const number = await generateNumber("payment", companyId, paymentDateIso(draft.date))
+  const number = await generateNumber("payment", await repo.getSettings(companyId), companyId, paymentDateIso(draft.date))
   const payment = await repo.create("payments", {
     ...withCompany(companyId),
     number,

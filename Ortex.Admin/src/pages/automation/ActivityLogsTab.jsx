@@ -3,6 +3,7 @@ import { Badge, Card, CardHeader, LinkButton, PillTabs, Segmented } from "../../
 import { Users, UserCheck, Flame, RefreshCw } from "../../components/ui/Icons"
 import { formatDateTime, relativeTime } from "../../lib/format"
 import { repo } from "../../data/store/repository"
+import { syncList } from "../../data/store/listCache"
 import { canAccess } from "../../data/domain/modules"
 import { useProfile } from "../../hooks/useProfile"
 import { PAGE_SIZE, maskPhone, maskEmail } from "./helpers"
@@ -117,7 +118,7 @@ export default function ActivityLogsTab({ activities, totals, activityTruncated,
   useEffect(() => {
     if (!access.enquiries && !access.voice) return
     let live = true
-    repo.list("enquiries").then((rows) => live && setEnquiries(rows)).catch(() => {})
+    syncList(repo, "enquiries").then((rows) => live && setEnquiries(rows)).catch(() => {})
     return () => { live = false }
   }, [access.enquiries, access.voice])
 

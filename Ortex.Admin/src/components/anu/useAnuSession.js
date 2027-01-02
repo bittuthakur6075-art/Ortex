@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { supabase, hasSupabase } from "../../data/store/supabaseClient"
 import { repo } from "../../data/store/repository"
+import { syncList } from "../../data/store/listCache"
 import { canAccess } from "../../data/domain/modules"
 import { ENQUIRY_STATUS } from "../../data/domain/schema"
 import { INPUT_RATE, OUTPUT_RATE, floatTo16BitPCM, int16ToBase64, base64ToInt16 } from "../../pages/telecaller/audio"
@@ -216,7 +217,7 @@ export function useAnuSession({ profile, navigate }) {
     setSpeaking(false)
   }, [])
 
-  const rows = (name) => repo.list(name).then((r) => scopeRows(name, r))
+  const rows = (name) => syncList(repo, name).then((r) => scopeRows(name, r))
 
   const surface = (results) => {
     const list = (Array.isArray(results) ? results : [results]).filter(Boolean)

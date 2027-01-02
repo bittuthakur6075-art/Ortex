@@ -8,6 +8,7 @@ import { DEFAULT_SETTINGS, settingsFor } from "../data/domain/settingsDefaults"
 import { companyState, isCompanyTable } from "../data/store/company"
 import { inCompanies } from "../lib/roles"
 import { friendlyError } from "../lib/friendlyError"
+import { mergeLists, namesToRead } from "../lib/partialLoad"
 
 // The company scope lists show (0075): ids, or null for every row. Switching
 // company filters what is already loaded; nothing is fetched again.
@@ -37,15 +38,23 @@ const DEBOUNCE_MS = 300
 
 // Reload `load` on store changes, debounced. apiStore passes the changed table
 // name, so only hooks holding that collection reload; localStore passes an
-// Event (no name), which reloads everyone.
+// Event (no name), which reloads everyone. `load(false, tables)` gets the names
+// that changed since the last load, or null for all of them.
 function useStoreRefresh(load, names) {
   const key = names.join(",")
   useEffect(() => {
     let timer = null
+    let changed = new Set()
     const later = (table) => {
-      if (typeof table === "string" && !key.split(",").includes(table)) return
+      if (typeof table !== "string") changed = null
+      else if (!key.split(",").includes(table)) return
+      else changed?.add(table)
       clearTimeout(timer)
-      timer = setTimeout(load, DEBOUNCE_MS)
+      timer = setTimeout(() => {
+        const tables = changed && [...changed]
+        changed = new Set()
+        load(false, tables)
+      }, DEBOUNCE_MS)
     }
     const unsub = repo.subscribe(later)
     const unsubAuto = onAutoRefresh(() => later())
@@ -124,15 +133,19 @@ export function useCollections(names) {
   const [error, setError] = useState(null)
   const mounted = useRef(true)
   const latest = useRef(0)
+  // Tables that changed and are not on screen yet. A load that is overtaken or
+  // fails leaves its names here, so the next one reads them too.
+  const stale = useRef(new Set())
 
-  const load = useCallback(async (fresh) => {
+  // `tables`: only these changed (useStoreRefresh), so only they are read again.
+  // The notification bell holds five lists on every page.
+  const load = useCallback(async (fresh, tables) => {
     const ticket = ++latest.current
+    const wanted = namesToRead(names, tables, cachedList, stale.current)
     try {
-      const lists = await Promise.all(names.map((n) => (fresh === true ? syncList(repo, n) : listOnce(n))))
+      const lists = await Promise.all(wanted.map((n) => (fresh === true ? syncList(repo, n) : listOnce(n))))
       if (mounted.current && ticket === latest.current) {
-        const next = {}
-        names.forEach((n, i) => (next[n] = lists[i]))
-        setData(next)
+        setData((prev) => mergeLists(names, prev, wanted, lists, stale.current))
         setError(null)
         setLoading(false)
       }

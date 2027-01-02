@@ -331,9 +331,11 @@ export const apiStore = {
   // With a company (0075): settingsFor(global, that company's doc), the shape
   // every document reads. Without: the global settings, as before.
   async getSettings(companyId) {
-    const global = await this.getGlobalSettings()
-    if (!companyId) return global
-    const { data, error } = await supabase.from("companies").select("doc").eq("id", companyId).maybeSingle()
+    if (!companyId) return this.getGlobalSettings()
+    const [global, { data, error }] = await Promise.all([
+      this.getGlobalSettings(),
+      supabase.from("companies").select("doc").eq("id", companyId).maybeSingle(),
+    ])
     // Before 0075 (no table) or a company this person cannot read: the global blocks.
     // Any other failure stops here: the global blocks are Ortex's, and another
     // company's document must never print Ortex's GSTIN because a read timed out.

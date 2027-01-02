@@ -19,12 +19,12 @@ Business console for staff: enquiries to quotations, GST invoices and payments, 
   - `src/components/layout` (8): App shell (AdminLayout), page header, command palette, notifications drawer, product tour, first-password chooser, route error boundary
   - `src/components/sales` (6): CRM pieces: contact card, deal chain, follow-up log, status timeline
   - `src/components/ui` (19): Design-system kit (Button, inputs, overlays); rules enforced by scripts/ui-guard.mjs
-- `src/data` (21): Persistence layer
-  - `src/data/domain` (8): Schema, domain rules (quotations), settings defaults, module registry, What's new. Mirrored in Mobile (.ortex/mirrors.json)
+- `src/data` (22): Persistence layer
+  - `src/data/domain` (9): Schema, domain rules (quotations), settings defaults, module registry, What's new. Mirrored in Mobile (.ortex/mirrors.json)
   - `src/data/seed` (2): Demo data for the no-database mode
   - `src/data/store` (11): repository.js picks apiStore (Supabase) or localStore (browser demo); list cache and auto-refresh
 - `src/hooks` (19): useCollection, useProfile, useCompany, permissions, chat presence, record history, unsaved-changes guard
-- `src/lib` (129): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
+- `src/lib` (134): Pure helpers: pricing/GST, format, ids, roles, validation, Anu logic, imports (Excel, Tally XML), attendance (generated from Mobile)
   - `src/lib/analytics` (14): Dashboard, sales, growth, attendance and messaging statistics
 - `src/pages` (176): One page per module (top-level files) plus feature folders below
   - `src/pages/attendance` (23): Attendance: today board, register, my records, corrections, leave and leave policy, QR display, settings

@@ -16,12 +16,11 @@ import { errorsUnder, tidyDocument } from "../lib/validateDocument"
 import useDocumentValidation from "../hooks/useDocumentValidation"
 import FixSummary from "../components/editors/FixSummary"
 import { currentUserId } from "../lib/auth"
-import { createQuotation, updateQuotation, markEnquiryQuoted, markLeadQuoted, isInterState, sameCustomer } from "../data/domain/domain"
-import { QUOTATION_STATUS, LOST_REASONS, newCustomer, newLine, newProduct } from "../data/domain/schema"
+import { createQuotation, updateQuotation, markEnquiryQuoted, markLeadQuoted, isInterState } from "../data/domain/domain"
+import { QUOTATION_STATUS, LOST_REASONS, newCustomer, newProduct } from "../data/domain/schema"
 import { canAccess } from "../data/domain/modules"
 import { amountInWords } from "../lib/format"
 import { stateName } from "../lib/gstStates"
-import { computeDocument } from "../lib/pricing"
 import { cn } from "../lib/cn"
 import { QUOTE_TONE, quoteChecks, quoteFollowUp, quoteStatus, validityLeft, dueLabel, rupees, tomorrowAt10 } from "../lib/salesWork"
 import CustomerPicker from "../components/editors/CustomerPicker"
@@ -47,33 +46,9 @@ import { followUpThread, linkQuotes } from "../lib/followUpThread"
 import { linesWithProductHsn, withCategoryHsn } from "../lib/catalogHsn"
 import { useConvertConfirm } from "./quotations/ConvertDialog"
 import TermsCard from "./quotations/TermsCard"
-import { averageDiscount, readyItems, taxBases } from "./quotations/model"
+import { averageDiscount, draftFromSource, emptyDraft, liveDocument, moveToCompany, partyHistory, progressOf, readyItems, sharedFollowUpAt, suggestLead, taxBases } from "./quotations/model"
 import { friendlyError } from "../lib/friendlyError"
 import { LoadFailed } from "../components/ui/LoadErrorBanner"
-
-const emptyDraft = (settings, companyId = "") => ({
-  id: null,
-  // The company it is raised for (0075); "" in All mode until chosen. Fixed once created.
-  companyId,
-  customer: newCustomer(),
-  shipTo: null,
-  lines: [newLine()],
-  extraDiscountPercent: 0,
-  paymentTerms: "",
-  issueDate: new Date().toISOString(),
-  validityDays: settings?.quotation?.validityDays ?? 15,
-  notes: "",
-  terms: settings?.quotation?.terms ?? "",
-  status: "draft",
-  lostReason: "",
-  enquiryId: null,
-  leadId: null,
-  // Stamped from the signed-in profile in the editor, not here: this factory is
-  // pure and does not know who is at the keyboard. See `sellerName` on the
-  // quotation doc, mirrored in Ortex.Mobile/src/domain/schema.ts.
-  sellerName: "",
-  showSeller: true,
-})
 
 const dm = (ts) => new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
 
@@ -128,19 +103,8 @@ export default function Quotations() {
     if (create) {
       openNew(newDraft(), { replace: true })
     } else if (fromEnquiry || fromLead) {
-      const src = fromEnquiry || fromLead
       const base = newDraft(fromCompany ? { companyId: fromCompany } : {})
-      openNew({
-        ...base,
-        customer: { ...newCustomer(), ...src.customer },
-        // A voice lead arrives with the product and quantity Anu captured, so it
-        // can seed the first line and leave only the rate to fill in. Sources
-        // without line detail keep the empty draft's blank row.
-        lines: src.lines?.length ? src.lines : base.lines,
-        enquiryId: fromEnquiry?.id || null,
-        leadId: fromLead?.id || null,
-        notes: [src.message ? `Ref: ${src.message}` : "", base.notes].filter(Boolean).join("\n"),
-      }, { replace: true })
+      openNew(draftFromSource(base, { fromEnquiry, fromLead }), { replace: true })
     } else if (fromCustomer) {
       openNew(newDraft({ customer: { ...newCustomer(), ...fromCustomer }, ...(fromCompany ? { companyId: fromCompany } : {}) }), { replace: true })
     } else if (openId && send) {
@@ -366,12 +330,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   // unless the text was already changed by hand.
   const pickCompany = (companyId) => {
     const next = settingsOf(companyId)
-    setForm((f) => ({
-      ...f,
-      companyId,
-      ...(f.terms === settings.quotation.terms ? { terms: next.quotation.terms } : {}),
-      ...(f.validityDays === settings.quotation.validityDays ? { validityDays: next.quotation.validityDays } : {}),
-    }))
+    setForm((f) => moveToCompany(f, companyId, settings, next))
   }
   const interState = isInterState(settings.company.stateCode, form.shipTo?.stateCode || form.customer.stateCode)
   const supplyState = form.shipTo?.stateCode || form.customer.stateCode
@@ -381,15 +340,12 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
 
   // Live document: what the customer will receive, computed from the form as
   // it is right now (valid-until follows issue date + validity like createQuotation).
-  const liveDoc = useMemo(() => {
-    const validUntil = form.issueDate && form.validityDays ? new Date(new Date(form.issueDate).getTime() + form.validityDays * 86400000).toISOString() : form.validUntil
-    return { ...form, validUntil, totals: computeDocument(form.lines, { interState, extraDiscountPercent: form.extraDiscountPercent }) }
-  }, [form, interState])
+  const liveDoc = useMemo(() => liveDocument(form, interState), [form, interState])
   const t = liveDoc.totals
   const left = validityLeft(liveDoc)
   // A date planned on the lead (or another of its quotations) after this one's
   // own is the customer's next follow-up, so it is this quotation's too.
-  const sharedAt = thread?.next?.record?.followUpAt && thread.next.record.id !== liveDoc.id && quoteStatus(liveDoc) === "sent" ? new Date(thread.next.at).toISOString() : null
+  const sharedAt = sharedFollowUpAt(thread?.next, liveDoc, quoteStatus(liveDoc))
   const fu = isEdit ? quoteFollowUp(sharedAt ? { ...liveDoc, followUpAt: sharedAt } : liveDoc) : null
   const checks = useMemo(() => quoteChecks(liveDoc, settings), [liveDoc, settings])
   // Field rules (lib/validateDocument.js): errors block Save, warnings are said.
@@ -407,23 +363,11 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   // linked and the pipeline loses sight of the sale. When the customer matches an
   // OPEN lead (same email or mobile, same company), offer the link in one click;
   // the lead then follows the quotation's status (migration 0089).
-  const suggestedLead = useMemo(() => {
-    if (form.enquiryId || !form.customer) return null
-    const open = ["new", "contacted", "qualified", "quoted"]
-    const matches = enquiries.filter(
-      (e) => open.includes(e.status || "new") && (!form.companyId || !e.companyId || e.companyId === form.companyId) && sameCustomer(form.customer, e.customer),
-    )
-    // The newest open lead is the one this quotation most likely answers.
-    return matches.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))[0] || null
-  }, [enquiries, form.customer, form.enquiryId, form.companyId])
-  const party = useMemo(() => {
-    const c = form.customer || {}
-    const qs = quotations.filter((q) => sameCustomer(c, q.customer))
-    const won = qs.filter((q) => ["accepted", "invoiced"].includes(q.status))
-    const billed = invoices.filter((i) => i.status !== "cancelled" && sameCustomer(c, i.customer)).reduce((s, i) => s + (Number(i.totals?.grandTotal) || 0), 0)
-    const master = customers.find((m) => sameCustomer(c, m))
-    return { count: qs.length, won: won.length, billed, master }
-  }, [quotations, invoices, customers, form.customer])
+  const suggestedLead = useMemo(
+    () => suggestLead({ customer: form.customer, enquiryId: form.enquiryId, companyId: form.companyId }, enquiries),
+    [enquiries, form.customer, form.enquiryId, form.companyId],
+  )
+  const party = useMemo(() => partyHistory(form.customer, { quotations, invoices, customers }), [quotations, invoices, customers, form.customer])
 
   // Persist the form. Returns the saved quotation (or null on failure) and
   // never closes the editor; `save` below decides what happens next.
@@ -560,21 +504,7 @@ function QuotationEditor({ draft, products, customers: allCustomers, enquiries, 
   }
 
   const lineCount = form.lines.filter((l) => l.description || l.quantity).length
-  const sentVia = [...new Set((form.sendLog || []).map((l) => (l.channel === "whatsapp" ? "WhatsApp" : "email")))].join(" + ")
-  const track = [
-    { id: "draft", label: "Draft", when: form.createdAt || form.issueDate },
-    { id: "sent", label: sentVia ? `Sent · ${sentVia}` : "Sent", when: form.sentAt || form.statusAt?.sent },
-    { id: "accepted", label: "Accepted", when: form.statusAt?.accepted },
-    { id: "invoiced", label: "Invoiced", when: form.statusAt?.invoiced },
-  ]
-  // A rejected quotation shows how far it got: accepted if dated, else sent if it went out.
-  const reached = status === "rejected" ? (form.statusAt?.accepted ? 2 : form.sentAt || form.sendLog?.length ? 1 : 0) : ({ draft: 0, sent: 1, expired: 1, accepted: 2, invoiced: 3 }[status] ?? 0)
-  const trackEnd =
-    status === "rejected"
-      ? { label: `Lost${form.lostReason ? `: ${form.lostReason}` : ""}`, tone: "rose", when: form.statusAt?.rejected }
-      : status === "expired"
-        ? { label: "Lapsed", tone: "amber", when: form.validUntil }
-        : null
+  const { track, reached, trackEnd } = progressOf(form, status)
   const log = [...(form.sendLog || [])].reverse()
   const bad = checks.filter((x) => !x.ok)
 

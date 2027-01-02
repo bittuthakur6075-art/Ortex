@@ -10,6 +10,17 @@
 
 export const RELEASES = [
   {
+    id: "1.72.1",
+    version: "1.72.1",
+    date: "2027-01-02",
+    title: "Quicker saves and a faster start",
+    items: [
+      { kind: "improved", title: "Quotations, invoices and payments save quicker", detail: "The console no longer asks the server the same question twice while you wait." },
+      { kind: "improved", title: "The console opens with less to download", detail: "Icon styles nobody sees are no longer downloaded, which helps most on a phone connection." },
+      { kind: "improved", title: "Orty answers from what is already loaded", detail: "Questions about leads, quotations and customers fetch only what changed." },
+    ],
+  },
+  {
     id: "1.72.0",
     version: "1.72.0",
     date: "2027-01-01",
