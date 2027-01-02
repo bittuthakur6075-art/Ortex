@@ -2,7 +2,7 @@ import React from "react"
 
 import {
   getCollectionSnapshot,
-  loadCollection,
+  reloadCollection,
   subscribeCollection,
   type CollectionSnapshot,
 } from "@/data/collectionStore"
@@ -36,7 +36,7 @@ export function useCollection<T>(name: Collection, { everyCompany = false }: { e
   const subscribe = React.useCallback((listener: () => void) => subscribeCollection(name, listener), [name])
   const getSnapshot = React.useCallback(() => getCollectionSnapshot<T>(name), [name])
   const snapshot = React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot)
-  const reload = React.useCallback(() => loadCollection(name), [name])
+  const reload = React.useCallback(() => reloadCollection(name), [name])
 
   const filter = !everyCompany && isCompanyTable(name) ? scope : null
   return React.useMemo(

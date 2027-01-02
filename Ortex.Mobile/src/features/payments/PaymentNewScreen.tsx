@@ -4,7 +4,7 @@ import { SmoothView as View, SmoothPressable as Pressable } from "@/ui/SmoothVie
 import * as ImagePicker from "expo-image-picker"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
-import { getCollectionSnapshot, loadCollection } from "@/data/collectionStore"
+import { getCollectionSnapshot, loadCollection, reloadCollection } from "@/data/collectionStore"
 import { errorMessage, supabase } from "@/data/supabase"
 import { amountInWords, formatCurrency } from "@/domain/format"
 import { canAccess, isSuperAdmin } from "@/domain/modules"
@@ -308,7 +308,7 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
 
   /** The row a failed or silent save may have written anyway, after a fresh read. */
   const findSaved = async (before: ReadonlySet<string>) => {
-    await loadCollection("payments")
+    await reloadCollection("payments")
     const snap = getCollectionSnapshot<Payment>("payments")
     return snap.fromCache || snap.error ? null : justSaved(d, snap.items, serverNow(), before)
   }
@@ -380,7 +380,7 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
       ])
       clearTimeout(timer)
       // Show it at once, realtime or not.
-      void loadCollection("payments")
+      void reloadCollection("payments")
       done(saved)
     } catch (e) {
       clearTimeout(timer)
@@ -401,7 +401,7 @@ function PaymentForm({ navigation, route, editing }: StackScreenProps<"PaymentNe
       // reported, so pressing Save again cannot write it twice.
       pending
         .then((p) => {
-          void loadCollection("payments")
+          void reloadCollection("payments")
           done(p, "was saved")
         })
         .catch(() => {})

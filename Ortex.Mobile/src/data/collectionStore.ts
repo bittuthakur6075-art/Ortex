@@ -2,6 +2,7 @@ import { AppState, type AppStateStatus } from "react-native"
 
 import { repo, type Collection, type Fetched } from "@/data/repo"
 import { errorMessage } from "@/data/supabase"
+import { singleFlight } from "@/domain/singleFlight"
 
 /**
  * One in-memory copy of each collection, shared by every screen that reads it.
@@ -38,7 +39,7 @@ export type CollectionSnapshot<T> = {
 type Entry = {
   snapshot: CollectionSnapshot<unknown>
   listeners: Set<() => void>
-  inflight: Promise<void> | null
+  flight: ReturnType<typeof singleFlight>
   loadedOnce: boolean
   coalesce: ReturnType<typeof setTimeout> | null
   unsubscribeRealtime: (() => void) | null
@@ -63,14 +64,15 @@ const FOREGROUND_STALE_MS = 15_000
 function entryFor(name: Collection): Entry {
   let entry = entries.get(name)
   if (!entry) {
-    entry = {
+    const created: Entry = {
       snapshot: EMPTY,
       listeners: new Set(),
-      inflight: null,
+      flight: singleFlight(() => fetchInto(name, created)),
       loadedOnce: false,
       coalesce: null,
       unsubscribeRealtime: null,
     }
+    entry = created
     entries.set(name, entry)
   }
   return entry
@@ -81,12 +83,9 @@ function publish(entry: Entry, patch: Partial<CollectionSnapshot<unknown>>) {
   entry.listeners.forEach((cb) => cb())
 }
 
-/** Fetch `name`, sharing the round trip with any fetch already running. */
-export function loadCollection(name: Collection): Promise<void> {
-  const entry = entryFor(name)
-  if (entry.inflight) return entry.inflight
+function fetchInto(name: Collection, entry: Entry): Promise<void> {
   publish(entry, entry.loadedOnce ? { refreshing: true } : { loading: true })
-  entry.inflight = repo
+  return repo
     .fetch<unknown>(name)
     .then((result: Fetched<unknown>) => {
       publish(entry, {
@@ -101,11 +100,19 @@ export function loadCollection(name: Collection): Promise<void> {
       publish(entry, { error: errorMessage(e, "Could not load") })
     })
     .finally(() => {
-      entry.inflight = null
       entry.loadedOnce = true
       publish(entry, { loading: false, refreshing: false })
     })
-  return entry.inflight
+}
+
+/** Fetch `name`, sharing the round trip with any fetch already running. */
+export function loadCollection(name: Collection): Promise<void> {
+  return entryFor(name).flight.load()
+}
+
+/** Fetch `name` after a change: never settles for a fetch that began before it. */
+export function reloadCollection(name: Collection): Promise<void> {
+  return entryFor(name).flight.reload()
 }
 
 function scheduleReload(name: Collection) {
@@ -113,7 +120,7 @@ function scheduleReload(name: Collection) {
   if (entry.coalesce) clearTimeout(entry.coalesce)
   entry.coalesce = setTimeout(() => {
     entry.coalesce = null
-    if (entry.listeners.size > 0) void loadCollection(name)
+    if (entry.listeners.size > 0) void reloadCollection(name)
   }, COALESCE_MS)
 }
 

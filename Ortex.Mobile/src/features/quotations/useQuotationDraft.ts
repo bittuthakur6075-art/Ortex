@@ -14,10 +14,14 @@ import type { QuotationDraft } from "@/domain/quotations"
 const KEY = "@ortex/quotation-draft"
 
 /**
- * One slot per enquiry, and one for a blank quotation (the original key), so a
- * quote started from an enquiry never overwrites a blank draft or another lead's.
+ * One slot per person and enquiry, and one per person for a blank quotation, so
+ * a quote started from an enquiry never overwrites a blank draft or another
+ * lead's, and the next person on a shared phone is never offered this one's.
  */
-const keyFor = (enquiryId?: string | null) => (enquiryId ? `${KEY}:${enquiryId}` : KEY)
+const keyFor = (userId: string, enquiryId?: string | null) => `${KEY}:${userId}:${enquiryId || "blank"}`
+
+// An older version's slot does not say whose it is, so it cannot be offered to anyone.
+const dropOwnerless = (enquiryId?: string | null) => AsyncStorage.removeItem(enquiryId ? `${KEY}:${enquiryId}` : KEY).catch(() => {})
 
 export type StoredDraft = { draft: QuotationDraft; savedAt: number }
 
@@ -26,24 +30,26 @@ export type StoredDraft = { draft: QuotationDraft; savedAt: number }
  * and only once it holds something: an untouched form must not replace a
  * draft worth offering back.
  */
-export function usePersistedDraft(draft: QuotationDraft, enabled: boolean) {
+export function usePersistedDraft(userId: string | undefined, draft: QuotationDraft, enabled: boolean) {
   React.useEffect(() => {
-    if (!enabled || !draftHasContent(draft)) return
+    if (!userId || !enabled || !draftHasContent(draft)) return
     const handle = setTimeout(() => {
       AsyncStorage.setItem(
-        keyFor(draft.enquiryId),
+        keyFor(userId, draft.enquiryId),
         JSON.stringify({ draft, savedAt: Date.now() } satisfies StoredDraft),
       ).catch(() => {})
       // Debounced: writing on every keystroke of a long terms field would hit
       // the disk dozens of times a second for no benefit.
     }, 400)
     return () => clearTimeout(handle)
-  }, [draft, enabled])
+  }, [userId, draft, enabled])
 }
 
-export async function readStoredDraft(enquiryId?: string | null): Promise<StoredDraft | null> {
+export async function readStoredDraft(userId: string | undefined, enquiryId?: string | null): Promise<StoredDraft | null> {
+  if (!userId) return null
+  void dropOwnerless(enquiryId)
   try {
-    const raw = await AsyncStorage.getItem(keyFor(enquiryId))
+    const raw = await AsyncStorage.getItem(keyFor(userId, enquiryId))
     if (!raw) return null
     const parsed = JSON.parse(raw) as StoredDraft
     return parsed?.draft ? parsed : null
@@ -52,8 +58,9 @@ export async function readStoredDraft(enquiryId?: string | null): Promise<Stored
   }
 }
 
-export async function clearStoredDraft(enquiryId?: string | null): Promise<void> {
-  await AsyncStorage.removeItem(keyFor(enquiryId)).catch(() => {})
+export async function clearStoredDraft(userId: string | undefined, enquiryId?: string | null): Promise<void> {
+  if (!userId) return
+  await AsyncStorage.removeItem(keyFor(userId, enquiryId)).catch(() => {})
 }
 
 /** Is this draft worth offering back, or is it an untouched blank? */

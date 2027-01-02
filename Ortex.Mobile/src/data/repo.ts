@@ -9,7 +9,7 @@
 
 import { companyForCreate, type Company } from "@/domain/modules"
 import { mergeSettings, settingsFor, type Settings } from "@/domain/settings"
-import { cachedAt, readCache, writeCache } from "@/data/cache"
+import { cacheEra, cachedAt, readCache, writeCache } from "@/data/cache"
 import { supabase } from "@/data/supabase"
 
 const SETTINGS_ROW_ID = true // single-row settings table (id boolean primary key)
@@ -239,6 +239,7 @@ export const repo = {
     // such as a bulk import's shared created_at; a row inserted mid-paging shifts
     // the next page by one, and the id set drops that repeat.
     const seen = new Set<string>()
+    const era = cacheEra()
     try {
       // `from` moves by what was asked for, not a whole PAGE: with a finite limit
       // a short request followed by a dropped repeat must not jump a page ahead.
@@ -264,7 +265,7 @@ export const repo = {
       throw error
     }
     const at = Date.now()
-    void writeCache(name, rows)
+    void writeCache(name, rows, era)
     return { items: rows, fromCache: false, cachedAt: at }
   },
 
@@ -470,6 +471,7 @@ export const repo = {
   async getSettings(companyId?: string): Promise<Settings> {
     const forCompany = companiesOn && !!companyId && companyId !== "all"
     const key = forCompany ? `settings:${companyId}` : "settings"
+    const era = cacheEra()
     try {
       let { data, error } = await supabase.from("settings_staff").select("doc").maybeSingle()
       if (error && isMissingRelation(error)) {
@@ -486,7 +488,7 @@ export const repo = {
         if (!row) throw new Error("This company's settings are not readable by this account.")
         settings = settingsFor(doc, (row as { doc?: unknown }).doc)
       }
-      void writeCache(key, settings)
+      void writeCache(key, settings, era)
       return settings
     } catch (error) {
       const cached = await readCache<Settings>(key)
@@ -500,6 +502,7 @@ export const repo = {
   // an empty list, and the phone works as one company, as it always did.
   async listCompanies(): Promise<Company[]> {
     let list: Company[]
+    const era = cacheEra()
     try {
       const { data, error } = await supabase.from("companies").select("id, name, doc, active, sort").order("sort").order("id")
       if (error) {
@@ -510,7 +513,7 @@ export const repo = {
         throw error
       }
       list = (data || []) as Company[]
-      void writeCache("companies", list)
+      void writeCache("companies", list, era)
     } catch (error) {
       const cached = await readCache<Company[]>("companies")
       if (!cached) throw error

@@ -123,7 +123,8 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
   }))
   const { settings, loading: settingsLoading, error: settingsError } = useSettings(draft.companyId)
   const [companyOpen, setCompanyOpen] = React.useState(false)
-  const { profile } = useAuth()
+  const { profile, session } = useAuth()
+  const userId = session?.user?.id
   // The rep's own starting text (Profile > Quotation defaults), laid over the
   // company terms for a NEW quotation only; an edited one keeps its own text.
   const { defaults: quoteDefaults, loaded: defaultsLoaded } = useQuotationDefaults()
@@ -203,14 +204,14 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
           enquiryId: prefill.enquiryId ?? null,
         })
         // A quote already started from this enquiry is offered back too.
-        const stored = prefill.enquiryId ? await readStoredDraft(prefill.enquiryId) : null
+        const stored = prefill.enquiryId ? await readStoredDraft(userId, prefill.enquiryId) : null
         if (stored && draftHasContent(stored.draft)) setResumeOffer(stored.draft)
         setSeeded(true)
         return
       }
 
       // A blank new quotation: offer back whatever the app was killed holding.
-      const stored = await readStoredDraft()
+      const stored = await readStoredDraft(userId)
       if (stored && draftHasContent(stored.draft)) setResumeOffer(stored.draft)
       seed(base)
       setSeeded(true)
@@ -238,7 +239,7 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
 
   const dirty = seeded && !!original.current && JSON.stringify(draft) !== original.current
   // Only a new, unsaved quotation someone has touched is worth persisting locally.
-  usePersistedDraft(draft, dirty && !editingId)
+  usePersistedDraft(userId, draft, dirty && !editingId)
 
   // Gesture and hardware back ask the same question as the arrow.
   usePreventRemove(dirty, ({ data }) => {
@@ -339,7 +340,7 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
         // catch: a "Could not save" toast after a successful insert makes the
         // rep press Save again and mint a second number for the same document.
         // The draft is cleared first, so even a crash cannot offer it back.
-        await clearStoredDraft(draft.enquiryId).catch(() => {})
+        await clearStoredDraft(userId, draft.enquiryId).catch(() => {})
         let followUp: string | null = null
         if (draft.enquiryId) {
           await markEnquiryQuoted(draft.enquiryId).catch(() => {
@@ -1031,7 +1032,7 @@ export default function QuotationEditorScreen({ route, navigation }: StackScreen
             label: "Start fresh",
             onPress: () => {
               setResumeOffer(null)
-              void clearStoredDraft(draft.enquiryId)
+              void clearStoredDraft(userId, draft.enquiryId)
             },
           },
           {

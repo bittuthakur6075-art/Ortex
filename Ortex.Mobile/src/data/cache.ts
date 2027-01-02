@@ -9,7 +9,13 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 
 const PREFIX = "@ortex/cache/"
 
-export async function writeCache(key: string, value: unknown): Promise<void> {
+// Moves on at every wipe, so a fetch that began for the last person cannot write
+// their rows back after it. Take it before the request, hand it to writeCache.
+let era = 0
+export const cacheEra = (): number => era
+
+export async function writeCache(key: string, value: unknown, since = era): Promise<void> {
+  if (since !== era) return
   try {
     await AsyncStorage.setItem(PREFIX + key, JSON.stringify({ at: Date.now(), value }))
   } catch {
@@ -38,8 +44,9 @@ export async function cachedAt(key: string): Promise<number | null> {
   }
 }
 
-/** Wipe every cached collection — called on sign-out so the next user starts clean. */
+/** Wipe every cached collection, so the next user starts clean. */
 export async function clearCache(): Promise<void> {
+  era++
   try {
     const keys = await AsyncStorage.getAllKeys()
     const ours = keys.filter((k) => k.startsWith(PREFIX))

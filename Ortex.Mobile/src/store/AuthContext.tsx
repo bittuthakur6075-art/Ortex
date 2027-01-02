@@ -7,6 +7,7 @@ import { resetCollections } from "@/data/collectionStore"
 import { clearCompanyChoice } from "@/store/CompanyContext"
 import { resetChat } from "@/features/chat/useChat"
 import { errorMessage, supabase } from "@/data/supabase"
+import { claimDevice } from "@/domain/deviceOwner"
 import { isAdmin, type ModuleControl, type Profile } from "@/domain/modules"
 import { signOut as authSignOut } from "@/lib/auth"
 import { resetNotificationState } from "@/lib/notificationStore"
@@ -75,6 +76,31 @@ async function readModuleControls(): Promise<Record<string, ModuleControl> | und
   }
 }
 
+/** Whose profile this handset last saved, whoever is asking. */
+async function savedProfileId(): Promise<string | null> {
+  try {
+    return (JSON.parse((await AsyncStorage.getItem(PROFILE_KEY)) || "null") as Profile | null)?.id ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Forget everything the last person loaded, in memory and on disk. However the
+ * session ended: the Log out button, another device, an admin, an expired token.
+ */
+async function forgetPerson(): Promise<void> {
+  const disk = clearCache()
+  resetCollections()
+  clearCompanyChoice()
+  resetChat()
+  // The next person to sign in on this handset starts with an empty inbox and
+  // an empty shade, not the last rep's read marks.
+  resetNotificationState()
+  void dismissAll()
+  await Promise.all([disk, AsyncStorage.removeItem(PROFILE_KEY).catch(() => {})])
+}
+
 type AuthContextValue = {
   session: Session | null
   profile: Profile | null
@@ -105,21 +131,52 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     let alive = true
+    // The person on screen, and the newest auth event: a slower check of an older
+    // one must not overwrite it.
+    let shown: string | null = null
+    let latest = 0
+    const show = (next: Session | null) => {
+      shown = next?.user?.id ?? null
+      setSession(next)
+      setReady(true)
+    }
+    // Nobody sees a screen until the rows on this handset are known to be theirs.
+    const arrive = (next: Session | null, signedOut: boolean) => {
+      if (!alive) return
+      const ticket = ++latest
+      const id = next?.user?.id ?? null
+      if (!id) {
+        show(null)
+        // Only a real sign-out: with no signal at launch the session can read as
+        // empty for a moment, and that must not cost the offline copies.
+        if (signedOut) {
+          setProfile(null)
+          setProfileError(null)
+          void forgetPerson()
+        }
+        return
+      }
+      if (id === shown) return show(next)
+      void savedProfileId()
+        .then((saved) => claimDevice(AsyncStorage, id, saved, forgetPerson))
+        .catch(() => true)
+        .then((wiped) => {
+          if (!alive || ticket !== latest) return
+          if (wiped) setProfile(null)
+          show(next)
+        })
+    }
     supabase.auth
       .getSession()
       .then(({ data }) => {
-        if (!alive) return
-        setSession(data.session)
+        // An auth event that came first is newer than this read.
+        if (latest === 0) arrive(data.session, false)
       })
-      .catch(() => {})
-      .finally(() => {
-        if (alive) setReady(true)
+      .catch(() => {
+        if (alive && latest === 0) setReady(true)
       })
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next)
-      setReady(true)
-    })
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => arrive(next, event === "SIGNED_OUT"))
 
     AsyncStorage.getItem(BIOMETRIC_KEY)
       .then((v) => {
@@ -222,15 +279,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // rep's leads after they have signed out.
     await unregisterPushDevice().catch(() => {})
     await authSignOut()
-    await clearCache()
-    resetCollections()
-    clearCompanyChoice()
-    resetChat()
-    // The next person to sign in on this handset starts with an empty inbox and
-    // an empty shade, not the last rep's read marks.
-    resetNotificationState()
-    void dismissAll()
-    AsyncStorage.removeItem(PROFILE_KEY).catch(() => {})
+    await forgetPerson()
     setProfile(null)
     setProfileError(null)
   }, [])

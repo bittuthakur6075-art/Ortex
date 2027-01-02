@@ -3,7 +3,7 @@ import React from "react"
 import { Animated, AppState } from "react-native"
 import type { WebViewMessageEvent } from "react-native-webview"
 
-import { getCollectionSnapshot, loadCollection } from "@/data/collectionStore"
+import { getCollectionSnapshot, loadCollection, reloadCollection } from "@/data/collectionStore"
 import { isCompanyTable, repo, type Collection } from "@/data/repo"
 import { supabase } from "@/data/supabase"
 import {
@@ -364,7 +364,7 @@ export function useAnuSession(profile: Profile | null) {
           // A folded Anu call is several rows; its status is all of them, as on its page.
           const at = new Date().toISOString()
           await Promise.all(ids.map((rowId) => repo.update("enquiries", rowId, (now) => statusPatch(now as LeadDoc, statusId, at))))
-          void loadCollection("enquiries")
+          void reloadCollection("enquiries")
           const record = known.current.get(`${kind}:${args.id}`)
           return {
             response: { ok: true, saved: `Status is now ${label}.` },
