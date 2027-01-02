@@ -102,7 +102,6 @@ export async function verifyTurnstile(token: unknown, ip: string, hostnames: str
   }
 }
 
-/** Does the CALLER (their own session, not the service role) hold `module`? */
 /** Per-user quota for paid or metered work (Gemini, Workers AI): a 10 minute
  *  burst cap and a daily cap, on separate keys so the two windows never share
  *  a counter. Any signed-in staff member could otherwise loop a function and
@@ -114,12 +113,29 @@ export async function withinUserQuota(feature: string, userId: string, burst: nu
 
 export const QUOTA_MESSAGE = "You have used this a lot just now. Please wait a few minutes and try again."
 
+/** Does the CALLER (their own session, not the service role) hold `module`? */
 export async function callerHasModule(req: Request, module: string): Promise<boolean> {
   const url = Deno.env.get("SUPABASE_URL")!
   const anon = Deno.env.get("SUPABASE_ANON_KEY")!
   const client = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } } })
   const { data, error } = await client.rpc("has_module_access", { p_module: module })
   return !error && data === true
+}
+
+/**
+ * May the CALLER work the Call agent? The module (Admins hold it unless it is
+ * switched off or hidden from them) and Ortex, the one company it calls for: its
+ * briefs quote Ortex's leads, enquiries and invoices through the service role.
+ */
+export async function callerMayUseTelecaller(req: Request): Promise<boolean> {
+  const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+  })
+  const [module, company] = await Promise.all([
+    client.rpc("has_module_access", { p_module: "telecaller" }),
+    client.rpc("has_company_access", { p: "ortex" }),
+  ])
+  return !module.error && module.data === true && !company.error && company.data === true
 }
 
 /**

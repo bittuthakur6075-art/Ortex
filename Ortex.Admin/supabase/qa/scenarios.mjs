@@ -1691,6 +1691,21 @@ await scenario("Security hardening 2 (0086)", async () => {
   like("nor give leave balances", await grant(U.ADMIN, "staff", ["leave-balances"]), /leave-balances/)
   eq("but may create a Sales user", await grant(U.ADMIN, "sales", ["customers"]), null)
   eq("the Super Admin may create anyone", await grant(U.SUPER, "accounts", ["payroll"]), null)
+  // 0101: a module hidden from the Admin is not theirs to give.
+  await run(U.SUPER, "update profiles set modules_hidden = '[\"invoices\"]' where id = $1", [U.ADMIN])
+  like("an admin may not give a module hidden from them", await grant(U.ADMIN, "sales", ["customers", "invoices"]), /cannot give someone invoices/)
+  eq("the rest they may", await grant(U.ADMIN, "sales", ["customers"]), null)
+  await run(U.SUPER, "update profiles set modules_hidden = '[]' where id = $1", [U.ADMIN])
+  // 0101: the Call agent's rows quote Ortex's records, so they need Ortex too.
+  await run("service", "insert into telecaller_jobs (doc) values ('{\"phone\":\"9810000001\"}')")
+  await run("service", "insert into telecaller_calls (doc) values ('{\"brief\":{\"context\":\"an Ortex invoice\"}}')")
+  const calls = async (who) => [await val(who, "select count(*)::int from telecaller_jobs"), await val(who, "select count(*)::int from telecaller_calls")]
+  eq("an admin in Ortex reads the Call agent's rows", await calls(U.ADMIN), [1, 1])
+  await run("service", "update profiles set companies = '[\"aman\"]' where id = $1", [U.ADMIN])
+  eq("an admin outside Ortex reads none", await calls(U.ADMIN), [0, 0])
+  like("nor queues a call", await err(U.ADMIN, "insert into telecaller_jobs (doc) values ('{}')"), /row-level security/)
+  await run("service", "update profiles set companies = '[\"ortex\"]' where id = $1", [U.ADMIN])
+  eq("staff without the module read none", await calls(U.STAFF1), [0, 0])
   like("signed-in users cannot call the refusal checks", await err(U.ADMIN, "select admin_manage_refusal($1, $2)", [U.ADMIN, U.PAY]), /permission denied/)
 
   // 5. chat_send throttle: 30 a minute.

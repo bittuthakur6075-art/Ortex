@@ -121,7 +121,7 @@
       "connects": "telecaller-engine (pg_cron sweep) and telecaller-dial start calls; Vapi reports to telecaller-webhook, which stores the transcript and analysis and schedules the next call",
       "tools": [],
       "data": "telecaller_jobs, telecaller_calls, telecaller-recordings bucket; outcomes roll up to the lead or enquiry",
-      "guards": "Calling hours and daily cap in Settings, x-vapi-secret and x-telecaller-secret headers, requireStaff on dial",
+      "guards": "Calling hours and daily cap in Settings, x-vapi-secret and x-telecaller-secret headers; dial and engine need the telecaller module and access to Ortex, with a per-person quota; a role-play never changes the do-not-call list or creates referral leads",
       "files": [
         "Ortex.Admin/supabase/functions/_shared/telecaller.ts",
         "Ortex.Admin/supabase/functions/telecaller-engine/index.ts",

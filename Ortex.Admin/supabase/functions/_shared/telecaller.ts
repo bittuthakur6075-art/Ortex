@@ -758,7 +758,8 @@ async function applyOutcome(db: Db, job: Doc, call: Doc, a: Doc) {
   })
 
   // 2. do-not-call goes straight onto settings so nothing rings them again
-  if (outcome === "do_not_call") {
+  // (never from a role-play: nobody at that number asked for it)
+  if (outcome === "do_not_call" && !call.simulated) {
     // The whole document is written back: a failed read must not empty it.
     const { data, error } = await db.from("settings").select("doc").eq("id", true).maybeSingle()
     if (error || !data?.doc) throw new Error(`Do-not-call was not saved for this number: settings could not be read (${error?.message || "no row"})`)
@@ -808,7 +809,8 @@ async function applyOutcome(db: Db, job: Doc, call: Doc, a: Doc) {
   }
 
   // 3b. referrals become leads and get their own pitch call
-  const referrals = (Array.isArray(a.referrals) ? a.referrals : []) as Doc[]
+  // (a role-play invents its numbers, and a real call would ring a stranger)
+  const referrals = (!call.simulated && Array.isArray(a.referrals) ? a.referrals : []) as Doc[]
   if (referrals.length) {
     const existing = await all(db, "leads", 2000)
     const known = new Set(existing.map((l) => normalizePhone(l.customer?.phone)).filter(Boolean))

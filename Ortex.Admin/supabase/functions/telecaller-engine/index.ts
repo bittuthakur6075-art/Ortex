@@ -24,8 +24,8 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
-import { isAdminRole, requireStaff } from "../_shared/auth.ts"
-import { callerHasModule, secretsMatch } from "../_shared/guard.ts"
+import { requireStaff } from "../_shared/auth.ts"
+import { QUOTA_MESSAGE, callerMayUseTelecaller, secretsMatch, withinUserQuota } from "../_shared/guard.ts"
 import { sweep } from "../_shared/telecaller.ts"
 import { refreshPulse } from "../_shared/telecallerPulse.ts"
 
@@ -45,9 +45,11 @@ Deno.serve(async (req) => {
   if (!isScheduler) {
     const staff = await requireStaff(req)
     if (staff instanceof Response) return staff
-    if (!isAdminRole(staff.role) && !(await callerHasModule(req, "telecaller"))) {
+    if (!(await callerMayUseTelecaller(req))) {
       return json({ error: "You need access to the Call agent to run it." }, 403)
     }
+    // A sweep dials and a pulse runs a paid search: 10 a 10 minutes, 60 a day each.
+    if (!(await withinUserQuota("telecaller-engine", staff.userId, 10, 60))) return json({ error: QUOTA_MESSAGE }, 429)
     const body = await req.clone().json().catch(() => ({}))
     force = body.force === true && (staff.role === "admin" || staff.role === "super_admin")
   }

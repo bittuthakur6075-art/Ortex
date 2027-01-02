@@ -29,5 +29,8 @@
     "0080": "Category slug format (NOT VALID)",
     "0079": "Enquiry reference uniqueness, artwork upload bound to its enquiry, anonymous enquiry rate limit (refuses an old site build's artwork upload)"
   },
-  "notInGit": "Older history (0031 to 0078) is summarised in log.json; each migration file's header says what it does."
+  "notInGit": "Older history (0031 to 0078) is summarised in log.json; each migration file's header says what it does.",
+  "pending": {
+    "0101": "Call agent rows (telecaller_jobs, telecaller_calls) need access to Ortex as well as the module; an Admin cannot give a module hidden from them (admin_grant_refusal). Tested in test:db. Apply after a backup, then redeploy the functions listed in open.json"
+  }
 }

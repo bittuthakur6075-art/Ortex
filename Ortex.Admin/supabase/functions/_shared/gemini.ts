@@ -16,12 +16,14 @@ export async function generateContent(
   payload: Record<string, unknown>,
   retries = 3,
 ): Promise<Response> {
-  const endpoint = `${GEMINI_ENDPOINT}/${model}:generateContent?key=${apiKey}`
+  const endpoint = `${GEMINI_ENDPOINT}/${model}:generateContent`
   let res!: Response
   for (let attempt = 0; attempt < retries; attempt++) {
     res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      // The key travels in a header: a failed fetch names its URL in the error,
+      // and some callers store or return that text.
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
       body: JSON.stringify(payload),
     })
     if (res.ok || (res.status !== 500 && res.status !== 503)) break

@@ -19,7 +19,7 @@
 
 import { cors, json } from "../_shared/http.ts"
 import { isAdminRole, requireStaff } from "../_shared/auth.ts"
-import { QUOTA_MESSAGE, callerHasModule, withinUserQuota } from "../_shared/guard.ts"
+import { QUOTA_MESSAGE, callerMayUseTelecaller, withinUserQuota } from "../_shared/guard.ts"
 import { briefForJob, dialJob, getDoc, insertDoc, isIndianMobile, linksOutsideCompany, loadSettings, newJob, normalizePhone, recordLiveCall, vapiConfigured } from "../_shared/telecaller.ts"
 
 Deno.serve(async (req) => {
@@ -28,8 +28,8 @@ Deno.serve(async (req) => {
 
   const staff = await requireStaff(req)
   if (staff instanceof Response) return staff
-  // Real calls cost money: the caller needs the Call agent module, not just a login.
-  if (!isAdminRole(staff.role) && !(await callerHasModule(req, "telecaller"))) {
+  // Real calls cost money and a brief quotes Ortex's records: a login is not enough.
+  if (!(await callerMayUseTelecaller(req))) {
     return json({ error: "You need access to the Call agent to place calls." }, 403)
   }
   // Real calls cost money: 15 a 10 minutes and 100 a day per person, admins included.

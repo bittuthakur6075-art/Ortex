@@ -14,6 +14,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 import { cors, json } from "../_shared/http.ts"
+import { QUOTA_MESSAGE, withinUserQuota } from "../_shared/guard.ts"
 import { requireStaff, isAdminRole } from "../_shared/auth.ts"
 import { isMailerConfigured, sendMail, consoleUrl } from "../_shared/mailer.ts"
 import { invoiceNoticeEmail, quotationEmail, ORTEX, type Sender } from "../_shared/emails.ts"
@@ -104,6 +105,8 @@ Deno.serve(async (req) => {
   const staff = await requireStaff(req)
   if (staff instanceof Response) return staff
   if (!isMailerConfigured()) return json({ error: "Email is not set up on the server" }, 503)
+  // The mailbox also carries password-reset codes: nobody may use up its day.
+  if (!(await withinUserQuota("send-email", staff.userId, 40, 200))) return json({ error: QUOTA_MESSAGE }, 429)
 
   const body = (await req.json().catch(() => ({}))) as { kind?: string; id?: string }
   const url = Deno.env.get("SUPABASE_URL")!

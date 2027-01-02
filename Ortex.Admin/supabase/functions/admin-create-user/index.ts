@@ -63,8 +63,16 @@ Deno.serve(async (req) => {
       if (refusalErr) return json({ error: "Could not check the access you are giving. Try again." }, 500)
       if (refusal) return json({ error: refusal }, 403)
     }
-    // Which companies they work in (0075): the Super Admin's choice, else Ortex.
+    // Which companies they work in (0075): the Super Admin's choice, else Ortex. An
+    // Admin outside Ortex gives their own first company, never one they cannot open.
     let companyList = ["ortex"]
+    if (staff.role !== "super_admin") {
+      const { data: own, error: ownErr } = await staff.db.from("profiles").select("companies").eq("id", staff.userId).maybeSingle()
+      if (ownErr) return json({ error: "Could not check your companies. Try again." }, 500)
+      const mine = Array.isArray(own?.companies) ? own.companies.filter((c: unknown) => typeof c === "string" && c) : []
+      if (!mine.length) return json({ error: "You do not work in any company yet. Ask the Super Admin." }, 403)
+      if (!mine.includes("ortex")) companyList = [mine[0]]
+    }
     if (companies !== undefined) {
       if (staff.role !== "super_admin") return json({ error: COMPANIES_SUPER_ADMIN_ONLY }, 403)
       const checked = await checkCompanies(staff.db, companies)
