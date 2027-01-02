@@ -7,6 +7,7 @@ npm run dev       # Vite dev server. Talks to the LIVE Supabase project (see roo
 npm run build     # check-env -> check-meta -> vite build -> SSR build -> prerender into dist/
 npm run preview
 npm run lint      # oxlint
+npm test          # vitest: form rules and the enquiry outbox (the database is faked)
 ```
 
 Building needs `.env.production` (same Supabase URL/anon key as the Admin), or it bakes the static demo catalogue. `prerender.mjs` reads the `.env` files itself (a plain node script sees an empty `process.env`) and prints `[live catalogue]` when real data was used; it warns loudly when it fell back. `.env.development` holds the same values and declares `ALLOW_SHARED_SUPABASE=true`, without which `check-env.mjs` refuses.

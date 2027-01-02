@@ -6,7 +6,7 @@ Marketing and lead-gen site bizgift.ortexindustries.in: live catalogue, quote ca
 
 **Runs at:** Static files on Hostinger, uploaded by hand
 **Stack:** react 19.2.7, vite 8.1.1, tailwindcss 4.3.2, @supabase/supabase-js 2.110.0, @google/genai 2.11.0, framer-motion 12.42.2
-**Scripts:** dev, build, build:ci, lint, preview, check:env
+**Scripts:** dev, build, build:ci, lint, preview, check:env, test
 **Routes (19):** / /about /products /products/:slug /products/:slug/:productSlug /industries /oem /work /contact /privacy /terms /cookies /acceptable-use /quote /faq /portfolio /photos /gallery *
 
 ## Folders
@@ -17,7 +17,7 @@ Marketing and lead-gen site bizgift.ortexindustries.in: live catalogue, quote ca
   - `src/components/ui` (38): Shared UI, RollButton, icons, and the website Anu (LiveOrty.jsx, live-orty/)
 - `src/constants` (8): Single source of facts: site.js (contact, address), business.js (stats, terms, Anu facts), founder, products, categories, photos
 - `src/hooks` (4): Document metadata, JSON-LD, smooth scroll, work items
-- `src/lib` (11): Supabase client, catalogue, leads with offline outbox, quote cart, uploads, tracker and consent, validators
+- `src/lib` (13): Supabase client, catalogue, leads with offline outbox, quote cart, uploads, tracker and consent, validators
 - `src/pages` (34): One file per route
   - `src/pages/contact` (8): Contact form
   - `src/pages/quote-calculator` (10): Quote wizard

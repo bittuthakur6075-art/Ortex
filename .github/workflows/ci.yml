@@ -22,6 +22,7 @@ jobs:
           cache-dependency-path: Ortex.Web/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm test
       # CI holds no production credentials, so it builds in a non-production
       # mode: the same code and prerender (on the static catalogue). The
       # production build and its credential guard run where the keys live.

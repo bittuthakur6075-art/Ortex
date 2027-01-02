@@ -98,7 +98,7 @@ function withSiteVerification(html) {
 
 // JSON inside a <script> block must never contain "</script>" or "<!--".
 const jsonForScript = (value) =>
-  JSON.stringify(value).replace(/</g, "\u003c").replace(/>/g, "\u003e").replace(/&/g, "\u0026")
+  JSON.stringify(value).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")
 
 // Per-page JSON-LD: the page type, tied to the site-wide WebSite and
 // Organization in index.html by @id, and a breadcrumb trail for inner pages
